@@ -1,0 +1,30 @@
+:root {
+  --blue: #1cb0f6;
+  --blue-d: #1899d6;
+  --blue-bg: #ddf4ff;
+  --blue-ring: #84d8ff;
+  --green: #58cc02;
+  --green-d: #58a700;
+  --red: #ff4b4b;
+  --red-d: #ea2b2b;
+  --red-bg: #ffdfe0;
+  --ink: #3c3c3c;
+  --text: #4b4b4b;
+  --mute: #afafaf;
+  --line: #e5e5e5;
+  --field: #f2f4f6;
+  --bg: #ffffff;
+
+  --r-btn: 12px;
+  --r-card: 16px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --font: Pretendard, system-ui, -apple-system, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

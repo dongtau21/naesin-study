@@ -1,0 +1,93 @@
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--s6)) var(--s5) 0;
+}
+
+.body {
+  flex: 1;
+}
+
+.question {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.label {
+  display: block;
+  margin-top: var(--s6);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: var(--s2);
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--field);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+}
+
+.input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--blue-ring);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin-top: var(--s5);
+}
+
+.option {
+  height: 56px;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--field);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.option[aria-pressed="true"] {
+  background: var(--blue-bg);
+  color: var(--blue-d);
+  box-shadow: inset 0 0 0 2px var(--blue-ring);
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 2px;
+}
+
+.error {
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-btn);
+  background: var(--red-bg);
+  color: var(--red-d);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Sits right above the on-screen keyboard (--kb from useKeyboardInset). */
+.actions {
+  position: sticky;
+  bottom: var(--kb, 0px);
+  padding: var(--s4) 0 calc(var(--safe-bottom) + var(--s5));
+  background: var(--bg);
+}

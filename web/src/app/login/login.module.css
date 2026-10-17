@@ -1,0 +1,46 @@
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) var(--s5) 0;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.title {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.sub {
+  margin-top: var(--s3);
+  font-size: 17px;
+}
+
+.error {
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-btn);
+  background: var(--red-bg);
+  color: var(--red-d);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.actions {
+  padding-bottom: calc(var(--safe-bottom) + var(--s6));
+}
+
+.google {
+  color: var(--ink);
+}
