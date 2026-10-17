@@ -11,8 +11,12 @@ export async function saveSchool(supabase: Client, input: { school: string; grad
   try {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return { ok: false };
-    const { error } = await supabase.from("profiles").update({ school, grade: input.grade }).eq("id", data.user.id);
-    return { ok: !error };
+    const { data: rows, error } = await supabase
+      .from("profiles")
+      .update({ school, grade: input.grade })
+      .eq("id", data.user.id)
+      .select("id");
+    return { ok: !error && rows?.length === 1 };
   } catch {
     return { ok: false };
   }

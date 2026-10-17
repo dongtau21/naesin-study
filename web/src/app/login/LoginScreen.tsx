@@ -15,7 +15,12 @@ export function LoginScreen({ initialError }: { initialError: boolean }) {
     if (started.current) return;
     started.current = true;
     setBusy(true);
-    const result = await startGoogleLogin(createBrowserSupabase(), window.location.origin);
+    let result: { ok: boolean } = { ok: false };
+    try {
+      result = await startGoogleLogin(createBrowserSupabase(), window.location.origin);
+    } catch {
+      // Missing configuration: fall through to the error state instead of freezing.
+    }
     if (!result.ok) {
       started.current = false;
       setBusy(false);

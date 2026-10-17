@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { fetchStatus, saveSchool } from "@/lib/profile";
 
-function fakeClient(opts: { updateError?: unknown; status?: string | null } = {}) {
-  const eq = vi.fn().mockResolvedValue({ error: opts.updateError ?? null });
+function fakeClient(opts: { updateError?: unknown; status?: string | null; updatedRows?: number } = {}) {
+  const rows = Array.from({ length: opts.updatedRows ?? 1 }, () => ({ id: "u1" }));
+  const selectAfterUpdate = vi.fn().mockResolvedValue({ data: opts.updateError ? null : rows, error: opts.updateError ?? null });
+  const eq = vi.fn(() => ({ select: selectAfterUpdate }));
   const update = vi.fn(() => ({ eq }));
   const maybeSingle = vi.fn().mockResolvedValue({ data: opts.status === null ? null : { status: opts.status ?? "pending" }, error: null });
   const select = vi.fn(() => ({ eq: () => ({ maybeSingle }) }));
@@ -28,6 +30,11 @@ describe("saveSchool", () => {
     const f = fakeClient();
     expect(await saveSchool(f.client as never, { school: "   ", grade: 1 })).toEqual({ ok: false });
     expect(f.update).not.toHaveBeenCalled();
+  });
+
+  it("reports failure when no profile row was updated", async () => {
+    const f = fakeClient({ updatedRows: 0 });
+    expect(await saveSchool(f.client as never, { school: "경성고", grade: 2 })).toEqual({ ok: false });
   });
 
   it("reports failure when the update fails", async () => {

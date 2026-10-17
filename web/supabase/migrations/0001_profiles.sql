@@ -42,3 +42,8 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Accounts created before this migration get their row too.
+insert into public.profiles (id, name)
+select id, coalesce(raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name') from auth.users
+on conflict (id) do nothing;

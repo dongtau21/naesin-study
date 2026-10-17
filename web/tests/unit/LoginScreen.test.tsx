@@ -3,14 +3,19 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const signInWithOAuth = vi.fn();
+let clientBroken = false;
 vi.mock("@/lib/supabase/client", () => ({
-  createBrowserSupabase: () => ({ auth: { signInWithOAuth } }),
+  createBrowserSupabase: () => {
+    if (clientBroken) throw new Error("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY must be set");
+    return { auth: { signInWithOAuth } };
+  },
 }));
 
 import { LoginScreen } from "@/app/login/LoginScreen";
 
 beforeEach(() => {
   signInWithOAuth.mockReset();
+  clientBroken = false;
 });
 
 describe("LoginScreen", () => {
@@ -38,6 +43,14 @@ describe("LoginScreen", () => {
 
   it("shows the error and re-enables the button when starting login fails", async () => {
     signInWithOAuth.mockResolvedValue({ data: {}, error: { message: "nope" } });
+    render(<LoginScreen initialError={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "구글로 계속하기" }));
+    expect(await screen.findByText("로그인을 마치지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
+  });
+
+  it("shows the error instead of freezing when the client cannot be created", async () => {
+    clientBroken = true;
     render(<LoginScreen initialError={false} />);
     await userEvent.click(screen.getByRole("button", { name: "구글로 계속하기" }));
     expect(await screen.findByText("로그인을 마치지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
