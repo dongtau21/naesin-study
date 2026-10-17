@@ -32,7 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <AppHeight />
-        {children}
+        <div className="app-scroll">{children}</div>
+        <div className="status-band" aria-hidden="true" />
         <Splash />
         <UpdateWatch />
       </body>
