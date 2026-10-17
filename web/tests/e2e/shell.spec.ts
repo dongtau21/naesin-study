@@ -16,6 +16,13 @@ for (const name of SCREENS) {
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    // Screens that fit must not be draggable up under the status bar.
+    if (name !== "settings") {
+      const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      expect(extra).toBeLessThanOrEqual(0);
+      const appH = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--app-h"));
+      expect(appH).toBe(`${page.viewportSize()!.height}px`);
+    }
 
     const h1 = page.locator("h1").first();
     if (await h1.count()) {

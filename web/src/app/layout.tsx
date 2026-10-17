@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
 import "./globals.css";
 import "./transitions.css";
+import { AppHeight, APP_HEIGHT_SCRIPT } from "@/components/AppHeight";
 import { Splash } from "@/components/Splash";
 import { UpdateWatch } from "@/components/UpdateWatch";
 
@@ -25,7 +26,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
+      <head>
+        {/* Before first paint, so screens never start a little too tall. */}
+        <script dangerouslySetInnerHTML={{ __html: APP_HEIGHT_SCRIPT }} />
+      </head>
       <body>
+        <AppHeight />
         {children}
         <Splash />
         <UpdateWatch />
