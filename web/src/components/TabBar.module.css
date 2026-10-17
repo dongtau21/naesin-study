@@ -1,0 +1,45 @@
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: calc(72px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  border-top: 2px solid var(--line);
+  background: var(--bg);
+  view-transition-name: tab-bar;
+}
+
+.tab {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 44px;
+  border: 2px solid transparent;
+  border-radius: var(--r-btn);
+  color: var(--mute);
+}
+
+.tab svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tab[aria-current="page"] {
+  border-color: var(--blue-ring);
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 2px;
+}
+
+.tab:active {
+  transform: scale(0.94);
+}
