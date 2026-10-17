@@ -1,0 +1,119 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { goBack } from "@/lib/nav";
+import { savePrefs, type Prefs } from "@/lib/prefs";
+import { playCorrect, setSoundEnabled } from "@/lib/sound";
+import { createBrowserSupabase } from "@/lib/supabase/client";
+import styles from "./settings.module.css";
+
+type Me = { name: string | null; school: string | null; grade: number | null };
+
+export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; version: string }) {
+  const router = useRouter();
+  const [sound, setSound] = useState(prefs.sound);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+
+  async function toggleSound() {
+    const next = !sound;
+    setSound(next);
+    setSoundEnabled(next);
+    if (next) playCorrect();
+    setSaveFailed(false);
+    const { ok } = await savePrefs(createBrowserSupabase(), { ...prefs, sound: next });
+    if (!ok) setSaveFailed(true);
+  }
+
+  async function logout() {
+    if (leaving) return;
+    setLeaving(true);
+    setLogoutFailed(false);
+    const { error } = await createBrowserSupabase().auth.signOut();
+    if (error) {
+      setLeaving(false);
+      setLogoutFailed(true);
+      return;
+    }
+    router.replace("/login");
+  }
+
+  return (
+    <div className={styles.screen}>
+      <header className={styles.header}>
+        <button type="button" className={styles.back} aria-label="뒤로" onClick={() => goBack(router)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+        <h1 className={styles.title}>설정</h1>
+      </header>
+
+      <section className={styles.group} aria-labelledby="g-account">
+        <h2 id="g-account" className={styles.groupTitle}>
+          계정
+        </h2>
+        <div className={styles.rows}>
+          <Row label="이름" value={me.name ?? "—"} />
+          <Row label="학교" value={me.school ?? "—"} />
+          <Row label="학년" value={me.grade ? `${me.grade}학년` : "—"} />
+          <button type="button" className={styles.rowButton} onClick={logout} disabled={leaving}>
+            로그아웃
+          </button>
+        </div>
+        {logoutFailed && (
+          <p className={styles.error} role="alert">
+            로그아웃하지 못했어요. 다시 시도해 주세요.
+          </p>
+        )}
+      </section>
+
+      <section className={styles.group} aria-labelledby="g-screen">
+        <h2 id="g-screen" className={styles.groupTitle}>
+          화면·소리
+        </h2>
+        <div className={styles.rows}>
+          <div className={styles.row}>
+            <span id="sound-label">소리</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={sound}
+              aria-labelledby="sound-label"
+              className={styles.switch}
+              onClick={toggleSound}
+            >
+              <i />
+            </button>
+          </div>
+          <Row label="움직임 줄이기" value="기기 설정을 따라요" />
+        </div>
+        {saveFailed && (
+          <p className={styles.error} role="alert">
+            저장하지 못했어요. 다시 시도해 주세요.
+          </p>
+        )}
+      </section>
+
+      <section className={styles.group} aria-labelledby="g-help">
+        <h2 id="g-help" className={styles.groupTitle}>
+          도움말
+        </h2>
+        <div className={styles.rows}>
+          <Row label="버전" value={version} />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className={styles.row}>
+      <span>{label}</span>
+      <span className={styles.value}>{value}</span>
+    </div>
+  );
+}
