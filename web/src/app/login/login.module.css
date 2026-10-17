@@ -31,9 +31,9 @@
   margin-top: var(--s5);
   padding: var(--s3) var(--s4);
   border-radius: var(--r-btn);
-  background: #ffdfe0;
+  background: var(--red-bg);
   color: var(--red-d);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 

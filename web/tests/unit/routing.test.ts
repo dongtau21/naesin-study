@@ -32,6 +32,13 @@ describe("routeFor", () => {
     expect(routeFor(state, path)).toBe(expected);
   });
 
+  it("sends a person whose profile could not be read to /waiting, not onboarding", () => {
+    const unknown: ProfileState = { signedIn: true, school: null, grade: null, status: "unknown" };
+    expect(routeFor(unknown, "/")).toBe("/waiting");
+    expect(routeFor(unknown, "/onboarding/school")).toBe("/waiting");
+    expect(routeFor(unknown, "/waiting")).toBeNull();
+  });
+
   it("never blocks the auth callback, whatever the state", () => {
     for (const s of [out, noSchool, pending, approved]) expect(routeFor(s, "/auth/callback")).toBeNull();
   });

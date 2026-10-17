@@ -6,7 +6,7 @@ const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, refresh: vi.fn() }) }));
 vi.mock("@/lib/supabase/client", () => ({ createBrowserSupabase: () => ({}) }));
 const saveSchool = vi.fn();
-vi.mock("@/lib/profile", () => ({ saveSchool: (...a: unknown[]) => saveSchool(...a) }));
+vi.mock("@/lib/profile", () => ({ SCHOOL_MAX: 40, saveSchool: (...a: unknown[]) => saveSchool(...a) }));
 
 import { SchoolScreen } from "@/app/onboarding/school/SchoolScreen";
 

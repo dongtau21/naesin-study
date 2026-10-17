@@ -14,6 +14,8 @@ import { WaitingScreen } from "@/app/waiting/WaitingScreen";
 beforeEach(() => {
   replace.mockReset();
   fetchStatus.mockReset();
+  signOut.mockReset();
+  signOut.mockResolvedValue({ error: null });
 });
 
 async function becomeVisible() {
@@ -50,5 +52,25 @@ describe("WaitingScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "로그아웃" }));
     expect(signOut).toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith("/login");
+  });
+
+  it("shows an error and lets you retry when logging out fails", async () => {
+    signOut.mockResolvedValue({ error: { message: "offline" } });
+    render(<WaitingScreen />);
+    await userEvent.click(screen.getByRole("button", { name: "로그아웃" }));
+    expect(await screen.findByText("로그아웃하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "로그아웃" })).toBeEnabled();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("also re-checks every 10 seconds while open", async () => {
+    vi.useFakeTimers();
+    fetchStatus.mockResolvedValue("approved");
+    render(<WaitingScreen />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(replace).toHaveBeenCalledWith("/");
+    vi.useRealTimers();
   });
 });

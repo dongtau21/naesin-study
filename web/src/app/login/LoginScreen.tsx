@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { startGoogleLogin } from "@/lib/auth";
 import { createBrowserSupabase } from "@/lib/supabase/client";
@@ -10,6 +10,17 @@ export function LoginScreen({ initialError }: { initialError: boolean }) {
   const [failed, setFailed] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const started = useRef(false);
+
+  // Backing out of Google can restore this page from the back-forward cache with the button still busy.
+  useEffect(() => {
+    function onShow(e: PageTransitionEvent) {
+      if (!e.persisted) return;
+      started.current = false;
+      setBusy(false);
+    }
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   async function login() {
     if (started.current) return;

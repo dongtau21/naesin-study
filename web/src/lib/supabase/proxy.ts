@@ -24,7 +24,7 @@ export async function readSession(request: NextRequest) {
   const userId = data?.claims?.sub;
   if (!userId) return { state: { signedIn: false } as ProfileState, response: () => response };
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("school, grade, status")
     .eq("id", userId)
@@ -34,7 +34,7 @@ export async function readSession(request: NextRequest) {
     signedIn: true,
     school: profile?.school ?? null,
     grade: profile?.grade ?? null,
-    status: profile?.status ?? "pending",
+    status: error ? "unknown" : (profile?.status ?? "pending"),
   };
   return { state, response: () => response };
 }

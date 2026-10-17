@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/Button";
-import { saveSchool, type Grade } from "@/lib/profile";
+import { useKeyboardInset } from "@/lib/keyboard";
+import { SCHOOL_MAX, saveSchool, type Grade } from "@/lib/profile";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import styles from "../onboarding.module.css";
 
@@ -16,6 +17,7 @@ export function SchoolScreen() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const sending = useRef(false);
+  useKeyboardInset();
 
   const ready = school.trim() !== "" && grade !== null;
 
@@ -51,6 +53,7 @@ export function SchoolScreen() {
           value={school}
           onChange={(e) => setSchool(e.target.value)}
           autoComplete="off"
+          maxLength={SCHOOL_MAX}
           enterKeyHint="done"
         />
         <div className={styles.options} role="group" aria-label="학년">

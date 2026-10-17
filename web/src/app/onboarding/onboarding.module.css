@@ -22,7 +22,7 @@
 .label {
   display: block;
   margin-top: var(--s6);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .option[aria-pressed="true"] {
-  background: #e8f3ff;
+  background: var(--blue-bg);
   color: var(--blue-d);
   box-shadow: inset 0 0 0 2px var(--blue-ring);
 }
@@ -78,15 +78,16 @@
   margin-top: var(--s5);
   padding: var(--s3) var(--s4);
   border-radius: var(--r-btn);
-  background: #ffdfe0;
+  background: var(--red-bg);
   color: var(--red-d);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
+/* Sits right above the on-screen keyboard (--kb from useKeyboardInset). */
 .actions {
   position: sticky;
-  bottom: 0;
+  bottom: var(--kb, 0px);
   padding: var(--s4) 0 calc(var(--safe-bottom) + var(--s5));
   background: var(--bg);
 }

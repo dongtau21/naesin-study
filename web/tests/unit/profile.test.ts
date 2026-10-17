@@ -32,6 +32,12 @@ describe("saveSchool", () => {
     expect(f.update).not.toHaveBeenCalled();
   });
 
+  it("refuses a school name longer than 40 characters", async () => {
+    const f = fakeClient();
+    expect(await saveSchool(f.client as never, { school: "가".repeat(41), grade: 1 })).toEqual({ ok: false });
+    expect(f.update).not.toHaveBeenCalled();
+  });
+
   it("reports failure when no profile row was updated", async () => {
     const f = fakeClient({ updatedRows: 0 });
     expect(await saveSchool(f.client as never, { school: "경성고", grade: 2 })).toEqual({ ok: false });

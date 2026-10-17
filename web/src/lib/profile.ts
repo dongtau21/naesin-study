@@ -3,11 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type Grade = 1 | 2 | 3;
 export type Status = "pending" | "approved" | "paused";
 
+export const SCHOOL_MAX = 40;
+
 type Client = Pick<SupabaseClient, "auth" | "from">;
 
 export async function saveSchool(supabase: Client, input: { school: string; grade: Grade }): Promise<{ ok: boolean }> {
   const school = input.school.trim();
-  if (!school) return { ok: false };
+  if (!school || school.length > SCHOOL_MAX) return { ok: false };
   try {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return { ok: false };

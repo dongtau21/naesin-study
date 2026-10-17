@@ -4,7 +4,8 @@ export type ProfileState =
       signedIn: true;
       school: string | null;
       grade: 1 | 2 | 3 | null;
-      status: "pending" | "approved" | "paused";
+      /** "unknown" = the profile could not be read (database hiccup). Treated like pending. */
+      status: "pending" | "approved" | "paused" | "unknown";
     };
 
 const ALWAYS_OPEN = ["/auth/callback"];
@@ -22,6 +23,7 @@ export function routeFor(state: ProfileState, path: string): string | null {
 
 function targetFor(state: ProfileState): string | null {
   if (!state.signedIn) return "/login";
+  if (state.status === "unknown") return "/waiting";
   if (!state.school || !state.grade) return "/onboarding/school";
   if (state.status !== "approved") return "/waiting";
   return null;
