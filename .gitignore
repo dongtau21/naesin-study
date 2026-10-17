@@ -11,3 +11,4 @@ out/
 *.log
 web/test-results/
 web/playwright-report/
+web/tests/e2e/__screens__/

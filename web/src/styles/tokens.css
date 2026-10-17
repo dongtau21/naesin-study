@@ -24,6 +24,6 @@
   --s5: 24px;
   --s6: 32px;
 
-  --font: "Pretendard Variable", Pretendard, system-ui, -apple-system, sans-serif;
+  --font: Pretendard, system-ui, -apple-system, sans-serif;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
