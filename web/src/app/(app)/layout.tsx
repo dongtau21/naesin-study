@@ -9,7 +9,7 @@ import { getMyProfile } from "@/lib/profile-server";
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      {children}
+      <div data-app-content>{children}</div>
       <AppChrome />
       <StatusWatch />
       <OfflineCover />

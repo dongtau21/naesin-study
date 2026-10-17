@@ -1,12 +1,11 @@
 import { PushLink } from "./PushLink";
 import styles from "./TopBar.module.css";
 
-export function TopBar({ school, grade }: { school: string; grade: number }) {
+/** School line + settings. Without a readable profile the settings icon still shows (logout lives there). */
+export function TopBar({ school, grade }: { school?: string | null; grade?: number | null }) {
   return (
     <header className={styles.bar}>
-      <p className={styles.school}>
-        {school} {grade}학년
-      </p>
+      <p className={styles.school}>{school && grade ? `${school} ${grade}학년` : ""}</p>
       <PushLink href="/settings" aria-label="설정" className={styles.icon}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path

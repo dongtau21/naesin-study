@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { useOnline } from "@/lib/online";
 import styles from "./states.module.css";
@@ -9,6 +9,13 @@ import styles from "./states.module.css";
 export function OfflineCover() {
   const online = useOnline();
   const [, recheck] = useState(0);
+
+  // Keep keyboard and screen reader focus on the cover; the app underneath stays as it was.
+  useEffect(() => {
+    const app = document.querySelector("[data-app-content]");
+    app?.toggleAttribute("inert", !online);
+    return () => app?.removeAttribute("inert");
+  }, [online]);
 
   if (online) return null;
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const TAB_SCREENS = ["home-empty", "cards-empty", "notes-empty", "records-empty"];
+const TAB_SCREENS = ["home-empty", "cards-empty", "notes-empty", "records-empty", "error-tab"];
 const SCREENS = [...TAB_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
 
 for (const name of SCREENS) {
@@ -25,6 +25,9 @@ for (const name of SCREENS) {
       const bar = await page.getByRole("navigation", { name: "탭" }).boundingBox();
       const vh = page.viewportSize()!.height;
       expect(bar && Math.round(bar.y + bar.height)).toBe(vh);
+      // The screen's main button must sit fully above the tab bar, never under it.
+      const btn = await action.boundingBox();
+      if (btn && bar) expect(btn.y + btn.height).toBeLessThanOrEqual(bar.y);
     }
 
     await page.screenshot({ path: `tests/e2e/__screens__/${info.project.name}-${name}.png` });

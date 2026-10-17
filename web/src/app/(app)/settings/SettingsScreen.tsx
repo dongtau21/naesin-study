@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { goBack } from "@/lib/nav";
 import { savePrefs, type Prefs } from "@/lib/prefs";
 import { playCorrect, setSoundEnabled } from "@/lib/sound";
@@ -16,6 +16,10 @@ export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; v
   const [saveFailed, setSaveFailed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+  const saveSeq = useRef(0);
+
+  // The page brings fresh prefs from the server; make the sound engine match what the switch shows.
+  useEffect(() => setSoundEnabled(prefs.sound), [prefs.sound]);
 
   async function toggleSound() {
     const next = !sound;
@@ -23,8 +27,9 @@ export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; v
     setSoundEnabled(next);
     if (next) playCorrect();
     setSaveFailed(false);
+    const seq = ++saveSeq.current;
     const { ok } = await savePrefs(createBrowserSupabase(), { ...prefs, sound: next });
-    if (!ok) setSaveFailed(true);
+    if (seq === saveSeq.current) setSaveFailed(!ok); // only the latest save decides
   }
 
   async function logout() {

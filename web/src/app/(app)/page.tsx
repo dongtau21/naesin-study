@@ -21,6 +21,5 @@ export default function HomePage() {
 
 async function HomeTop() {
   const me = await getMyProfile();
-  if (!me?.school || !me.grade) return <div style={{ minHeight: 56 }} />;
-  return <TopBar school={me.school} grade={me.grade} />;
+  return <TopBar school={me?.school} grade={me?.grade} />;
 }

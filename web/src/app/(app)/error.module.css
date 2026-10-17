@@ -1,0 +1,18 @@
+.tab,
+.pushed {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* The tab bar stays visible on tab screens; keep 다시 시도 above it. */
+.tab {
+  padding-bottom: calc(72px + var(--safe-bottom));
+}
+
+.pushed {
+  padding-bottom: var(--safe-bottom);
+}

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Button, buttonClassName } from "@/components/Button";
+import { PushLink } from "@/components/PushLink";
 import styles from "./states.module.css";
 
-type Action = { label: string; href?: string; onClick?: () => void };
+type Action = { label: string; href?: string; back?: boolean; onClick?: () => void };
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: Action }) {
   return (
@@ -13,10 +14,14 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
       </div>
       {action && (
         <div className={styles.action}>
-          {action.href ? (
-            <Link href={action.href} transitionTypes={["nav-forward"]} className={buttonClassName("primary")}>
+          {action.href && action.back ? (
+            <Link href={action.href} transitionTypes={["nav-back"]} className={buttonClassName("primary")}>
               {action.label}
             </Link>
+          ) : action.href ? (
+            <PushLink href={action.href} className={buttonClassName("primary")}>
+              {action.label}
+            </PushLink>
           ) : (
             <Button variant="primary" onClick={action.onClick}>
               {action.label}

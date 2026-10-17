@@ -54,6 +54,12 @@ export function Gallery({ name }: { name: string }) {
           <ErrorState onRetry={noop} />
         </PageFrame>
       );
+    case "error-tab":
+      return (
+        <Tab current="/cards">
+          <ErrorState onRetry={noop} />
+        </Tab>
+      );
     case "loading":
       return (
         <PageFrame kind="pushed">
@@ -65,7 +71,7 @@ export function Gallery({ name }: { name: string }) {
     case "not-found":
       return (
         <PageFrame kind="pushed">
-          <EmptyState title="없는 화면이에요" body="주소가 바뀌었거나 지워진 화면이에요." action={{ label: "홈으로", href: "/" }} />
+          <EmptyState title="없는 화면이에요" body="주소가 바뀌었거나 지워진 화면이에요." action={{ label: "홈으로", href: "/", back: true }} />
         </PageFrame>
       );
     case "setup":
