@@ -8,12 +8,20 @@
   padding: 0;
 }
 
+/*
+ * App shell: the document never moves (no rubber-band pull under the status bar).
+ * Only .app-scroll scrolls, and only when its content is taller than the screen.
+ */
 html,
 body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
+  position: fixed;
+  inset: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
@@ -25,6 +33,25 @@ body {
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
   word-break: keep-all;
+}
+
+.app-scroll {
+  height: var(--app-h, 100dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Solid band behind the clock/Dynamic Island so scrolled content never shows through blurred. */
+.status-band {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  pointer-events: none;
 }
 
 button,

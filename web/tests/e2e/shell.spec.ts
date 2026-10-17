@@ -16,10 +16,21 @@ for (const name of SCREENS) {
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    // The document itself never scrolls; long screens scroll inside .app-scroll.
+    const bodyScrolls = await page.evaluate(() => {
+      window.scrollTo(0, 200);
+      return window.scrollY;
+    });
+    expect(bodyScrolls).toBe(0);
     // Screens that fit must not be draggable up under the status bar.
     if (name !== "settings") {
-      const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-      expect(extra).toBeLessThanOrEqual(0);
+      const docExtra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      expect(docExtra).toBeLessThanOrEqual(0);
+      const scrollExtra = await page.evaluate(() => {
+        const el = document.querySelector(".app-scroll")!;
+        return el.scrollHeight - el.clientHeight;
+      });
+      expect(scrollExtra).toBeLessThanOrEqual(0);
       const appH = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--app-h"));
       expect(appH).toBe(`${page.viewportSize()!.height}px`);
     }
