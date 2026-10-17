@@ -8,7 +8,7 @@ export type ProfileState =
       status: "pending" | "approved" | "paused" | "unknown";
     };
 
-const ALWAYS_OPEN = ["/auth/callback"];
+const ALWAYS_OPEN = ["/auth/callback", "/api/version"];
 /** Screen gallery for design checks; never reachable without login in production. */
 const DEV_OPEN = ["/dev/screens"];
 const GATE_PAGES = ["/login", "/onboarding/school", "/waiting"];

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
 import "./globals.css";
 import "./transitions.css";
+import { Splash } from "@/components/Splash";
+import { UpdateWatch } from "@/components/UpdateWatch";
 
 export const metadata: Metadata = {
   title: "경성을 명문고로",
@@ -23,7 +25,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Splash />
+        <UpdateWatch />
+      </body>
     </html>
   );
 }

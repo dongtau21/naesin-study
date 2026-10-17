@@ -7,7 +7,7 @@ import { getMyProfile } from "@/lib/profile-server";
 export default function HomePage() {
   return (
     <PageFrame kind="tab">
-      <Suspense fallback={<div style={{ minHeight: 56 }} />}>
+      <Suspense fallback={<TopBar />}>
         <HomeTop />
       </Suspense>
       <EmptyState

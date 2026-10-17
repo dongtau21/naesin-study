@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// The launch splash would cover the screen for 1.2s; checks look at the screen underneath.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("splash-shown", "1"));
+});
+
 const TAB_SCREENS = ["home-empty", "cards-empty", "notes-empty", "records-empty", "error-tab"];
 const SCREENS = [...TAB_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
 
