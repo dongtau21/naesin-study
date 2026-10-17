@@ -1,0 +1,36 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: var(--s2) var(--s3) 0 var(--s5);
+}
+
+.school {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-btn);
+  color: var(--mute);
+}
+
+.icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.icon:active {
+  background: var(--field);
+}
+
+.icon:focus-visible {
+  outline: 3px solid var(--blue-ring);
+}

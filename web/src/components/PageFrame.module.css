@@ -1,0 +1,19 @@
+.tab,
+.pushed {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+}
+
+/* Room for the tab bar (72px + safe area). */
+.tab {
+  padding-bottom: calc(72px + var(--safe-bottom));
+}
+
+.pushed {
+  padding-bottom: var(--safe-bottom);
+}

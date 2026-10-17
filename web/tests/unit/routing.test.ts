@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { routeFor, type ProfileState } from "@/lib/routing";
 
 const out: ProfileState = { signedIn: false };
@@ -41,5 +41,19 @@ describe("routeFor", () => {
 
   it("never blocks the auth callback, whatever the state", () => {
     for (const s of [out, noSchool, pending, approved]) expect(routeFor(s, "/auth/callback")).toBeNull();
+  });
+});
+
+describe("dev screen gallery", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("is open without login in development", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(routeFor(out, "/dev/screens")).toBeNull();
+  });
+
+  it("needs login in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(routeFor(out, "/dev/screens")).toBe("/login");
   });
 });

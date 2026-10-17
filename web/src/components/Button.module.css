@@ -69,3 +69,7 @@
     transition: none;
   }
 }
+
+a.button {
+  text-decoration: none;
+}
