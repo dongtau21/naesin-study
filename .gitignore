@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.superpowers/
+.playwright-mcp/
+.taste-skill/
+.vercel/
+*.log
+web/test-results/
+web/playwright-report/
