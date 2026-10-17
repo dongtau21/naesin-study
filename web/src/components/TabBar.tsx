@@ -43,19 +43,20 @@ const TABS = [
   },
 ];
 
-export function TabBar() {
-  const pathname = usePathname();
+export function TabBar({ current }: { current?: string } = {}) {
+  const routePath = usePathname();
+  const pathname = current ?? routePath;
 
   return (
     <nav className={styles.bar} aria-label="탭">
       {TABS.map((tab) => {
-        const current = pathname === tab.href;
+        const active = pathname === tab.href;
         return (
           <Link
             key={tab.href}
             href={tab.href}
             aria-label={tab.label}
-            aria-current={current ? "page" : undefined}
+            aria-current={active ? "page" : undefined}
             className={styles.tab}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -13,6 +13,17 @@ export function OfflineCover() {
   if (online) return null;
 
   return (
+    <OfflineView
+      onRetry={() => {
+        if (navigator.onLine) window.dispatchEvent(new Event("online"));
+        recheck((n) => n + 1);
+      }}
+    />
+  );
+}
+
+export function OfflineView({ onRetry }: { onRetry: () => void }) {
+  return (
     <div className={styles.cover} role="alertdialog" aria-modal="true" aria-labelledby="offline-title">
       <section className={styles.state}>
         <div className={styles.text}>
@@ -22,13 +33,7 @@ export function OfflineCover() {
           <p className={styles.body}>연결되면 하던 곳에서 이어서 할 수 있어요.</p>
         </div>
         <div className={styles.action}>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (navigator.onLine) window.dispatchEvent(new Event("online"));
-              recheck((n) => n + 1);
-            }}
-          >
+          <Button variant="ghost" onClick={onRetry}>
             다시 시도
           </Button>
         </div>

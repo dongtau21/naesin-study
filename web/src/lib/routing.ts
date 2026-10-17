@@ -9,11 +9,14 @@ export type ProfileState =
     };
 
 const ALWAYS_OPEN = ["/auth/callback"];
+/** Screen gallery for design checks; never reachable without login in production. */
+const DEV_OPEN = ["/dev/screens"];
 const GATE_PAGES = ["/login", "/onboarding/school", "/waiting"];
 
 /** Where this person must go instead of `path`, or null to stay. */
 export function routeFor(state: ProfileState, path: string): string | null {
   if (ALWAYS_OPEN.includes(path)) return null;
+  if (process.env.NODE_ENV !== "production" && DEV_OPEN.includes(path)) return null;
 
   const target = targetFor(state);
   if (target) return path === target ? null : target;
