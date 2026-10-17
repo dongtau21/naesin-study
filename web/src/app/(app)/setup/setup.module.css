@@ -1,0 +1,138 @@
+.lead {
+  margin-top: var(--s3);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.notice {
+  margin-top: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.notice li {
+  list-style: none;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-btn);
+  background: var(--field);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.notice b {
+  font-weight: 800;
+}
+
+.steps {
+  margin-top: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  counter-reset: step;
+}
+
+.steps li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--blue-d);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.field {
+  margin-top: var(--s5);
+  position: relative;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--s2);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.input,
+.textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--field);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+}
+
+.input {
+  height: 56px;
+  padding: 0 64px 0 var(--s4);
+}
+
+.textarea {
+  min-height: 160px;
+  padding: var(--s4);
+  line-height: 1.6;
+  resize: none;
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--blue-ring);
+}
+
+.reveal {
+  position: absolute;
+  right: var(--s2);
+  bottom: 6px;
+  height: 44px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-btn);
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue-d);
+  cursor: pointer;
+}
+
+.message {
+  margin-top: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-btn);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.error {
+  background: var(--red-bg);
+  color: var(--red-d);
+}
+
+.success {
+  background: #d7ffb8;
+  color: var(--green-d);
+}
+
+.secondaryLink {
+  text-decoration: none;
+}
