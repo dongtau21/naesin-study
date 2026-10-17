@@ -17,3 +17,8 @@ export function Button({ variant, busy = false, disabled, className, type = "but
     />
   );
 }
+
+/** The same look for a link that should feel like a button (e.g. next/link). */
+export function buttonClassName(variant: Props["variant"]) {
+  return [styles.button, styles[variant]].join(" ");
+}
