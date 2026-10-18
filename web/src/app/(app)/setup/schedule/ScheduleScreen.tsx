@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { PushLink } from "@/components/PushLink";
 import { SetupFrame } from "@/components/SetupFrame";
 import { goForward } from "@/lib/nav";
 import { DAY_NAMES, DAYS, type Day, type Slot } from "@/lib/schedule";
@@ -33,6 +34,7 @@ export function ScheduleScreen({ initialText = "", initialSlots = null }: { init
   const [day, setDay] = useState<Day>("mon");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsKey, setNeedsKey] = useState(false);
   const sending = useRef(false);
 
   const daysWithSlots = useMemo(() => (slots ? DAYS.filter((d) => slots.some((s) => s.day === d)) : []), [slots]);
@@ -50,6 +52,7 @@ export function ScheduleScreen({ initialText = "", initialSlots = null }: { init
       setDay(res.slots[0]?.day ?? "mon");
       return;
     }
+    setNeedsKey(res.reason === "nokey" || res.reason === "invalid");
     setError(MESSAGES[res.reason ?? ""] ?? aiMessage(res.reason));
   }
 
@@ -98,6 +101,11 @@ export function ScheduleScreen({ initialText = "", initialSlots = null }: { init
             {error}
           </p>
         )}
+        {needsKey && (
+          <PushLink href="/setup/key" className={styles.inlineLink}>
+            키 다시 연결하기
+          </PushLink>
+        )}
       </SetupFrame>
     );
   }
@@ -137,8 +145,8 @@ export function ScheduleScreen({ initialText = "", initialSlots = null }: { init
       <ul className={own.list} role="tabpanel" aria-label={`${DAY_NAMES[day]}요일`}>
         {slots
           .filter((s) => s.day === day)
-          .map((s) => (
-            <li key={`${s.start}-${s.label}`} className={own.row}>
+          .map((s, i) => (
+            <li key={`${i}-${s.start}`} className={own.row}>
               <i style={{ background: KIND_COLOR[s.kind] }} aria-hidden="true" />
               <span className={own.time}>{s.kind === "sleep" ? s.start : `${s.start} – ${s.end}`}</span>
               <span className={own.label}>{s.label}</span>

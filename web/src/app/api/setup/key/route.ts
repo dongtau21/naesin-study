@@ -8,8 +8,10 @@ export async function POST(request: Request) {
   if (!me) return json({ ok: false, reason: "signin" }, 401);
 
   const body = (await request.json().catch(() => ({}))) as { key?: unknown };
-  const key = typeof body.key === "string" ? body.key.trim() : "";
+  // Keys never contain spaces; pasted ones often pick up newlines in the middle.
+  const key = typeof body.key === "string" ? body.key.replace(/\s+/g, "") : "";
   if (!key) return json({ ok: false, reason: "empty" }, 400);
+  if (key.length > 200 || !/^[\x21-\x7e]+$/.test(key)) return json({ ok: false, reason: "invalid" });
 
   const secret = process.env.AI_KEY_SECRET;
   if (!secret) return json({ ok: false, reason: "config" }, 500);

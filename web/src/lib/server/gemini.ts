@@ -4,8 +4,9 @@ export const MODEL_LITE = "gemini-3.5-flash-lite";
 
 const ROOT = "https://generativelanguage.googleapis.com";
 const BASE = `${ROOT}/v1beta`;
-const TIMEOUT_MS = 20_000;
-const MEDIA_TIMEOUT_MS = 60_000;
+// Gemini 3 thinks before answering (medium by default); give it room.
+const TIMEOUT_MS = 45_000;
+const MEDIA_TIMEOUT_MS = 90_000;
 
 /** A photo sent inline (≤ 20MB per request in total) or a file uploaded with uploadFile (PDFs). */
 export type MediaPart = { inline: { mime: string; base64: string } } | { file: { mime: string; uri: string } };
@@ -19,10 +20,23 @@ function toPart(p: MediaPart) {
 export type KeyCheck = "ok" | "invalid" | "quota" | "network";
 export type AiFailure = "invalid" | "quota" | "failed";
 
-function classify(status: number): AiFailure {
-  if (status === 400 || status === 401 || status === 403) return "invalid";
+function classify(status: number, body?: unknown): AiFailure {
+  if (status === 401 || status === 403) return "invalid";
   if (status === 429) return "quota";
+  if (status === 400) {
+    // A 400 is a bad key only when Google says so; otherwise our request was wrong.
+    const details = (body as { error?: { details?: { reason?: string }[] } } | undefined)?.error?.details ?? [];
+    return details.some((d) => d?.reason === "API_KEY_INVALID") ? "invalid" : "failed";
+  }
   return "failed";
+}
+
+async function bodyOf(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    return undefined;
+  }
 }
 
 /** Does Google accept this key? The key travels in a header, never in the URL (URLs end up in logs). */
@@ -33,7 +47,8 @@ export async function verifyKey(key: string): Promise<KeyCheck> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (res.ok) return "ok";
-    const kind = classify(res.status);
+    // Listing models with a bad key answers 400 API_KEY_INVALID (or 401/403).
+    const kind = res.status === 400 ? "invalid" : classify(res.status);
     return kind === "failed" ? "network" : kind;
   } catch {
     return "network";
@@ -60,9 +75,12 @@ export async function generateJson<T>(opts: {
       }),
       signal: AbortSignal.timeout(opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS),
     });
-    if (!res.ok) return { ok: false, reason: classify(res.status) };
-    const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!res.ok) return { ok: false, reason: classify(res.status, await bodyOf(res)) };
+    const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+    const text = (body.candidates?.[0]?.content?.parts ?? [])
+      .filter((p) => typeof p.text === "string" && !p.thought)
+      .map((p) => p.text)
+      .join("");
     if (!text) return { ok: false, reason: "failed" };
     return { ok: true, data: JSON.parse(text) as T };
   } catch {
@@ -97,7 +115,7 @@ export async function uploadFile(
       body: JSON.stringify({ file: { display_name: displayName.slice(0, 100) } }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!start.ok) return { ok: false, reason: classify(start.status) };
+    if (!start.ok) return { ok: false, reason: classify(start.status, await bodyOf(start)) };
     const uploadUrl = start.headers.get("x-goog-upload-url");
     if (!uploadUrl) return { ok: false, reason: "failed" };
 
@@ -107,7 +125,7 @@ export async function uploadFile(
       body: bytes as unknown as BodyInit,
       signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS),
     });
-    if (!done.ok) return { ok: false, reason: classify(done.status) };
+    if (!done.ok) return { ok: false, reason: classify(done.status, await bodyOf(done)) };
     let file = ((await done.json()) as { file?: GeminiFile }).file;
     if (!file?.name || !file.uri) return { ok: false, reason: "failed" };
 

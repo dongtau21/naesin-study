@@ -39,8 +39,8 @@ async function HomeBody() {
   }
   return (
     <EmptyState
-      title="이제 자료를 올려요"
-      body="교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요."
+      title="시험 준비 끝"
+      body="다음 업데이트에서 교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요."
       action={{ label: "시험 바꾸기", href: "/setup/exam" }}
     />
   );

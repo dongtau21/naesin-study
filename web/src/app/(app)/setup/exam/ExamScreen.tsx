@@ -9,13 +9,17 @@ import { postJson, SAVE_FAILED } from "@/lib/setupClient";
 import styles from "../setup.module.css";
 import own from "./exam.module.css";
 
-export function ExamScreen({ today, initialPage = 1 }: { today: string; initialPage?: 1 | 2 }) {
+type Initial = { name: string; date: string; subjects: { subject: string; range: string | null }[] };
+
+export function ExamScreen({ today, initialPage = 1, initial = null }: { today: string; initialPage?: 1 | 2; initial?: Initial | null }) {
   const router = useRouter();
   const [page, setPage] = useState<1 | 2>(initialPage);
-  const [name, setName] = useState<ExamName | null>(null);
-  const [date, setDate] = useState("");
-  const [picked, setPicked] = useState<SubjectId[]>([]);
-  const [ranges, setRanges] = useState<Partial<Record<SubjectId, string>>>({});
+  const [name, setName] = useState<ExamName | null>((initial?.name as ExamName | undefined) ?? null);
+  const [date, setDate] = useState(initial?.date ?? "");
+  const [picked, setPicked] = useState<SubjectId[]>(() => (initial?.subjects ?? []).map((s) => s.subject as SubjectId));
+  const [ranges, setRanges] = useState<Partial<Record<SubjectId, string>>>(() =>
+    Object.fromEntries((initial?.subjects ?? []).map((s) => [s.subject, s.range ?? ""])),
+  );
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const sending = useRef(false);
@@ -70,6 +74,11 @@ export function ExamScreen({ today, initialPage = 1 }: { today: string; initialP
           <input id="exam-date" className={styles.input} type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
           {left !== null && <span className={own.dday}>{left === 0 ? "D-day" : `D-${left}`}</span>}
         </div>
+        {date !== "" && !dateOk && (
+          <p className={`${styles.message} ${styles.error}`} role="alert">
+            오늘 이후 날짜를 골라 주세요.
+          </p>
+        )}
       </SetupFrame>
     );
   }
@@ -85,6 +94,7 @@ export function ExamScreen({ today, initialPage = 1 }: { today: string; initialP
         </>
       }
       action={{ label: "다 골랐어요", onClick: save, disabled: picked.length === 0, busy }}
+      onBack={() => setPage(1)}
     >
       <div className={own.subjects} role="group" aria-label="과목">
         {SUBJECTS.map((s) => (

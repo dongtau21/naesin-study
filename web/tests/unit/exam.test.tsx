@@ -16,7 +16,7 @@ vi.mock("@/lib/server/session", async (orig) => ({
       from: (table: string) =>
         table === "exams"
           ? { upsert: () => ({ select: () => ({ single: examUpsertSingle }) }) }
-          : { delete: () => ({ eq: subjectsDelete }), insert: () => ({ select: subjectsInsertSelect }) },
+          : { delete: () => ({ eq: () => ({ not: subjectsDelete }) }), upsert: () => ({ select: subjectsInsertSelect }) },
     },
   }),
 }));

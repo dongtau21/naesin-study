@@ -66,7 +66,9 @@ export function KeyScreen() {
         <input
           id="ai-key"
           className={styles.input}
-          type={shown ? "text" : "password"}
+          type="text"
+          data-masked={!shown}
+          name="gemini-api-key"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           autoComplete="off"

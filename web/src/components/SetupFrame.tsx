@@ -17,7 +17,9 @@ export function SetupFrame({
   children,
   action,
   secondary,
+  onBack,
 }: {
+  onBack?: () => void;
   step: SetupStep;
   title: ReactNode;
   children?: ReactNode;
@@ -32,7 +34,7 @@ export function SetupFrame({
   return (
     <div className={styles.screen}>
       <header className={styles.head}>
-        <button type="button" className={styles.back} aria-label="뒤로" onClick={() => goBack(router)}>
+        <button type="button" className={styles.back} aria-label="뒤로" onClick={() => (onBack ? onBack() : goBack(router))}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
           </svg>

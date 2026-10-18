@@ -35,14 +35,20 @@ export async function POST(request: Request) {
     .single();
   if (exam.error || !exam.data) return json({ ok: false, reason: "failed" });
 
-  const cleared = await me.supabase.from("exam_subjects").delete().eq("exam_id", exam.data.id);
-  if (cleared.error) return json({ ok: false, reason: "failed" });
-
-  const inserted = await me.supabase
+  // Write the new subjects first, then remove the dropped ones: a failure never leaves the exam empty.
+  const saved = await me.supabase
     .from("exam_subjects")
-    .insert(rows.map((r) => ({ exam_id: exam.data.id, ...r })))
+    .upsert(rows.map((r) => ({ exam_id: exam.data.id, ...r })))
     .select("subject");
-  if (inserted.error || inserted.data?.length !== rows.length) return json({ ok: false, reason: "failed" });
+  if (saved.error || saved.data?.length !== rows.length) return json({ ok: false, reason: "failed" });
+
+  const keep = rows.map((r) => r.subject);
+  const dropped = await me.supabase
+    .from("exam_subjects")
+    .delete()
+    .eq("exam_id", exam.data.id)
+    .not("subject", "in", `(${keep.join(",")})`);
+  if (dropped.error) return json({ ok: false, reason: "failed" });
 
   return json({ ok: true });
 }

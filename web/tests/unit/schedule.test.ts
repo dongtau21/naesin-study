@@ -62,6 +62,7 @@ const req = (method: string, body: unknown) =>
   new Request("https://x/api/setup/schedule", { method, body: JSON.stringify(body), headers: { "content-type": "application/json" } });
 
 beforeEach(() => {
+  vi.stubEnv("AI_KEY_SECRET", "x");
   [upsertSelect, generateJson, loadMyKey].forEach((f) => f.mockReset());
   loadMyKey.mockResolvedValue("AIzaKey");
 });
