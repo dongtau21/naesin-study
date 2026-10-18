@@ -1,0 +1,311 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/Button";
+import { SetupFrame } from "@/components/SetupFrame";
+import { ErrorState } from "@/components/states/ErrorState";
+import { LoadingState } from "@/components/states/LoadingState";
+import { CLASS_QUESTION, KIND_META, shrinkImage, storagePath, type MaterialKind } from "@/lib/materials";
+import { aiMessage } from "@/lib/setupClient";
+import { createBrowserSupabase } from "@/lib/supabase/client";
+import styles from "./read.module.css";
+
+type Material = {
+  id: string;
+  owner_id: string;
+  kind: MaterialKind;
+  title: string;
+  mime: string;
+  file_count: number;
+  status: string;
+  progress: number;
+  total: number;
+  mine: boolean;
+};
+type Concept = { name: string; summary: string; evidence: string };
+type Issue = { item: number; reason: string };
+type Trend = { questions: number; essay: number; fromTextbook: number; concepts: Record<string, number> } | null;
+type Detail = { material: Material; concepts: Concept[]; issues: Issue[]; trend: Trend };
+
+const MESSAGES: Record<string, string> = {
+  nokey: "AI 열쇠부터 연결해 주세요.",
+  storage: "파일을 불러오지 못했어요. 다시 시도해 주세요.",
+  notfound: "자료를 찾지 못했어요.",
+};
+
+async function call<T>(url: string, init?: RequestInit): Promise<T | null> {
+  try {
+    return (await (await fetch(url, init)).json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function ReadScreen({ id }: { id: string }) {
+  const router = useRouter();
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [run, setRun] = useState(0);
+  const alive = useRef(true);
+
+  const load = useCallback(async () => {
+    const res = await call<{ ok: boolean } & Detail>(`/api/materials/${id}`);
+    if (!res?.ok) {
+      setFailed(MESSAGES.notfound);
+      return null;
+    }
+    setDetail(res);
+    return res;
+  }, [id]);
+
+  // Read chunk after chunk while this screen is open; resume where it stopped.
+  useEffect(() => {
+    alive.current = true;
+    (async () => {
+      setFailed(null);
+      let d = detail ?? (await load());
+      if (!d || !d.material.mine) return;
+      while (alive.current && (d.material.status === "ready" || d.material.status === "reading")) {
+        const r = await call<{ ok: boolean; reason?: string; status?: string; progress?: number; total?: number; busy?: boolean }>(
+          `/api/materials/${id}/read`,
+          { method: "POST" },
+        );
+        if (!alive.current) return;
+        if (!r?.ok) {
+          setFailed(MESSAGES[r?.reason ?? ""] ?? aiMessage(r?.reason));
+          return;
+        }
+        if (r.busy) await new Promise((res) => setTimeout(res, 3000));
+        d = { ...d, material: { ...d.material, status: r.status ?? "reading", progress: r.progress ?? 0, total: r.total ?? 0 } };
+        setDetail(d);
+        if (r.status === "done") {
+          await load();
+          return;
+        }
+      }
+    })();
+    return () => {
+      alive.current = false;
+    };
+    // `detail` is read once at the start of each run; reruns come from `run`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, run, load]);
+
+  if (!detail && failed) return <ErrorState title="자료를 불러오지 못했어요" onRetry={() => setRun((n) => n + 1)} />;
+  if (!detail) return <LoadingState />;
+
+  const { material: m, concepts, issues, trend } = detail;
+  const reading = m.status === "ready" || m.status === "reading" || m.status === "uploading";
+  const unit = m.mime === "application/pdf" ? "쪽" : "장";
+  const percent = m.total > 0 ? Math.round((m.progress / m.total) * 100) : 0;
+
+  if (reading) {
+    return (
+      <SetupFrame
+        progress={percent}
+        title={
+          <>
+            AI가 읽는 중이에요
+            <br />
+            <span className={styles.count}>{m.total > 0 ? `${m.progress}/${m.total}${unit}` : "준비 중"}</span>
+          </>
+        }
+        action={{ label: "다시 시도", onClick: () => setRun((n) => n + 1), disabled: !failed }}
+      >
+        <p className={styles.lead}>{m.title}</p>
+        <p className={styles.note}>이 화면을 열어두면 계속 읽어요. 나갔다 와도 이어서 해요.</p>
+        {failed && (
+          <p className={styles.error} role="alert">
+            {failed}
+          </p>
+        )}
+      </SetupFrame>
+    );
+  }
+
+  return (
+    <div className={styles.screen}>
+      <Results detail={detail} onChanged={() => void load()} />
+      {m.mine && m.kind === "notes" && <ClassNote materialId={m.id} />}
+      {m.mine ? <DeleteMaterial id={m.id} onDeleted={() => router.replace("/materials")} /> : <p className={styles.note}>친구가 올린 자료예요</p>}
+      {failed && (
+        <p className={styles.error} role="alert">
+          {failed}
+        </p>
+      )}
+      {/* concepts and trend are rendered by Results */}
+      {concepts.length === 0 && !trend && issues.length === 0 && <p className={styles.note}>찾은 개념이 없어요.</p>}
+    </div>
+  );
+}
+
+function Results({ detail, onChanged }: { detail: Detail; onChanged: () => void }) {
+  const { material: m, concepts, issues, trend } = detail;
+  const [all, setAll] = useState(false);
+  const shown = all ? concepts : concepts.slice(0, 30);
+  return (
+    <>
+      <p className={styles.kind}>{KIND_META[m.kind].label}</p>
+      <h1 className={styles.title}>{m.title}</h1>
+      <p className={styles.found}>개념 {concepts.length}개를 찾았어요</p>
+
+      {trend && trend.questions > 0 && (
+        <div className={styles.trend}>
+          <div>
+            <b>{trend.questions}문제</b>
+            <span>분석한 문제</span>
+          </div>
+          <div>
+            <b>서술형 {Math.round((trend.essay / trend.questions) * 100)}%</b>
+            <span>배점이 커요</span>
+          </div>
+          <div>
+            <b>본문에서 {Math.round((trend.fromTextbook / trend.questions) * 100)}%</b>
+            <span>교과서 본문 그대로</span>
+          </div>
+          <div>
+            <b>
+              {Object.entries(trend.concepts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([c]) => c)
+                .join(" · ") || "—"}
+            </b>
+            <span>많이 나온 개념</span>
+          </div>
+        </div>
+      )}
+
+      {m.mine && issues.length > 0 && (
+        <ul className={styles.issues}>
+          {issues.map((i) => (
+            <Retake key={i.item} material={m} item={i.item} onDone={onChanged} />
+          ))}
+        </ul>
+      )}
+
+      <ul className={styles.concepts}>
+        {shown.map((c, i) => (
+          <li key={`${i}-${c.name}`}>
+            <b>{c.name}</b>
+            <span>{c.evidence}</span>
+            {c.summary && <p>{c.summary}</p>}
+          </li>
+        ))}
+      </ul>
+      {!all && concepts.length > 30 && (
+        <Button variant="flat" onClick={() => setAll(true)}>
+          {concepts.length - 30}개 더 보기
+        </Button>
+      )}
+    </>
+  );
+}
+
+function Retake({ material: m, item, onDone }: { material: Material; item: number; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isPdf = m.mime === "application/pdf";
+
+  async function retake(file: File | undefined) {
+    if (!file || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await shrinkImage(file);
+      const { error: up } = await createBrowserSupabase()
+        .storage.from("materials")
+        .upload(storagePath(m.owner_id, m.id, item, "jpg"), blob, { contentType: "image/jpeg", upsert: true });
+      if (up) throw new Error("upload");
+      const r = await call<{ ok: boolean; reason?: string }>(`/api/materials/${m.id}/retake`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ item }),
+      });
+      if (!r?.ok) setError(aiMessage(r?.reason));
+      onDone();
+    } catch {
+      setError("다시 올리지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className={styles.issue}>
+      <p>{isPdf ? `${item}쪽을 읽지 못했어요.` : `${item}번째 사진이 흐려요. 그 장만 다시 찍어 주세요.`}</p>
+      {!isPdf && (
+        <label className={styles.retake} aria-busy={busy || undefined}>
+          {busy ? "올리는 중…" : "다시 찍기"}
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            aria-label={`${item}번째 사진 다시 찍기`}
+            onChange={(e) => void retake(e.target.files?.[0])}
+            disabled={busy}
+          />
+        </label>
+      )}
+      {error && <p className={styles.errorSmall}>{error}</p>}
+    </li>
+  );
+}
+
+function ClassNote({ materialId }: { materialId: string }) {
+  const [answer, setAnswer] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "saved" | "failed">("idle");
+
+  async function save() {
+    if (!answer.trim() || state === "busy") return;
+    setState("busy");
+    const r = await call<{ ok: boolean }>("/api/class-notes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ answer: answer.trim(), materialId }),
+    });
+    setState(r?.ok ? "saved" : "failed");
+  }
+
+  if (state === "saved") return <p className={styles.saved}>저장했어요. 오늘 길에 반영할게요.</p>;
+  return (
+    <div className={styles.ask}>
+      <label htmlFor="class-note">{CLASS_QUESTION}</label>
+      <textarea id="class-note" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={1000} placeholder="예: 광합성 명반응이 헷갈려요" />
+      {state === "failed" && <p className={styles.errorSmall}>저장하지 못했어요. 다시 시도해 주세요.</p>}
+      <Button variant="primary" onClick={save} disabled={!answer.trim()} busy={state === "busy"}>
+        저장하기
+      </Button>
+    </div>
+  );
+}
+
+function DeleteMaterial({ id, onDeleted }: { id: string; onDeleted: () => void }) {
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function remove() {
+    if (!confirm) {
+      setConfirm(true);
+      return;
+    }
+    setBusy(true);
+    const r = await call<{ ok: boolean }>(`/api/materials/${id}`, { method: "DELETE" });
+    if (r?.ok) onDeleted();
+    else {
+      setBusy(false);
+      setError(true);
+    }
+  }
+
+  return (
+    <div className={styles.delete}>
+      <Button variant="flat" onClick={remove} busy={busy}>
+        {confirm ? "정말 지울까요? 한 번 더 누르면 지워요" : "이 자료 지우기"}
+      </Button>
+      {error && <p className={styles.errorSmall}>지우지 못했어요. 다시 시도해 주세요.</p>}
+    </div>
+  );
+}
