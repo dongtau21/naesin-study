@@ -22,6 +22,7 @@ import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
 import { Mascot, MascotSays } from "@/components/Mascot";
 import { BuddyScreen } from "@/app/(app)/setup/buddy/BuddyScreen";
+import { LevelScreen } from "@/app/(app)/setup/level/LevelScreen";
 import { TodayFlow } from "@/app/(app)/today/TodayFlow";
 import { PrepareScreen } from "@/app/(app)/prepare/PrepareScreen";
 import type { Stone } from "@/lib/planner";
@@ -131,6 +132,8 @@ export function Gallery({ name }: { name: string }) {
       return <PageFrame kind="pushed"><BuddyScreen /></PageFrame>;
     case "setup-buddy-picked":
       return <PageFrame kind="pushed"><BuddyScreen initial="usagi" /></PageFrame>;
+    case "setup-level":
+      return <PageFrame kind="pushed"><LevelScreen subjects={["english", "science"]} scale={5} /></PageFrame>;
     case "mascot":
       return (
         <PageFrame kind="pushed">
@@ -185,7 +188,7 @@ export function Gallery({ name }: { name: string }) {
     case "settings":
       return (
         <PageFrame kind="pushed">
-          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware" }} version="0.1.0" />
+          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />
         </PageFrame>
       );
     case "error":

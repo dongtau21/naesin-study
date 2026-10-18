@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_BUDDY, isBuddyId, type BuddyId } from "./buddies";
 
 /** Settings that follow the account across devices (profiles.prefs). */
-export type Prefs = { sound: boolean; buddy: BuddyId };
+export type Prefs = { sound: boolean; buddy: BuddyId; start: "basics" | "placement" | null };
 
-export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY };
+export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY, start: null };
 
 export function parsePrefs(raw: unknown): Prefs {
   const r = (raw ?? {}) as Record<string, unknown>;
@@ -12,6 +12,7 @@ export function parsePrefs(raw: unknown): Prefs {
     sound: typeof r.sound === "boolean" ? r.sound : DEFAULT_PREFS.sound,
     // keep a known buddy even before its pictures arrive, so a save never drops the choice
     buddy: isBuddyId(r.buddy) ? r.buddy : DEFAULT_PREFS.buddy,
+    start: r.start === "basics" || r.start === "placement" ? r.start : null,
   };
 }
 

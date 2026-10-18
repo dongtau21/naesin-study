@@ -26,6 +26,8 @@ export type PlanInput = {
   examDate: string;
   condition: number;
   concepts: { id: string; subject: SubjectId; order: number; state: "new" | "learning" | "known" }[];
+  /** 내 상태 survey per subject: level 0–4 and target grade (1 = top). */
+  levels?: Partial<Record<SubjectId, { level: number; target: number | null }>>;
   /** Verified questions only, by concept id. */
   questions: Record<string, Q[]>;
 };
@@ -77,9 +79,14 @@ export function planToday(input: PlanInput): Stone[] {
   for (const group of picks) {
     for (const stage of ["understand", "fill", "practice"] as Stage[]) {
       if (stones.length >= capacity) break;
-      // A learning-only group skips the introduction.
-      if (stage === "understand" && group.every((c) => c.state === "learning")) continue;
+      // A learning-only group skips the introduction; so does a subject you said you're good at (3+),
+      // and "자신 있어요" (4) goes straight to practice.
+      const self = input.levels?.[group[0].subject];
+      if (stage === "understand" && (group.every((c) => c.state === "learning") || (self?.level ?? 2) >= 3)) continue;
+      if (stage === "fill" && (self?.level ?? 2) >= 4) continue;
       const pool = group.flatMap((c) => (input.questions[c.id] ?? []).filter((q) => STAGE_TYPES[stage](q) && !used.has(q.id)));
+      // Aiming for the top grades (1–2): the hardest practice questions first.
+      if (stage === "practice" && self?.target != null && self.target <= 2) pool.sort((a, b) => b.difficulty - a.difficulty);
       const extra = group
         .flatMap((c) => (input.questions[c.id] ?? []).filter((q) => !used.has(q.id) && !pool.includes(q)))
         // borrow what later stages don't need first

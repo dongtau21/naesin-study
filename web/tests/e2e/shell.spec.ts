@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 const TAB_SCREENS = ["home-empty", "home-exam", "home-path", "home-reading", "cards-empty", "notes-empty", "records-empty", "error-tab"];
 const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done"];
 const MATERIAL_SCREENS = ["materials-new", "material-reading", "material-done", "library"];
-const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-done"];
+const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-level", "setup-done"];
 // Long by nature: these may scroll inside .app-scroll (never the document).
 const MAY_SCROLL = ["home-path", "today-intro", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
 const SCREENS = [...TAB_SCREENS, ...TODAY_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];

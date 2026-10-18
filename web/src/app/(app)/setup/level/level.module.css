@@ -1,0 +1,183 @@
+.buddy {
+  margin: var(--s4) 0 var(--s5);
+}
+
+.lead {
+  margin: var(--s3) 0 var(--s4);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* Duolingo option card: grey border + bottom edge, blue when picked, sinks when pressed. */
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--s3) var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: 0 4px 0 var(--line);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.card[aria-checked="true"] {
+  border-color: var(--blue-ring);
+  background: var(--blue-bg);
+  box-shadow: 0 4px 0 var(--blue-ring);
+  color: var(--blue-d);
+}
+
+.card[data-pressed] {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
+  transition-duration: 50ms;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 2px;
+}
+
+.big {
+  min-height: 92px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.text small {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.card[aria-checked="true"] .text small {
+  color: var(--blue-d);
+  opacity: 0.8;
+}
+
+.bars {
+  flex: none;
+  width: 30px;
+  height: 24px;
+}
+
+.bars rect {
+  fill: var(--line);
+}
+
+.bars rect[data-on] {
+  fill: var(--blue);
+}
+
+.icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.badge {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.subject {
+  margin-top: var(--s4);
+  padding: var(--s4);
+  border-radius: var(--r-card);
+  background: var(--field);
+}
+
+.subject h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.subject h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.rowLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--s2);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.chip[aria-checked="true"] {
+  border-color: var(--blue-ring);
+  background: var(--blue-bg);
+  color: var(--blue-d);
+}
+
+.wide {
+  padding: 0 var(--s3);
+}
+
+.error {
+  margin-top: var(--s4);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red);
+}

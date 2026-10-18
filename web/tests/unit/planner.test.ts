@@ -95,6 +95,24 @@ describe("planToday", () => {
   });
 });
 
+describe("planToday with the 내 상태 survey", () => {
+  it("skips the introduction for a subject you're good at, and goes straight to practice when confident", () => {
+    const good = planToday(input({ levels: { english: { level: 3, target: null } } }));
+    expect(good.filter((s) => s.subject === "english").some((s) => s.stage === "understand")).toBe(false);
+    expect(good.some((s) => s.subject === "english" && s.stage === "fill")).toBe(true);
+    const sure = planToday(input({ levels: { english: { level: 4, target: null } } }));
+    expect(new Set(sure.filter((s) => s.subject === "english").map((s) => s.stage))).toEqual(new Set(["practice"]));
+    // other subjects keep the full order
+    expect(sure.some((s) => s.subject === "science" && s.stage === "understand")).toBe(true);
+  });
+
+  it("puts the hardest practice questions first when aiming for 1–2등급", () => {
+    const plan = planToday(input({ condition: 4, levels: { english: { level: 2, target: 1 } } }));
+    const practice = plan.find((s) => s.subject === "english" && s.stage === "practice")!;
+    expect(practice.question_ids[0]).toMatch(/-(c3|e1)$/);
+  });
+});
+
 describe("minutesNeededPerDay", () => {
   it("turns the pace into minutes (2 concepts ≈ 3 five-minute stones)", () => {
     expect(minutesNeededPerDay(68, "2026-10-18", "2026-12-04")).toBe(15);

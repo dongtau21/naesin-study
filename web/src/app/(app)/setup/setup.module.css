@@ -150,3 +150,7 @@
 .secondaryLink {
   text-decoration: none;
 }
+
+.buddyGap {
+  margin: var(--s4) 0 var(--s2);
+}

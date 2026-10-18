@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dday, EXAM_NAMES, setupStep, SUBJECTS } from "@/lib/setup";
 
-const none = { hasBuddy: true, privacyAck: false, hasKey: false, hasSchedule: false, hasExam: false };
+const none = { hasBuddy: true, privacyAck: false, hasKey: false, hasSchedule: false, hasExam: false, hasLevels: false };
 
 describe("setupStep", () => {
   it("goes through the steps in order and resumes at the first unfinished one", () => {
@@ -9,12 +9,13 @@ describe("setupStep", () => {
     expect(setupStep(none)).toBe("privacy");
     expect(setupStep({ ...none, hasBuddy: true, privacyAck: true })).toBe("key");
     expect(setupStep({ ...none, hasBuddy: true, privacyAck: true, hasKey: true })).toBe("schedule");
-    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: false })).toBe("exam");
-    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: true })).toBe("done");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: false, hasLevels: false })).toBe("exam");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: true, hasLevels: false })).toBe("level");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: true, hasLevels: true })).toBe("done");
   });
 
   it("never skips an earlier step even if later data exists", () => {
-    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: false, hasSchedule: true, hasExam: true })).toBe("key");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: false, hasSchedule: true, hasExam: true, hasLevels: true })).toBe("key");
   });
 });
 

@@ -22,8 +22,11 @@ type ConceptRow = {
 async function planInputs(me: Me) {
   const { data: exam } = await me.supabase.from("exams").select("id, exam_date").eq("user_id", me.userId).maybeSingle();
   if (!exam) return null;
-  const { data: subs } = await me.supabase.from("exam_subjects").select("subject").eq("exam_id", exam.id);
+  const { data: subs } = await me.supabase.from("exam_subjects").select("subject, level, target_grade").eq("exam_id", exam.id);
   const subjects = (subs ?? []).map((s) => s.subject as SubjectId);
+  const levels = Object.fromEntries(
+    (subs ?? []).filter((s) => s.level !== null).map((s) => [s.subject, { level: s.level as number, target: (s.target_grade as number | null) ?? null }]),
+  );
 
   // Questions come embedded with their concept (no giant id list in the URL).
   const { data: concepts } = await me.supabase
@@ -49,6 +52,7 @@ async function planInputs(me: Me) {
 
   return {
     examDate: exam.exam_date as string,
+    levels,
     names: new Map(list.map((c) => [c.id, c.name])),
     concepts: list.map((c) => ({
       id: c.id,

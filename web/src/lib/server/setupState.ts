@@ -11,10 +11,10 @@ export const getSetupState = cache(async function getSetupState(): Promise<Setup
     const id = data?.claims?.sub;
     if (!id) return null;
     const [profile, key, schedule, exam] = await Promise.all([
-      supabase.from("profiles").select("privacy_ack_at, prefs").eq("id", id).maybeSingle(),
+      supabase.from("profiles").select("privacy_ack_at, prefs, study_habit").eq("id", id).maybeSingle(),
       supabase.from("ai_keys").select("user_id").eq("user_id", id).maybeSingle(),
       supabase.from("schedules").select("user_id").eq("user_id", id).maybeSingle(),
-      supabase.from("exams").select("id").eq("user_id", id).maybeSingle(),
+      supabase.from("exams").select("id, exam_subjects(level)").eq("user_id", id).maybeSingle(),
     ]);
     if (profile.error || key.error || schedule.error || exam.error) return null;
     return {
@@ -23,6 +23,10 @@ export const getSetupState = cache(async function getSetupState(): Promise<Setup
       hasKey: Boolean(key.data),
       hasSchedule: Boolean(schedule.data),
       hasExam: Boolean(exam.data),
+      // the 내 상태 survey: every exam subject has a level, and the study habit is known
+      hasLevels:
+        Boolean(profile.data?.study_habit) &&
+        ((exam.data?.exam_subjects as { level: number | null }[] | undefined) ?? []).every((s) => s.level !== null),
     };
   } catch {
     return null;

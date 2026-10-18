@@ -9,7 +9,6 @@ import { CONDITION_MINUTES, CONDITION_NAMES, type Stone } from "@/lib/planner";
 import { CONDITION_COLORS, planMinutes } from "@/lib/todayView";
 import styles from "./today.module.css";
 
-const DEFAULT_CONDITION = 2;
 
 /**
  * 인트로 → 컨디션 레버, one route. Plans for all five lever positions come with the page,
@@ -18,18 +17,21 @@ const DEFAULT_CONDITION = 2;
 export function TodayFlow({
   plans,
   toGenerate = 0,
+  startCondition = 2,
   initialStep = "intro",
   preview,
 }: {
   plans: Stone[][];
   /** Concepts still waiting for questions (decides where the empty state sends you). */
   toGenerate?: number;
+  /** Where the lever starts (from the study habit). */
+  startCondition?: number;
   initialStep?: "intro" | "lever";
   preview?: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
-  const [condition, setCondition] = useState(DEFAULT_CONDITION);
+  const [condition, setCondition] = useState(startCondition);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -47,7 +49,7 @@ export function TodayFlow({
   );
 
   if (step === "intro") {
-    const today = plans[DEFAULT_CONDITION] ?? [];
+    const today = plans[startCondition] ?? [];
     if (today.length === 0) {
       // Questions still to make → go make them. Otherwise say why, without bouncing between screens.
       return toGenerate > 0 ? (
