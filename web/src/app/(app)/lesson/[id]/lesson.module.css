@@ -949,3 +949,83 @@
   font-weight: 700;
   color: #8a6400;
 }
+
+/* ── 개념 설명 카드 · 내 말로 설명 ── */
+.learn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+
+.learnCore {
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.learnQuote {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 12px 12px 0;
+  background: var(--blue-bg);
+  font-size: 15px;
+  line-height: 1.55;
+  color: #2b4a5e;
+}
+
+.learnQuote span,
+.learnExample b,
+.learnKeys b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--blue-d);
+}
+
+.learnExample {
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: var(--field);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.learnKeys ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  list-style: none;
+  padding: 0;
+}
+
+.learnKeys li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff3c4;
+  font-size: 15px;
+  font-weight: 800;
+  color: #6b5200;
+}
+
+.sayBack {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  margin-top: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: #fff8d6;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #4a3800;
+}
+
+.sayBack[data-good] {
+  background: #e5f8d4;
+  color: #2c5e00;
+}

@@ -1,15 +1,19 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { conceptStateAfter, lessonResult, type LessonQuestion } from "@/lib/lesson";
+import { conceptStateAfter, lessonResult, type ConceptCard, type LessonQuestion } from "@/lib/lesson";
 import type { Stone } from "@/lib/planner";
 import { studyDate } from "@/lib/setup";
 import { addCardsAfterStone, reviewCard } from "./cards";
+import { conceptCards } from "./conceptCards";
 import { streakAfterSave } from "./records";
 import { getTodayPlan } from "./today";
 
 type Me = { supabase: SupabaseClient; userId: string };
 
-/** Today's stone and its questions, in the stone's order. Null if it isn't one of today's stones. */
-export async function getLesson(me: Me, stoneId: string): Promise<{ stone: Stone; questions: LessonQuestion[]; index: number; total: number } | null> {
+/**
+ * Today's stone and its questions, in the stone's order. Null if it isn't one of today's stones.
+ * 이해하기 stones also bring a 개념 설명 card for each concept (explain first, then check — 원 §6 ①).
+ */
+export async function getLesson(me: Me, stoneId: string): Promise<{ stone: Stone; questions: LessonQuestion[]; cards: ConceptCard[]; index: number; total: number } | null> {
   const plan = await getTodayPlan(me);
   const index = plan?.stones.findIndex((s) => s.id === stoneId) ?? -1;
   if (!plan || index < 0) return null;
@@ -20,7 +24,8 @@ export async function getLesson(me: Me, stoneId: string): Promise<{ stone: Stone
     .in("id", stone.question_ids);
   const byId = new Map(((data ?? []) as LessonQuestion[]).map((q) => [q.id, q]));
   const questions = stone.question_ids.map((id) => byId.get(id)).filter((q): q is LessonQuestion => !!q);
-  return { stone, questions, index, total: plan.stones.length };
+  const cards = stone.stage === "understand" ? await conceptCards(me, stone.concept_ids) : [];
+  return { stone, questions, cards, index, total: plan.stones.length };
 }
 
 export type SentAttempt = { questionId: string; correct: boolean; ms: number; retry: boolean; given?: unknown; score?: number; helped?: boolean };

@@ -96,14 +96,11 @@ describe("planToday", () => {
 });
 
 describe("planToday with the 내 상태 survey", () => {
-  it("skips the introduction for a subject you're good at, and goes straight to practice when confident", () => {
+  it("explains new concepts first even in a subject you're good at; confident (4) skips 빈칸", () => {
     const good = planToday(input({ levels: { english: { level: 3, target: null } } }));
-    expect(good.filter((s) => s.subject === "english").some((s) => s.stage === "understand")).toBe(false);
-    expect(good.some((s) => s.subject === "english" && s.stage === "fill")).toBe(true);
+    expect(good.filter((s) => s.subject === "english")[0].stage).toBe("understand");
     const sure = planToday(input({ levels: { english: { level: 4, target: null } } }));
-    expect(new Set(sure.filter((s) => s.subject === "english").map((s) => s.stage))).toEqual(new Set(["practice"]));
-    // other subjects keep the full order
-    expect(sure.some((s) => s.subject === "science" && s.stage === "understand")).toBe(true);
+    expect(new Set(sure.filter((s) => s.subject === "english").map((s) => s.stage))).toEqual(new Set(["understand", "practice"]));
   });
 
   it("puts the hardest practice questions first when aiming for 1–2등급", () => {
@@ -139,9 +136,9 @@ describe("warm-up and auto difficulty", () => {
     expect(planToday(input({ warmup: [] }))[0].stage).not.toBe("warmup");
   });
 
-  it("90%+ this week skips the introduction; 60% or less starts from it, one concept at a time", () => {
+  it("new concepts are explained first even at 90%+; 60% or less starts from it, one concept at a time", () => {
     const harder = planToday(input({ recent: { english: { accuracy: 95, answered: 20 } } }));
-    expect(harder.filter((s) => s.subject === "english").some((s) => s.stage === "understand")).toBe(false);
+    expect(harder.filter((s) => s.subject === "english")[0].stage).toBe("understand");
     const easier = planToday(input({ levels: { english: { level: 3, target: null } }, recent: { english: { accuracy: 50, answered: 20 } } }));
     const first = easier.find((s) => s.subject === "english")!;
     expect(first.stage).toBe("understand");

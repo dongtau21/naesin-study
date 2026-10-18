@@ -53,3 +53,12 @@ describe("helpers", () => {
     expect(fillBlank("The cat ___ on the mat.")).toEqual(["The cat ", " on the mat."]);
   });
 });
+
+import { lessonOrder } from "@/lib/lesson";
+describe("lessonOrder", () => {
+  it("explains each concept before its questions, then asks to say one in my own words", () => {
+    const qs = [{ id: "q1", concept_id: "b" }, { id: "q2", concept_id: "a" }, { id: "q3", concept_id: "b" }, { id: "q4", concept_id: "z" }];
+    expect(lessonOrder(qs, [{ concept_id: "a" }, { concept_id: "b" }])).toEqual(["card:a", "q2", "card:b", "q1", "q3", "q4", "say:a"]);
+    expect(lessonOrder(qs, [])).toEqual(["q1", "q2", "q3", "q4"]);
+  });
+});

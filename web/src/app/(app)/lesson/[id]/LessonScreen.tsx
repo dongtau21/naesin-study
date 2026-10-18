@@ -7,7 +7,8 @@ import { Mascot, useBuddyLine } from "@/components/Mascot";
 import { StreakCelebration, type StreakNews } from "@/components/Streak";
 import { LessonTeacher } from "./LessonTeacher";
 import { HandwritingPad, type PadHandle } from "./HandwritingPad";
-import { answerText, fillBlank, gradeObjective, lessonResult, nextQueue, PRAISE, typeLabel, type Attempt, type LessonQuestion } from "@/lib/lesson";
+import { answerText, CARD, fillBlank, gradeObjective, lessonOrder, lessonResult, nextQueue, PRAISE, SAY, typeLabel, type Attempt, type ConceptCard, type LessonQuestion } from "@/lib/lesson";
+import { ConceptCardStep, SayStep } from "./ConceptStep";
 import type { Stone } from "@/lib/planner";
 import { SUBJECTS } from "@/lib/setup";
 import { aiMessage } from "@/lib/setupClient";
@@ -39,8 +40,11 @@ export function LessonScreen({
   doneTitle = "돌 하나 완료!",
   exitHref = "/",
   check: checkMode = false,
+  cards = [],
   preview,
 }: {
+  /** 이해하기: a 개념 설명 card before each concept's questions, and "내 말로 설명" at the end */
+  cards?: ConceptCard[];
   /** 내 실력 확인: no repeats, quitting keeps what was answered, results per subject */
   check?: boolean;
   stone: Stone;
@@ -53,7 +57,9 @@ export function LessonScreen({
 }) {
   const router = useRouter();
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
-  const [queue, setQueue] = useState(() => questions.map((q) => q.id));
+  const cardOf = useMemo(() => new Map(cards.map((c) => [c.concept_id, c])), [cards]);
+  const [queue, setQueue] = useState(() => lessonOrder(questions, cards));
+  const [steps] = useState(() => new Set(lessonOrder(questions, cards)).size);
   const [retried, setRetried] = useState<ReadonlySet<string>>(() => new Set());
   // a ref too: the last answer must be in the save even when finishing in the same tap
   const attemptsRef = useRef<Attempt[]>([]);
@@ -94,8 +100,8 @@ export function LessonScreen({
 
   const q = byId.get(queue[0] ?? "");
   const isRetry = q ? retried.has(q.id) : false;
-  const solved = questions.length - new Set(queue).size;
-  const progress = Math.round((solved / Math.max(1, questions.length)) * 100);
+  const solved = steps - new Set(queue).size;
+  const progress = Math.round((solved / Math.max(1, steps)) * 100);
   const subject = SUBJECTS.find((s) => s.id === stone.subject);
 
   // A study session: new versions wait until it's over.
@@ -298,6 +304,22 @@ export function LessonScreen({
     });
   }
 
+  const quitDialog = (
+    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="그만할까요?">
+      <div className={styles.modal}>
+        <Mascot mood="sad" size={96} />
+        <h2>정말 그만할까요?</h2>
+        <p>이 돌은 처음부터 다시 풀어야 해요.</p>
+        <Button variant="primary" onClick={() => setQuitting(false)}>
+          계속 풀기
+        </Button>
+        <button type="button" className={styles.quit} onClick={leave}>
+          그만하기
+        </button>
+      </div>
+    </div>
+  );
+
   // ── Finished ──────────────────────────────────────────────────────────────
   if (finished && celebrating && streakNews) return <StreakCelebration news={streakNews} onDone={leave} />;
   if (finished) {
@@ -356,6 +378,39 @@ export function LessonScreen({
             </Button>
           )}
         </div>
+      </div>
+    );
+  }
+
+  // ── 개념 설명 카드 / 내 말로 설명 (not questions: nothing to grade) ─────────
+  const head = queue[0] ?? "";
+  const card = head.startsWith(CARD) ? cardOf.get(head.slice(CARD.length)) : head.startsWith(SAY) ? cardOf.get(head.slice(SAY.length)) : undefined;
+  if (card) {
+    const stepOn = () => {
+      const next = queue.slice(1);
+      if (next.length === 0) void finish();
+      else setQueue(next);
+    };
+    return (
+      <div className={styles.screen}>
+        <header className={styles.head}>
+          <button type="button" className={styles.close} aria-label="그만하기" onClick={() => setQuitting(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          </button>
+          <div className={styles.barWrap}>
+            <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="진행">
+              <i style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        </header>
+        {head.startsWith(CARD) ? (
+          <ConceptCardStep key={head} card={card} subject={subject?.name ?? ""} onNext={stepOn} />
+        ) : (
+          <SayStep key={head} card={card} subject={subject?.name ?? ""} preview={!!preview} onNext={stepOn} />
+        )}
+        {quitting && quitDialog}
       </div>
     );
   }
@@ -595,21 +650,7 @@ export function LessonScreen({
         />
       )}
 
-      {quitting && (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="그만할까요?">
-          <div className={styles.modal}>
-            <Mascot mood="sad" size={96} />
-            <h2>정말 그만할까요?</h2>
-            <p>이 돌은 처음부터 다시 풀어야 해요.</p>
-            <Button variant="primary" onClick={() => setQuitting(false)}>
-              계속 풀기
-            </Button>
-            <button type="button" className={styles.quit} onClick={leave}>
-              그만하기
-            </button>
-          </div>
-        </div>
-      )}
+      {quitting && quitDialog}
 
       {reporting && (
         <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="이 문제 이상해요">

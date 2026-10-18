@@ -23,5 +23,5 @@ async function WithLesson({ params }: Pick<PageProps<"/lesson/[id]">, "params">)
   if (!lesson || lesson.questions.length === 0) {
     return <EmptyState art="lesson" title="이 돌은 오늘 계획에 없어요" body="날짜가 바뀌었거나 계획을 다시 짰을 수 있어요." action={{ label: "홈으로", href: "/", back: true }} />;
   }
-  return <LessonScreen stone={lesson.stone} questions={lesson.questions} />;
+  return <LessonScreen stone={lesson.stone} questions={lesson.questions} cards={lesson.cards} />;
 }

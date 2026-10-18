@@ -140,13 +140,12 @@ export function planToday(input: PlanInput): Stone[] {
   for (const group of picks) {
     for (const stage of ["understand", "fill", "practice"] as const) {
       if (stones.length >= limit) break;
-      // A learning-only group skips the introduction; so does a subject you said you're good at (3+),
-      // and "자신 있어요" (4) goes straight to practice. Recent accuracy moves this: 90%+ skips the
-      // introduction too, ≤60% always starts from it.
+      // New concepts are always explained first (원 §6 ①: 개념 설명 → 이해 확인); only a group already met
+      // (learning) skips the introduction. Being good at a subject (4) skips 빈칸 instead.
       const self = input.levels?.[group[0].subject];
       const adjust = adjustFor(input.recent, group[0].subject);
       const level = adjust === "harder" ? Math.max(3, self?.level ?? 2) : adjust === "easier" ? Math.min(2, self?.level ?? 2) : (self?.level ?? 2);
-      if (stage === "understand" && adjust !== "easier" && (group.every((c) => c.state === "learning") || level >= 3)) continue;
+      if (stage === "understand" && adjust !== "easier" && group.every((c) => c.state === "learning")) continue;
       if (stage === "fill" && level >= 4) continue;
       const pool = group.flatMap((c) => (input.questions[c.id] ?? []).filter((q) => STAGE_TYPES[stage](q) && !used.has(q.id)));
       // Aiming for the top grades (1–2): the hardest practice questions first.

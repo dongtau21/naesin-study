@@ -74,3 +74,30 @@ export function answerText(q: LessonQuestion): string {
 }
 
 export const PRAISE = ["훌륭해요!", "정답이에요!", "완벽해요!", "좋아요!", "역시!"];
+
+/** 개념 설명 카드: what the concept is, the textbook line that shows it, an example, words to remember. */
+export type ConceptCard = { concept_id: string; name: string; core: string; quote: string; example: string; remember: string[] };
+
+export const CARD = "card:";
+export const SAY = "say:";
+
+/**
+ * The 이해하기 order (원 §6 ①): for each concept, its card first, then its check questions;
+ * after the last concept, "내 말로 설명해봐" on the first one. Without cards it's just the questions.
+ */
+export function lessonOrder(questions: Pick<LessonQuestion, "id" | "concept_id">[], cards: Pick<ConceptCard, "concept_id">[]): string[] {
+  if (!cards.length) return questions.map((q) => q.id);
+  const out: string[] = [];
+  const placed = new Set<string>();
+  for (const c of cards) {
+    out.push(CARD + c.concept_id);
+    for (const q of questions) {
+      if (q.concept_id !== c.concept_id || placed.has(q.id)) continue;
+      out.push(q.id);
+      placed.add(q.id);
+    }
+  }
+  for (const q of questions) if (!placed.has(q.id)) out.push(q.id);
+  out.push(SAY + cards[0].concept_id);
+  return out;
+}
