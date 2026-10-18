@@ -728,3 +728,10 @@
     transform: translateY(100%);
   }
 }
+
+.sheetLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}

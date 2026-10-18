@@ -263,6 +263,14 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
                 </button>
               );
             })}
+            <div className={styles.sheetLinks}>
+              <PushLink href="/materials/new" className={buttonClassName("ghost")}>
+                ＋ 자료 올리기
+              </PushLink>
+              <PushLink href="/materials" className={buttonClassName("flat")}>
+                자료함
+              </PushLink>
+            </div>
           </div>
         </div>
       )}
