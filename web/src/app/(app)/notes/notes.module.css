@@ -1,0 +1,124 @@
+.notes {
+  padding: var(--s4) var(--s5) var(--s6);
+}
+
+.title {
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--s2);
+  margin: var(--s4) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--blue-ring);
+  background: var(--blue-bg);
+  color: var(--blue-d);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s3) var(--s3) var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+}
+
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.text b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text small {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.retry {
+  flex: none;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-btn);
+  background: var(--blue);
+  box-shadow: 0 3px 0 var(--blue-d);
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.retry[data-pressed] {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  padding: var(--s6) var(--s5);
+  text-align: center;
+}
+
+.empty h1 {
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.empty p {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.empty > a {
+  align-self: stretch;
+  margin-top: var(--s4);
+}

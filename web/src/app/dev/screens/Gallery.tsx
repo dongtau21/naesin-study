@@ -23,6 +23,8 @@ import { HomePath } from "@/app/(app)/HomePath";
 import { Mascot, MascotSays } from "@/components/Mascot";
 import { BuddyScreen } from "@/app/(app)/setup/buddy/BuddyScreen";
 import { LessonScreen } from "@/app/(app)/lesson/[id]/LessonScreen";
+import { CardDeck } from "@/app/(app)/cards/CardDeck";
+import { NotesList } from "@/app/(app)/notes/NotesList";
 import type { LessonQuestion } from "@/lib/lesson";
 
 const lq = (id: string, over: Partial<LessonQuestion>): LessonQuestion => ({
@@ -198,16 +200,20 @@ export function Gallery({ name }: { name: string }) {
           />
         </Tab>
       );
+    case "cards":
+      return (<Tab current="/cards"><CardDeck preview total={12} cards={[{ concept_id: "c1", name: "현재완료 계속 용법", summary: "since/for와 함께 과거부터 지금까지 이어지는 일을 말해요. I have lived here since 2020.", evidence: "교과서 82쪽", subject: "english", stuck: false, reps: 1 }, { concept_id: "c2", name: "광합성 명반응", summary: "틸라코이드에서 빛에너지로 ATP와 NADPH를 만들어요.", evidence: "필기 사진 2", subject: "science", stuck: true, reps: 0 }]} /></Tab>);
+    case "notes":
+      return (<Tab current="/notes"><NotesList notes={[{ concept_id: "c1", name: "현재완료 계속 용법", subject: "english", wrong: 3, question_ids: ["a", "b", "c"], last: "" }, { concept_id: "c2", name: "광합성 명반응과 암반응", subject: "science", wrong: 1, question_ids: ["d"], last: "" }, { concept_id: "c3", name: "흥선대원군의 개혁", subject: "korean_history", wrong: 2, question_ids: ["e", "f"], last: "" }]} /></Tab>);
     case "cards-empty":
       return (
         <Tab current="/cards">
-          <EmptyState title="아직 카드가 없어요" body="공부를 시작하면 외울 카드가 여기에 쌓여요." action={{ label: "시험 등록하기", href: "/setup" }} />
+          <CardDeck cards={[]} total={0} preview />
         </Tab>
       );
     case "notes-empty":
       return (
         <Tab current="/notes">
-          <EmptyState title="아직 틀린 게 없어요" body="틀린 문제와 막힌 개념이 과목별로 모여요." action={{ label: "시험 등록하기", href: "/setup" }} />
+          <NotesList notes={[]} />
         </Tab>
       );
     case "records-empty":

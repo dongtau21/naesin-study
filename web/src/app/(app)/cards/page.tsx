@@ -1,10 +1,23 @@
+import { Suspense } from "react";
 import { PageFrame } from "@/components/PageFrame";
-import { EmptyState } from "@/components/states/EmptyState";
+import { LoadingState } from "@/components/states/LoadingState";
+import { dueCards } from "@/lib/server/cards";
+import { apiUser } from "@/lib/server/session";
+import { CardDeck } from "./CardDeck";
 
 export default function CardsPage() {
   return (
     <PageFrame kind="tab">
-      <EmptyState title="아직 카드가 없어요" body="공부를 시작하면 외울 카드가 여기에 쌓여요." action={{ label: "시험 등록하기", href: "/setup" }} />
+      <Suspense fallback={<LoadingState />}>
+        <WithCards />
+      </Suspense>
     </PageFrame>
   );
+}
+
+async function WithCards() {
+  const me = await apiUser();
+  if (!me) return <CardDeck cards={[]} total={0} />;
+  const { cards, total } = await dueCards(me);
+  return <CardDeck cards={cards} total={total} />;
 }

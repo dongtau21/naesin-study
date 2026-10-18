@@ -1,10 +1,21 @@
+import { Suspense } from "react";
 import { PageFrame } from "@/components/PageFrame";
-import { EmptyState } from "@/components/states/EmptyState";
+import { LoadingState } from "@/components/states/LoadingState";
+import { wrongNotes } from "@/lib/server/lesson";
+import { apiUser } from "@/lib/server/session";
+import { NotesList } from "./NotesList";
 
 export default function NotesPage() {
   return (
     <PageFrame kind="tab">
-      <EmptyState title="아직 틀린 게 없어요" body="틀린 문제와 막힌 개념이 과목별로 모여요." action={{ label: "시험 등록하기", href: "/setup" }} />
+      <Suspense fallback={<LoadingState />}>
+        <WithNotes />
+      </Suspense>
     </PageFrame>
   );
+}
+
+async function WithNotes() {
+  const me = await apiUser();
+  return <NotesList notes={me ? await wrongNotes(me) : []} />;
 }

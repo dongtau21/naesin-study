@@ -29,7 +29,22 @@ const REPORT_REASONS = [
  * Grading is on the phone (instant); a wrong question comes back once at the end; the stone is saved when it's done.
  * `preview` never saves (screen gallery).
  */
-export function LessonScreen({ stone, questions, preview }: { stone: Stone; questions: LessonQuestion[]; preview?: { phase?: "checked"; correct?: boolean } }) {
+export function LessonScreen({
+  stone,
+  questions,
+  finishUrl = `/api/lesson/${encodeURIComponent(stone.id)}/finish`,
+  doneTitle = "돌 하나 완료!",
+  exitHref = "/",
+  preview,
+}: {
+  stone: Stone;
+  questions: LessonQuestion[];
+  /** where the finished answers go (today's stone, or an 오답 review) */
+  finishUrl?: string;
+  doneTitle?: string;
+  exitHref?: string;
+  preview?: { phase?: "checked"; correct?: boolean };
+}) {
   const router = useRouter();
   const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
   const [queue, setQueue] = useState(() => questions.map((q) => q.id));
@@ -142,7 +157,7 @@ export function LessonScreen({ stone, questions, preview }: { stone: Stone; ques
     setSaveFailed(false);
     try {
       const res = (await (
-        await fetch(`/api/lesson/${encodeURIComponent(stone.id)}/finish`, {
+        await fetch(finishUrl, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ attempts: all.map((a) => ({ questionId: a.id, correct: a.correct, ms: a.ms, retry: a.retry, given: a.given, score: a.score })) }),
@@ -168,7 +183,7 @@ export function LessonScreen({ stone, questions, preview }: { stone: Stone; ques
     startTransition(() => {
       addTransitionType("nav-back");
       router.refresh();
-      router.replace("/");
+      router.replace(exitHref);
     });
   }
 
@@ -180,7 +195,7 @@ export function LessonScreen({ stone, questions, preview }: { stone: Stone; ques
       <div className={styles.done}>
         <div className={styles.doneTop}>
           <Mascot mood="cheer" size={160} />
-          <h1 className={styles.doneTitle}>돌 하나 완료!</h1>
+          <h1 className={styles.doneTitle}>{doneTitle}</h1>
           <p className={styles.doneLine}>{cheerLine}</p>
         </div>
         <div className={styles.stats}>
