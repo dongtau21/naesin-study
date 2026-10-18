@@ -7,7 +7,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/materials/[
   const { id } = await ctx.params;
   const { data: m } = await me.supabase
     .from("materials")
-    .select("id, owner_id, kind, subject, title, mime, file_count, status, progress, total, created_at")
+    .select("id, owner_id, kind, subject, title, mime, file_count, status, progress, total, range_from, range_to, created_at")
     .eq("id", id)
     .maybeSingle();
   if (!m) return json({ ok: false, reason: "notfound" }, 404);

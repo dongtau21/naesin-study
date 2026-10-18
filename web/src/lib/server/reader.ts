@@ -131,6 +131,7 @@ async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResul
   const res = await generateJson<{ unreadable_pages?: number[]; concepts?: unknown; questions?: unknown }>({
     key,
     model: MODEL_MAIN,
+    thinking: "low",
     system: READING_SYSTEM,
     prompt: `이 PDF는 원본의 ${chunk.from}~${chunk.to}쪽이에요 (첫 쪽이 ${chunk.from}쪽). 쪽 번호는 원본 기준으로 적어.\n` +
       readingPrompt(m.kind, subjectName(m.subject), "page", chunk.from, chunk.to),
@@ -159,6 +160,7 @@ async function readPhotoChunk(me: Me, m: Material, key: string): Promise<ReadRes
   const res = await generateJson<{ photos?: { number: number; readable: boolean; reason?: string }[]; concepts?: unknown; questions?: unknown }>({
     key,
     model: MODEL_MAIN,
+    thinking: "low",
     system: READING_SYSTEM,
     prompt: readingPrompt(m.kind, subjectName(m.subject), "photo", chunk.from, chunk.to),
     schema: PHOTO_SCHEMA,
@@ -248,6 +250,7 @@ export async function rereadPhoto(me: Me, materialId: string, item: number): Pro
   const res = await generateJson<{ photos?: { number: number; readable: boolean; reason?: string }[]; concepts?: unknown; questions?: unknown }>({
     key,
     model: MODEL_MAIN,
+    thinking: "low",
     system: READING_SYSTEM,
     prompt: readingPrompt(m.kind, subjectName(m.subject), "photo", item, item),
     schema: PHOTO_SCHEMA,

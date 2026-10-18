@@ -124,8 +124,16 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
     const note = (body: string, extra: Partial<Shown> = {}) =>
       setMessages((m) => [...m, { id: localId--, role: "buddy", body, material_id: null, created_at: "", ...extra }]);
     if (materialId) {
-      for (let guard = 0; guard < 200 && alive.current; guard++) {
+      for (let guard = 0, retry = 0; guard < 200 && alive.current; guard++) {
         const r = await call(`/api/materials/${materialId}/read`, {});
+        // a slow AI answer: try the same pages twice more before giving up
+        if (!r?.ok && (!r?.reason || r.reason === "failed") && retry < 2) {
+          retry++;
+          setBusy(`📖 AI가 잠깐 버벅여서 다시 부르는 중… (${retry}/2)`);
+          await wait(4000);
+          continue;
+        }
+        retry = 0;
         if (!r?.ok) {
           note("자료를 읽다가 멈췄어요. 자료 화면에서 이어서 읽을 수 있어요.", { materialId, failed: "read" });
           return;

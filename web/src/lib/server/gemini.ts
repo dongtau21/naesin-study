@@ -63,6 +63,8 @@ export async function generateJson<T>(opts: {
   prompt: string;
   schema: unknown;
   parts?: MediaPart[];
+  /** "low" for plain extraction (reading pages): much faster than the default medium thinking. */
+  thinking?: "low" | "medium" | "high";
 }): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
   try {
     const res = await fetch(`${BASE}/models/${opts.model}:generateContent`, {
@@ -71,7 +73,11 @@ export async function generateJson<T>(opts: {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: opts.system }] },
         contents: [{ role: "user", parts: [...(opts.parts ?? []).map(toPart), { text: opts.prompt }] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: opts.schema },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: opts.schema,
+          ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking } } : {}),
+        },
       }),
       signal: AbortSignal.timeout(opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS),
     });
