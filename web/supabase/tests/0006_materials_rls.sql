@@ -1,8 +1,9 @@
 -- Run in the Supabase SQL editor after 0006. Self-cleaning; shows PASS/FAIL per check.
--- A (경성고 2학년) and B (경성고등학교 2학년) must share a group; C (다른고 2학년) must not.
--- Storage policies are checked in the app (direct writes to storage tables are blocked by Supabase).
+-- Uses a made-up school so cleanup never touches real groups.
+-- A (테스트고 2학년) shares a textbook. B ("테스트 고등학교" 2학년) and D (테스트고 2학년, never uploads) must see it.
+-- C (다른테스트고) must not. Storage policies are checked in the app (Supabase blocks direct writes to storage tables).
 
-delete from auth.users where email in ('a@rls.test', 'b@rls.test', 'c@rls.test');
+delete from auth.users where email in ('a@rls.test', 'b@rls.test', 'c@rls.test', 'd@rls.test');
 drop schema if exists rls_test cascade;
 create schema rls_test;
 create table rls_test.r (check_name text, got text, expected text);
@@ -13,14 +14,16 @@ grant all on rls_test.r, rls_test.ids to authenticated;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@rls.test'),
   ('00000000-0000-0000-0000-00000000000b', 'b@rls.test'),
-  ('00000000-0000-0000-0000-00000000000c', 'c@rls.test');
+  ('00000000-0000-0000-0000-00000000000c', 'c@rls.test'),
+  ('00000000-0000-0000-0000-00000000000d', 'd@rls.test');
 update public.profiles set status = 'approved', grade = 2, school = case id
-    when '00000000-0000-0000-0000-00000000000a' then '경성고'
-    when '00000000-0000-0000-0000-00000000000b' then '경성 고등학교'
-    else '다른고' end
-  where id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000c');
+    when '00000000-0000-0000-0000-00000000000b' then '테스트 고등학교'
+    when '00000000-0000-0000-0000-00000000000c' then '다른테스트고'
+    else '테스트고' end
+  where id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b',
+               '00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000d');
 
--- A: join group, add a shared textbook and private notes
+-- A: share a textbook, keep notes private
 do $$
 declare g uuid; t uuid; n uuid;
 begin
@@ -46,22 +49,18 @@ end $$;
 
 -- B: same school written differently
 do $$
-declare g uuid;
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}', true);
   set local role authenticated;
-  g := public.ensure_my_group();
-  insert into rls_test.r select '0 경성고 = 경성 고등학교 group', (g = v)::text, 'true' from rls_test.ids where k = 'group_a';
+  insert into rls_test.r select '0 테스트고 = 테스트 고등학교 group', (public.my_group_id() = v)::text, 'true' from rls_test.ids where k = 'group_a';
   insert into rls_test.r select '1 B sees A shared textbook', count(*)::text, '1'
     from public.materials m join rls_test.ids i on i.k = 'textbook' and m.id = i.v;
   insert into rls_test.r select '1b B sees its concept', count(*)::text, '1'
     from public.concepts c join rls_test.ids i on i.k = 'textbook' and c.material_id = i.v;
   insert into rls_test.r select '2 B cannot see A notes', count(*)::text, '0'
     from public.materials m join rls_test.ids i on i.k = 'notes' and m.id = i.v;
-
   with u as (update public.materials set title = 'hacked' where id = (select v from rls_test.ids where k = 'textbook') returning 1)
   insert into rls_test.r select '4 B cannot edit A textbook', count(*)::text, '0' from u;
-
   begin
     insert into public.concepts (material_id, name, summary, evidence, page)
       values ((select v from rls_test.ids where k = 'textbook'), '가짜', 'x', '1쪽', 1);
@@ -72,12 +71,21 @@ begin
   reset role;
 end $$;
 
+-- D: same school, never uploaded or "joined" anything
+do $$
+begin
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000d","role":"authenticated"}', true);
+  set local role authenticated;
+  insert into rls_test.r select '8 D (never joined) sees shared textbook', count(*)::text, '1'
+    from public.materials m join rls_test.ids i on i.k = 'textbook' and m.id = i.v;
+  reset role;
+end $$;
+
 -- C: other school
 do $$
 begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}', true);
   set local role authenticated;
-  perform public.ensure_my_group();
   insert into rls_test.r select '3 other school cannot see textbook', count(*)::text, '0'
     from public.materials m join rls_test.ids i on i.k = 'textbook' and m.id = i.v;
   begin
@@ -90,8 +98,8 @@ begin
   reset role;
 end $$;
 
-delete from auth.users where email in ('a@rls.test', 'b@rls.test', 'c@rls.test');
-delete from public.groups g where not exists (select 1 from public.profiles p where p.group_id = g.id);
+delete from auth.users where email in ('a@rls.test', 'b@rls.test', 'c@rls.test', 'd@rls.test');
+delete from public.groups where school_key in ('테스트고', '다른테스트고') and grade = 2;
 revoke all on rls_test.r, rls_test.ids from authenticated;
 revoke usage on schema rls_test from authenticated;
 

@@ -47,7 +47,7 @@ export async function uploadMaterial(input: Input): Promise<{ ok: true; id: stri
 
   const storage = createBrowserSupabase().storage.from("materials");
   for (let i = 0; i < blobs.length; i++) {
-    const { error } = await storage.upload(storagePath(created.ownerId, id, i + 1, ext), blobs[i], { contentType: mime, upsert: true });
+    const { error } = await storage.upload(storagePath(created.ownerId, id, i + 1, ext), blobs[i], { contentType: mime, upsert: false });
     if (error) {
       await post(`/api/materials/${id}`, undefined, "DELETE");
       return { ok: false, message: UPLOAD_FAILED };
@@ -56,7 +56,10 @@ export async function uploadMaterial(input: Input): Promise<{ ok: true; id: stri
   }
 
   const done = await post<{ ok: boolean }>(`/api/materials/${id}/uploaded`, {});
-  if (!done.ok) return { ok: false, message: UPLOAD_FAILED };
+  if (!done.ok) {
+    await post(`/api/materials/${id}`, undefined, "DELETE");
+    return { ok: false, message: UPLOAD_FAILED };
+  }
   input.onProgress?.(100);
   return { ok: true, id };
 }

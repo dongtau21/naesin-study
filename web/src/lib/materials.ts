@@ -103,5 +103,6 @@ export function homeMaterialState(rows: HomeRow[]):
 export function statusLabel(r: { status: string; progress: number; total: number }) {
   if (r.status === "done") return "읽음";
   if (r.status === "failed") return "다시 시도가 필요해요";
+  if (r.status === "uploading") return "올리다 멈췄어요";
   return r.total > 0 ? `읽는 중 ${r.progress}/${r.total}` : "읽기 전";
 }

@@ -144,7 +144,9 @@ export function UploadScreen({ ranges }: { ranges: Partial<Record<SubjectId, str
           골라 주세요
         </>
       }
-      onBack={() => setStep(meta?.needsSubject ? "subject" : "kind")}
+      onBack={() => {
+        if (progress === null) setStep(meta?.needsSubject ? "subject" : "kind");
+      }}
       action={{ label: progress !== null ? `올리는 중 ${progress}%` : "올리기", onClick: upload, disabled: !check?.ok, busy: progress !== null }}
     >
       <div className={own.pickers}>
