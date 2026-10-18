@@ -23,7 +23,7 @@ export async function getLesson(me: Me, stoneId: string): Promise<{ stone: Stone
   return { stone, questions, index, total: plan.stones.length };
 }
 
-export type SentAttempt = { questionId: string; correct: boolean; ms: number; retry: boolean; given?: unknown; score?: number };
+export type SentAttempt = { questionId: string; correct: boolean; ms: number; retry: boolean; given?: unknown; score?: number; helped?: boolean };
 
 /**
  * Save a finished stone: every answer, the stone marked done, and each concept's progress.
@@ -96,7 +96,10 @@ export async function finishStone(me: Me, stoneId: string, sent: SentAttempt[]) 
   await me.supabase.from("concept_progress").upsert(progress);
 
   // review cards: every concept of the stone; missed twice in this stone = 막힘 카드
-  const stuck = stone.concept_ids.filter((cid) => valid.filter((a) => !a.correct && conceptOf.get(a.questionId) === cid).length >= 2);
+  // ...or the AI teacher was called on it (원 §7)
+  const stuck = stone.concept_ids.filter(
+    (cid) => valid.filter((a) => !a.correct && conceptOf.get(a.questionId) === cid).length >= 2 || valid.some((a) => a.helped && conceptOf.get(a.questionId) === cid),
+  );
   if (stone.stage === "warmup") {
     // each reviewed card: all right → further out, any miss → back tomorrow
     for (const cid of stone.concept_ids) {

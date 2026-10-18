@@ -5,6 +5,7 @@ import { addTransitionType, startTransition, useEffect, useMemo, useRef, useStat
 import { Button } from "@/components/Button";
 import { Mascot, useBuddyLine } from "@/components/Mascot";
 import { StreakCelebration, type StreakNews } from "@/components/Streak";
+import { LessonTeacher } from "./LessonTeacher";
 import { answerText, fillBlank, gradeObjective, lessonResult, nextQueue, PRAISE, typeLabel, type Attempt, type LessonQuestion } from "@/lib/lesson";
 import type { Stone } from "@/lib/planner";
 import { SUBJECTS } from "@/lib/setup";
@@ -74,6 +75,10 @@ export function LessonScreen({
   const [celebrating, setCelebrating] = useState(false);
   const shownAt = useRef(0);
   const cheerLine = useBuddyLine("cheer");
+  // AI 선생님: questions they helped with become 막힘 cards
+  const [tutor, setTutor] = useState<{ at: string } | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const helpedRef = useRef<Set<string>>(new Set());
 
   const q = byId.get(queue[0] ?? "");
   const isRetry = q ? retried.has(q.id) : false;
@@ -96,11 +101,25 @@ export function LessonScreen({
   function record(correct: boolean, extra: Partial<Attempt> = {}) {
     if (!q) return;
     const ms = elapsedSince(shownAt.current);
-    attemptsRef.current = [...attemptsRef.current, { id: q.id, correct, ms, retry: isRetry, given: extra.given ?? given, score: extra.score }];
+    attemptsRef.current = [...attemptsRef.current, { id: q.id, correct, ms, retry: isRetry, given: extra.given ?? given, score: extra.score, helped: helpedRef.current.has(q.id) }];
     setAttempts(attemptsRef.current);
     setStreak((s) => (correct ? s + 1 : 0));
     if (correct) playCorrect();
     else playWrong();
+  }
+
+  function openTutor() {
+    if (!q) return;
+    helpedRef.current.add(q.id);
+    setTutor({ at: q.id });
+  }
+
+  /** 답 보기: shown as a wrong answer (and a 막힘 card). */
+  function reveal() {
+    if (!q) return;
+    setTutor(null);
+    record(false, { given: null });
+    setCheck({ correct: false });
   }
 
   function submit() {
@@ -147,6 +166,8 @@ export function LessonScreen({
     setGiven(null);
     setEssay("");
     setReported(false);
+    setTutor(null);
+    setHighlight(null);
     setGradeError(null);
     if (next.length === 0) {
       void finish();
@@ -161,7 +182,7 @@ export function LessonScreen({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         complete,
-        attempts: attemptsRef.current.map((a) => ({ questionId: a.id, correct: a.correct, ms: a.ms, retry: a.retry, given: a.given, score: a.score })),
+        attempts: attemptsRef.current.map((a) => ({ questionId: a.id, correct: a.correct, ms: a.ms, retry: a.retry, given: a.given, score: a.score, helped: a.helped })),
       }),
     });
   }
@@ -285,6 +306,11 @@ export function LessonScreen({
             <i style={{ width: `${progress}%` }} />
           </div>
         </div>
+        {!checkMode && (
+          <button type="button" className={styles.teacherButton} aria-label="AI 선생님 부르기" onClick={() => openTutor()}>
+            <Mascot mood="think" size={36} />
+          </button>
+        )}
       </header>
 
       <main className={styles.body} key={q.id + (isRetry ? "-again" : "")}>
@@ -297,7 +323,7 @@ export function LessonScreen({
         {q.type === "blank" ? (
           <BlankPrompt q={q} given={given as number | null} onClear={() => !check && setGiven(null)} />
         ) : (
-          <h1 className={styles.prompt}>{q.prompt}</h1>
+          <h1 className={styles.prompt}>{marked(q.prompt, highlight)}</h1>
         )}
         <p className={styles.source}>근거 · {q.evidence}</p>
 
@@ -421,10 +447,27 @@ export function LessonScreen({
             </ul>
           )}
           {(check.essay?.feedback || q.explanation) && <p className={styles.explain}>{check.essay?.feedback || q.explanation}</p>}
+          {!check.correct && !checkMode && (
+            <button type="button" className={styles.askWhy} onClick={() => openTutor()}>
+              AI 선생님한테 왜 틀렸는지 물어보기
+            </button>
+          )}
           <Button variant="primary" className={styles.sheetButton} onClick={() => advance()}>
             {check.correct ? "계속" : "알겠어요"}
           </Button>
         </section>
+      )}
+
+      {tutor && (
+        <LessonTeacher
+          q={q}
+          given={q.type === "essay" ? essay : given}
+          answered={!!check}
+          preview={!!preview}
+          onHighlight={setHighlight}
+          onClose={() => setTutor(null)}
+          onReveal={reveal}
+        />
       )}
 
       {quitting && (
@@ -461,6 +504,19 @@ export function LessonScreen({
         </div>
       )}
     </div>
+  );
+}
+
+/** The question text with the teacher's highlighter on one phrase. */
+function marked(text: string, phrase: string | null) {
+  const i = phrase ? text.indexOf(phrase) : -1;
+  if (!phrase || i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      <mark>{phrase}</mark>
+      {text.slice(i + phrase.length)}
+    </>
   );
 }
 

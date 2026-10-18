@@ -13,7 +13,8 @@ export type LessonQuestion = {
   difficulty: number;
 };
 
-export type Attempt = { id: string; correct: boolean; ms: number; retry: boolean; given?: unknown; score?: number };
+/** helped = the AI teacher was called on this question (→ 막힘 card) */
+export type Attempt = { id: string; correct: boolean; ms: number; retry: boolean; given?: unknown; score?: number; helped?: boolean };
 
 export function gradeObjective(q: { type: string; answer: unknown }, given: unknown): boolean {
   return given === q.answer;
