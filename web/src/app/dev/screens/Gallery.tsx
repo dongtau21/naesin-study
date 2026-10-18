@@ -19,6 +19,31 @@ import { ReadScreen } from "@/app/(app)/materials/[id]/ReadScreen";
 import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
+import { HomePath } from "@/app/(app)/HomePath";
+import { TodayFlow } from "@/app/(app)/today/TodayFlow";
+import { PrepareScreen } from "@/app/(app)/prepare/PrepareScreen";
+import type { Stone } from "@/lib/planner";
+
+const st = (id: string, subject: Stone["subject"], stage: Stone["stage"], title: string, status: Stone["status"] = "todo"): Stone => ({
+  id,
+  subject,
+  stage,
+  title,
+  status,
+  concept_ids: [],
+  question_ids: [],
+});
+const SAMPLE_STONES: Stone[] = [
+  st("s1", "english", "understand", "현재완료 · 관계대명사 what", "done"),
+  st("s2", "english", "fill", "현재완료 · 관계대명사 what"),
+  st("s3", "english", "practice", "현재완료 · 관계대명사 what"),
+  st("s4", "science", "understand", "광합성 명반응 · 암반응"),
+  st("s5", "science", "fill", "광합성 명반응 · 암반응"),
+  st("s6", "korean_history", "understand", "흥선대원군의 개혁"),
+];
+const SAMPLE_PLANS: Stone[][] = [3, 4, 6, 9, 12].map((n) =>
+  Array.from({ length: n }, (_, i) => ({ ...SAMPLE_STONES[i % SAMPLE_STONES.length], id: `p${i}`, status: "todo" as const })),
+);
 
 const MAT = { id: "m1", owner_id: "u1", kind: "past_exam" as const, title: "영어 기출 시험지", mime: "application/pdf", file_count: 1, mine: true };
 const DONE_DETAIL = {
@@ -90,14 +115,30 @@ export function Gallery({ name }: { name: string }) {
       return (
         <Tab current="/">
           <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
-          <EmptyState title="시험 준비 끝" body="다음 업데이트에서 교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요." action={{ label: "시험 바꾸기", href: "/setup/exam" }} />
+          <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />
         </Tab>
       );
+    case "home-path":
+      return (
+        <Tab current="/">
+          <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
+          <HomePath stones={SAMPLE_STONES} />
+        </Tab>
+      );
+    case "today-intro":
+      return <PageFrame kind="pushed"><TodayFlow plans={SAMPLE_PLANS} preview /></PageFrame>;
+    case "today-lever":
+      return <PageFrame kind="pushed"><TodayFlow plans={SAMPLE_PLANS} initialStep="lever" preview /></PageFrame>;
+    case "prepare":
+      return <PageFrame kind="pushed"><PrepareScreen total={30} preview={{ left: 12, made: 104 }} /></PageFrame>;
+    case "prepare-done":
+      return <PageFrame kind="pushed"><PrepareScreen total={30} preview={{ left: 0, made: 192 }} /></PageFrame>;
     case "home-empty":
       return (
         <Tab current="/">
           <TopBar school="경성고" grade={2} />
           <EmptyState
+            art="calendar"
             title="시험부터 등록해요"
             body="시험 날짜와 범위를 알려주면 AI가 오늘 할 공부를 정해줘요."
             action={{ label: "시험 등록하기", href: "/setup" }}

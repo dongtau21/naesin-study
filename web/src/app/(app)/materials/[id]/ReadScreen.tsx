@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/Button";
+import { Button, buttonClassName } from "@/components/Button";
+import { PushLink } from "@/components/PushLink";
 import { SetupFrame } from "@/components/SetupFrame";
 import { ErrorState } from "@/components/states/ErrorState";
 import { LoadingState } from "@/components/states/LoadingState";
@@ -163,6 +164,11 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
     <div className={styles.screen}>
       <Results detail={detail} onChanged={() => void load()} />
       {m.mine && m.kind === "notes" && <ClassNote materialId={m.id} />}
+      {m.mine && (
+        <PushLink href="/materials/new" className={`${buttonClassName("ghost")} ${styles.another}`}>
+          하나 더 올리기
+        </PushLink>
+      )}
       {m.mine ? <DeleteMaterial id={m.id} onDeleted={() => router.replace("/materials")} /> : <p className={styles.note}>친구가 올린 자료예요</p>}
       {failed && (
         <p className={styles.error} role="alert">

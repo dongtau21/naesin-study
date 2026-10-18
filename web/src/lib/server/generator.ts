@@ -58,12 +58,16 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
   const key = await loadMyKey(me.supabase, me.userId);
   if (!key) return { ok: false, reason: "nokey" };
 
-  const first = pending[0];
-  const batchIds = pending.filter((c) => c.material_id === first.material_id).slice(0, 3).map((c) => c.id);
-  const { data: claimed } = await me.supabase.rpc("claim_concepts", { ids: batchIds });
-  const ids = (claimed as string[] | null) ?? [];
+  // Batches of 3 from one material; skip batches someone is already on (or that just failed) and try the next.
+  let ids: string[] = [];
+  for (const candidate of candidateBatches(pending).slice(0, MAX_CLAIM_TRIES)) {
+    const { data: claimed } = await me.supabase.rpc("claim_concepts", { ids: candidate });
+    ids = (claimed as string[] | null) ?? [];
+    if (ids.length) break;
+  }
   if (ids.length === 0) return { ok: true, made: 0, remaining: pending.length, busy: true };
   const batch = pending.filter((c) => ids.includes(c.id));
+  const first = batch[0];
 
   const parts = await sourceParts(me, first.material_id, batch);
   const subjectName = SUBJECTS.find((s) => s.id === first.subject)?.name ?? "알아서 판단";
@@ -101,6 +105,17 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
     );
   }
   return { ok: true, made: kept.length, remaining: Math.max(0, pending.length - batch.length) };
+}
+
+const MAX_CLAIM_TRIES = 5;
+
+/** Pending concepts cut into batches of up to 3 that share a material (one source per Gemini call). */
+export function candidateBatches(pending: { id: string; material_id: string }[]): string[][] {
+  const byMaterial = new Map<string, string[]>();
+  for (const c of pending) byMaterial.set(c.material_id, [...(byMaterial.get(c.material_id) ?? []), c.id]);
+  const out: string[][] = [];
+  for (const ids of byMaterial.values()) for (let i = 0; i < ids.length; i += 3) out.push(ids.slice(i, i + 3));
+  return out;
 }
 
 /** The second model answers without seeing ours; only questions where both agree survive. */

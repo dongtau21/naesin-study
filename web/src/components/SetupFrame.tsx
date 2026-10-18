@@ -19,7 +19,9 @@ export function SetupFrame({
   secondary,
   onBack,
   progress: progressOverride,
+  progressLabel = "설정 진행",
 }: {
+  progressLabel?: string;
   onBack?: () => void;
   /** Setup steps fill the bar from their position; other flows (uploads) pass progress directly. */
   step?: SetupStep;
@@ -41,7 +43,7 @@ export function SetupFrame({
             <path fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
           </svg>
         </button>
-        <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="설정 진행">
+        <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={progressLabel}>
           <i style={{ width: `${progress}%` }} />
         </div>
       </header>

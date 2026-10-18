@@ -1,0 +1,134 @@
+.minutes {
+  color: var(--blue);
+}
+
+.lead {
+  margin: var(--s3) 0 var(--s5);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.lever {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: var(--s5) 0 var(--s6);
+}
+
+.face {
+  width: 96px;
+  height: 96px;
+  animation: pop 380ms var(--ease-spring);
+}
+
+.face circle:first-child {
+  transition: fill 200ms ease-out;
+}
+
+.mood {
+  margin: var(--s3) 0 var(--s5);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mood b {
+  color: color-mix(in srgb, var(--face) 80%, #000);
+  font-weight: 800;
+  transition: color 200ms ease-out;
+}
+
+/* A thick Toss-like track filled up to the thumb, with a big white thumb. */
+.slider {
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--face) var(--p), var(--line) var(--p));
+}
+
+.slider::-moz-range-track {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--face) var(--p), var(--line) var(--p));
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18), 0 0 0 1px rgb(0 0 0 / 0.04);
+  transition: transform 160ms var(--ease-spring);
+}
+
+.slider:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.slider::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+
+.slider:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.count {
+  margin-bottom: var(--s3);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.error {
+  margin-top: var(--s4);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    animation: none;
+  }
+}

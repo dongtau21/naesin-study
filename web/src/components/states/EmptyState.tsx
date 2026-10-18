@@ -1,14 +1,16 @@
 import Link from "next/link";
+import { Art, type ArtName } from "@/components/Art";
 import { Button, buttonClassName } from "@/components/Button";
 import { PushLink } from "@/components/PushLink";
 import styles from "./states.module.css";
 
 type Action = { label: string; href?: string; back?: boolean; onClick?: () => void };
 
-export function EmptyState({ title, body, action }: { title: string; body?: string; action?: Action }) {
+export function EmptyState({ title, body, action, art }: { title: string; body?: string; action?: Action; art?: ArtName }) {
   return (
     <section className={styles.state}>
       <div className={styles.text}>
+        {art && <Art name={art} className={styles.art} />}
         <h1 className={styles.title}>{title}</h1>
         {body && <p className={styles.body}>{body}</p>}
       </div>

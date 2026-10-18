@@ -5,12 +5,13 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("splash-shown", "1"));
 });
 
-const TAB_SCREENS = ["home-empty", "home-exam", "home-reading", "cards-empty", "notes-empty", "records-empty", "error-tab"];
+const TAB_SCREENS = ["home-empty", "home-exam", "home-path", "home-reading", "cards-empty", "notes-empty", "records-empty", "error-tab"];
+const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done"];
 const MATERIAL_SCREENS = ["materials-new", "material-reading", "material-done", "library"];
 const SETUP_SCREENS = ["setup-privacy", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-done"];
 // Long by nature: these may scroll inside .app-scroll (never the document).
-const MAY_SCROLL = ["settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
-const SCREENS = [...TAB_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
+const MAY_SCROLL = ["home-path", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
+const SCREENS = [...TAB_SCREENS, ...TODAY_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
 
 for (const name of SCREENS) {
   test(`${name} fits the screen`, async ({ page }, info) => {

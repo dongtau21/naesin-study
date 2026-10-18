@@ -1,0 +1,16 @@
+.count {
+  color: var(--blue);
+}
+
+.note {
+  margin-top: var(--s4);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.error {
+  margin-top: var(--s4);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red);
+}
