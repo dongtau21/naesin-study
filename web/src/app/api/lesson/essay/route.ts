@@ -7,7 +7,7 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const me = await apiUser();
   if (!me) return json({ ok: false, reason: "signin" }, 401);
-  const body = (await request.json().catch(() => ({}))) as { questionId?: unknown; text?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { questionId?: unknown; text?: unknown; recheck?: unknown };
   if (typeof body.questionId !== "string" || typeof body.text !== "string") return json({ ok: false, reason: "invalid" }, 400);
-  return json(await gradeEssay(me, body.questionId, body.text));
+  return json(await gradeEssay(me, body.questionId, body.text, body.recheck === true));
 }

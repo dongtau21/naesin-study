@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { Mascot, useBuddyLine } from "@/components/Mascot";
 import { StreakCelebration, type StreakNews } from "@/components/Streak";
 import { LessonTeacher } from "./LessonTeacher";
+import { HandwritingPad, type PadHandle } from "./HandwritingPad";
 import { answerText, fillBlank, gradeObjective, lessonResult, nextQueue, PRAISE, typeLabel, type Attempt, type LessonQuestion } from "@/lib/lesson";
 import type { Stone } from "@/lib/planner";
 import { SUBJECTS } from "@/lib/setup";
@@ -59,6 +60,17 @@ export function LessonScreen({
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [given, setGiven] = useState<unknown>(null);
   const [essay, setEssay] = useState("");
+  // 서술형: write by hand (pencil/finger) or type; handwriting is read by the AI, checked, then graded
+  const [pen, setPen] = useState(false);
+  // decided on the phone after the first paint (the server cannot know the device)
+  useEffect(() => {
+    const t = setTimeout(() => setPen(essayPenDefault()), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const [ink, setInk] = useState(false);
+  const [readBack, setReadBack] = useState<{ unsure: boolean } | null>(null);
+  const [rechecked, setRechecked] = useState(false);
+  const padRef = useRef<PadHandle>(null);
   const [grading, setGrading] = useState(false);
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [check, setCheck] = useState<Check | null>(preview?.phase === "checked" ? { correct: preview.correct ?? true } : null);
@@ -129,8 +141,60 @@ export function LessonScreen({
     setCheck({ correct });
   }
 
+  /** 손글씨 → "AI가 읽은 내 글씨" (fix it, then grade). */
+  async function readPen() {
+    if (!q || grading) return;
+    const image = padRef.current?.toJpeg();
+    if (!image) return;
+    setGrading(true);
+    setGradeError(null);
+    try {
+      const res = (await (await fetch("/api/lesson/essay/read", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ questionId: q.id, image }) })).json()) as
+        | { ok: true; text: string; unsure: boolean }
+        | { ok: false; reason?: string };
+      if (!res.ok) {
+        setGradeError(res.reason === "nokey" ? "AI 열쇠를 먼저 연결해 주세요." : aiMessage(res.reason));
+        return;
+      }
+      if (!res.text) {
+        setGradeError("글씨를 읽지 못했어요. 조금 더 크게 써 볼까요?");
+        return;
+      }
+      setEssay(res.text);
+      setReadBack({ unsure: res.unsure });
+    } catch {
+      setGradeError("글씨를 보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.");
+    } finally {
+      setGrading(false);
+    }
+  }
+
+  /** "다시 봐줘": one more, careful grading; the new result replaces the first. */
+  async function recheckEssay() {
+    if (!q || grading || rechecked || !check?.essay) return;
+    setGrading(true);
+    setRechecked(true);
+    try {
+      const res = (await (await fetch("/api/lesson/essay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ questionId: q.id, text: essay, recheck: true }) })).json()) as
+        | { ok: true; grade: { points: EssayPoint[]; earned: number; total: number; correct: boolean; feedback: string } }
+        | { ok: false; reason?: string };
+      if (!res.ok) return;
+      const list = attemptsRef.current;
+      const last = list.map((a) => a.id).lastIndexOf(q.id);
+      if (last >= 0) attemptsRef.current = list.map((a, i) => (i === last ? { ...a, correct: res.grade.correct, score: res.grade.earned } : a));
+      setAttempts(attemptsRef.current);
+      setCheck({ correct: res.grade.correct, essay: res.grade });
+    } catch {
+      // the first grade stays
+    } finally {
+      setGrading(false);
+    }
+  }
+
   async function submitEssay() {
-    if (!q || !essay.trim() || grading) return;
+    if (!q || grading) return;
+    if (pen && !readBack) return void readPen();
+    if (!essay.trim()) return;
     setGrading(true);
     setGradeError(null);
     try {
@@ -150,6 +214,13 @@ export function LessonScreen({
     }
   }
 
+  function switchPen(on: boolean) {
+    setPen(on);
+    try {
+      localStorage.setItem("essay-input", on ? "pen" : "keys");
+    } catch {}
+  }
+
   function skipEssay() {
     if (!q) return;
     record(false, { given: null });
@@ -165,6 +236,9 @@ export function LessonScreen({
     setCheck(null);
     setGiven(null);
     setEssay("");
+    setInk(false);
+    setReadBack(null);
+    setRechecked(false);
     setReported(false);
     setTutor(null);
     setHighlight(null);
@@ -288,7 +362,7 @@ export function LessonScreen({
 
   if (!q) return null;
 
-  const answered = q.type === "essay" ? essay.trim().length > 0 : given !== null;
+  const answered = q.type === "essay" ? (pen && !readBack ? ink : essay.trim().length > 0) : given !== null;
   const correctTone = check?.correct ? "right" : "wrong";
   const praise = PRAISE[(attempts.length + q.id.length) % PRAISE.length];
 
@@ -375,15 +449,50 @@ export function LessonScreen({
 
         {q.type === "essay" && (
           <div className={styles.essay}>
-            <textarea
-              className={styles.textarea}
-              value={essay}
-              onChange={(e) => setEssay(e.target.value)}
-              placeholder="여기에 답을 써요. 핵심 단어가 들어가면 부분 점수를 받아요."
-              maxLength={1500}
-              disabled={!!check || grading}
-              aria-label="서술형 답"
-            />
+            {!check && !readBack && (
+              <div className={styles.inputMode} role="group" aria-label="쓰는 방법">
+                <button type="button" aria-pressed={pen} onClick={() => switchPen(true)} disabled={grading}>
+                  ✍️ 손글씨
+                </button>
+                <button type="button" aria-pressed={!pen} onClick={() => switchPen(false)} disabled={grading}>
+                  ⌨️ 키보드
+                </button>
+              </div>
+            )}
+            {pen && !readBack ? (
+              <HandwritingPad ref={padRef} disabled={!!check || grading} onChange={setInk} />
+            ) : (
+              <>
+                {readBack && !check && (
+                  <p className={styles.readBack}>
+                    AI가 읽은 내 글씨예요. 틀린 글자를 고친 뒤 채점해요.{readBack.unsure ? " □는 못 읽은 글자예요." : ""}
+                  </p>
+                )}
+                <textarea
+                  className={styles.textarea}
+                  value={essay}
+                  onChange={(e) => setEssay(e.target.value)}
+                  placeholder="여기에 답을 써요. 핵심 단어가 들어가면 부분 점수를 받아요."
+                  maxLength={1500}
+                  disabled={!!check || grading}
+                  aria-label="서술형 답"
+                />
+                {readBack && !check && (
+                  <button
+                    type="button"
+                    className={styles.skip}
+                    onClick={() => {
+                      setReadBack(null);
+                      setEssay("");
+                      setInk(false);
+                    }}
+                    disabled={grading}
+                  >
+                    다시 손으로 쓸게요
+                  </button>
+                )}
+              </>
+            )}
             {grading && (
               <p className={styles.gradingNote}>
                 <Mascot mood="think" size={44} /> 채점하는 중이에요…
@@ -403,7 +512,7 @@ export function LessonScreen({
           {q.type === "essay" ? (
             <>
               <Button variant="primary" onClick={submitEssay} disabled={!answered} busy={grading}>
-                채점하기
+                {pen && !readBack ? "글씨 읽기" : "채점하기"}
               </Button>
               <button type="button" className={styles.skip} onClick={skipEssay} disabled={grading}>
                 지금은 건너뛸게요
@@ -447,6 +556,11 @@ export function LessonScreen({
             </ul>
           )}
           {(check.essay?.feedback || q.explanation) && <p className={styles.explain}>{check.essay?.feedback || q.explanation}</p>}
+          {check.essay && !rechecked && !preview && (
+            <button type="button" className={styles.askWhy} onClick={recheckEssay} disabled={grading}>
+              {grading ? "다시 보는 중…" : "채점이 이상해요, 다시 봐줘"}
+            </button>
+          )}
           {!check.correct && !checkMode && (
             <button type="button" className={styles.askWhy} onClick={() => openTutor()}>
               AI 선생님한테 왜 틀렸는지 물어보기
@@ -516,6 +630,16 @@ export function LessonScreen({
       )}
     </div>
   );
+}
+
+/** Pen by default on tablets (and whatever was picked last time). */
+function essayPenDefault() {
+  if (typeof window === "undefined") return false;
+  try {
+    const saved = localStorage.getItem("essay-input");
+    if (saved) return saved === "pen";
+  } catch {}
+  return window.matchMedia?.("(pointer: coarse) and (min-width: 700px)").matches ?? false;
 }
 
 /** The question text with the teacher's highlighter on one phrase. */

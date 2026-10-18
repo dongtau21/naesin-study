@@ -3,6 +3,36 @@
 import { checkFiles, MAX_PDF_BYTES, MAX_PDF_PARTS, shrinkImage, storagePath, type MaterialKind } from "@/lib/materials";
 import { halve, planParts, type PageSpan } from "@/lib/pdfParts";
 import { createBrowserSupabase } from "@/lib/supabase/client";
+import { supabaseEnv } from "@/lib/supabase/env";
+
+/** Files this big go up with real progress (one silent request looks frozen on a phone). */
+const PROGRESS_BYTES = 4 * 1024 * 1024;
+const FILE_TIMEOUT_MS = 6 * 60_000;
+
+/** Upload one file to Storage with byte progress; one retry on a dropped connection. */
+async function putWithProgress(path: string, blob: Blob, mime: string, token: string, onBytes: (sent: number) => void): Promise<boolean> {
+  const { url, key } = supabaseEnv();
+  const once = () =>
+    new Promise<"ok" | "retry" | "fail">((resolve) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${url}/storage/v1/object/materials/${path.split("/").map(encodeURIComponent).join("/")}`);
+      xhr.setRequestHeader("authorization", `Bearer ${token}`);
+      xhr.setRequestHeader("apikey", key);
+      xhr.setRequestHeader("content-type", mime);
+      xhr.setRequestHeader("x-upsert", "true");
+      xhr.timeout = FILE_TIMEOUT_MS;
+      xhr.upload.onprogress = (e) => onBytes(e.loaded);
+      xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300 ? "ok" : xhr.status >= 500 ? "retry" : "fail");
+      xhr.onerror = () => resolve("retry");
+      xhr.ontimeout = () => resolve("retry");
+      xhr.send(blob);
+    });
+  const first = await once();
+  if (first === "ok") return true;
+  if (first === "fail") return false;
+  onBytes(0);
+  return (await once()) === "ok";
+}
 
 export const UPLOAD_FAILED = "올리지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.";
 
@@ -99,14 +129,25 @@ export async function uploadMaterial(input: Input): Promise<{ ok: true; id: stri
   if (!created.ok || !created.id || !created.ownerId) return { ok: false, message: UPLOAD_FAILED };
   const id = created.id;
 
-  const storage = createBrowserSupabase().storage.from("materials");
+  const supabase = createBrowserSupabase();
+  const storage = supabase.storage.from("materials");
+  const total = blobs.reduce((n, b) => n + b.size, 0);
+  let sentBytes = 0;
   for (let i = 0; i < blobs.length; i++) {
-    const { error } = await storage.upload(storagePath(created.ownerId, id, i + 1, ext), blobs[i], { contentType: mime, upsert: false });
-    if (error) {
+    const path = storagePath(created.ownerId, id, i + 1, ext);
+    let ok: boolean;
+    if (blobs[i].size >= PROGRESS_BYTES) {
+      const token = (await supabase.auth.getSession()).data.session?.access_token;
+      ok = !!token && (await putWithProgress(path, blobs[i], mime, token, (sent) => input.onProgress?.(5 + Math.round(((sentBytes + sent) / total) * 90))));
+    } else {
+      ok = !(await storage.upload(path, blobs[i], { contentType: mime, upsert: false })).error;
+    }
+    if (!ok) {
       await post(`/api/materials/${id}`, undefined, "DELETE");
       return { ok: false, message: UPLOAD_FAILED };
     }
-    input.onProgress?.(5 + Math.round(((i + 1) / blobs.length) * 90));
+    sentBytes += blobs[i].size;
+    input.onProgress?.(5 + Math.round((sentBytes / total) * 90));
   }
 
   const done = await post<{ ok: boolean }>(`/api/materials/${id}/uploaded`, {});
