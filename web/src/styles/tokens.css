@@ -25,6 +25,10 @@
   --s5: 24px;
   --s6: 32px;
 
+  /* Press: sink fast, spring back (Toss). */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   --font: Pretendard, system-ui, -apple-system, sans-serif;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

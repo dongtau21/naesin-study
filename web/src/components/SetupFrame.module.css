@@ -31,7 +31,8 @@
   height: 24px;
 }
 
-.back:active {
+.back:active,
+.back[data-pressed] {
   background: var(--field);
 }
 

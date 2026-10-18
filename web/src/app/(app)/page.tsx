@@ -1,22 +1,22 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageFrame } from "@/components/PageFrame";
-import { TopBar } from "@/components/TopBar";
+import { RememberedTopBar } from "@/components/RememberedTopBar";
 import { EmptyState } from "@/components/states/EmptyState";
+import { LoadingState } from "@/components/states/LoadingState";
 import { getMyProfile } from "@/lib/profile-server";
 import { getMyExam } from "@/lib/server/exam";
 import { getMyMaterials } from "@/lib/server/materials";
 import { homeMaterialState } from "@/lib/materials";
 import { ReadingCard } from "@/components/ReadingCard";
-import { examSummary } from "@/lib/setup";
 
 export default function HomePage() {
   return (
     <PageFrame kind="tab">
-      <Suspense fallback={<TopBar />}>
+      <Suspense fallback={<RememberedTopBar />}>
         <HomeTop />
       </Suspense>
-      <Suspense fallback={<EmptyState title="시험부터 등록해요" />}>
+      <Suspense fallback={<LoadingState />}>
         <HomeBody />
       </Suspense>
     </PageFrame>
@@ -26,7 +26,8 @@ export default function HomePage() {
 async function HomeTop() {
   await connection();
   const [me, exam] = await Promise.all([getMyProfile(), getMyExam()]);
-  return <TopBar school={me?.school} grade={me?.grade} exam={examSummary(exam, new Date())} />;
+  const examInfo = exam ? { name: exam.name, exam_date: exam.exam_date } : null;
+  return <RememberedTopBar info={{ school: me?.school ?? null, grade: me?.grade ?? null, exam: examInfo }} />;
 }
 
 async function HomeBody() {

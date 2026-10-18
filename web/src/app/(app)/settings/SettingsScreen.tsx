@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { forgetTopBar } from "@/components/RememberedTopBar";
 import { goBack } from "@/lib/nav";
 import { savePrefs, type Prefs } from "@/lib/prefs";
 import { playCorrect, setSoundEnabled } from "@/lib/sound";
@@ -42,6 +43,7 @@ export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; v
       setLogoutFailed(true);
       return;
     }
+    forgetTopBar();
     router.replace("/login");
   }
 

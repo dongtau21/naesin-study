@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import styles from "./TabBar.module.css";
 
 export const TAB_PATHS = ["/", "/cards", "/notes", "/records"] as const;
@@ -46,11 +47,14 @@ const TABS = [
 export function TabBar({ current }: { current?: string } = {}) {
   const routePath = usePathname();
   const pathname = current ?? routePath;
+  // The tapped tab lights up at once, before the screen arrives. Once the route changes, the route decides.
+  const [tapped, setTapped] = useState<{ from: string; to: string } | null>(null);
+  const shown = tapped && tapped.from === pathname ? tapped.to : pathname;
 
   return (
     <nav className={styles.bar} aria-label="탭">
       {TABS.map((tab) => {
-        const active = pathname === tab.href;
+        const active = shown === tab.href;
         return (
           <Link
             key={tab.href}
@@ -58,6 +62,7 @@ export function TabBar({ current }: { current?: string } = {}) {
             aria-label={tab.label}
             aria-current={active ? "page" : undefined}
             className={styles.tab}
+            onClick={() => setTapped({ from: pathname, to: tab.href })}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {tab.icon}

@@ -36,7 +36,8 @@
   text-decoration: none;
 }
 
-.row:active {
+.row:active,
+.row[data-pressed] {
   background: var(--line);
 }
 

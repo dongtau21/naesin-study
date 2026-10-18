@@ -3,6 +3,7 @@ import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
 import "./globals.css";
 import "./transitions.css";
 import { AppHeight, APP_HEIGHT_SCRIPT } from "@/components/AppHeight";
+import { PressFeedback } from "@/components/PressFeedback";
 import { Splash } from "@/components/Splash";
 import { UpdateWatch } from "@/components/UpdateWatch";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="status-band" aria-hidden="true" />
         <Splash />
         <UpdateWatch />
+        <PressFeedback />
       </body>
     </html>
   );

@@ -59,3 +59,24 @@ input {
   font: inherit;
   color: inherit;
 }
+
+/*
+ * Toss-style press on everything tappable: PressFeedback sets [data-pressed] for the whole touch
+ * (iOS barely shows :active), the thing sinks, then springs back on release.
+ * :where keeps this weaker than any component's own press look.
+ */
+:where(button, a[href], [role="button"], label, summary) {
+  transition: transform 260ms var(--ease-spring), background-color 160ms ease-out;
+}
+
+:where(button, a[href], [role="button"], label, summary)[data-pressed] {
+  transform: scale(0.96);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], [role="button"], label, summary)[data-pressed] {
+    transform: none;
+  }
+}

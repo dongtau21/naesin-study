@@ -1,6 +1,12 @@
 import { PushLink } from "./PushLink";
 import styles from "./TopBar.module.css";
 
+/** "경성고등학교" / "경성 고등학교" → "경성고 1학년" (fits one line, reads like people say it). */
+export function schoolLine(school?: string | null, grade?: number | null) {
+  if (!school || !grade) return "";
+  return `${school.trim().replace(/\s*고등학교$/, "고")} ${grade}학년`;
+}
+
 /** School line + settings. Without a readable profile the settings icon still shows (logout lives there). */
 export function TopBar({
   school,
@@ -14,7 +20,7 @@ export function TopBar({
   return (
     <header className={styles.bar}>
       <div>
-        <p className={styles.school}>{school && grade ? `${school} ${grade}학년` : ""}</p>
+        <p className={styles.school}>{schoolLine(school, grade)}</p>
         {exam && (
           <p className={styles.exam}>
             <span>{exam.name.split(" ").pop()}</span> <b>{exam.dday === 0 ? "D-day" : `D-${exam.dday}`}</b>

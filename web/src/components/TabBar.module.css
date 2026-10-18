@@ -40,6 +40,29 @@
   outline-offset: 2px;
 }
 
-.tab:active {
-  transform: scale(0.94);
+.tab[data-pressed] {
+  transform: scale(0.88);
+}
+
+/* Duolingo: the icon pops when its tab becomes current. */
+.tab[aria-current="page"] svg {
+  animation: pop 360ms var(--ease-spring);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab[aria-current="page"] svg {
+    animation: none;
+  }
 }
