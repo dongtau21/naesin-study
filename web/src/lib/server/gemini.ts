@@ -2,9 +2,20 @@
 export const MODEL_MAIN = "gemini-3.8-flash";
 export const MODEL_LITE = "gemini-3.5-flash-lite";
 
-const BASE = "https://generativelanguage.googleapis.com/v1beta";
+const ROOT = "https://generativelanguage.googleapis.com";
+const BASE = `${ROOT}/v1beta`;
 // Gemini 3 thinks before answering (medium by default); give it room.
 const TIMEOUT_MS = 45_000;
+const MEDIA_TIMEOUT_MS = 90_000;
+
+/** A photo sent inline (≤ 20MB per request in total) or a file uploaded with uploadFile (PDFs). */
+export type MediaPart = { inline: { mime: string; base64: string } } | { file: { mime: string; uri: string } };
+
+function toPart(p: MediaPart) {
+  return "inline" in p
+    ? { inline_data: { mime_type: p.inline.mime, data: p.inline.base64 } }
+    : { file_data: { mime_type: p.file.mime, file_uri: p.file.uri } };
+}
 
 export type KeyCheck = "ok" | "invalid" | "quota" | "network";
 export type AiFailure = "invalid" | "quota" | "failed";
@@ -51,6 +62,7 @@ export async function generateJson<T>(opts: {
   system: string;
   prompt: string;
   schema: unknown;
+  parts?: MediaPart[];
 }): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
   try {
     const res = await fetch(`${BASE}/models/${opts.model}:generateContent`, {
@@ -58,10 +70,10 @@ export async function generateJson<T>(opts: {
       headers: { "x-goog-api-key": opts.key, "content-type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: opts.system }] },
-        contents: [{ role: "user", parts: [{ text: opts.prompt }] }],
+        contents: [{ role: "user", parts: [...(opts.parts ?? []).map(toPart), { text: opts.prompt }] }],
         generationConfig: { responseMimeType: "application/json", responseSchema: opts.schema },
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS),
     });
     if (!res.ok) return { ok: false, reason: classify(res.status, await bodyOf(res)) };
     const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
@@ -75,3 +87,59 @@ export async function generateJson<T>(opts: {
     return { ok: false, reason: "failed" };
   }
 }
+
+/**
+ * Upload a file (PDF) with the Files API so later calls can point at it. Google keeps it ~48 hours.
+ * Resumable protocol: start → upload URL in x-goog-upload-url → "upload, finalize" → poll until ACTIVE.
+ */
+export async function uploadFile(
+  key: string,
+  bytes: Uint8Array,
+  mime: string,
+  displayName: string,
+  opts: { pollMs?: number; maxPolls?: number } = {},
+): Promise<{ ok: true; uri: string; expiresAt: string | null } | { ok: false; reason: AiFailure }> {
+  const pollMs = opts.pollMs ?? 2000;
+  const maxPolls = opts.maxPolls ?? 30;
+  try {
+    const start = await fetch(`${ROOT}/upload/v1beta/files`, {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": key,
+        "X-Goog-Upload-Protocol": "resumable",
+        "X-Goog-Upload-Command": "start",
+        "X-Goog-Upload-Header-Content-Length": String(bytes.byteLength),
+        "X-Goog-Upload-Header-Content-Type": mime,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ file: { display_name: displayName.slice(0, 100) } }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!start.ok) return { ok: false, reason: classify(start.status, await bodyOf(start)) };
+    const uploadUrl = start.headers.get("x-goog-upload-url");
+    if (!uploadUrl) return { ok: false, reason: "failed" };
+
+    const done = await fetch(uploadUrl, {
+      method: "POST",
+      headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize", "Content-Length": String(bytes.byteLength) },
+      body: bytes as unknown as BodyInit,
+      signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS),
+    });
+    if (!done.ok) return { ok: false, reason: classify(done.status, await bodyOf(done)) };
+    let file = ((await done.json()) as { file?: GeminiFile }).file;
+    if (!file?.name || !file.uri) return { ok: false, reason: "failed" };
+
+    for (let i = 0; file.state === "PROCESSING" && i < maxPolls; i++) {
+      if (pollMs) await new Promise((r) => setTimeout(r, pollMs));
+      const res = await fetch(`${BASE}/${file.name}`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (!res.ok) return { ok: false, reason: classify(res.status) };
+      file = (await res.json()) as GeminiFile;
+    }
+    if (file.state !== "ACTIVE" && file.state !== undefined) return { ok: false, reason: "failed" };
+    return { ok: true, uri: file.uri!, expiresAt: file.expirationTime ?? null };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+type GeminiFile = { name?: string; uri?: string; state?: "PROCESSING" | "ACTIVE" | "FAILED"; expirationTime?: string };

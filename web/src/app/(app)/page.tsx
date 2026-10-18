@@ -5,6 +5,9 @@ import { TopBar } from "@/components/TopBar";
 import { EmptyState } from "@/components/states/EmptyState";
 import { getMyProfile } from "@/lib/profile-server";
 import { getMyExam } from "@/lib/server/exam";
+import { getMyMaterials } from "@/lib/server/materials";
+import { homeMaterialState } from "@/lib/materials";
+import { ReadingCard } from "@/components/ReadingCard";
 import { examSummary } from "@/lib/setup";
 
 export default function HomePage() {
@@ -37,11 +40,22 @@ async function HomeBody() {
       />
     );
   }
+  const state = homeMaterialState(await getMyMaterials());
+  if (state.kind === "reading") return <ReadingCard id={state.id} title={state.title} progress={state.progress} total={state.total} />;
+  if (state.kind === "none") {
+    return (
+      <EmptyState
+        title="자료를 올려요"
+        body="교과서·필기·기출을 올리면 AI가 읽고 시험까지의 길을 만들어요."
+        action={{ label: "자료 올리기", href: "/materials/new" }}
+      />
+    );
+  }
   return (
     <EmptyState
-      title="시험 준비 끝"
-      body="다음 업데이트에서 교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요."
-      action={{ label: "시험 바꾸기", href: "/setup/exam" }}
+      title="곧 길이 생겨요"
+      body="다음 업데이트에서 올린 자료로 시험까지의 돌다리 길을 만들어요."
+      action={{ label: "자료함", href: "/materials" }}
     />
   );
 }

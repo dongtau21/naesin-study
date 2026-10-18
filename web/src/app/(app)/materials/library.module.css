@@ -1,0 +1,84 @@
+.lists {
+  padding: var(--s3) var(--s4) var(--s6);
+}
+
+.section + .section {
+  margin-top: var(--s5);
+}
+
+.heading {
+  padding: 0 var(--s1) var(--s2);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.list li {
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 64px;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-btn);
+  background: var(--field);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.row:active {
+  background: var(--line);
+}
+
+.row:focus-visible {
+  outline: 3px solid var(--blue-ring);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name b {
+  font-size: 17px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name small {
+  font-size: 16px;
+  color: #8b95a1;
+}
+
+.status {
+  flex: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+
+.status[data-status="reading"],
+.status[data-status="ready"] {
+  color: var(--blue-d);
+}
+
+.status[data-status="failed"] {
+  color: var(--red-d);
+}
+
+.action {
+  margin-top: var(--s6);
+}
