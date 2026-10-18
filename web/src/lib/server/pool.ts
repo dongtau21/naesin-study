@@ -1,44 +1,71 @@
-// The app's shared free AIs (keys in the server's environment, never the students'): Groq, Cerebras, OpenRouter.
-// They take text-only work (buddy chat, hints, schedule) so each student's Gemini limit is kept for reading pages,
-// making questions and grading. Any of them may be missing; then Gemini does the work as before.
+// The app's shared free AIs. Keys live in the server's environment (the admin's), never the students'.
+// They take text-only work so Gemini's limits are kept for what only Gemini can do (PDF pages, photos, handwriting).
+// Models were tried on a Korean 내신 question task on 2026-10-19 (speed, valid JSON, correct answers).
 
-type Provider = { name: string; url: string; key: string | undefined; model: string };
+export type PoolKind =
+  /** a student's own words (buddy chat, hints, schedule): only services that don't train on prompts */
+  | "chat"
+  /** textbook/workbook text (finding concepts, making and checking questions): any good model */
+  | "material";
 
-function providers(): Provider[] {
+type Model = { id: string; provider: string; url: string; key: string | undefined; model: string; kinds: PoolKind[] };
+
+function models(): Model[] {
+  const cf = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const groq = { provider: "groq", url: "https://api.groq.com/openai/v1/chat/completions", key: process.env.GROQ_API_KEY };
+  const openrouter = { provider: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: process.env.OPENROUTER_API_KEY };
+  const nvidia = { provider: "nvidia", url: "https://integrate.api.nvidia.com/v1/chat/completions", key: process.env.NVIDIA_API_KEY };
+  const cloudflare = { provider: "cloudflare", url: `https://api.cloudflare.com/client/v4/accounts/${cf}/ai/v1/chat/completions`, key: cf ? process.env.CLOUDFLARE_API_TOKEN : undefined };
+  const github = { provider: "github", url: "https://models.github.ai/inference/chat/completions", key: process.env.GITHUB_MODELS_TOKEN };
   return [
-    { name: "groq", url: "https://api.groq.com/openai/v1/chat/completions", key: process.env.GROQ_API_KEY, model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile" },
-    { name: "cerebras", url: "https://api.cerebras.ai/v1/chat/completions", key: process.env.CEREBRAS_API_KEY, model: process.env.CEREBRAS_MODEL ?? "gpt-oss-120b" },
-    { name: "openrouter", url: "https://openrouter.ai/api/v1/chat/completions", key: process.env.OPENROUTER_API_KEY, model: process.env.OPENROUTER_MODEL ?? "deepseek/deepseek-chat-v3.1:free" },
-  ].filter((p) => !!p.key);
+    { ...groq, id: "groq-qwen", model: "qwen/qwen3.8-27b", kinds: ["chat", "material"] }, // 0.8s, accurate
+    { ...groq, id: "groq-oss", model: "openai/gpt-oss-120b", kinds: ["chat", "material"] }, // 1.6s, accurate
+    // free OpenRouter models may keep prompts: textbook text only, never a student's own words
+    { ...openrouter, id: "or-nemotron", model: "nvidia/nemotron-3-ultra-550b-a55b:free", kinds: ["material"] }, // 5s, accurate
+    { ...github, id: "gh-gpt", model: "openai/gpt-4.1-mini", kinds: ["chat", "material"] }, // not reachable from the dev machine; tried in turn
+    { ...nvidia, id: "nv-nemotron", model: "nvidia/nemotron-3-super-120b-a12b", kinds: ["chat", "material"] }, // 16s, accurate
+    { ...cloudflare, id: "cf-llama", model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", kinds: ["chat", "material"] }, // 6s, a slip now and then
+  ].filter((m): m is Model => !!m.key) as Model[];
 }
 
-export function poolReady(): boolean {
-  return providers().length > 0;
+export function poolReady(kind: PoolKind = "material"): boolean {
+  return models().some((m) => m.kinds.includes(kind));
 }
 
-/** Ask the shared AIs in turn for JSON matching `schema`; null when none is set up or none answered. */
-export async function poolJson<T>(opts: { system: string; prompt: string; schema: unknown }): Promise<T | null> {
-  for (const p of providers()) {
+/**
+ * Ask the shared AIs in turn for JSON matching `schema`. `avoid` skips one model (a checker must not be the maker).
+ * Null when none is set up or none answered (limit, timeout, bad JSON) — the caller then asks Gemini.
+ */
+export async function poolJson<T>(opts: {
+  kind: PoolKind;
+  system: string;
+  prompt: string;
+  schema: unknown;
+  avoid?: string;
+  timeoutMs?: number;
+}): Promise<{ data: T; by: string } | null> {
+  for (const m of models()) {
+    if (!m.kinds.includes(opts.kind) || m.id === opts.avoid) continue;
     try {
-      const res = await fetch(p.url, {
+      const res = await fetch(m.url, {
         method: "POST",
-        headers: { authorization: `Bearer ${p.key}`, "content-type": "application/json" },
+        headers: { authorization: `Bearer ${m.key}`, "content-type": "application/json" },
         body: JSON.stringify({
-          model: p.model,
+          model: m.model,
           messages: [
             { role: "system", content: `${opts.system}\n\n답은 한국어로, 아래 JSON 스키마에 맞는 JSON 하나만 써.\n${JSON.stringify(opts.schema)}` },
             { role: "user", content: opts.prompt },
           ],
           response_format: { type: "json_object" },
-          temperature: 0.6,
+          temperature: 0.5,
         }),
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 40_000),
       });
       if (!res.ok) continue; // limit hit or model busy: next one
       const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const text = body.choices?.[0]?.message?.content;
       if (!text) continue;
-      return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as T;
+      return { data: JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as T, by: m.id };
     } catch {
       // timeout or bad JSON: next one
     }

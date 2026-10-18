@@ -1,13 +1,16 @@
 import { cookies } from "next/headers";
 import { LITE_COOKIE, type LiteMode } from "@/lib/aiLite";
-import { poolJson } from "./pool";
+import { poolJson, type PoolKind } from "./pool";
 
 // The only place that talks to Gemini. Free-tier models confirmed on ai.google.dev (2026-10-18).
 export const MODEL_MAIN = "gemini-3.8-flash";
 export const MODEL_LITE = "gemini-3.5-flash-lite";
-// One step down for the main work when MODEL_MAIN's daily limit is used up (its own limit, same key).
-// Not confirmed for every key: if Google refuses it, the call just reports the original limit.
-export const MODEL_BACKUP = "gemini-3.5-flash";
+/**
+ * Every Gemini model has its own free limits (per minute and per day), so when one is used up the next answers.
+ * Best first; listed for our key on 2026-10-19. A model Google doesn't offer a key is skipped.
+ */
+export const MAIN_LADDER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
+export const LITE_LADDER = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
 
 const ROOT = "https://generativelanguage.googleapis.com";
 const BASE = `${ROOT}/v1beta`;
@@ -78,10 +81,10 @@ type JsonCall = {
    * the main model: their quality decides what gets studied, so they wait for the refill instead.
    */
   fallback?: boolean;
-  /** Text-only work the app's shared free AIs (lib/server/pool) may take first, sparing the student's Gemini limit. */
-  pool?: boolean;
+  /** Text-only work the app's shared free AIs (lib/server/pool) take first, sparing Gemini's limits. */
+  pool?: PoolKind;
 };
-type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure; perDay?: boolean; retryMs?: number };
+type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure | "missing"; perDay?: boolean; retryMs?: number };
 
 /** A 429 says which limit was hit: per minute (wait a little) or per day (this model is done for today). */
 function quotaOf(body: unknown): { perDay: boolean; retryMs?: number } {
@@ -93,40 +96,48 @@ function quotaOf(body: unknown): { perDay: boolean; retryMs?: number } {
 }
 
 /**
- * One structured call: Gemini must answer JSON matching `schema`.
- * - `pool` text work goes to the app's shared free AIs first (no student key, no student limit).
- * - Per-minute limit: wait once (≤ 15s, as Google asks) and try again; still busy → "rate" (the screen waits and retries).
- * - Daily limit of MODEL_MAIN: MODEL_BACKUP (one step down, own limit); with `fallback` also MODEL_LITE.
- *   Either way the app shows a notice that a different AI is answering today (LITE_COOKIE).
+ * One structured call: the AI must answer JSON matching `schema`.
+ * 1. `pool` text work goes to the app's shared free AIs first (Groq, OpenRouter, …; no Gemini limit used).
+ * 2. Then Gemini, walking down its ladder whenever a model's limit (minute or day) is used up or it isn't offered.
+ *    `fallback` work may also walk the light ladder. A timeout or broken answer is not walked: the screen retries.
+ * 3. Answered by anything below the best model → the app shows a notice (LITE_COOKIE).
+ * All used up: "rate" when only per-minute limits were hit (wait a little), else "quota" (refills at 4~5pm).
  */
 export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
   if (opts.pool && !opts.parts?.length) {
-    const data = await poolJson<T>({ system: opts.system, prompt: opts.prompt, schema: opts.schema });
-    if (data) return { ok: true, data };
+    const pooled = await poolJson<T>({ kind: opts.pool, system: opts.system, prompt: opts.prompt, schema: opts.schema });
+    if (pooled) return { ok: true, data: pooled.data };
   }
-  let res = await callOnce<T>(opts);
-  if (!res.ok && res.reason === "quota" && !res.perDay) {
-    if (res.retryMs === undefined || res.retryMs > 15_000) return { ok: false, reason: "rate" };
-    const ms = res.retryMs;
-    await new Promise((r) => setTimeout(r, ms));
-    res = await callOnce<T>(opts);
-    if (!res.ok && res.reason === "quota" && !res.perDay) return { ok: false, reason: "rate" };
-  }
-  if (!res.ok && res.reason === "quota" && opts.model === MODEL_MAIN) {
-    const backup = await callOnce<T>({ ...opts, model: MODEL_BACKUP });
-    if (backup.ok) {
-      await markLite("backup");
-      return backup;
+  const main = MAIN_LADDER.includes(opts.model);
+  const ladder = [...(main ? MAIN_LADDER.slice(MAIN_LADDER.indexOf(opts.model)) : []), ...(!main || opts.fallback ? LITE_LADDER : [])];
+  if (!ladder.length) ladder.push(opts.model);
+  // the person's own key first; the app's shared key when theirs is used up
+  const shared = process.env.GEMINI_API_KEY;
+  const keys = shared && shared !== opts.key ? [opts.key, shared] : [opts.key];
+  const steps = keys.flatMap((key) => ladder.map((model, i) => ({ key, model, i })));
+  let onlyMinute = true;
+  let limited = false;
+  let invalid = false;
+  const dead = new Set<string>();
+  for (const { key, model, i } of steps) {
+    if (dead.has(key)) continue;
+    const res = await callOnce<T>({ ...opts, key, model, thinking: model.startsWith("gemini-2") ? undefined : opts.thinking });
+    if (res.ok) {
+      if (i > 0 && main) await markLite(LITE_LADDER.includes(model) ? "lite" : "backup");
+      return res;
     }
-    if (opts.fallback) {
-      const lite = await callOnce<T>({ ...opts, model: MODEL_LITE, thinking: undefined });
-      if (lite.ok) {
-        await markLite("lite");
-        return lite;
-      }
+    if (res.reason === "missing") continue;
+    // a key Google refuses: try the next key (the shared one) instead of giving up
+    if (res.reason === "invalid") {
+      invalid = true;
+      dead.add(key);
+      continue;
     }
+    if (res.reason !== "quota") return { ok: false, reason: res.reason };
+    limited = true;
+    if (res.perDay) onlyMinute = false;
   }
-  return res.ok ? res : { ok: false, reason: res.reason };
+  return { ok: false, reason: limited ? (onlyMinute ? "rate" : "quota") : invalid ? "invalid" : "failed" };
 }
 
 /** Tell the app another model is answering, until Google refills the limit (midnight Pacific). */
@@ -162,6 +173,7 @@ async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
     });
     if (!res.ok) {
       const err = await bodyOf(res);
+      if (res.status === 404) return { ok: false, reason: "missing" }; // this key isn't offered that model
       const reason = classify(res.status, err);
       return reason === "quota" ? { ok: false, reason, ...quotaOf(err) } : { ok: false, reason };
     }
