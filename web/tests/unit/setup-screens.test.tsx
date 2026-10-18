@@ -26,7 +26,7 @@ describe("PrivacyScreen", () => {
     expect(screen.getByText(/내 Gemini 키/)).toBeInTheDocument();
     expect(screen.getByText(/기술적으로는 기록에 접근할 수 있어요/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "확인했어요" }));
-    expect(push).toHaveBeenCalledWith("/setup/key");
+    expect(push).toHaveBeenCalledWith("/setup/group");
   });
 
   it("says so when saving fails", async () => {

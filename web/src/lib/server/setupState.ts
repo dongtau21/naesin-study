@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { isBuddyId } from "@/lib/buddies";
+import { groupKey, parsePrefs } from "@/lib/prefs";
 import { setupStep, type SetupState } from "@/lib/setup";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -11,7 +12,7 @@ export const getSetupState = cache(async function getSetupState(): Promise<Setup
     const id = data?.claims?.sub;
     if (!id) return null;
     const [profile, key, schedule, exam] = await Promise.all([
-      supabase.from("profiles").select("privacy_ack_at, prefs, study_habit").eq("id", id).maybeSingle(),
+      supabase.from("profiles").select("privacy_ack_at, prefs, study_habit, school, grade").eq("id", id).maybeSingle(),
       supabase.from("ai_keys").select("user_id").eq("user_id", id).maybeSingle(),
       supabase.from("schedules").select("user_id").eq("user_id", id).maybeSingle(),
       supabase.from("exams").select("id, exam_subjects(level)").eq("user_id", id).maybeSingle(),
@@ -20,6 +21,10 @@ export const getSetupState = cache(async function getSetupState(): Promise<Setup
     return {
       hasBuddy: isBuddyId((profile.data?.prefs as { buddy?: unknown } | null)?.buddy),
       privacyAck: Boolean(profile.data?.privacy_ack_at),
+      groupOk: (() => {
+        const key = groupKey(profile.data?.school as string | null, profile.data?.grade as number | null);
+        return key !== null && parsePrefs(profile.data?.prefs).group === key;
+      })(),
       hasKey: Boolean(key.data),
       hasSchedule: Boolean(schedule.data),
       hasExam: Boolean(exam.data),

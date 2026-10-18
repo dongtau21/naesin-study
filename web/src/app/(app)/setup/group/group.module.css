@@ -1,0 +1,128 @@
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: var(--s2) 0 var(--s4);
+  list-style: none;
+}
+
+.members li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--s3) 6px 6px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  animation: rise 360ms var(--ease-spring) both;
+}
+
+.members li:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.members li:nth-child(n + 3) {
+  animation-delay: 120ms;
+}
+
+.members li span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--blue-d);
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  list-style: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rules b {
+  margin-right: 6px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.fix {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--s2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-btn);
+  background: var(--field);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--blue-ring);
+}
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.grade {
+  min-height: 52px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-btn);
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grade[aria-pressed="true"] {
+  border-color: var(--blue-ring);
+  background: var(--blue-bg);
+  color: var(--blue-d);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .members li {
+    animation: none;
+  }
+}

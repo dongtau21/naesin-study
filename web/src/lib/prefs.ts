@@ -2,9 +2,22 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_BUDDY, isBuddyId, type BuddyId } from "./buddies";
 
 /** Settings that follow the account across devices (profiles.prefs). */
-export type Prefs = { sound: boolean; buddy: BuddyId; start: "basics" | "placement" | null; placed: boolean };
+export type Prefs = {
+  sound: boolean;
+  buddy: BuddyId;
+  start: "basics" | "placement" | null;
+  placed: boolean;
+  /** the school/grade group the person confirmed ("경성고:2"); asked again if the school changes */
+  group: string | null;
+};
 
-export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY, start: null, placed: false };
+export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY, start: null, placed: false, group: null };
+
+/** Same rule as the database's school_key: "경성 고등학교" = "경성고등학교" = "경성고". */
+export function groupKey(school: string | null | undefined, grade: number | null | undefined): string | null {
+  if (!school || !grade) return null;
+  return `${school.replace(/s+/g, "").replace(/고등학교$/, "고")}:${grade}`;
+}
 
 export function parsePrefs(raw: unknown): Prefs {
   const r = (raw ?? {}) as Record<string, unknown>;
@@ -14,6 +27,7 @@ export function parsePrefs(raw: unknown): Prefs {
     buddy: isBuddyId(r.buddy) ? r.buddy : DEFAULT_PREFS.buddy,
     start: r.start === "basics" || r.start === "placement" ? r.start : null,
     placed: r.placed === true,
+    group: typeof r.group === "string" && r.group.length <= 80 ? r.group : null,
   };
 }
 

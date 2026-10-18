@@ -1,12 +1,13 @@
-export const SETUP_STEPS = ["buddy", "privacy", "key", "schedule", "exam", "level", "done"] as const;
+export const SETUP_STEPS = ["buddy", "privacy", "group", "key", "schedule", "exam", "level", "done"] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
-export type SetupState = { hasBuddy: boolean; privacyAck: boolean; hasKey: boolean; hasSchedule: boolean; hasExam: boolean; hasLevels: boolean };
+export type SetupState = { hasBuddy: boolean; privacyAck: boolean; groupOk: boolean; hasKey: boolean; hasSchedule: boolean; hasExam: boolean; hasLevels: boolean };
 
 /** The first unfinished step. Computed from saved data, so closing the app mid-setup resumes right here. */
 export function setupStep(s: SetupState): SetupStep {
   if (!s.hasBuddy) return "buddy";
   if (!s.privacyAck) return "privacy";
+  if (!s.groupOk) return "group";
   if (!s.hasKey) return "key";
   if (!s.hasSchedule) return "schedule";
   if (!s.hasExam) return "exam";

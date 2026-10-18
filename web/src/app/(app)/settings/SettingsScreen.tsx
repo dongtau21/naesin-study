@@ -79,6 +79,10 @@ export function SettingsScreen({
           <Row label="이름" value={me.name ?? "—"} />
           <Row label="학교" value={me.school ?? "—"} />
           <Row label="학년" value={me.grade ? `${me.grade}학년` : "—"} />
+          <PushLink href="/setup/group?edit=1" className={styles.rowButton}>
+            <span>우리 그룹</span>
+            <span className={styles.value}>친구·같이 쓰는 자료</span>
+          </PushLink>
           {admin && (
             <PushLink href="/settings/people" className={styles.rowButton}>
               <span>친구 승인</span>

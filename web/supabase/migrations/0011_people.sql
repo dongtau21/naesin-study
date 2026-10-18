@@ -53,3 +53,23 @@ end;
 $$;
 revoke all on function public.set_person_status(uuid, text) from public, anon;
 grant execute on function public.set_person_status(uuid, text) to authenticated;
+
+-- "경성고 2학년이군요! 이 친구들과 함께해요": names of the approved people in my school/grade group (not me).
+-- Only for approved callers, so typing a school before approval reveals nobody.
+create or replace function public.my_group_members()
+returns table (name text, joined_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(o.name, '이름 없음'), o.created_at
+  from public.profiles me
+  join public.profiles o
+    on public.school_key(o.school) = public.school_key(me.school) and o.grade = me.grade and o.id <> me.id and o.status = 'approved'
+  where me.id = (select auth.uid()) and me.status = 'approved'
+  order by o.created_at
+  limit 50;
+$$;
+revoke all on function public.my_group_members() from public, anon;
+grant execute on function public.my_group_members() to authenticated;

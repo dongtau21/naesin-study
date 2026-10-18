@@ -20,7 +20,7 @@ export function PrivacyScreen() {
     setFailed(false);
     const { ok } = await ackPrivacy();
     if (ok) {
-      goForward(router, "/setup/key");
+      goForward(router, "/setup/group");
       return;
     }
     sending.current = false;

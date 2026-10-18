@@ -20,6 +20,7 @@ import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
+import { GroupScreen } from "@/app/(app)/setup/group/GroupScreen";
 import { PeopleScreen } from "@/app/(app)/settings/people/PeopleScreen";
 import type { Course } from "@/lib/server/course";
 import type { ConceptState } from "@/lib/coursePath";
@@ -182,6 +183,10 @@ export function Gallery({ name }: { name: string }) {
           <HomePath stones={[]} course={SAMPLE_COURSE} />
         </Tab>
       );
+    case "setup-group":
+      return <PageFrame kind="pushed"><GroupScreen school="경성고등학교" grade={2} prefs={{}} members={["김민준", "이서연", "박지호", "최유나"]} shared={3} /></PageFrame>;
+    case "setup-group-first":
+      return <PageFrame kind="pushed"><GroupScreen school="경성고등학교" grade={2} prefs={{}} members={[]} shared={0} /></PageFrame>;
     case "people":
       return (
         <PageFrame kind="pushed">
@@ -286,7 +291,7 @@ export function Gallery({ name }: { name: string }) {
     case "settings":
       return (
         <PageFrame kind="pushed">
-          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />
+          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false, group: null }} version="0.1.0" />
         </PageFrame>
       );
     case "error":
