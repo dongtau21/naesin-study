@@ -12,21 +12,24 @@ create table public.groups (
 alter table public.groups enable row level security;
 revoke all on public.groups from anon, authenticated;
 
-alter table public.profiles add column group_id uuid references public.groups (id);
-
 -- "경성 고등학교", "경성고등학교" and "경성고" are the same school.
 create function public.school_key(school text)
 returns text language sql immutable set search_path = '' as $$
   select regexp_replace(regexp_replace(coalesce(school, ''), '\s+', '', 'g'), '고등학교$', '고');
 $$;
 
--- The caller's group (read-only; for RLS).
+-- The caller's group, worked out from their current school and grade every time (read-only; for RLS).
+-- Nobody has to "join": a friend who never uploaded anything still sees the group's shared materials,
+-- and changing school or grade moves you to the right group immediately.
 create function public.my_group_id()
 returns uuid language sql stable security definer set search_path = '' as $$
-  select group_id from public.profiles where id = (select auth.uid()) and status = 'approved';
+  select g.id
+  from public.profiles p
+  join public.groups g on g.school_key = public.school_key(p.school) and g.grade = p.grade
+  where p.id = (select auth.uid()) and p.status = 'approved';
 $$;
 
--- Find or create the caller's group from their school and grade (approved accounts only).
+-- Find or create the caller's group (used when sharing something for the first time).
 create function public.ensure_my_group()
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare
@@ -40,9 +43,6 @@ begin
   insert into public.groups (school_key, grade) values (public.school_key(me.school), me.grade)
     on conflict (school_key, grade) do update set school_key = excluded.school_key
     returning id into g;
-  if me.group_id is distinct from g then
-    update public.profiles set group_id = g where id = me.id;
-  end if;
   return g;
 end;
 $$;
@@ -66,8 +66,9 @@ create table public.materials (
   status text not null default 'uploading' check (status in ('uploading', 'ready', 'reading', 'done', 'failed')),
   progress int not null default 0,
   total int not null default 0,
-  gemini_file_uri text,
-  gemini_file_expires_at timestamptz,
+  -- PDFs: real page count, and how many 10-page pieces were cut from the range (stored as c{k}.pdf)
+  page_count int,
+  chunk_count int not null default 0,
   claimed_at timestamptz,
   created_at timestamptz not null default now(),
   -- shared kinds always belong to a group; private kinds never do
@@ -171,17 +172,34 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('materials', 'materials', false, 52428800, array['application/pdf', 'image/jpeg'])
 on conflict (id) do nothing;
 
--- Path: u/{owner_id}/{material_id}/{n}.{ext}
+-- Path: u/{owner_id}/{material_id}/{n}.{ext}  (PDF pieces: c{k}.pdf in the same folder)
+-- The uuid check runs first so a malformed path can never make the cast fail.
+create function public.material_from_path(name text)
+returns uuid language sql immutable set search_path = '' as $$
+  select case when (storage.foldername(name))[3] ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    then ((storage.foldername(name))[3])::uuid end;
+$$;
+
 create policy "materials files: upload to own folder" on storage.objects for insert to authenticated
   with check (
     bucket_id = 'materials' and public.is_approved()
     and (storage.foldername(name))[1] = 'u' and (storage.foldername(name))[2] = (select auth.uid())::text
-    and public.owns_material(((storage.foldername(name))[3])::uuid)
+    and public.owns_material(public.material_from_path(name))
+  );
+-- Retaking a blurry photo overwrites n.jpg (upsert), which needs UPDATE as well.
+create policy "materials files: replace own" on storage.objects for update to authenticated
+  using (
+    bucket_id = 'materials' and (storage.foldername(name))[1] = 'u' and (storage.foldername(name))[2] = (select auth.uid())::text
+    and public.owns_material(public.material_from_path(name))
+  )
+  with check (
+    bucket_id = 'materials' and (storage.foldername(name))[1] = 'u' and (storage.foldername(name))[2] = (select auth.uid())::text
+    and public.owns_material(public.material_from_path(name))
   );
 create policy "materials files: read own or group" on storage.objects for select to authenticated
   using (
     bucket_id = 'materials' and (storage.foldername(name))[1] = 'u'
-    and public.can_see_material(((storage.foldername(name))[3])::uuid)
+    and public.can_see_material(public.material_from_path(name))
   );
 create policy "materials files: delete own" on storage.objects for delete to authenticated
   using (

@@ -32,6 +32,8 @@ const MESSAGES: Record<string, string> = {
   nokey: "AI 열쇠부터 연결해 주세요.",
   storage: "파일을 불러오지 못했어요. 다시 시도해 주세요.",
   notfound: "자료를 찾지 못했어요.",
+  pdf: "PDF를 열지 못했어요. 암호가 걸려 있으면 풀고 다시 올려 주세요.",
+  range: "시험 범위 쪽이 PDF에 없어요. 쪽 번호를 확인하고 다시 올려 주세요.",
 };
 
 async function call<T>(url: string, init?: RequestInit): Promise<T | null> {
@@ -67,7 +69,16 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
     (async () => {
       setFailed(null);
       let d = detail ?? (await load());
-      if (!d || !d.material.mine) return;
+      if (!d) return;
+      // A friend's shared material still being read: just refresh now and then.
+      if (!d.material.mine) {
+        while (alive.current && (d.material.status === "ready" || d.material.status === "reading")) {
+          await new Promise((res) => setTimeout(res, 10_000));
+          if (!alive.current) return;
+          d = (await load()) ?? d;
+        }
+        return;
+      }
       while (alive.current && (d.material.status === "ready" || d.material.status === "reading")) {
         const r = await call<{ ok: boolean; reason?: string; status?: string; progress?: number; total?: number; busy?: boolean }>(
           `/api/materials/${id}/read`,
@@ -98,7 +109,29 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
   if (!detail) return <LoadingState />;
 
   const { material: m, concepts, issues, trend } = detail;
-  const reading = m.status === "ready" || m.status === "reading" || m.status === "uploading";
+  const reading = m.status === "ready" || m.status === "reading";
+
+  if (m.status === "uploading") {
+    return (
+      <div className={styles.screen}>
+        <h1 className={styles.title}>올리다 멈춘 자료예요</h1>
+        <p className={styles.note}>{m.title} · 지우고 다시 올려 주세요.</p>
+        {m.mine && <DeleteMaterial id={m.id} onDeleted={() => router.replace("/materials")} />}
+      </div>
+    );
+  }
+
+  if (reading && !m.mine) {
+    return (
+      <div className={styles.screen}>
+        <h1 className={styles.title}>친구가 올린 자료를 읽는 중이에요</h1>
+        <p className={styles.note}>
+          {m.title}
+          {m.total > 0 ? ` · ${m.progress}/${m.total}` : ""} · 다 읽으면 여기서 볼 수 있어요.
+        </p>
+      </div>
+    );
+  }
   const unit = m.mime === "application/pdf" ? "쪽" : "장";
   const percent = m.total > 0 ? Math.round((m.progress / m.total) * 100) : 0;
 

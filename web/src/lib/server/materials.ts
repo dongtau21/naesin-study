@@ -23,10 +23,12 @@ export const getMyMaterials = cache(async function getMyMaterials(): Promise<Mat
     const { data } = await supabase
       .from("materials")
       .select("id, owner_id, kind, title, status, progress, total, created_at")
-      .neq("status", "uploading")
       .order("created_at", { ascending: false })
       .limit(100);
-    return (data ?? []).map(({ owner_id, ...m }) => ({ ...m, mine: owner_id === me }) as MaterialRow);
+    // Someone else's half-uploaded material is noise; my own stays visible so I can delete it.
+    return (data ?? [])
+      .filter((m) => m.status !== "uploading" || m.owner_id === me)
+      .map(({ owner_id, ...m }) => ({ ...m, mine: owner_id === me }) as MaterialRow);
   } catch {
     return [];
   }
