@@ -18,15 +18,7 @@
   padding-bottom: var(--safe-bottom);
 }
 
-/* Wallpaper choices for tab screens (trial: picked with data-bg on <html>). */
-:global(html[data-bg="doodle"]) .tab {
-  background: url("/bg/doodle.svg") repeat 0 0 / 180px 180px, var(--bg);
-}
-
-:global(html[data-bg="sky"]) .tab {
+/* Tab screens sit under a soft morning sky (pushed screens stay plain white for focus). */
+.tab {
   background: url("/bg/sky.svg") no-repeat top center / 100% auto, var(--bg);
-}
-
-:global(html[data-bg="gray"]) .tab {
-  background: var(--field);
 }

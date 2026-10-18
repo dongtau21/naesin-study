@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { isBuddyId } from "@/lib/buddies";
 import { Suspense } from "react";
 import { PageFrame } from "@/components/PageFrame";
 import { RememberedTopBar } from "@/components/RememberedTopBar";
@@ -30,6 +32,8 @@ export default function HomePage() {
 async function HomeTop() {
   await connection();
   const [me, exam] = await Promise.all([getMyProfile(), getMyExam()]);
+  // Accounts set up before buddies existed pick one first ("누가 도와줄까요?").
+  if (me && !isBuddyId((me.prefs as { buddy?: unknown }).buddy)) redirect("/setup/buddy");
   const examInfo = exam ? { name: exam.name, exam_date: exam.exam_date } : null;
   return <RememberedTopBar info={{ school: me?.school ?? null, grade: me?.grade ?? null, exam: examInfo }} />;
 }

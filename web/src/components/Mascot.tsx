@@ -9,6 +9,11 @@ export type { Mood };
 
 const BuddyContext = createContext<BuddyId>(DEFAULT_BUDDY);
 
+/** Days since 1970 on the 4am study clock (same on server and phone). */
+function studyDay() {
+  return Math.floor((Date.now() + (9 - 4) * 3_600_000) / 86_400_000);
+}
+
 /** The app layout passes the chosen buddy (profiles.prefs.buddy) down to every Mascot. */
 export function BuddyProvider({ buddy, children }: { buddy: BuddyId; children: ReactNode }) {
   return <BuddyContext.Provider value={buddy}>{children}</BuddyContext.Provider>;
@@ -20,19 +25,22 @@ export function Mascot({
   size = 112,
   className,
   buddy: override,
+  seed,
 }: {
   mood?: Mood;
   size?: number;
   className?: string;
   /** Show this buddy instead of the chosen one (the picker). */
   buddy?: BuddyId;
+  /** Which of the mood's stickers; defaults to today, so the face changes day to day. */
+  seed?: number;
 }) {
   const chosen = useContext(BuddyContext);
   const buddy = override ?? chosen;
   return (
     <Image
       key={buddy}
-      src={buddyPicture(buddy, mood)}
+      src={buddyPicture(buddy, mood, seed ?? studyDay())}
       alt=""
       aria-hidden="true"
       width={size}
