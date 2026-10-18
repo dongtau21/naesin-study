@@ -72,7 +72,7 @@ describe("ReadScreen", () => {
       "GET /api/materials/m1": [detail({ status: "done", progress: 8 }, { issues: [{ item: 3, reason: "흐려요" }] })],
     });
     render(<ReadScreen id="m1" />);
-    expect(await screen.findByText("3번째 사진이 흐려요. 그 장만 다시 찍어 주세요.")).toBeInTheDocument();
+    expect(await screen.findByText("3번째 사진이 흐려요")).toBeInTheDocument();
     expect(screen.getByLabelText("3번째 사진 다시 찍기")).toBeInTheDocument();
   });
 
