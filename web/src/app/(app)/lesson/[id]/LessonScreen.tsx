@@ -41,8 +41,11 @@ export function LessonScreen({
   exitHref = "/",
   check: checkMode = false,
   cards = [],
+  easier = {},
   preview,
 }: {
+  /** 내 실력 확인 (적응형): after a miss, the next question of that subject becomes its easier one */
+  easier?: Record<string, LessonQuestion>;
   /** 이해하기: a 개념 설명 card before each concept's questions, and "내 말로 설명" at the end */
   cards?: ConceptCard[];
   /** 내 실력 확인: no repeats, quitting keeps what was answered, results per subject */
@@ -56,7 +59,7 @@ export function LessonScreen({
   preview?: { phase?: "checked"; correct?: boolean };
 }) {
   const router = useRouter();
-  const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
+  const byId = useMemo(() => new Map([...questions, ...Object.values(easier)].map((q) => [q.id, q])), [questions, easier]);
   const cardOf = useMemo(() => new Map(cards.map((c) => [c.concept_id, c])), [cards]);
   const [queue, setQueue] = useState(() => lessonOrder(questions, cards));
   const [steps] = useState(() => new Set(lessonOrder(questions, cards)).size);
@@ -250,7 +253,13 @@ export function LessonScreen({
   function advance(correct = check?.correct ?? false, noRetry = false) {
     const r = new Set(retried);
     if ((noRetry || checkMode) && queue[0]) r.add(queue[0]);
-    const next = guessing ? queue.slice(1) : nextQueue(queue, correct, r);
+    let next = guessing ? queue.slice(1) : nextQueue(queue, correct, r);
+    // 적응형 check: a miss makes this subject's next question the easier one
+    if (checkMode && !correct && q) {
+      const subjectOf = (id: string) => (byId.get(id) as { subject?: string } | undefined)?.subject;
+      const at = next.findIndex((id) => subjectOf(id) === subjectOf(q.id) && easier[id]);
+      if (at >= 0) next = next.map((id, i) => (i === at ? easier[id].id : id));
+    }
     setRetried(r);
     setCheck(null);
     setGiven(null);

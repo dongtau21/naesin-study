@@ -1,10 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LessonQuestion } from "@/lib/lesson";
+import { inRanges } from "@/lib/pageRanges";
 import { studyDate, SUBJECTS, type SubjectId } from "@/lib/setup";
+import { examPageRanges } from "./ranges";
 
 type Me = { supabase: SupabaseClient; userId: string };
 
-export const PER_SUBJECT = 3;
+/** 10 per subject, spread over the exam range (user's choice, 2026-10-19). */
+export const PER_SUBJECT = 10;
 
 /** Pick `n` items spread across the list: the start, the middle, the end of the range. */
 export function spread<T>(list: T[], n: number): T[] {
@@ -12,13 +15,19 @@ export function spread<T>(list: T[], n: number): T[] {
   return Array.from({ length: n }, (_, i) => list[Math.round((i * (list.length - 1)) / (n - 1))]);
 }
 
-/** 내 실력 확인: 3 questions per exam subject from the start, middle and end of the range, practice-level first. */
-export async function placementQuestions(me: Me): Promise<LessonQuestion[]> {
-  // the lesson screen doesn't need the subject; it stays extra data on the object
-  return pick(me);
+type Tagged = LessonQuestion & { subject: string };
+
+/**
+ * 내 실력 확인 (적응형): up to 10 questions per exam subject, spread over the range (inside its page intervals).
+ * Each starts at the concept's hardest question; `easier` holds that concept's easiest one, which the screen
+ * swaps in for the next question after a miss — right answers keep it hard, wrong ones make it easier.
+ */
+export async function placementQuestions(me: Me): Promise<{ questions: Tagged[]; easier: Record<string, Tagged> }> {
+  const all = await pick(me);
+  return { questions: all.filter((q) => !q.easierFor), easier: Object.fromEntries(all.filter((q) => q.easierFor).map((q) => [q.easierFor!, q])) };
 }
 
-async function pick(me: Me): Promise<(LessonQuestion & { subject: string })[]> {
+async function pick(me: Me): Promise<(Tagged & { easierFor?: string })[]> {
   const { data: exam } = await me.supabase.from("exams").select("exam_subjects(subject)").eq("user_id", me.userId).maybeSingle();
   const picked = ((exam?.exam_subjects as { subject: string }[] | null) ?? []).map((s) => s.subject);
   const subjects = SUBJECTS.map((s) => s.id).filter((id) => picked.includes(id));
@@ -28,14 +37,21 @@ async function pick(me: Me): Promise<(LessonQuestion & { subject: string })[]> {
     .in("subject", subjects.length ? subjects : SUBJECTS.map((s) => s.id))
     .order("created_at")
     .limit(1000);
-  const out: (LessonQuestion & { subject: string })[] = [];
+  const ranges = await examPageRanges(me);
+  const out: (Tagged & { easierFor?: string })[] = [];
   for (const subject of subjects.length ? subjects : (SUBJECTS.map((s) => s.id) as SubjectId[])) {
-    const concepts = (data ?? []).filter((c) => c.subject === subject && (c.questions as { verified: boolean; type: string }[]).some((q) => q.verified && q.type !== "essay"));
+    const concepts = (data ?? []).filter(
+      (c) => c.subject === subject && inRanges(c.page as number | null, ranges[subject] ?? []) && (c.questions as { verified: boolean; type: string }[]).some((q) => q.verified && q.type !== "essay"),
+    );
     for (const c of spread(concepts, PER_SUBJECT)) {
       const qs = (c.questions as (LessonQuestion & { verified: boolean })[]).filter((q) => q.verified && q.type !== "essay");
       // the hardest objective question says the most about what's already known
-      const q = [...qs].sort((a, b) => b.difficulty - a.difficulty)[0];
-      if (q) out.push({ subject, id: q.id, concept_id: q.concept_id, type: q.type, prompt: q.prompt, choices: q.choices, answer: q.answer, explanation: q.explanation, evidence: q.evidence, difficulty: q.difficulty });
+      const sorted = [...qs].sort((a, b) => b.difficulty - a.difficulty);
+      const q = sorted[0];
+      const easy = sorted[sorted.length - 1];
+      const shape = (x: LessonQuestion) => ({ subject, id: x.id, concept_id: x.concept_id, type: x.type, prompt: x.prompt, choices: x.choices, answer: x.answer, explanation: x.explanation, evidence: x.evidence, difficulty: x.difficulty });
+      if (q) out.push(shape(q));
+      if (q && easy && easy.id !== q.id && easy.difficulty < q.difficulty) out.push({ ...shape(easy), easierFor: q.id });
     }
   }
   return out;
@@ -50,7 +66,7 @@ export type PlacementSent = { questionId: string; correct: boolean; ms: number }
 export async function finishPlacement(me: Me, sent: PlacementSent[], complete: boolean) {
   const questions = await pick(me);
   const byId = new Map(questions.map((q) => [q.id, q]));
-  const valid = sent.filter((a) => byId.has(a.questionId)).slice(0, 30);
+  const valid = sent.filter((a) => byId.has(a.questionId)).slice(0, 4 * PER_SUBJECT);
   const today = studyDate(new Date());
   if (valid.length) {
     const { error } = await me.supabase.from("answers").insert(
