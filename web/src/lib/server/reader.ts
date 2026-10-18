@@ -182,3 +182,33 @@ async function finish(me: Me, m: Material): Promise<ReadResult> {
 function subjectName(id: string | null) {
   return SUBJECTS.find((s) => s.id === id)?.name ?? null;
 }
+
+/** Re-read one retaken photo (the browser already replaced n.jpg). Clears its issue when readable. */
+export async function rereadPhoto(me: Me, materialId: string, item: number): Promise<ReadResult> {
+  const { supabase } = me;
+  const { data: m } = await supabase.from("materials").select("*").eq("id", materialId).eq("owner_id", me.userId).maybeSingle<Material>();
+  if (!m || m.mime !== "image/jpeg" || item < 1 || item > m.file_count) return { ok: false, reason: "notfound" };
+  const key = await loadMyKey(supabase, me.userId);
+  if (!key) return { ok: false, reason: "nokey" };
+
+  const { data, error } = await supabase.storage.from(BUCKET).download(storagePath(m.owner_id, m.id, item, "jpg"));
+  if (error || !data) return { ok: false, reason: "storage" };
+  const res = await generateJson<{ photos?: { number: number; readable: boolean; reason?: string }[]; concepts?: unknown; questions?: unknown }>({
+    key,
+    model: MODEL_MAIN,
+    system: READING_SYSTEM,
+    prompt: readingPrompt(m.kind, subjectName(m.subject), "photo", item, item),
+    schema: PHOTO_SCHEMA,
+    parts: [{ inline: { mime: "image/jpeg", base64: Buffer.from(await data.arrayBuffer()).toString("base64") } }],
+  });
+  if (!res.ok) return { ok: false, reason: res.reason };
+
+  const verdict = (res.data.photos ?? []).find((p) => p?.number === item);
+  if (verdict && verdict.readable === false) {
+    await supabase.from("material_issues").upsert({ material_id: m.id, item, reason: (verdict.reason || "흐려요").slice(0, 200) });
+  } else {
+    await supabase.from("material_issues").delete().eq("material_id", m.id).eq("item", item);
+    await saveChunk(me, m, cleanConcepts(res.data.concepts, { kind: "photo", from: item, to: item }), res.data.questions);
+  }
+  return finish(me, m);
+}

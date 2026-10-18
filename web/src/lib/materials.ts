@@ -71,3 +71,6 @@ export async function shrinkImage(file: File): Promise<Blob> {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/jpeg", 0.8),
   );
 }
+
+/** Asked once after uploading notes; the answer helps plan today's path. */
+export const CLASS_QUESTION = "오늘 수업에서 어려웠던 거 있어요?";
