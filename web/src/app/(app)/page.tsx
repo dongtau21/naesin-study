@@ -12,7 +12,8 @@ import { getMyMaterials } from "@/lib/server/materials";
 import { homeMaterialState } from "@/lib/materials";
 import { ReadingCard } from "@/components/ReadingCard";
 import { apiUser } from "@/lib/server/session";
-import { getTodayPlan, todayStats } from "@/lib/server/today";
+import { getTodayPlan, subjectsOutsideExam, todayStats } from "@/lib/server/today";
+import { SUBJECTS } from "@/lib/setup";
 import { getStreak } from "@/lib/server/records";
 import { getCourse } from "@/lib/server/course";
 import { parsePrefs } from "@/lib/prefs";
@@ -97,7 +98,20 @@ async function HomeBody() {
           action={{ label: "문제 만들기", href: "/prepare" }}
         />
       );
-    case "noconcepts":
+    case "noconcepts": {
+      // the usual cause: friends shared a subject that isn't in my exam yet
+      const outside = me ? await subjectsOutsideExam(me) : [];
+      if (outside.length) {
+        const names = outside.map((o) => SUBJECTS.find((s) => s.id === o.subject)?.name ?? o.subject).join("·");
+        return (
+          <EmptyState
+            art="calendar"
+            title={`${names} 자료가 있는데 내 시험 과목엔 없어요`}
+            body={`친구들이 올린 ${names} 개념 ${outside.reduce((n, o) => n + o.concepts, 0)}개가 기다려요. 시험 과목에 넣으면 바로 길이 생겨요.`}
+            action={{ label: "시험 과목 고치기", href: "/setup/exam" }}
+          />
+        );
+      }
       return (
         <EmptyState
           art="upload"
@@ -106,5 +120,6 @@ async function HomeBody() {
           action={{ label: "자료함", href: "/materials" }}
         />
       );
+    }
   }
 }

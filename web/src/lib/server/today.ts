@@ -174,3 +174,15 @@ export async function getTodayPlan(me: Me): Promise<{ condition: number; stones:
     .maybeSingle();
   return data ? { condition: data.condition, stones: data.stones as Stone[] } : null;
 }
+
+/** Subjects that have concepts I can see (mine or my group's) but that aren't in my exam — they never reach my path. */
+export async function subjectsOutsideExam(me: Me): Promise<{ subject: SubjectId; concepts: number }[]> {
+  const { data: exam } = await me.supabase.from("exams").select("id").eq("user_id", me.userId).maybeSingle();
+  if (!exam) return [];
+  const { data: subs } = await me.supabase.from("exam_subjects").select("subject").eq("exam_id", exam.id);
+  const mine = new Set((subs ?? []).map((s) => s.subject as string));
+  const { data } = await me.supabase.from("concepts").select("subject").limit(1000);
+  const count = new Map<SubjectId, number>();
+  for (const c of data ?? []) if (c.subject && !mine.has(c.subject)) count.set(c.subject as SubjectId, (count.get(c.subject as SubjectId) ?? 0) + 1);
+  return [...count].map(([subject, concepts]) => ({ subject, concepts }));
+}
