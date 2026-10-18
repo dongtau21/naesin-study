@@ -16,11 +16,11 @@ afterEach(() => {
 });
 
 describe("Splash", () => {
-  it("shows the three dots on launch and leaves after 1.2s", () => {
+  it("shows the launch screen once and leaves after 1.5s + the zoom-out", () => {
     render(<Splash />);
     expect(screen.getByTestId("splash")).toBeInTheDocument();
     act(() => {
-      vi.advanceTimersByTime(1200 + 300);
+      vi.advanceTimersByTime(1500 + 380);
     });
     expect(screen.queryByTestId("splash")).toBeNull();
   });

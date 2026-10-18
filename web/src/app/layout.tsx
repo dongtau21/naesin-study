@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "경성을 명문고로",
   description: "AI가 오늘 할 공부를 정해줘요.",
   appleWebApp: { capable: true, title: "경성을 명문고로", statusBarStyle: "default" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/icons/favicon-32.png", sizes: "32x32" }, { url: "/icons/icon-192.png", sizes: "192x192" }], apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
 
