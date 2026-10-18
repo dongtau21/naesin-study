@@ -33,7 +33,8 @@ const TROPHY = (
 const GROUP_NOTE = { done: "다 아는 개념이에요 · 카드로 복습해요", partial: "공부 중이에요 · 계획에 다시 나와요", locked: "아직 안 배웠어요 · 순서대로 열려요" } as const;
 
 /**
- * Home, Duolingo-style: pick a subject on top, and its whole exam range is one long winding path.
+ * Home, Duolingo-style: pick a subject on top, and its whole exam range is one long winding path,
+ * climbed from the bottom up. A big start bar always opens today's next stone (the session runs on from there).
  * Today's stones sit where their concepts are; what's done shows a check, what's ahead is locked.
  */
 export function HomePath({ stones, course }: { stones: Stone[]; course: Course }) {
@@ -250,12 +251,22 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
           </div>
         )}
 
-        {subject && !!course.pending[subject] && (
-          <PushLink href="/prepare" className={styles.pending}>
-            문제 준비 중인 개념 {course.pending[subject]}개 · 문제 만들기
-          </PushLink>
-        )}
       </div>
+      {subject && !!course.pending[subject] && (
+        <PushLink href="/prepare" className={styles.pending}>
+          문제 준비 중인 개념 {course.pending[subject]}개 · 문제 만들기
+        </PushLink>
+      )}
+
+      {now !== -1 && stones[now] && (
+        <PushLink href={`/lesson/${stones[now].id}`} className={styles.startBar}>
+          <span>
+            오늘 {planMinutes(stones)}분 · 돌 {done + 1}/{stones.length}
+            <b>{stones[now].title}</b>
+          </span>
+          <strong>{done ? "이어서" : "시작"}</strong>
+        </PushLink>
+      )}
     </section>
   );
 }

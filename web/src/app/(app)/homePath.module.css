@@ -112,10 +112,11 @@
 
 /* A fat round stone that sinks into its own shadow when pressed. */
 .stone {
+  position: relative;
   display: grid;
   place-items: center;
   width: 72px;
-  height: 68px;
+  height: 72px;
   border: 0;
   border-radius: 50%;
   cursor: pointer;
@@ -134,9 +135,14 @@
   color: #fff;
 }
 
-.stone[data-state="now"] {
-  outline: 6px solid color-mix(in srgb, var(--c) 28%, #fff);
-  outline-offset: 5px;
+/* the ring hugs the stone and its 3D edge (an outline would sit off-centre above the shadow) */
+.stone[data-state="now"]::before {
+  content: "";
+  position: absolute;
+  inset: -11px -11px -18px;
+  border: 6px solid color-mix(in srgb, var(--c) 28%, #fff);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .stone[data-state="locked"] {
@@ -311,8 +317,65 @@
   text-align: center;
 }
 
+/* 아래→위: you start at the bottom and climb; the trophy waits at the top */
 .course {
+  display: flex;
+  flex-direction: column-reverse;
   animation: courseIn 260ms var(--ease-out);
+}
+
+.course .section {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.course .stones {
+  flex-direction: column-reverse;
+}
+
+.section + .section {
+  margin-top: 0;
+  margin-bottom: var(--s5);
+}
+
+/* one big way in: today's next stone, always at hand above the tab bar */
+.startBar {
+  position: sticky;
+  bottom: calc(var(--tabbar-h, 72px) + env(safe-area-inset-bottom) + 12px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4);
+  border-radius: 18px;
+  background: var(--blue);
+  box-shadow: 0 5px 0 var(--blue-d);
+  color: #fff;
+  text-decoration: none;
+}
+
+.startBar span {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.startBar b {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.startBar strong {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--blue-d);
 }
 
 .unitNo {
