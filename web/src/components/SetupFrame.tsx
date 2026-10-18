@@ -18,9 +18,12 @@ export function SetupFrame({
   action,
   secondary,
   onBack,
+  progress: progressOverride,
 }: {
   onBack?: () => void;
-  step: SetupStep;
+  /** Setup steps fill the bar from their position; other flows (uploads) pass progress directly. */
+  step?: SetupStep;
+  progress?: number;
   title: ReactNode;
   children?: ReactNode;
   action: Action;
@@ -28,8 +31,7 @@ export function SetupFrame({
 }) {
   const router = useRouter();
   useKeyboardInset();
-  const index = SETUP_STEPS.indexOf(step);
-  const progress = Math.round(((index + 1) / SETUP_STEPS.length) * 100);
+  const progress = progressOverride ?? (step ? Math.round(((SETUP_STEPS.indexOf(step) + 1) / SETUP_STEPS.length) * 100) : 0);
 
   return (
     <div className={styles.screen}>
