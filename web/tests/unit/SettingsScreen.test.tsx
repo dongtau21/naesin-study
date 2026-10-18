@@ -23,7 +23,7 @@ beforeEach(() => {
 
 describe("SettingsScreen", () => {
   it("shows the account and version", () => {
-    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     expect(screen.getByText("김경성")).toBeInTheDocument();
     expect(screen.getByText("경성고")).toBeInTheDocument();
     expect(screen.getByText("2학년")).toBeInTheDocument();
@@ -32,39 +32,39 @@ describe("SettingsScreen", () => {
 
   it("turns sound off, applies it at once and saves it", async () => {
     savePrefs.mockResolvedValue({ ok: true });
-    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     const sw = screen.getByRole("switch", { name: "소리" });
     expect(sw).toHaveAttribute("aria-checked", "true");
     await userEvent.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(setSoundEnabled).toHaveBeenCalledWith(false);
-    expect(savePrefs.mock.calls[0][1]).toEqual({ sound: false, buddy: "hachiware", start: null });
+    expect(savePrefs.mock.calls[0][1]).toEqual({ sound: false, buddy: "hachiware", start: null, placed: false });
   });
 
   it("plays the correct sound once when turning sound on", async () => {
     savePrefs.mockResolvedValue({ ok: true });
-    render(<SettingsScreen me={me} prefs={{ sound: false, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={me} prefs={{ sound: false, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     await userEvent.click(screen.getByRole("switch", { name: "소리" }));
     expect(playCorrect).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the new value but says so when saving fails", async () => {
     savePrefs.mockResolvedValue({ ok: false });
-    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     await userEvent.click(screen.getByRole("switch", { name: "소리" }));
     expect(await screen.findByText("저장하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "소리" })).toHaveAttribute("aria-checked", "false");
   });
 
   it("logs out to the login screen", async () => {
-    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     await userEvent.click(screen.getByRole("button", { name: "로그아웃" }));
     expect(replace).toHaveBeenCalledWith("/login");
   });
 
   it("shows an error when logout fails", async () => {
     signOut.mockResolvedValue({ error: { message: "offline" } });
-    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={me} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     await userEvent.click(screen.getByRole("button", { name: "로그아웃" }));
     expect(await screen.findByText("로그아웃하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();

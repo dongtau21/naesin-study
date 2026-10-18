@@ -17,16 +17,30 @@ export type HomeState =
   | { kind: "path" }
   | { kind: "reading" }
   | { kind: "plan" }
+  | { kind: "placement" }
   | { kind: "prepare"; left: number }
   | { kind: "noconcepts" };
 
 /** What home should offer next. The path wins once today is planned; otherwise one next step at a time. */
-export function homeState({ hasExam, material, plan, stats }: { hasExam: boolean; material: HomeMaterialState; plan: Plan; stats: Stats }): HomeState {
+export function homeState({
+  hasExam,
+  material,
+  plan,
+  stats,
+  wantsCheck = false,
+}: {
+  hasExam: boolean;
+  material: HomeMaterialState;
+  plan: Plan;
+  stats: Stats;
+  /** chose 내 실력 확인 in the survey and hasn't done it yet */
+  wantsCheck?: boolean;
+}): HomeState {
   if (!hasExam) return { kind: "noexam" };
   if (material.kind === "none") return { kind: "nomaterials" };
   if (plan && plan.stones.length > 0) return { kind: "path" };
   if (material.kind === "reading") return { kind: "reading" };
-  if (stats.ready > 0) return { kind: "plan" };
+  if (stats.ready > 0) return wantsCheck ? { kind: "placement" } : { kind: "plan" };
   if (stats.toGenerate > 0) return { kind: "prepare", left: stats.toGenerate };
   return { kind: "noconcepts" };
 }

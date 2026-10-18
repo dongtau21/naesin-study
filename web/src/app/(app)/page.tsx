@@ -13,6 +13,7 @@ import { homeMaterialState } from "@/lib/materials";
 import { ReadingCard } from "@/components/ReadingCard";
 import { apiUser } from "@/lib/server/session";
 import { getTodayPlan, todayStats } from "@/lib/server/today";
+import { parsePrefs } from "@/lib/prefs";
 import { homeState } from "@/lib/todayView";
 import { HomePath } from "./HomePath";
 
@@ -44,7 +45,8 @@ async function HomeBody() {
   const material = homeMaterialState(materials);
   const hasPlan = !!plan && plan.stones.length > 0;
   const stats = exam && me && !hasPlan && material.kind !== "none" ? await todayStats(me) : { ready: 0, toGenerate: 0 };
-  const state = homeState({ hasExam: !!exam, material, plan, stats });
+  const prefs = parsePrefs((await getMyProfile())?.prefs);
+  const state = homeState({ hasExam: !!exam, material, plan, stats, wantsCheck: prefs.start === "placement" && !prefs.placed });
 
   switch (state.kind) {
     case "noexam":
@@ -73,6 +75,15 @@ async function HomeBody() {
       ) : null;
     case "plan":
       return <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />;
+    case "placement":
+      return (
+        <EmptyState
+          art="ai"
+          title="내 실력부터 확인해요"
+          body="과목마다 3문제씩, 몇 분이면 돼요. 아는 건 건너뛰고 모르는 것부터 계획에 넣어요."
+          action={{ label: "실력 확인하기", href: "/placement" }}
+        />
+      );
     case "prepare":
       return (
         <EmptyState

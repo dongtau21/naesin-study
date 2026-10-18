@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { addTransitionType, startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { addTransitionType, startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/Button";
 import { Mascot, useBuddyLine } from "@/components/Mascot";
 import { answerText, fillBlank, gradeObjective, lessonResult, nextQueue, PRAISE, typeLabel, type Attempt, type LessonQuestion } from "@/lib/lesson";
@@ -35,8 +35,11 @@ export function LessonScreen({
   finishUrl = `/api/lesson/${encodeURIComponent(stone.id)}/finish`,
   doneTitle = "돌 하나 완료!",
   exitHref = "/",
+  check: checkMode = false,
   preview,
 }: {
+  /** 내 실력 확인: no repeats, quitting keeps what was answered, results per subject */
+  check?: boolean;
   stone: Stone;
   questions: LessonQuestion[];
   /** where the finished answers go (today's stone, or an 오답 review) */
@@ -64,6 +67,7 @@ export function LessonScreen({
   const [finished, setFinished] = useState<Finished | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [breakdown, setBreakdown] = useState<{ subject: string; right: number; total: number }[] | null>(null);
   const shownAt = useRef(0);
   const cheerLine = useBuddyLine("cheer");
 
@@ -132,7 +136,7 @@ export function LessonScreen({
 
   function advance(correct = check?.correct ?? false, noRetry = false) {
     const r = new Set(retried);
-    if (noRetry && queue[0]) r.add(queue[0]);
+    if ((noRetry || checkMode) && queue[0]) r.add(queue[0]);
     const next = nextQueue(queue, correct, r);
     setRetried(r);
     setCheck(null);
@@ -147,23 +151,28 @@ export function LessonScreen({
     setQueue(next);
   }
 
+  function send(complete: boolean) {
+    return fetch(finishUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        complete,
+        attempts: attemptsRef.current.map((a) => ({ questionId: a.id, correct: a.correct, ms: a.ms, retry: a.retry, given: a.given, score: a.score })),
+      }),
+    });
+  }
+
   async function finish() {
-    const all = attemptsRef.current;
-    const result = lessonResult(all);
+    const result = lessonResult(attemptsRef.current);
     setQueue([]);
     setFinished({ accuracy: result.accuracy, seconds: result.seconds, bestStreak: result.bestStreak });
     if (preview) return;
     setSaving(true);
     setSaveFailed(false);
     try {
-      const res = (await (
-        await fetch(finishUrl, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ attempts: all.map((a) => ({ questionId: a.id, correct: a.correct, ms: a.ms, retry: a.retry, given: a.given, score: a.score })) }),
-        })
-      ).json()) as { ok: boolean };
+      const res = (await (await send(true)).json()) as { ok: boolean; subjects?: { subject: string; right: number; total: number }[] };
       if (!res.ok) throw new Error("save");
+      if (res.subjects) setBreakdown(res.subjects);
     } catch {
       setSaveFailed(true);
     } finally {
@@ -180,6 +189,8 @@ export function LessonScreen({
   }
 
   function leave() {
+    // quitting a check part way still keeps what was answered
+    if (checkMode && !finished && attemptsRef.current.length && !preview) void send(false).catch(() => {});
     startTransition(() => {
       addTransitionType("nav-back");
       router.refresh();
@@ -198,6 +209,22 @@ export function LessonScreen({
           <h1 className={styles.doneTitle}>{doneTitle}</h1>
           <p className={styles.doneLine}>{cheerLine}</p>
         </div>
+        {breakdown && (
+          <ul className={styles.breakdown}>
+            {breakdown.map((b) => {
+              const subject = SUBJECTS.find((s) => s.id === b.subject);
+              const note = b.right === b.total ? "아는 건 건너뛸게요" : b.right === 0 ? "처음부터 차근차근 해요" : "틀린 개념부터 먼저 해요";
+              return (
+                <li key={b.subject} style={{ "--c": subject?.color ?? "var(--blue)" } as CSSProperties}>
+                  <b>{subject?.name ?? b.subject}</b>
+                  <span>
+                    {b.right}/{b.total} 맞힘 · {note}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <div className={styles.stats}>
           <div className={styles.stat} data-tone="green">
             <span>정답률</span>
@@ -258,7 +285,7 @@ export function LessonScreen({
         <p className={styles.kind}>
           {isRetry ? <span className={styles.again}>다시 풀기</span> : <span>{typeLabel(q.type)}</span>}
           <span className={styles.chip}>
-            {subject?.name} · {STAGE_LABEL[stone.stage]}
+            {checkMode ? "내 실력 확인" : `${subject?.name} · ${STAGE_LABEL[stone.stage]}`}
           </span>
         </p>
         {q.type === "blank" ? (

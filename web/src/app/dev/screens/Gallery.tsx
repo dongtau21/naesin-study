@@ -225,7 +225,7 @@ export function Gallery({ name }: { name: string }) {
     case "settings":
       return (
         <PageFrame kind="pushed">
-          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />
+          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />
         </PageFrame>
       );
     case "error":

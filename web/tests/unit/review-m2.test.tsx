@@ -64,21 +64,21 @@ describe("goBack", () => {
 describe("sound setting follows the account", () => {
   it("re-applies the saved sound setting when the app comes back", async () => {
     fetchStatus.mockResolvedValue("approved");
-    loadPrefs.mockResolvedValue({ sound: false, buddy: "hachiware", start: null });
+    loadPrefs.mockResolvedValue({ sound: false, buddy: "hachiware", start: null, placed: false });
     render(<StatusWatch />);
     await comeBack();
     expect(setSoundEnabled).toHaveBeenCalledWith(false);
   });
 
   it("applies the fresh setting when Settings opens", () => {
-    render(<SettingsScreen me={{ name: null, school: null, grade: null }} prefs={{ sound: false, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={{ name: null, school: null, grade: null }} prefs={{ sound: false, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     expect(setSoundEnabled).toHaveBeenCalledWith(false);
   });
 
   it("ignores a late failure from an older save", async () => {
     let failFirst: (v: { ok: boolean }) => void = () => {};
     savePrefs.mockImplementationOnce(() => new Promise((r) => (failFirst = r))).mockResolvedValueOnce({ ok: true });
-    render(<SettingsScreen me={{ name: null, school: null, grade: null }} prefs={{ sound: true, buddy: "hachiware", start: null }} version="0.1.0" />);
+    render(<SettingsScreen me={{ name: null, school: null, grade: null }} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false }} version="0.1.0" />);
     const sw = screen.getByRole("switch", { name: "소리" });
     await userEvent.click(sw);
     await userEvent.click(sw);

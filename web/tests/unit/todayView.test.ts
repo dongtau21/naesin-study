@@ -30,6 +30,7 @@ describe("homeState", () => {
   it("without a plan: reading first, then plan if questions exist, then make questions, then explain", () => {
     expect(homeState({ ...base, material: { kind: "reading", id: "m", title: "t", progress: 1, total: 4 } }).kind).toBe("reading");
     expect(homeState({ ...base, stats: stats(3, 10) }).kind).toBe("plan");
+    expect(homeState({ ...base, stats: stats(3, 10), wantsCheck: true }).kind).toBe("placement");
     expect(homeState({ ...base, stats: stats(0, 10) })).toEqual({ kind: "prepare", left: 10 });
     expect(homeState(base).kind).toBe("noconcepts");
   });

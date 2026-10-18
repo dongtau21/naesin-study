@@ -1,0 +1,14 @@
+﻿.buddy {
+  margin: var(--s4) 0 var(--s5);
+}
+
+.lead {
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.note {
+  margin-top: var(--s3);
+  font-size: 15px;
+  color: var(--mute);
+}

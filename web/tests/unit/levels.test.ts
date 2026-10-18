@@ -25,3 +25,12 @@ describe("levels", () => {
     expect(validLevel({ subject: "english", level: 5 }, 5, subjects)).toBeNull();
   });
 });
+
+import { spread } from "@/lib/server/placement";
+
+describe("placement spread", () => {
+  it("picks the start, middle and end of the range", () => {
+    expect(spread([1, 2, 3, 4, 5, 6, 7, 8, 9], 3)).toEqual([1, 5, 9]);
+    expect(spread([1, 2], 3)).toEqual([1, 2]);
+  });
+});
