@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Art } from "@/components/Art";
 import { buttonClassName } from "@/components/Button";
@@ -9,7 +9,7 @@ import { coursePath, openingSubject, type PathNode } from "@/lib/coursePath";
 import type { Stone } from "@/lib/planner";
 import type { Course } from "@/lib/server/course";
 import { SUBJECTS, type SubjectId } from "@/lib/setup";
-import { currentStone, pathOffset, planMinutes, STAGE_LABEL } from "@/lib/todayView";
+import { currentStone, pathOffset } from "@/lib/todayView";
 import styles from "./homePath.module.css";
 
 const CHECK = <path d="M7 13l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />;
@@ -30,33 +30,37 @@ const TROPHY = (
   </g>
 );
 
-const GROUP_NOTE = { done: "다 아는 개념이에요 · 카드로 복습해요", partial: "공부 중이에요 · 계획에 다시 나와요", locked: "아직 안 배웠어요 · 순서대로 열려요" } as const;
+/** 오늘 기본 = 45분 · 돌 9개 (user's choice; the lever on /today still changes it). */
+const DEFAULT_CONDITION = 3;
+const GROUP_NOTE = { done: "다 아는 개념 · 카드로 복습해요", partial: "공부 중 · 계획에 다시 나와요", locked: "아직 안 배웠어요" } as const;
 
 /**
- * Home, Duolingo-style: pick a subject on top, and its whole exam range is one long winding path,
- * climbed from the bottom up. A big start bar always opens today's next stone (the session runs on from there).
- * Today's stones sit where their concepts are; what's done shows a check, what's ahead is locked.
+ * Home = Duolingo: one subject's path climbing from the bottom, the current stone with a "시작" bubble,
+ * one sticky bar (subject · today's goal) and the current unit's banner. Nothing else on screen.
+ * Tapping 시작 with no plan yet plans today (45분) and starts right away — the session runs on from there.
  */
 export function HomePath({ stones, course }: { stones: Stone[]; course: Course }) {
+  const router = useRouter();
   const now = currentStone(stones);
   const done = stones.filter((s) => s.status === "done").length;
   const [subject, setSubject] = useState<SubjectId | null>(() => openingSubject(course.subjects, stones));
+  const [picking, setPicking] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const [shake, setShake] = useState<{ key: string; n: number } | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [startFailed, setStartFailed] = useState(false);
   const units = useMemo(() => (subject ? coursePath(course.concepts, stones, subject) : []), [course.concepts, stones, subject]);
-
-  // where the path opens: the stone to do now, else today's first stone here, else the first thing not done
+  const info = SUBJECTS.find((x) => x.id === subject);
   const nodes = units.flatMap((u) => u.nodes);
-  const focusKey = (
-    nodes.find((n) => n.kind === "stone" && n.index === now) ??
-    nodes.find((n) => n.kind === "stone" && n.stone.status !== "done") ??
-    nodes.find((n) => n.kind === "group" && n.state !== "done") ??
-    nodes[nodes.length - 1]
-  )?.key;
+
+  // the one stone you can start: today's current stone here, else (no plan) the first thing not learned
+  const nowStone = nodes.find((n) => n.kind === "stone" && n.index === now);
+  const startNode = nowStone ?? (stones.length ? undefined : nodes.find((n) => n.kind === "group" && n.state !== "done"));
+  const focusKey = (startNode ?? nodes.find((n) => n.kind === "stone" && n.stone.status !== "done") ?? nodes.find((n) => n.kind === "group" && n.state !== "done") ?? nodes[0])?.key;
+  const focusUnit = Math.max(0, units.findIndex((u) => u.nodes.some((n) => n.key === focusKey)));
+
   const focusRef = useRef<HTMLLIElement>(null);
   const firstScroll = useRef(true);
   useEffect(() => {
-    // after the router's own scroll-to-top on arrival, so wait two frames
     const behavior = firstScroll.current ? "instant" : "smooth";
     firstScroll.current = false;
     let id = requestAnimationFrame(() => {
@@ -65,51 +69,61 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
     return () => cancelAnimationFrame(id);
   }, [subject]);
 
-  const info = SUBJECTS.find((x) => x.id === subject);
-  const todayHere = stones.filter((s) => s.subject === subject);
-  const allKnown = nodes.length > 0 && units.every((u) => u.known === u.total) && todayHere.every((s) => s.status === "done");
-  let n = 0; // winding position along this subject's path
-
-  function pick(id: SubjectId) {
-    setSubject(id);
-    setOpen(null);
+  /** No plan yet: plan today (45분) and go straight into the first stone. */
+  async function startDay() {
+    if (starting) return;
+    setStarting(true);
+    setStartFailed(false);
+    try {
+      const res = (await (await fetch("/api/today", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ condition: DEFAULT_CONDITION }) })).json()) as {
+        ok: boolean;
+        stones?: Stone[];
+      };
+      const first = res.stones?.[0];
+      if (!res.ok || !first) throw new Error();
+      router.refresh();
+      router.push(`/lesson/${encodeURIComponent(first.id)}`);
+    } catch {
+      setStartFailed(true);
+      setStarting(false);
+    }
   }
 
+  let n = 0; // winding position along this subject's path
   function renderNode(node: PathNode) {
     const shift = { "--x": `${pathOffset(n++)}px` } as CSSProperties;
     const focus = node.key === focusKey ? focusRef : undefined;
-    if (node.kind === "stone") {
-      const { stone, index } = node;
-      const state = stone.status === "done" ? "done" : index === now ? "now" : "locked";
+    if (node.key === startNode?.key) {
       return (
-        <li key={node.key} ref={focus} className={styles.slot} style={shift} data-today>
-          {state === "now" ? (
-            <>
-              <span className={styles.bubble} aria-hidden="true">
-                시작
-              </span>
-              <PushLink href={`/lesson/${stone.id}`} className={styles.stone} data-state="now" aria-label={`지금 할 돌: ${stone.title}`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {STAR}
-                </svg>
-              </PushLink>
-            </>
-          ) : (
-            <button
-              type="button"
-              key={shake?.key === node.key ? shake.n : 0}
-              className={styles.stone}
-              data-state={state}
-              data-shake={shake?.key === node.key || undefined}
-              aria-label={state === "done" ? `끝낸 돌: ${stone.title}` : `오늘 이따 할 돌: ${stone.title}`}
-              onClick={() => state === "locked" && setShake({ key: node.key, n: (shake?.n ?? 0) + 1 })}
-            >
+        <li key={node.key} ref={focus} className={styles.slot} style={shift}>
+          <span className={styles.bubble} aria-hidden="true">
+            {done ? "이어서" : "시작"}
+          </span>
+          {node.kind === "stone" ? (
+            <PushLink href={`/lesson/${node.stone.id}`} className={styles.stone} data-state="now" aria-label={`시작: ${node.stone.title}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {state === "done" ? CHECK : LOCK}
+                {STAR}
+              </svg>
+            </PushLink>
+          ) : (
+            <button type="button" className={styles.stone} data-state="now" aria-label="오늘 공부 시작" onClick={startDay} disabled={starting} aria-busy={starting}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {STAR}
               </svg>
             </button>
           )}
-          <span className={styles.todayTag}>{STAGE_LABEL[stone.stage]}</span>
+        </li>
+      );
+    }
+    if (node.kind === "stone") {
+      const state = node.stone.status === "done" ? "done" : "locked";
+      return (
+        <li key={node.key} ref={focus} className={styles.slot} style={shift}>
+          <span className={styles.stone} data-state={state} role="img" aria-label={state === "done" ? `끝낸 돌: ${node.stone.title}` : `오늘 이따 할 돌: ${node.stone.title}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {state === "done" ? CHECK : LOCK}
+            </svg>
+          </span>
         </li>
       );
     }
@@ -118,17 +132,12 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
       <li key={node.key} ref={focus} className={styles.slot} style={shift}>
         <button
           type="button"
-          key={shake?.key === node.key ? shake.n : 0}
           className={styles.stone}
           data-state={node.state === "locked" ? "locked" : "done"}
           data-group={node.state}
-          data-shake={shake?.key === node.key || undefined}
           aria-expanded={isOpen}
           aria-label={`${node.names.join(", ")}: ${GROUP_NOTE[node.state]}`}
-          onClick={() => {
-            setOpen(isOpen ? null : node.key);
-            if (node.state === "locked") setShake({ key: node.key, n: (shake?.n ?? 0) + 1 });
-          }}
+          onClick={() => setOpen(isOpen ? null : node.key)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             {node.state === "done" ? CHECK : node.state === "partial" ? BOOK : LOCK}
@@ -150,122 +159,112 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
     );
   }
 
+  const goal = stones.length || 9;
+  const unit = units[focusUnit];
+
   return (
-    <section className={styles.path} aria-label="공부 길">
-      <div className={styles.summary}>
-        {stones.length ? (
-          <>
-            <h1>
-              오늘 <b>{planMinutes(stones)}분</b> · {done}/{stones.length} 완료
-            </h1>
-            <PushLink href="/today" className={styles.replan}>
-              다시 짜기
-            </PushLink>
-          </>
-        ) : (
-          <h1>시험 범위 전체 길</h1>
-        )}
-      </div>
-
-      <div className={styles.quick}>
-        <PushLink href="/materials/new" className={styles.quickButton}>
-          ＋ 자료 더 주기
+    <section className={styles.path} aria-label="공부 길" style={{ "--c": info?.color ?? "var(--blue)" } as CSSProperties}>
+      <div className={styles.bar}>
+        <button type="button" className={styles.pill} onClick={() => setPicking(true)} aria-haspopup="dialog">
+          <i style={{ background: info?.color }} aria-hidden="true" />
+          {info?.name ?? "과목"}
+          <span aria-hidden="true">▾</span>
+        </button>
+        <PushLink href="/today" className={styles.goalChip} aria-label={`오늘 목표 ${goal}돌 중 ${done}돌, 바꾸기`}>
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" />
+            <circle cx="18" cy="18" r="15" style={{ strokeDasharray: `${(done / goal) * 94.2} 94.2` }} />
+          </svg>
+          오늘 {done}/{goal}
         </PushLink>
-        <Link href="/teacher" className={styles.quickButton}>
-          ⭐ 쌤이 이거 나온대
-        </Link>
       </div>
 
-      <div className={styles.subjects} role="tablist" aria-label="과목">
-        {course.subjects.map((id) => {
-          const s = SUBJECTS.find((x) => x.id === id)!;
-          const mine = course.concepts.filter((c) => c.subject === id);
-          const known = mine.filter((c) => c.state === "known").length;
-          const left = stones.filter((x) => x.subject === id && x.status !== "done").length;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={subject === id}
-              className={styles.subjectTab}
-              style={{ "--c": s.color } as CSSProperties}
-              onClick={() => pick(id)}
-            >
-              <b>{s.name}</b>
-              <span>{mine.length ? `${known}/${mine.length}` : "—"}</span>
-              {left > 0 && <i className={styles.badge} aria-label={`오늘 남은 돌 ${left}개`}>{left}</i>}
-            </button>
-          );
-        })}
-      </div>
-
-      {!stones.length && (
-        <div className={styles.planCard}>
-          <p>컨디션만 고르면 이 길에서 오늘 할 돌을 골라줘요.</p>
-          <PushLink href="/today" className={buttonClassName("primary")}>
-            오늘 계획 짜기
-          </PushLink>
-        </div>
-      )}
-      {stones.length > 0 && now === -1 && <p className={styles.finished}>오늘 할 일을 다 했어요!</p>}
-      {stones.length > 0 && now !== -1 && subject && todayHere.length === 0 && (
-        <p className={styles.note}>오늘은 {info?.name} 계획이 없어요. 위에서 숫자가 있는 과목부터 해요.</p>
+      {unit && (
+        <header className={styles.unitBar}>
+          <span>{focusUnit + 1}단계</span>
+          <b>{unit.title}</b>
+          <small>
+            {unit.known}/{unit.total}
+          </small>
+        </header>
       )}
 
-      {subject && units.length === 0 && !course.pending[subject] && (
+      {startFailed && (
+        <p className={styles.note} role="alert">
+          오늘 공부를 못 짰어요. 다시 눌러 주세요.
+        </p>
+      )}
+      {stones.length > 0 && now === -1 && <p className={styles.finished}>오늘 공부 끝! 내일 또 만나요</p>}
+
+      {subject && units.length === 0 && (
         <div className={styles.planCard}>
-          <p>아직 {info?.name} 자료가 없어요. 올리면 여기에 길이 생겨요.</p>
-          <PushLink href="/materials/new" className={buttonClassName("ghost")}>
-            자료 올리기
+          <p>{course.pending[subject] ? `${info?.name} 문제를 만드는 중이에요` : `아직 ${info?.name} 자료가 없어요`}</p>
+          <PushLink href={course.pending[subject] ? "/prepare" : "/materials/new"} className={buttonClassName("primary")}>
+            {course.pending[subject] ? "문제 만들기 보기" : "자료 올리기"}
           </PushLink>
         </div>
       )}
 
       <div key={subject} className={styles.course}>
-        {units.map((unit, u) => (
-          <div key={unit.key} className={styles.section} style={{ "--c": info?.color ?? "var(--blue)" } as CSSProperties}>
-            <header className={styles.banner}>
-              <span className={styles.unitNo}>{u + 1}단계</span>
-              <b>{unit.title}</b>
-              <span>
-                {unit.sub}
-                {unit.total > 0 && ` · ${unit.known}/${unit.total} 완료`}
-              </span>
-            </header>
+        {units.map((u, i) => (
+          <div key={u.key} className={styles.section}>
+            {i !== focusUnit && (
+              <p className={styles.divider}>
+                <span>
+                  {i + 1}단계 · {u.title}
+                </span>
+              </p>
+            )}
             <ol className={styles.stones}>
-              <li aria-hidden="true" className={styles.art} data-side={u % 2 ? "right" : "left"}>
+              <li aria-hidden="true" className={styles.art} data-side={i % 2 ? "right" : "left"}>
                 <Art name={subject!} />
               </li>
-              {unit.nodes.map(renderNode)}
+              {u.nodes.map(renderNode)}
             </ol>
           </div>
         ))}
-
         {units.length > 0 && (
-          <div className={styles.goal} data-done={allKnown || undefined} style={{ "--c": info?.color ?? "var(--blue)" } as CSSProperties}>
+          <div className={styles.goal}>
             <span className={styles.trophy} aria-hidden="true">
               <svg viewBox="0 0 24 24">{TROPHY}</svg>
             </span>
-            <b>{allKnown ? `${info?.name} 범위 끝!` : "여기까지 가면 범위 끝!"}</b>
+            <b>범위 끝!</b>
           </div>
         )}
-
       </div>
-      {subject && !!course.pending[subject] && (
-        <PushLink href="/prepare" className={styles.pending}>
-          문제 준비 중인 개념 {course.pending[subject]}개 · 문제 만들기
-        </PushLink>
-      )}
 
-      {now !== -1 && stones[now] && (
-        <PushLink href={`/lesson/${stones[now].id}`} className={styles.startBar}>
-          <span>
-            오늘 {planMinutes(stones)}분 · 돌 {done + 1}/{stones.length}
-            <b>{stones[now].title}</b>
-          </span>
-          <strong>{done ? "이어서" : "시작"}</strong>
-        </PushLink>
+      {picking && (
+        <div className={styles.sheetBack} role="dialog" aria-modal="true" aria-label="과목 고르기" onClick={() => setPicking(false)}>
+          <div className={styles.sheet} onClick={(e) => e.stopPropagation()}>
+            {course.subjects.map((id) => {
+              const s = SUBJECTS.find((x) => x.id === id)!;
+              const mine = course.concepts.filter((c) => c.subject === id);
+              const known = mine.filter((c) => c.state === "known").length;
+              const left = stones.filter((x) => x.subject === id && x.status !== "done").length;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.sheetRow}
+                  aria-pressed={subject === id}
+                  onClick={() => {
+                    setSubject(id);
+                    setOpen(null);
+                    setPicking(false);
+                  }}
+                >
+                  <i style={{ background: s.color }} aria-hidden="true" />
+                  <b>{s.name}</b>
+                  <span>
+                    {mine.length ? `${known}/${mine.length} 개념` : "자료 없음"}
+                    {left ? ` · 오늘 ${left}돌` : ""}
+                    {course.pending[id] ? ` · 문제 준비 ${course.pending[id]}` : ""}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
     </section>
   );
