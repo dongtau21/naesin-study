@@ -14,6 +14,7 @@ import { ReadingCard } from "@/components/ReadingCard";
 import { apiUser } from "@/lib/server/session";
 import { getTodayPlan, todayStats } from "@/lib/server/today";
 import { getStreak } from "@/lib/server/records";
+import { getCourse } from "@/lib/server/course";
 import { parsePrefs } from "@/lib/prefs";
 import { homeState } from "@/lib/todayView";
 import { HomePath } from "./HomePath";
@@ -70,13 +71,14 @@ async function HomeBody() {
         />
       );
     case "path":
-      return <HomePath stones={plan!.stones} />;
+      return <HomePath stones={plan!.stones} course={await getCourse(me!)} />;
     case "reading":
       return material.kind === "reading" ? (
         <ReadingCard id={material.id} title={material.title} progress={material.progress} total={material.total} />
       ) : null;
     case "plan":
-      return <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />;
+      // the whole path is already there; today's stones appear on it once planned
+      return <HomePath stones={[]} course={await getCourse(me!)} />;
     case "placement":
       return (
         <EmptyState

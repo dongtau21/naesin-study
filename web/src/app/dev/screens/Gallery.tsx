@@ -20,6 +20,8 @@ import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
+import type { Course } from "@/lib/server/course";
+import type { ConceptState } from "@/lib/coursePath";
 import { Mascot, MascotSays } from "@/components/Mascot";
 import { BuddyScreen } from "@/app/(app)/setup/buddy/BuddyScreen";
 import { LessonScreen } from "@/app/(app)/lesson/[id]/LessonScreen";
@@ -68,6 +70,24 @@ const SAMPLE_STONES: Stone[] = [
   st("s4", "science", "understand", "광합성 명반응 · 암반응"),
   st("s5", "science", "fill", "광합성 명반응 · 암반응"),
   st("s6", "korean_history", "understand", "흥선대원군의 개혁"),
+];
+const EN = ["현재완료 계속", "현재완료 경험", "관계대명사 what", "수일치", "to부정사 형용사", "가주어 it", "분사구문", "간접의문문", "so that", "too ~ to", "본문 1문단", "본문 2문단", "본문 3문단", "어휘 Lesson 3"];
+const SC = ["광합성 명반응", "광합성 암반응", "세포 호흡", "효소", "삼투", "확산", "DNA 구조", "유전 법칙"];
+const SAMPLE_COURSE: Course = {
+  subjects: ["english", "science", "korean_history"],
+  concepts: [
+    ...EN.map((name, i) => ({ id: `e${i}`, name, subject: "english" as const, order: i < 10 ? i : 100_000 + i, state: (i < 4 ? "known" : i < 6 ? "learning" : "new") as ConceptState, material_id: i < 10 ? "m1" : "m2", material: i < 10 ? "영어 교과서 Lesson 3" : "영어 본문 프린트", page: i < 10 ? 40 + i * 2 : null, photo: i < 10 ? null : i - 9 })),
+    ...SC.map((name, i) => ({ id: `c${i}`, name, subject: "science" as const, order: 200_000 + i, state: "new" as ConceptState, material_id: "m3", material: "통합과학 교과서", page: 12 + i * 3, photo: null })),
+  ],
+  pending: { korean_history: 5 },
+};
+const pst = (id: string, subject: Stone["subject"], stage: Stone["stage"], ids: string[], status: Stone["status"] = "todo"): Stone => ({ ...st(id, subject, stage, "", status), concept_ids: ids });
+const PATH_STONES: Stone[] = [
+  pst("p1", "english", "fill", ["e4", "e5"], "done"),
+  pst("p2", "english", "practice", ["e4", "e5"]),
+  pst("p3", "english", "understand", ["e6", "e7"]),
+  pst("p4", "science", "understand", ["c0", "c1"]),
+  pst("p5", "science", "fill", ["c0", "c1"]),
 ];
 const SAMPLE_PLANS: Stone[][] = [3, 4, 6, 9, 12].map((n) =>
   Array.from({ length: n }, (_, i) => ({ ...SAMPLE_STONES[i % SAMPLE_STONES.length], id: `p${i}`, status: "todo" as const })),
@@ -150,7 +170,14 @@ export function Gallery({ name }: { name: string }) {
       return (
         <Tab current="/">
           <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} streak={{ count: 3, today: false }} />
-          <HomePath stones={SAMPLE_STONES} />
+          <HomePath stones={PATH_STONES} course={SAMPLE_COURSE} />
+        </Tab>
+      );
+    case "home-course":
+      return (
+        <Tab current="/">
+          <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} streak={{ count: 0, today: false }} />
+          <HomePath stones={[]} course={SAMPLE_COURSE} />
         </Tab>
       );
     case "setup-buddy":

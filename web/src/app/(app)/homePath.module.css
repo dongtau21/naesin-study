@@ -210,3 +210,226 @@
     animation: none;
   }
 }
+
+/* ── subject switcher (Duolingo's course flag, as tabs) ── */
+/* stays on top while the long path scrolls under it */
+.subjects {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 3;
+  display: flex;
+  gap: var(--s2);
+  margin: 0 calc(-1 * var(--s5)) var(--s4);
+  padding: var(--s2) var(--s5) var(--s3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.subjectTab {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--line);
+  cursor: pointer;
+}
+
+.subjectTab b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 40px;
+}
+
+.subjectTab span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+.subjectTab[aria-selected="true"] {
+  border-color: var(--c);
+  background: var(--c);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 75%, #000);
+}
+
+.subjectTab[aria-selected="true"] b,
+.subjectTab[aria-selected="true"] span {
+  color: #fff;
+}
+
+.subjectTab[data-pressed] {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--red);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 16px;
+  color: #fff;
+  text-align: center;
+}
+
+.planCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+  padding: var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.note {
+  margin-bottom: var(--s4);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mute);
+  text-align: center;
+}
+
+.course {
+  animation: courseIn 260ms var(--ease-out);
+}
+
+.unitNo {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  opacity: 0.85;
+}
+
+/* tapped group: what's inside and what it means */
+.pop {
+  position: absolute;
+  top: calc(100% + 12px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: min(280px, 80vw);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-card);
+  background: var(--c);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 75%, #000);
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  animation: popIn 220ms var(--ease-spring);
+}
+
+.pop b {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pop span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* partly studied: lighter subject colour */
+.stone[data-group="partial"] {
+  background: color-mix(in srgb, var(--c) 45%, #fff);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--c) 60%, #888);
+}
+
+.todayTag {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--c);
+}
+
+.goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s5);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--mute);
+}
+
+.trophy {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--line);
+  box-shadow: 0 7px 0 #cecece;
+  color: #fff;
+}
+
+.trophy svg {
+  width: 42px;
+  height: 42px;
+}
+
+.goal[data-done] {
+  color: var(--c);
+}
+
+.goal[data-done] .trophy {
+  background: #ffc800;
+  box-shadow: 0 7px 0 #e0a800;
+}
+
+.pending {
+  display: block;
+  margin-top: var(--s5);
+  padding: var(--s3);
+  border: 2px dashed var(--line);
+  border-radius: var(--r-card);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+  text-align: center;
+  text-decoration: none;
+}
+
+@keyframes courseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course,
+  .pop {
+    animation: none;
+  }
+}
