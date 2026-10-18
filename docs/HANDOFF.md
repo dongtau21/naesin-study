@@ -1,25 +1,17 @@
-# 인수인계 (자동 압축 대비) — 2026-10-18 오후
+# 인수인계 — 2026-10-18 저녁
 
-## 지금 상태
-| 브랜치 | 내용 | 상태 |
-|---|---|---|
-| `main` | M1 로그인·승인, M2 앱 뼈대, M3a 처음 설정(개인정보·AI 키·일과·시험) | 배포됨 https://naesin-study.vercel.app |
-| `m3b-materials` | 자료 올리기·AI 읽기(PDF 10쪽 조각)·그룹 공유·자료함 | 리뷰 수정 완료. **사용자가 0006 SQL + 검사 실행 후 main 병합** |
-| `m4a-path` (m3b 위) | 문제 은행·이중 검사·규칙 플래너·오늘 계획 API | 서버 완료. **다음: 화면** |
+## 지금 상태 (main = 배포됨, 작업 브랜치 m4a-path = main과 같음)
+- DB 0001~0010 실행·검사 PASS. 새 SQL은 `web/supabase/migrations/00NN_*.sql` + `web/supabase/tests/00NN_*_rls.sql`, 사용자에게 클립보드(PowerShell `Get-Content -Raw -Encoding utf8 | Set-Clipboard`)로 전달 → Run → PASS 확인 후 배포.
+- 앱에 있는 것: 로그인·승인, 앱 뼈대(누름 반응·탭 즉시·30초 화면 캐시·서울 서버), 처음 설정(친구 고르기 → 개인정보 → AI 키 → 일과 → 시험 → 내 상태 설문 → 끝), 자료 올리기·AI 읽기(범위만), 문제 은행(이중 검사·실패 개념 12시간 쉼), 오늘 계획(인트로·레버·듀오링고 길), **문제 화면(M4b)**, **카드·오답 노트(M5)**.
+- 캐릭터: `src/lib/buddies.ts`(성격·대사, 원작 말버릇 확인), 그림 112장 `src/assets/buddies/<id>/<mood>-kN.png` → `node web/scripts/gen-buddy-pictures.mjs`로 표 재생성. 자르는 도구는 scratchpad의 cutout.cs / gridcut.cs (사용자가 준 자료는 **전부** 처리할 것).
+- 디자인 기준: `docs/design-reference.md` (듀오링고·토스 참고, 사용자 피드백). 둥근 글꼴 NanumSquareRound EB(제목·판정·버튼), 탭 화면 하늘 배경.
 
-DB: 0001~0005 실행됨. 0006, 0007 미실행 (각 `web/supabase/tests/000N_*_rls.sql` 검사 스크립트 있음, 클립보드 복사 → SQL Editor → Run → 전부 PASS 확인).
-Vercel: `AI_KEY_SECRET` Production 설정됨 (Preview 미확인).
-
-## M4a 남은 일 (계획: docs/superpowers/plans/2026-10-18-m4a-path.md)
-1. `/today` 인트로: "돌아오셨군요!" + 오늘은 N분 + 돌 목록(조건 2 미리보기, `GET /api/today/preview`) + "올린 자료로 만든 오늘 계획이에요"(플래너는 AI 아님 — 정직하게) → 시작하기
-2. `/today/condition` 레버: 얼굴 빨강→초록, 5칸(CONDITION_NAMES/CONDITION_MINUTES), 끌수록 돌 목록이 늘어남, "이걸로 할게요" → `POST /api/today {condition}` → 홈
-3. 홈: 계획 있으면 듀오링고 길(과목 색 배너, 완료 ✓·지금 링+"시작"·잠김), 지금 돌 → `/lesson/[id]`(M4b 자리: "문제 화면은 다음 업데이트에서 열려요"). 계획 없고 문제 있으면 "오늘 계획 짜기" 카드 → `/today`(자동 이동은 안 함: 뒤로가기 함정). 문제 없고 개념 있으면 "AI가 문제를 만들어요" → `/prepare`
-4. `/prepare`: 열려 있는 동안 `POST /api/questions/generate` 반복, "개념 N개 남음", 끝나면 "오늘 계획 짜기"
-5. 갤러리·e2e → 새 검사 AI 리뷰(opus) → 수정
-6. 그다음 M4b: 문제 화면(OX·객관식·빈칸 타일·서술형 AI 채점·본문암기 5단계), 정답/오답 판+소리, 완료 화면, 숨은 타이머, concept_progress 갱신, setStudying(true)
+## 사용자가 원하는 것 (이번 주 안에 전부, 늦어도 다음 주)
+순서: ① ~~문제 화면~~ ② ~~카드·오답~~ ③ **알림**(캐릭터 말투 독설, 앱 아이콘 숫자, 연속일·휴식권) ④ **AI 선생님**(고른 캐릭터 말투, 힌트 1·2·답) ⑤ **친구**(그룹·찌르기·퀘스트·순위표·대결·피드, 이거 끝나면 친구들에게 공개) ⑥ **보상·상점**(보석, 꾸미기, 휴식권) ⑦ 수행평가 관리, 성적 분석(점수→등급 예측·약점), 설정 전체, 기록 탭, 마감.
+- M4b 남은 것: 내 실력 확인(placement, prefs.start === "placement"), 본문암기 5단계, 난이도 자동(90%↑ 어렵게 / 60%↓ 보강), 완료 두 단계(15분=연속 유지 / 전부=완주), 워밍업 복습 돌.
+- 위젯·라이브 액티비티는 PWA로 불가 → 앱 아이콘 배지 + 푸시로 대체 (사용자에게 설명함).
 
 ## 작업 규칙
-- 매 Task: 테스트 먼저 → 구현 → `npx vitest run` → 필요 시 `npx next typegen`(두 번) → `npx tsc --noEmit` → `npm run build` → e2e → 커밋(Co-Authored-By + Claude-Session 줄)
-- SQL은 Edit 도구로 편집(JS `String.replace`는 `$$`를 망가뜨림 — 함수 replacer 사용)
-- 진행 기록: `.superpowers/sdd/<plan>/progress.md`에 Ruling/Final 줄
-- 병합 순서: 0006 실행 → m3b → main / 0007 실행 → m4a → main
+- 매 단계: 테스트 → 구현 → `npx vitest run` → `npx next typegen`(두 번) → `npx tsc --noEmit` → `npx eslint src` → `npm run build` → `npx playwright test` → 커밋(Co-Authored-By + Claude-Session) → main fast-forward → push.
+- PowerShell 배열 안에서 `'a'+"`n"+'b'` 문자열 합치기 금지(요소가 쪼개짐). 여러 줄 교체는 Edit 도구.
+- 저장 후 화면 이동 전 `router.refresh()` (staleTimes.dynamic=30).
