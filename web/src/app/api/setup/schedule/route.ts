@@ -5,6 +5,8 @@ import { apiUser, json } from "@/lib/server/session";
 
 const MAX_TEXT = 2000;
 
+export const maxDuration = 60;
+
 const SYSTEM = `너는 한국 고등학생의 하루 일과를 시간표로 정리하는 도우미야.
 학생이 자유롭게 적은 일과를 요일별 칸으로 나눠.
 - 요일: mon tue wed thu fri sat sun. "평일"은 mon~fri, "주말"은 sat sun.
@@ -22,6 +24,7 @@ export async function POST(request: Request) {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > MAX_TEXT) return json({ ok: false, reason: "length" }, 400);
 
+  if (!process.env.AI_KEY_SECRET) return json({ ok: false, reason: "config" }, 500);
   const key = await loadMyKey(me.supabase, me.userId);
   if (!key) return json({ ok: false, reason: "nokey" });
 

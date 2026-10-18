@@ -15,6 +15,8 @@ for (const name of SCREENS) {
   test(`${name} fits the screen`, async ({ page }, info) => {
     await page.goto(`/dev/screens?s=${name}`);
     await page.evaluate(() => document.fonts.ready);
+    await page.getByTestId("splash").waitFor({ state: "detached" }).catch(() => {});
+    if (name !== "loading") await page.locator("h1").first().waitFor();
     if (name === "loading") await page.getByRole("status", { name: "불러오는 중" }).waitFor();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

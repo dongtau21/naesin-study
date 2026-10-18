@@ -47,7 +47,7 @@ export function Gallery({ name }: { name: string }) {
       return (
         <Tab current="/">
           <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
-          <EmptyState title="이제 자료를 올려요" body="교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요." action={{ label: "시험 바꾸기", href: "/setup/exam" }} />
+          <EmptyState title="시험 준비 끝" body="다음 업데이트에서 교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요." action={{ label: "시험 바꾸기", href: "/setup/exam" }} />
         </Tab>
       );
     case "home-empty":

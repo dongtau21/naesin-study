@@ -85,9 +85,9 @@ describe("KeyScreen", () => {
   it("hides the key by default and can show it", async () => {
     render(<KeyScreen />);
     const input = screen.getByLabelText("API 키");
-    expect(input).toHaveAttribute("type", "password");
+    expect(input).toHaveAttribute("data-masked", "true");
     await userEvent.click(screen.getByRole("button", { name: "키 보기" }));
-    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveAttribute("data-masked", "false");
   });
 
   it("links to AI Studio in a new tab", () => {

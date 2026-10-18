@@ -54,7 +54,7 @@
   border-radius: 50%;
   background: var(--blue-bg);
   color: var(--blue-d);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -131,6 +131,20 @@
 .success {
   background: #d7ffb8;
   color: var(--green-d);
+}
+
+.input[data-masked="true"] {
+  -webkit-text-security: disc;
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--s2);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue-d);
 }
 
 .secondaryLink {

@@ -25,7 +25,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
+    // The head script sets --app-h on <html> before React loads; that attribute differs by design.
+    <html lang="ko" suppressHydrationWarning>
       <head>
         {/* Before first paint, so screens never start a little too tall. */}
         <script dangerouslySetInnerHTML={{ __html: APP_HEIGHT_SCRIPT }} />

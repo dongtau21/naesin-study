@@ -14,6 +14,8 @@ for (const s of screens) {
   test(`${s.name} fits the screen`, async ({ page }, info) => {
     await page.goto(s.path);
     await page.evaluate(() => document.fonts.ready);
+    await page.getByTestId("splash").waitFor({ state: "detached" }).catch(() => {});
+    await page.locator("h1").first().waitFor();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
