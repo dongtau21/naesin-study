@@ -43,9 +43,14 @@ export async function poolJson<T>(opts: {
   schema: unknown;
   avoid?: string;
   timeoutMs?: number;
+  /** stop trying further models after this long in total (the request has its own limit) */
+  budgetMs?: number;
 }): Promise<{ data: T; by: string } | null> {
+  const end = Date.now() + (opts.budgetMs ?? 60_000);
   for (const m of models()) {
     if (!m.kinds.includes(opts.kind) || m.id === opts.avoid) continue;
+    const left = end - Date.now();
+    if (left < 5_000) break;
     try {
       const res = await fetch(m.url, {
         method: "POST",
@@ -59,7 +64,7 @@ export async function poolJson<T>(opts: {
           response_format: { type: "json_object" },
           temperature: 0.5,
         }),
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 40_000),
+        signal: AbortSignal.timeout(Math.min(opts.timeoutMs ?? 40_000, left)),
       });
       if (!res.ok) continue; // limit hit or model busy: next one
       const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };

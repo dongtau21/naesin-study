@@ -4,7 +4,8 @@ import { cleanConcepts, mergeTrend, nextChunk, PDF_SCHEMA, PHOTO_SCHEMA, READING
 import { storagePath } from "@/lib/materials";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
-import { chunkPath, PAGES_PER_CHUNK, pdfPageCount, splitRange } from "./pdf";
+import { chunkPath, PAGES_PER_CHUNK, pagesBlock, pageTexts, pdfPageCount, splitRange, textRich } from "./pdf";
+import { poolJson } from "./pool";
 
 // Longer than the route's maxDuration (120s): a claim never expires while its owner is still working.
 const CLAIM_MS = 150_000;
@@ -127,8 +128,28 @@ async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResul
   const k = Math.floor(m.progress / PAGES_PER_CHUNK) + 1;
   const { data, error } = await me.supabase.storage.from(BUCKET).download(chunkPath(m.owner_id, m.id, k));
   if (error || !data) return { ok: false, reason: "storage" };
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  type Read = { unreadable_pages?: number[]; concepts?: unknown; questions?: unknown };
 
-  const res = await generateJson<{ unreadable_pages?: number[]; concepts?: unknown; questions?: unknown }>({
+  // Digital textbooks carry their text: the shared free AIs read that, and Gemini's limit is kept for scans/photos.
+  const texts = await pageTexts(bytes);
+  if (texts && textRich(texts)) {
+    const pooled = await poolJson<Read>({
+      kind: "material",
+      system: READING_SYSTEM,
+      prompt: `아래는 PDF ${chunk.from}~${chunk.to}쪽에서 뽑은 글이에요. [N쪽] 표시가 원본 쪽 번호예요. 그림·표는 빠져 있어요.\n` +
+        readingPrompt(m.kind, subjectName(m.subject), "page", chunk.from, chunk.to) +
+        `\n\n${pagesBlock(texts, chunk.from)}`,
+      schema: PDF_SCHEMA,
+      timeoutMs: 25_000,
+      budgetMs: 30_000, // leaves Gemini its time inside the 120s request if every model is busy
+    });
+    const concepts = pooled ? cleanConcepts(pooled.data.concepts, { kind: "page", ...chunk }) : [];
+    // nothing usable (every model busy, or it found nothing): Gemini looks at the pages
+    if (pooled && concepts.length) return commitChunk(me, m, chunk.to - chunk.from + 1, concepts, pooled.data.questions, []);
+  }
+
+  const res = await generateJson<Read>({
     key,
     model: MODEL_MAIN,
     thinking: "low",
@@ -137,7 +158,7 @@ async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResul
     prompt: `이 PDF는 원본의 ${chunk.from}~${chunk.to}쪽이에요 (첫 쪽이 ${chunk.from}쪽). 쪽 번호는 원본 기준으로 적어.\n` +
       readingPrompt(m.kind, subjectName(m.subject), "page", chunk.from, chunk.to),
     schema: PDF_SCHEMA,
-    parts: [{ inline: { mime: "application/pdf", base64: Buffer.from(await data.arrayBuffer()).toString("base64") } }],
+    parts: [{ inline: { mime: "application/pdf", base64: Buffer.from(bytes).toString("base64") } }],
   });
   if (!res.ok) return failChunk(me, m, res.reason);
 

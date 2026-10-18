@@ -45,3 +45,34 @@ export async function pdfPageCount(bytes: Uint8Array): Promise<number | null> {
 export function chunkPath(ownerId: string, materialId: string, k: number) {
   return `u/${ownerId}/${materialId}/c${k}.pdf`;
 }
+
+/**
+ * The text already inside a PDF (most digital textbooks have it), one string per page — no AI needed.
+ * Null when the file has none or it can't be read; then Gemini looks at the pages instead.
+ */
+export async function pageTexts(bytes: Uint8Array): Promise<string[] | null> {
+  try {
+    const { extractText } = await import("unpdf");
+    const { text } = await extractText(new Uint8Array(bytes), { mergePages: false });
+    return text.map((t) => t.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
+  } catch {
+    return null;
+  }
+}
+
+/** Enough real text to read without looking at the pages: most pages carry Korean/English words, not broken glyphs. */
+export function textRich(texts: string[]): boolean {
+  if (!texts.length) return false;
+  const good = texts.filter((t) => {
+    const words = t.replace(/\s/g, "");
+    if (words.length < 120) return false;
+    const letters = (words.match(/[가-힣a-zA-Z0-9]/g) ?? []).length;
+    return letters / words.length >= 0.6; // fonts without a text map come out as symbols
+  });
+  return good.length >= Math.ceil(texts.length * 0.7);
+}
+
+/** Pages as one prompt block, labelled with their real page numbers ("[82쪽]"). Long pages are cut. */
+export function pagesBlock(texts: string[], firstPage: number): string {
+  return texts.map((t, i) => `[${firstPage + i}쪽]\n${t.slice(0, 4000)}`).join("\n\n");
+}

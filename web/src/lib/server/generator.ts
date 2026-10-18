@@ -14,7 +14,8 @@ import {
 import { SUBJECTS } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_LITE, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
-import { chunkPath, PAGES_PER_CHUNK } from "./pdf";
+import { chunkPath, PAGES_PER_CHUNK, pagesBlock, pageTexts, textRich } from "./pdf";
+import { poolJson } from "./pool";
 
 type Me = { supabase: SupabaseClient; userId: string };
 type ConceptRow = {
@@ -74,29 +75,52 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
   const batch = pending.filter((c) => ids.includes(c.id));
   const first = batch[0];
 
-  const parts = await sourceParts(me, first.material_id, batch);
+  const { parts, text } = await sourceParts(me, first.material_id, batch);
   const moreKeys = await loadGroupKeys(me.supabase);
   const subjectName = SUBJECTS.find((s) => s.id === first.subject)?.name ?? "알아서 판단";
-  const gen = await generateJson<{ questions?: Record<string, unknown>[] }>({
-    key,
-    model: MODEL_MAIN,
-    system: GENERATION_SYSTEM,
-    prompt: generationPrompt(subjectName, batch),
-    schema: QUESTIONS_SCHEMA,
-    parts,
-    moreKeys,
-  });
-  if (!gen.ok) return { ok: false, reason: gen.reason };
+  type Made = { questions?: Record<string, unknown>[] };
+
+  // Pages with real text: a shared free AI writes the questions from it and a different one checks them.
+  // Otherwise (scans, photos, every free AI busy) Gemini looks at the pages as before.
+  let made: Made | null = null;
+  let maker: string | undefined;
+  if (text) {
+    const pooled = await poolJson<Made>({
+      kind: "material",
+      system: GENERATION_SYSTEM,
+      prompt: `${generationPrompt(subjectName, batch)}\n\n아래는 교과서 원문이에요. 여기 있는 내용으로만 만들어.\n${text}`,
+      schema: QUESTIONS_SCHEMA,
+      timeoutMs: 40_000,
+      budgetMs: 45_000,
+    });
+    if (pooled?.data.questions?.length) {
+      made = pooled.data;
+      maker = pooled.by;
+    }
+  }
+  if (!made) {
+    const gen = await generateJson<Made>({
+      key,
+      model: MODEL_MAIN,
+      system: GENERATION_SYSTEM,
+      prompt: generationPrompt(subjectName, batch),
+      schema: QUESTIONS_SCHEMA,
+      parts,
+      moreKeys,
+    });
+    if (!gen.ok) return { ok: false, reason: gen.reason };
+    made = gen.data;
+  }
 
   const candidates: { conceptId: string; q: Question }[] = [];
-  for (const g of gen.data.questions ?? []) {
+  for (const g of made.questions ?? []) {
     const concept = batch[Number(g.concept_n) - 1] ?? (batch.length === 1 ? batch[0] : null);
     const q = validateQuestion(fromGenerated(g));
     if (concept && q) candidates.push({ conceptId: concept.id, q });
   }
 
   // The checker sees the same pages; if it can't run (limit, timeout) nothing is saved, so we can retry later.
-  const check = await doubleCheck(key, candidates, parts, moreKeys);
+  const check = await doubleCheck(key, candidates, maker && text ? { text, maker } : { parts }, moreKeys);
   if (!check.ok) return { ok: false, reason: check.reason };
   const { save, failed } = keepEnough(batch.map((c) => c.id), check.kept);
 
@@ -150,7 +174,7 @@ export function candidateBatches(pending: { id: string; material_id: string }[])
 async function doubleCheck(
   key: string,
   items: { conceptId: string; q: Question }[],
-  parts: MediaPart[],
+  source: { parts: MediaPart[] } | { text: string; maker: string },
   moreKeys: string[],
 ): Promise<{ ok: true; kept: { conceptId: string; q: Question }[] } | { ok: false; reason: AiFailure }> {
   const checkable = items.filter((i) => i.q.type !== "essay");
@@ -161,17 +185,22 @@ async function doubleCheck(
       return `${n + 1}. [${i.q.type}] ${i.q.prompt}${opts}`;
     })
     .join("\n\n");
-  const res = await generateJson<{ answers?: { n: number; answer_index?: number; answer_bool?: boolean }[] }>({
-    key,
-    model: MODEL_LITE,
-    system: CHECK_SYSTEM,
-    prompt: listing,
-    schema: CHECK_SCHEMA,
-    parts,
-    moreKeys,
-  });
-  if (!res.ok) return { ok: false, reason: res.reason };
-  const answers = new Map((res.data.answers ?? []).map((a) => [a.n, a]));
+  type Answers = { answers?: { n: number; answer_index?: number; answer_bool?: boolean }[] };
+  let data: Answers | null = null;
+  if ("text" in source) {
+    const prompt = `교과서 원문:\n${source.text}\n\n문제:\n${listing}`;
+    data = (await poolJson<Answers>({ kind: "material", system: CHECK_SYSTEM, prompt, schema: CHECK_SCHEMA, avoid: source.maker, timeoutMs: 30_000, budgetMs: 35_000 }))?.data ?? null;
+    if (!data) {
+      const res = await generateJson<Answers>({ key, model: MODEL_LITE, system: CHECK_SYSTEM, prompt, schema: CHECK_SCHEMA, moreKeys });
+      if (!res.ok) return { ok: false, reason: res.reason };
+      data = res.data;
+    }
+  } else {
+    const res = await generateJson<Answers>({ key, model: MODEL_LITE, system: CHECK_SYSTEM, prompt: listing, schema: CHECK_SCHEMA, parts: source.parts, moreKeys });
+    if (!res.ok) return { ok: false, reason: res.reason };
+    data = res.data;
+  }
+  const answers = new Map((data.answers ?? []).map((a) => [a.n, a]));
   const agreed = checkable.filter((i, n) => {
     const a = answers.get(n + 1);
     return a !== undefined && agrees(i.q, i.q.type === "ox" ? a.answer_bool : a.answer_index);
@@ -180,13 +209,13 @@ async function doubleCheck(
 }
 
 /** Ground questions in the real source: the PDF Gemini already holds, or the photos the concepts point to. */
-async function sourceParts(me: Me, materialId: string, batch: ConceptRow[]): Promise<MediaPart[]> {
+async function sourceParts(me: Me, materialId: string, batch: ConceptRow[]): Promise<{ parts: MediaPart[]; text: string | null }> {
   const { data: m } = await me.supabase
     .from("materials")
     .select("id, owner_id, mime, range_from, chunk_count")
     .eq("id", materialId)
     .maybeSingle();
-  if (!m) return [];
+  if (!m) return { parts: [], text: null };
   if (m.mime === "application/pdf") {
     // Send only the 10-page pieces that hold these concepts' pages (at most 2).
     const first = (m.range_from as number | null) ?? 1;
@@ -200,11 +229,18 @@ async function sourceParts(me: Me, materialId: string, batch: ConceptRow[]): Pro
       ),
     ].slice(0, 2);
     const parts: MediaPart[] = [];
+    const blocks: string[] = [];
+    let rich = pieces.length > 0;
     for (const k of pieces) {
       const { data } = await me.supabase.storage.from("materials").download(chunkPath(m.owner_id, m.id, k));
-      if (data) parts.push({ inline: { mime: "application/pdf", base64: Buffer.from(await data.arrayBuffer()).toString("base64") } });
+      if (!data) continue;
+      const bytes = new Uint8Array(await data.arrayBuffer());
+      parts.push({ inline: { mime: "application/pdf", base64: Buffer.from(bytes).toString("base64") } });
+      const texts = await pageTexts(bytes);
+      if (texts && textRich(texts)) blocks.push(pagesBlock(texts, first + (k - 1) * PAGES_PER_CHUNK));
+      else rich = false;
     }
-    return parts;
+    return { parts, text: rich && blocks.length ? blocks.join("\n\n") : null };
   }
   const photos = [...new Set(batch.map((c) => c.photo).filter((p): p is number => typeof p === "number"))].slice(0, 3);
   const parts: MediaPart[] = [];
@@ -212,5 +248,5 @@ async function sourceParts(me: Me, materialId: string, batch: ConceptRow[]): Pro
     const { data } = await me.supabase.storage.from("materials").download(storagePath(m.owner_id, m.id, n, "jpg"));
     if (data) parts.push({ inline: { mime: "image/jpeg", base64: Buffer.from(await data.arrayBuffer()).toString("base64") } });
   }
-  return parts;
+  return { parts, text: null };
 }
