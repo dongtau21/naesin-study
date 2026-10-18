@@ -39,12 +39,14 @@ async function planInputs(me: Me) {
 
   const today = studyDate(new Date());
   const weekAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
-  const [{ data: progress }, { data: due }, { data: answers }] = await Promise.all([
+  const [{ data: progress }, { data: due }, { data: answers }, { data: marks }] = await Promise.all([
     me.supabase.from("concept_progress").select("concept_id, state").eq("user_id", me.userId),
     // warm-up: cards due today, 막힘 first
     me.supabase.from("cards").select("concept_id").eq("user_id", me.userId).lte("due", today).order("stuck", { ascending: false }).order("due").limit(20),
     // last week's answers → difficulty per subject (review/placement answers count too)
     me.supabase.from("answers").select("concept_id, correct").eq("user_id", me.userId).gte("study_date", weekAgo).limit(1000),
+    // 쌤 강조 from the AI teacher (empty until migration 0012 has run)
+    me.supabase.from("emphasis").select("concept_id").eq("user_id", me.userId),
   ]);
   const state = new Map((progress ?? []).map((p) => [p.concept_id, p.state as "new" | "learning" | "known"]));
 
@@ -75,6 +77,7 @@ async function planInputs(me: Me) {
     levels,
     recent,
     warmup: (due ?? []).map((d) => d.concept_id as string),
+    emphasis: (marks ?? []).map((m) => m.concept_id as string),
     names: new Map(list.map((c) => [c.id, c.name])),
     concepts: list.map((c) => ({
       id: c.id,

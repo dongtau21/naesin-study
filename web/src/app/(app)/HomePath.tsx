@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Art } from "@/components/Art";
 import { buttonClassName } from "@/components/Button";
@@ -132,9 +133,15 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
             {node.state === "done" ? CHECK : node.state === "partial" ? BOOK : LOCK}
           </svg>
         </button>
+        {node.emphasized && (
+          <span className={styles.star} aria-label="쌤 강조">
+            ⭐
+          </span>
+        )}
         {isOpen && (
           <div className={styles.pop} role="status">
             <b>{node.names.join(" · ")}</b>
+            {node.emphasized && <span>⭐ 쌤이 강조했어요</span>}
             <span>{GROUP_NOTE[node.state]}</span>
           </div>
         )}
@@ -157,6 +164,15 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
         ) : (
           <h1>시험 범위 전체 길</h1>
         )}
+      </div>
+
+      <div className={styles.quick}>
+        <PushLink href="/materials/new" className={styles.quickButton}>
+          ＋ 자료 더 주기
+        </PushLink>
+        <Link href="/teacher" className={styles.quickButton}>
+          ⭐ 쌤이 이거 나온대
+        </Link>
       </div>
 
       <div className={styles.subjects} role="tablist" aria-label="과목">

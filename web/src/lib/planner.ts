@@ -31,6 +31,8 @@ export type PlanInput = {
   levels?: Partial<Record<SubjectId, { level: number; target: number | null }>>;
   /** Verified questions only, by concept id. */
   questions: Record<string, Q[]>;
+  /** 쌤 강조 (AI 선생님): these come right after what's in progress, with the hardest practice first. */
+  emphasis?: string[];
   /** Review cards due today (막힘 first): a warm-up stone opens the day. */
   warmup?: string[];
   /** Last week's first-try accuracy per subject: 90%+ goes harder, 60% or less slows down. */
@@ -114,7 +116,9 @@ export function planToday(input: PlanInput): Stone[] {
 
   // Per-subject queues: concepts in progress first, then new ones from the earliest page.
   const queues = new Map<SubjectId, typeof usable>();
-  for (const c of [...usable].sort((a, b) => (a.state === b.state ? a.order - b.order : a.state === "learning" ? -1 : 1))) {
+  const marked = new Set(input.emphasis ?? []);
+  const rank = (c: (typeof usable)[number]) => (c.state === "learning" ? 0 : marked.has(c.id) ? 1 : 2);
+  for (const c of [...usable].sort((a, b) => rank(a) - rank(b) || a.order - b.order)) {
     queues.set(c.subject, [...(queues.get(c.subject) ?? []), c]);
   }
   // Spare time pulls the next concepts in (going ahead of pace is fine).
@@ -146,7 +150,7 @@ export function planToday(input: PlanInput): Stone[] {
       if (stage === "fill" && level >= 4) continue;
       const pool = group.flatMap((c) => (input.questions[c.id] ?? []).filter((q) => STAGE_TYPES[stage](q) && !used.has(q.id)));
       // Aiming for the top grades (1–2): the hardest practice questions first.
-      if (stage === "practice" && ((self?.target != null && self.target <= 2) || adjust === "harder")) pool.sort((a, b) => b.difficulty - a.difficulty);
+      if (stage === "practice" && ((self?.target != null && self.target <= 2) || adjust === "harder" || group.some((c) => marked.has(c.id)))) pool.sort((a, b) => b.difficulty - a.difficulty);
       const extra = group
         .flatMap((c) => (input.questions[c.id] ?? []).filter((q) => !used.has(q.id) && !pool.includes(q)))
         // borrow what later stages don't need first

@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("splash-shown", "1"));
 });
 
-const TAB_SCREENS = ["cards", "notes", "home-empty", "home-exam", "home-path", "home-course", "home-reading", "cards-empty", "notes-empty", "records-empty", "records", "records-fresh", "error-tab"];
+const TAB_SCREENS = ["cards", "notes", "home-empty", "home-exam", "home-path", "home-course", "home-reading", "cards-empty", "notes-empty", "records-empty", "records", "records-fresh", "teacher", "teacher-empty", "error-tab"];
 const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done", "lesson-ox", "lesson-choice", "lesson-blank", "lesson-essay", "lesson-right", "lesson-wrong", "streak-kept", "streak-complete"];
 const MATERIAL_SCREENS = ["materials-new", "material-reading", "material-done", "library"];
 const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-group", "setup-group-first", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-level", "setup-done"];

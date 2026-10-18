@@ -8,7 +8,7 @@ export const KIND_META: Record<MaterialKind, { label: string; hint: string; shar
   past_exam: { label: "기출 시험지", hint: "PDF나 사진 · 친구들과 같이 써요", shared: true, accepts: "either", needsSubject: true },
   notice: { label: "범위표 · 시험 공지", hint: "사진이나 PDF · 친구들과 같이 써요", shared: true, accepts: "either", needsSubject: false },
   notes: { label: "오늘 필기", hint: "사진 · 나만 봐요", shared: false, accepts: "photos", needsSubject: true },
-  workbook: { label: "문제집", hint: "사진 · 나만 봐요", shared: false, accepts: "photos", needsSubject: true },
+  workbook: { label: "문제집", hint: "사진이나 PDF · 나만 봐요", shared: false, accepts: "either", needsSubject: true },
 };
 
 export const MAX_PHOTOS = 20;

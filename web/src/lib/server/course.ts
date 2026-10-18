@@ -29,7 +29,7 @@ export async function getCourse(me: Me): Promise<Course> {
   const subjects = SUBJECTS.map((s) => s.id).filter((id) => picked.includes(id));
   if (!subjects.length) return { subjects, concepts: [], pending: {} };
 
-  const [{ data }, { data: progress }] = await Promise.all([
+  const [{ data }, { data: progress }, { data: marks }] = await Promise.all([
     me.supabase
       .from("concepts")
       .select("id, name, subject, page, photo, material_id, materials(title), questions(verified)")
@@ -37,7 +37,9 @@ export async function getCourse(me: Me): Promise<Course> {
       .order("created_at")
       .limit(1000),
     me.supabase.from("concept_progress").select("concept_id, state").eq("user_id", me.userId),
+    me.supabase.from("emphasis").select("concept_id").eq("user_id", me.userId),
   ]);
+  const marked = new Set((marks ?? []).map((m) => m.concept_id as string));
   const rows = (data ?? []) as Row[];
   const state = new Map((progress ?? []).map((p) => [p.concept_id as string, p.state as CourseConcept["state"]]));
   const rank = new Map<string, number>();
@@ -62,6 +64,7 @@ export async function getCourse(me: Me): Promise<Course> {
       material: material?.title ?? "자료",
       page: c.page,
       photo: c.photo,
+      emphasized: marked.has(c.id),
     });
   }
   return { subjects, concepts, pending };

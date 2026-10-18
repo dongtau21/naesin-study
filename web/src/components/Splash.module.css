@@ -142,3 +142,20 @@
     display: none;
   }
 }
+
+/* "치이카와 학사모 씌우는 중…" — a new line every 0.7s */
+.status {
+  min-height: 1.5em;
+  margin-top: -12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.92);
+  animation: line 300ms ease-out both;
+}
+
+@keyframes line {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

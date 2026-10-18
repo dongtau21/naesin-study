@@ -48,10 +48,16 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 50;
+  /* above the launch screen too, so iOS never keeps the splash pink in the status bar */
+  z-index: 300;
   height: env(safe-area-inset-top, 0px);
   background: var(--bg);
   pointer-events: none;
+  transition: background-color 300ms ease-out;
+}
+
+:root[data-splash] .status-band {
+  background: #ffa3bc;
 }
 
 button,

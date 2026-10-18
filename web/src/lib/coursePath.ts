@@ -14,12 +14,14 @@ export type CourseConcept = {
   material: string;
   page: number | null;
   photo: number | null;
+  /** 쌤 강조 */
+  emphasized?: boolean;
 };
 
 export type GroupState = "done" | "partial" | "locked";
 export type PathNode =
   | { kind: "stone"; key: string; stone: Stone; index: number }
-  | { kind: "group"; key: string; ids: string[]; names: string[]; state: GroupState };
+  | { kind: "group"; key: string; ids: string[]; names: string[]; state: GroupState; emphasized: boolean };
 export type Unit = { key: string; title: string; sub: string; nodes: PathNode[]; known: number; total: number };
 
 /** A long material is cut into units this size, so banners keep coming like Duolingo's. */
@@ -68,7 +70,7 @@ export function coursePath(concepts: CourseConcept[], stones: Stone[], subject: 
     let pair: CourseConcept[] = [];
     const flush = () => {
       if (!pair.length) return;
-      nodes.push({ kind: "group", key: pair.map((c) => c.id).join(","), ids: pair.map((c) => c.id), names: pair.map((c) => c.name), state: groupState(pair) });
+      nodes.push({ kind: "group", key: pair.map((c) => c.id).join(","), ids: pair.map((c) => c.id), names: pair.map((c) => c.name), state: groupState(pair), emphasized: pair.some((c) => c.emphasized) });
       pair = [];
     };
     for (const c of chunk) {

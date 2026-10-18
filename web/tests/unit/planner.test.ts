@@ -152,3 +152,10 @@ describe("warm-up and auto difficulty", () => {
     expect(planToday(input({ recent: { english: { accuracy: 100, answered: 4 } } }))).toEqual(planToday(input()));
   });
 });
+
+describe("쌤 강조", () => {
+  it("marked concepts come before the rest of the new ones", () => {
+    const stones = planToday(input({ emphasis: ["c7"] }));
+    expect(stones[0].concept_ids).toContain("c7");
+  });
+});

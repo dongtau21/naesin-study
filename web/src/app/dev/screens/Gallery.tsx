@@ -21,6 +21,7 @@ import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
 import { GroupScreen } from "@/app/(app)/setup/group/GroupScreen";
+import { TeacherChat } from "@/app/(app)/teacher/TeacherChat";
 import { PeopleScreen } from "@/app/(app)/settings/people/PeopleScreen";
 import type { Course } from "@/lib/server/course";
 import type { ConceptState } from "@/lib/coursePath";
@@ -187,6 +188,25 @@ export function Gallery({ name }: { name: string }) {
       return <PageFrame kind="pushed"><GroupScreen school="경성고등학교" grade={2} prefs={{}} members={["김민준", "이서연", "박지호", "최유나"]} shared={3} /></PageFrame>;
     case "setup-group-first":
       return <PageFrame kind="pushed"><GroupScreen school="경성고등학교" grade={2} prefs={{}} members={[]} shared={0} /></PageFrame>;
+    case "teacher":
+      return (
+        <Tab current="/teacher">
+          <TeacherChat
+            hasKey
+            subjects={["english", "science"]}
+            history={[
+              { id: 1, role: "me", body: "쌤이 관계대명사 what 무조건 나온대", material_id: null, created_at: "" },
+              { id: 2, role: "buddy", body: "알겠어~! 관계대명사 what, 내일 계획 맨 앞에 넣었어! 프린트 있으면 사진도 줘~", material_id: null, created_at: "" },
+            ]}
+          />
+        </Tab>
+      );
+    case "teacher-empty":
+      return (
+        <Tab current="/teacher">
+          <TeacherChat hasKey={false} subjects={["english", "science"]} history={[]} />
+        </Tab>
+      );
     case "people":
       return (
         <PageFrame kind="pushed">

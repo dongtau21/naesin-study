@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import styles from "./TabBar.module.css";
 
-export const TAB_PATHS = ["/", "/cards", "/notes", "/records"] as const;
+export const TAB_PATHS = ["/", "/cards", "/teacher", "/notes", "/records"] as const;
 
 const TABS = [
   {
@@ -20,6 +20,17 @@ const TABS = [
       <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round">
         <rect x="4" y="6" width="12" height="15" rx="2" />
         <path d="M8 3h10a2 2 0 0 1 2 2v13" />
+      </g>
+    ),
+  },
+  {
+    // AI 선생님: talk, give materials, "이거 나온대"
+    href: "/teacher",
+    label: "AI 선생님",
+    icon: (
+      <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M4 5h16v11H10l-5 4v-4H4z" />
+        <path d="M12 7.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor" stroke="none" />
       </g>
     ),
   },

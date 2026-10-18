@@ -433,3 +433,40 @@
     animation: none;
   }
 }
+
+/* 쌤 강조 (from the AI teacher) */
+.star {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  font-size: 22px;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.15));
+  pointer-events: none;
+}
+
+/* 자료 더 주기 / AI 선생님, always one tap away from home */
+.quick {
+  display: flex;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+
+.quickButton {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-btn);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--line);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.quickButton[data-pressed] {
+  transform: translateY(3px);
+  box-shadow: none;
+}
