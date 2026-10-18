@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Screens seen in the last 30s open instantly (tabs, back and forth). Every save calls router.refresh().
   experimental: { staleTimes: { dynamic: 30 } },
+  // Korean textbooks use CID fonts: reading their text (lib/server/pdf pageTexts) needs pdf.js character maps.
+  outputFileTracingIncludes: { "/api/**": ["./node_modules/pdfjs-dist/cmaps/**", "./node_modules/pdfjs-dist/standard_fonts/**"] },
 };
 
 export default nextConfig;
