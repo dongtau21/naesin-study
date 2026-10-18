@@ -26,10 +26,10 @@ const KIND_COLOR: Record<Slot["kind"], string> = {
   other: "#CE82FF",
 };
 
-export function ScheduleScreen() {
+export function ScheduleScreen({ initialText = "", initialSlots = null }: { initialText?: string; initialSlots?: Slot[] | null } = {}) {
   const router = useRouter();
-  const [text, setText] = useState("");
-  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [text, setText] = useState(initialText);
+  const [slots, setSlots] = useState<Slot[] | null>(initialSlots);
   const [day, setDay] = useState<Day>("mon");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

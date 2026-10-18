@@ -9,9 +9,9 @@ import { postJson, SAVE_FAILED } from "@/lib/setupClient";
 import styles from "../setup.module.css";
 import own from "./exam.module.css";
 
-export function ExamScreen({ today }: { today: string }) {
+export function ExamScreen({ today, initialPage = 1 }: { today: string; initialPage?: 1 | 2 }) {
   const router = useRouter();
-  const [page, setPage] = useState<1 | 2>(1);
+  const [page, setPage] = useState<1 | 2>(initialPage);
   const [name, setName] = useState<ExamName | null>(null);
   const [date, setDate] = useState("");
   const [picked, setPicked] = useState<SubjectId[]>([]);

@@ -5,8 +5,11 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("splash-shown", "1"));
 });
 
-const TAB_SCREENS = ["home-empty", "cards-empty", "notes-empty", "records-empty", "error-tab"];
-const SCREENS = [...TAB_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
+const TAB_SCREENS = ["home-empty", "home-exam", "cards-empty", "notes-empty", "records-empty", "error-tab"];
+const SETUP_SCREENS = ["setup-privacy", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-done"];
+// Long by nature: these may scroll inside .app-scroll (never the document).
+const MAY_SCROLL = ["settings", "setup-privacy", "setup-schedule-result"];
+const SCREENS = [...TAB_SCREENS, ...SETUP_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
 
 for (const name of SCREENS) {
   test(`${name} fits the screen`, async ({ page }, info) => {
@@ -23,7 +26,7 @@ for (const name of SCREENS) {
     });
     expect(bodyScrolls).toBe(0);
     // Screens that fit must not be draggable up under the status bar.
-    if (name !== "settings") {
+    if (!MAY_SCROLL.includes(name)) {
       const docExtra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
       expect(docExtra).toBeLessThanOrEqual(0);
       const scrollExtra = await page.evaluate(() => {
