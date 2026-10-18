@@ -1,5 +1,7 @@
 # 인수인계 — 2026-10-18 저녁
 
+> **공부 흐름은 `docs/curriculum-v2.md`가 절대 기준** (사용자가 정한 18단계 순서). 압축 뒤 공부 화면 작업 전에 반드시 먼저 읽기.
+
 ## 지금 상태 (main = 배포됨, 작업 브랜치 m4a-path = main과 같음)
 - DB 0001~0010 실행·검사 PASS. 새 SQL은 `web/supabase/migrations/00NN_*.sql` + `web/supabase/tests/00NN_*_rls.sql`, 사용자에게 클립보드(PowerShell `Get-Content -Raw -Encoding utf8 | Set-Clipboard`)로 전달 → Run → PASS 확인 후 배포.
 - 앱에 있는 것: 로그인·승인, 앱 뼈대(누름 반응·탭 즉시·30초 화면 캐시·서울 서버), 처음 설정(친구 고르기 → 개인정보 → AI 키 → 일과 → 시험 → 내 상태 설문 → 끝), 자료 올리기·AI 읽기(범위만), 문제 은행(이중 검사·실패 개념 12시간 쉼), 오늘 계획(인트로·레버·듀오링고 길), **문제 화면(M4b)**, **카드·오답 노트(M5)**.
