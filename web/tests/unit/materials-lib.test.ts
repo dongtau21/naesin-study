@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkFiles, fitWithin, KIND_META, MATERIAL_KINDS, storagePath, topic } from "@/lib/materials";
+import { checkFiles, copula, fitWithin, KIND_META, MATERIAL_KINDS, object, storagePath, topic } from "@/lib/materials";
 
 const file = (name: string, type: string, size: number) => ({ name, type, size }) as File;
 
@@ -66,5 +66,15 @@ describe("topic particle", () => {
     expect(topic("문제집")).toBe("문제집은");
     expect(topic("필기")).toBe("필기는");
     expect(topic("교과서")).toBe("교과서는");
+  });
+});
+
+describe("other particles", () => {
+  it("picks 을/를 and 이에요/예요", () => {
+    expect(object("교과서")).toBe("교과서를");
+    expect(object("문제집")).toBe("문제집을");
+    expect(copula("교과서")).toBe("교과서예요");
+    expect(copula("기출 시험지")).toBe("기출 시험지예요");
+    expect(copula("문제집")).toBe("문제집이에요");
   });
 });

@@ -17,11 +17,24 @@ export const PHOTO_LONG_SIDE = 1600;
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 
-/** 은/는: picks the particle by whether the last syllable has a final consonant. */
-export function topic(word: string) {
+function hasFinal(word: string) {
   const code = word.charCodeAt(word.length - 1) - 0xac00;
-  const hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
-  return word + (hasFinal ? "은" : "는");
+  return code >= 0 && code <= 11171 && code % 28 !== 0;
+}
+
+/** 은/는 */
+export function topic(word: string) {
+  return word + (hasFinal(word) ? "은" : "는");
+}
+
+/** 을/를 */
+export function object(word: string) {
+  return word + (hasFinal(word) ? "을" : "를");
+}
+
+/** 이에요/예요 */
+export function copula(word: string) {
+  return word + (hasFinal(word) ? "이에요" : "예요");
 }
 
 type Check = { ok: true; mode: "pdf" | "photos" } | { ok: false; message: string };
@@ -74,3 +87,21 @@ export async function shrinkImage(file: File): Promise<Blob> {
 
 /** Asked once after uploading notes; the answer helps plan today's path. */
 export const CLASS_QUESTION = "오늘 수업에서 어려웠던 거 있어요?";
+
+type HomeRow = { id: string; status: string; progress: number; total: number; title: string; mine: boolean };
+
+/** What home should show about materials: keep reading mine → upload first → ready for the path. */
+export function homeMaterialState(rows: HomeRow[]):
+  | { kind: "none" }
+  | { kind: "ready" }
+  | { kind: "reading"; id: string; progress: number; total: number; title: string } {
+  const reading = rows.find((r) => r.mine && (r.status === "ready" || r.status === "reading"));
+  if (reading) return { kind: "reading", id: reading.id, progress: reading.progress, total: reading.total, title: reading.title };
+  return rows.length ? { kind: "ready" } : { kind: "none" };
+}
+
+export function statusLabel(r: { status: string; progress: number; total: number }) {
+  if (r.status === "done") return "읽음";
+  if (r.status === "failed") return "다시 시도가 필요해요";
+  return r.total > 0 ? `읽는 중 ${r.progress}/${r.total}` : "읽기 전";
+}
