@@ -11,7 +11,9 @@ import {
   validateQuestion,
   type Question,
 } from "@/lib/questions";
+import { inRanges } from "@/lib/pageRanges";
 import { groundedIn } from "@/lib/reading";
+import { examPageRanges } from "./ranges";
 import { SUBJECTS } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_LITE, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
@@ -43,7 +45,9 @@ export async function conceptsWithoutQuestions(me: Me): Promise<ConceptRow[]> {
     .in("subject", subjects.length ? subjects : SUBJECTS.map((s) => s.id))
     .order("created_at")
     .limit(500);
-  const empty = ((data ?? []) as ConceptRow[]).filter((c) => (c.questions?.[0]?.count ?? 0) === 0);
+  // no questions for pages outside my exam range
+  const ranges = await examPageRanges(me);
+  const empty = ((data ?? []) as ConceptRow[]).filter((c) => (c.questions?.[0]?.count ?? 0) === 0 && inRanges(c.page, ranges[c.subject ?? ""] ?? []));
   if (empty.length === 0) return empty;
   // Leave out concepts resting after repeated failures.
   const { data: resting } = await me.supabase.rpc("resting_concepts", { ids: empty.map((c) => c.id) });

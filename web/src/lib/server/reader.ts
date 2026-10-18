@@ -6,6 +6,8 @@ import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { chunkPath, PAGES_PER_CHUNK, pagesBlock, pageTexts, pdfPageCount, splitRange, textRich } from "./pdf";
 import { poolJson } from "./pool";
+import { overlaps } from "@/lib/pageRanges";
+import { examPageRanges } from "./ranges";
 
 // Longer than the route's maxDuration (120s): a claim never expires while its owner is still working.
 const CLAIM_MS = 150_000;
@@ -125,6 +127,9 @@ async function preparePdf(me: Me, m: Material): Promise<ReadResult> {
 async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResult> {
   const chunk = nextChunk(m);
   if (!chunk) return markDone(me, m);
+  // pages outside my exam range ("24~40쪽, 52~60쪽"): skip them without asking any AI
+  const ranges = m.subject ? ((await examPageRanges(me))[m.subject] ?? []) : [];
+  if (!overlaps(chunk.from, chunk.to, ranges)) return commitChunk(me, m, chunk.to - chunk.from + 1, [], [], []);
   const k = Math.floor(m.progress / PAGES_PER_CHUNK) + 1;
   const { data, error } = await me.supabase.storage.from(BUCKET).download(chunkPath(m.owner_id, m.id, k));
   if (error || !data) return { ok: false, reason: "storage" };

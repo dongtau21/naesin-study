@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { inRanges } from "@/lib/pageRanges";
+import { examPageRanges } from "./ranges";
 import { adjustFor, CONDITION_MINUTES, minutesNeededPerDay, planToday, type Stone } from "@/lib/planner";
 import { studyDate, SUBJECTS, type SubjectId } from "@/lib/setup";
 
@@ -35,7 +37,9 @@ async function planInputs(me: Me) {
     .in("subject", subjects.length ? subjects : SUBJECTS.map((s) => s.id))
     .order("created_at")
     .limit(PAGE);
-  const list = (concepts ?? []) as ConceptRow[];
+  // 시험 범위 쪽 밖의 개념은 길에 안 나와요 (subjects with page intervals only)
+  const ranges = await examPageRanges(me);
+  const list = ((concepts ?? []) as ConceptRow[]).filter((c) => inRanges(c.page, ranges[c.subject] ?? []));
 
   const today = studyDate(new Date());
   const weekAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);

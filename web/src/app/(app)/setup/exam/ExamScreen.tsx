@@ -185,7 +185,7 @@ export function ExamScreen({
               <input
                 className={styles.input}
                 aria-label={`${s.name} 범위`}
-                placeholder="범위 (모르면 비워두기) 예: 3과~5과"
+                placeholder="범위 쪽 예: 24~40쪽, 52~60쪽 (모르면 비워두기)"
                 maxLength={500}
                 value={ranges[s.id] ?? ""}
                 onChange={(e) => setRanges((r) => ({ ...r, [s.id]: e.target.value }))}
