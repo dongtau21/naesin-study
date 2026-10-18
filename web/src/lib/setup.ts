@@ -37,3 +37,10 @@ export function dday(examDate: string, now: Date): number {
   const exam = Date.parse(`${examDate}T00:00:00Z`);
   return Math.round((exam - today) / 86_400_000);
 }
+
+/** Saved exam → what the top bar shows. Past exams show nothing (score entry comes later). */
+export function examSummary(exam: { name: string; exam_date: string } | null, now: Date): { name: string; dday: number } | null {
+  if (!exam) return null;
+  const left = dday(exam.exam_date, now);
+  return left < 0 ? null : { name: exam.name, dday: left };
+}
