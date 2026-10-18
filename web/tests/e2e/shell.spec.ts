@@ -10,8 +10,8 @@ const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done", 
 const MATERIAL_SCREENS = ["materials-new", "material-reading", "material-done", "library"];
 const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-group", "setup-group-first", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-exam-shared", "setup-subjects", "setup-level", "setup-done"];
 // Long by nature: these may scroll inside .app-scroll (never the document).
-const MAY_SCROLL = ["people", "records", "lesson-essay", "lesson-right", "lesson-wrong", "home-path", "home-course", "today-intro", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
-const SCREENS = [...TAB_SCREENS, ...TODAY_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "people", "error", "loading", "offline", "not-found", "setup"];
+const MAY_SCROLL = ["admin", "people", "records", "lesson-essay", "lesson-right", "lesson-wrong", "home-path", "home-course", "today-intro", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
+const SCREENS = [...TAB_SCREENS, ...TODAY_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "people", "admin", "error", "loading", "offline", "not-found", "setup"];
 
 for (const name of SCREENS) {
   test(`${name} fits the screen`, async ({ page }, info) => {

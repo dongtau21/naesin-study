@@ -15,6 +15,7 @@ import { ExamScreen } from "@/app/(app)/setup/exam/ExamScreen";
 import { DoneScreen } from "@/app/(app)/setup/done/DoneScreen";
 import type { Slot } from "@/lib/schedule";
 import { UploadScreen } from "@/app/(app)/materials/new/UploadScreen";
+import { AdminScreen } from "@/app/(app)/settings/admin/AdminScreen";
 import { ReadScreen } from "@/app/(app)/materials/[id]/ReadScreen";
 import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
@@ -212,6 +213,24 @@ export function Gallery({ name }: { name: string }) {
         <Tab current="/teacher">
           <TeacherChat hasKey={false} subjects={["english", "science"]} history={[]} />
         </Tab>
+      );
+    case "admin":
+      return (
+        <PageFrame kind="pushed">
+          <AdminScreen
+            waiting={1}
+            activity={[
+              { id: "a1", name: "김민준", status: "approved", joined_at: "2026-10-10T00:00:00Z", has_key: true, key_shared: true, materials: 3, answers_7d: 84, minutes_7d: 126, correct_7d: 66, last_study: "2026-10-18" },
+              { id: "a2", name: "이서연", status: "approved", joined_at: "2026-10-12T00:00:00Z", has_key: false, key_shared: false, materials: 0, answers_7d: 0, minutes_7d: 0, correct_7d: 0, last_study: null },
+              { id: "a3", name: "박지호", status: "pending", joined_at: "2026-10-18T00:00:00Z", has_key: false, key_shared: false, materials: 0, answers_7d: 0, minutes_7d: 0, correct_7d: 0, last_study: null },
+            ]}
+            materials={[
+              { id: "m1", title: "통합과학 교과서 2단원", owner_name: "김민준", kind: "textbook", subject: "science", status: "done", progress: 30, total: 30, concepts: 41, questions: 287, created_at: "2026-10-17T00:00:00Z" },
+              { id: "m2", title: "영어 기출 시험지", owner_name: "김민준", kind: "past_exam", subject: "english", status: "reading", progress: 4, total: 12, concepts: 6, questions: 0, created_at: "2026-10-18T00:00:00Z" },
+              { id: "m3", title: "한국사 필기", owner_name: "이서연", kind: "notes", subject: "korean_history", status: "uploading", progress: 0, total: 0, concepts: 0, questions: 0, created_at: "2026-10-18T00:00:00Z" },
+            ]}
+          />
+        </PageFrame>
       );
     case "people":
       return (

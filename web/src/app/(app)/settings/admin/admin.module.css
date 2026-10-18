@@ -1,0 +1,157 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+}
+
+.summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+  text-align: center;
+}
+
+.summary b {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.lead {
+  margin-bottom: var(--s3);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+.sql {
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: #fff8d6;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a6400;
+}
+
+.sub {
+  margin: var(--s4) 0 var(--s2);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  list-style: none;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chip {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.chip[data-tone="good"] {
+  background: #e5f8d4;
+  color: #3c8a00;
+}
+
+.chip[data-tone="warn"] {
+  background: #fff3c4;
+  color: #8a6400;
+}
+
+.chip[data-tone="bad"] {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.chip[data-tone="mute"] {
+  background: #eef1f5;
+  color: #6b7684;
+}
+
+.card {
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-card);
+  background: var(--field);
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.cardTop b,
+.link {
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.link {
+  text-decoration: none;
+}
+
+.stats {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #6b7684;
+}
+
+.warnCount {
+  margin-left: var(--s2);
+  font-size: 13px;
+  color: var(--red);
+}
+
+.empty {
+  padding: var(--s3) var(--s1);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mute);
+}

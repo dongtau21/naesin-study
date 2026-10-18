@@ -102,8 +102,8 @@ export function SettingsScreen({
             <span className={styles.value}>친구·같이 쓰는 자료</span>
           </PushLink>
           {admin && (
-            <PushLink href="/settings/people" className={styles.rowButton}>
-              <span>친구 승인</span>
+            <PushLink href="/settings/admin" className={styles.rowButton}>
+              <span>관리자 패널</span>
               <span className={styles.value}>{admin.waiting ? `${admin.waiting}명 기다려요` : "초대하기"}</span>
             </PushLink>
           )}

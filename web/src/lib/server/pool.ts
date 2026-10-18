@@ -77,3 +77,31 @@ export async function poolJson<T>(opts: {
   }
   return null;
 }
+
+export type Health = { id: string; label: string; state: "ok" | "limit" | "error"; ms: number; note?: string };
+
+/** 관리자 패널: one tiny question to every shared model, side by side (keys never leave the server). */
+export async function pingPool(): Promise<Health[]> {
+  return Promise.all(
+    models().map(async (m) => {
+      const t0 = Date.now();
+      try {
+        const res = await fetch(m.url, {
+          method: "POST",
+          headers: { authorization: `Bearer ${m.key}`, "content-type": "application/json" },
+          body: JSON.stringify({ model: m.model, messages: [{ role: "user", content: "한 단어로 답해: 광합성이 일어나는 세포 소기관?" }], max_tokens: 400 }),
+          signal: AbortSignal.timeout(25_000),
+        });
+        const ms = Date.now() - t0;
+        const label = `${m.provider} · ${m.model}`;
+        if (res.status === 429) return { id: m.id, label, state: "limit" as const, ms };
+        if (!res.ok) return { id: m.id, label, state: "error" as const, ms, note: `HTTP ${res.status}` };
+        const body = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null;
+        const text = body?.choices?.[0]?.message?.content;
+        return text ? { id: m.id, label, state: "ok" as const, ms, note: text.trim().slice(0, 20) } : { id: m.id, label, state: "error" as const, ms, note: "빈 답" };
+      } catch {
+        return { id: m.id, label: `${m.provider} · ${m.model}`, state: "error" as const, ms: Date.now() - t0, note: "시간 초과·연결 실패" };
+      }
+    }),
+  );
+}

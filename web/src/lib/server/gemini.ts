@@ -245,3 +245,20 @@ export async function uploadFile(
 }
 
 type GeminiFile = { name?: string; uri?: string; state?: "PROCESSING" | "ACTIVE" | "FAILED"; expirationTime?: string };
+
+/** 관리자 패널: is each Gemini model answering on the app's shared key right now, or used up for today? */
+export async function pingGemini(): Promise<{ model: string; state: "ok" | "limit" | "minute" | "missing" | "error"; ms: number }[]> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return [];
+  return Promise.all(
+    [...MAIN_LADDER, ...LITE_LADDER].map(async (model) => {
+      const t0 = Date.now();
+      const res = await callOnce<{ a?: string }>({ key, model, system: "짧게", prompt: "광합성이 일어나는 세포 소기관 한 단어", schema: { type: "OBJECT", properties: { a: { type: "STRING" } } } });
+      const ms = Date.now() - t0;
+      if (res.ok) return { model, state: "ok" as const, ms };
+      if (res.reason === "missing") return { model, state: "missing" as const, ms };
+      if (res.reason === "quota") return { model, state: res.perDay ? ("limit" as const) : ("minute" as const), ms };
+      return { model, state: "error" as const, ms };
+    }),
+  );
+}
