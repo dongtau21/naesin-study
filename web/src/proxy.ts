@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { routeFor } from "@/lib/routing";
 import { readSession, redirectKeepingCookies } from "@/lib/supabase/proxy";
 
