@@ -58,3 +58,64 @@
   flex-direction: column;
   gap: var(--s2);
 }
+
+/* 친구들이 등록한 시험 */
+.shared {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+}
+
+.shared b {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.shared > span {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue-d);
+}
+
+.shared ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--s2);
+  list-style: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.shared li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shared li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.shared small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.manual {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+  cursor: pointer;
+}

@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 const TAB_SCREENS = ["cards", "notes", "home-empty", "home-exam", "home-path", "home-course", "home-reading", "cards-empty", "notes-empty", "records-empty", "records", "records-fresh", "teacher", "teacher-empty", "error-tab"];
 const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done", "lesson-ox", "lesson-choice", "lesson-blank", "lesson-essay", "lesson-right", "lesson-wrong", "streak-kept", "streak-complete"];
 const MATERIAL_SCREENS = ["materials-new", "material-reading", "material-done", "library"];
-const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-group", "setup-group-first", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-level", "setup-done"];
+const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-group", "setup-group-first", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-exam-shared", "setup-subjects", "setup-level", "setup-done"];
 // Long by nature: these may scroll inside .app-scroll (never the document).
 const MAY_SCROLL = ["people", "records", "lesson-essay", "lesson-right", "lesson-wrong", "home-path", "home-course", "today-intro", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
 const SCREENS = [...TAB_SCREENS, ...TODAY_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "people", "error", "loading", "offline", "not-found", "setup"];

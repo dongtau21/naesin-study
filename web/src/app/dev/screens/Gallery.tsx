@@ -184,6 +184,12 @@ export function Gallery({ name }: { name: string }) {
           <HomePath stones={[]} course={SAMPLE_COURSE} />
         </Tab>
       );
+    case "setup-exam-shared":
+      return (
+        <PageFrame kind="pushed">
+          <ExamScreen today="2026-10-18" shared={{ name: "2학기 기말고사", exam_date: "2026-12-04", friends: 3, subjects: [{ subject: "english", range: "Lesson 3~4, 모의고사 9월" }, { subject: "science", range: "1~3단원" }] }} />
+        </PageFrame>
+      );
     case "setup-group":
       return <PageFrame kind="pushed"><GroupScreen school="경성고등학교" grade={2} prefs={{}} members={["김민준", "이서연", "박지호", "최유나"]} shared={3} /></PageFrame>;
     case "setup-group-first":

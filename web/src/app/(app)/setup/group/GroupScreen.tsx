@@ -119,7 +119,9 @@ export function GroupScreen({
       step="group"
       title={
         <>
-          {line}이군요!
+          {line}
+          <br />
+          맞죠?
         </>
       }
       action={{ label: "맞아요, 같이 할게요", onClick: confirm, busy }}
@@ -129,6 +131,7 @@ export function GroupScreen({
         </button>
       }
     >
+      <p className={styles.lead}>가입할 때 적은 학교·학년이에요. 같은 학교·학년 친구들과 자료를 같이 써요.</p>
       <MascotSays mood={first ? "wow" : "happy"}>{first ? "1등으로 왔네! 친구들 오면 같이 하자~" : "같은 학교 친구들이랑 같이 하자!"}</MascotSays>
       {members === null ? (
         <p className={styles.lead}>친구 목록을 불러오지 못했어요. 그래도 계속할 수 있어요.</p>
@@ -137,7 +140,7 @@ export function GroupScreen({
       ) : (
         <>
           <p className={styles.lead}>
-            이 친구들과 함께하는 게 맞나요? 함께하는 친구 <b>{members.length}명</b>
+            함께하는 친구 <b>{members.length}명</b>
             {shared > 0 && <> · 같이 쓰는 자료 <b>{shared}개</b></>}
           </p>
           <ul className={own.members}>
