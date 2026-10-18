@@ -39,12 +39,17 @@ begin
   perform public.ensure_my_group();
   insert into rls_test.r select '1 B sees textbook questions', count(*)::text, '1' from public.questions where id = (select v from rls_test.ids where k = 'qt');
   insert into rls_test.r select '2 B cannot see A notes questions', count(*)::text, '0' from public.questions where id = (select v from rls_test.ids where k = 'qn');
+  insert into public.questions (concept_id, type, prompt, answer, evidence) values ((select v from rls_test.ids where k = 'ct'), 'ox', 'b made', 'true', '1쪽');
+  insert into rls_test.r select '3 B can add questions for shared concept', count(*)::text, '1' from public.questions where prompt = 'b made';
+  with u as (update public.questions set prompt = 'hacked' where id = (select v from rls_test.ids where k = 'qt') returning 1)
+  insert into rls_test.r select '3b B cannot edit A questions', count(*)::text, '0' from u;
   begin
-    insert into public.questions (concept_id, type, prompt, answer, evidence) values ((select v from rls_test.ids where k = 'ct'), 'ox', 'fake', 'true', '1쪽');
-    insert into rls_test.r values ('3 B cannot add questions to A material', 'inserted', 'denied');
+    insert into public.questions (concept_id, type, prompt, answer, evidence) values ((select v from rls_test.ids where k = 'cn'), 'ox', 'x', 'true', '1');
+    insert into rls_test.r values ('3c B cannot add to A private concept', 'inserted', 'denied');
   exception when insufficient_privilege then
-    insert into rls_test.r values ('3 B cannot add questions to A material', 'denied', 'denied');
+    insert into rls_test.r values ('3c B cannot add to A private concept', 'denied', 'denied');
   end;
+  insert into rls_test.r select '8 claim skips concepts that have questions', coalesce(array_length(public.claim_concepts(array[(select v from rls_test.ids where k = 'ct')]), 1), 0)::text, '0';
   insert into public.concept_progress (user_id, concept_id, state) values ('00000000-0000-0000-0000-00000000000b', (select v from rls_test.ids where k = 'ct'), 'learning');
   insert into rls_test.r select '4 B tracks own progress on shared concept', count(*)::text, '1' from public.concept_progress where user_id = '00000000-0000-0000-0000-00000000000b';
   begin

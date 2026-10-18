@@ -54,9 +54,44 @@ grant select, insert, update, delete on public.questions, public.concept_progres
 
 create policy "questions: see with its concept" on public.questions for select to authenticated
   using (public.is_approved() and public.can_see_concept(concept_id));
-create policy "questions: write own material's" on public.questions for all to authenticated
+-- Anyone who can see a concept may add its questions (so a shared textbook gets questions even if its
+-- uploader never opens the app); changing or deleting stays with the material's owner.
+create policy "questions: add for visible concepts" on public.questions for insert to authenticated
+  with check (public.is_approved() and public.can_see_concept(concept_id));
+create policy "questions: change own material's" on public.questions for update to authenticated
   using (public.is_approved() and public.owns_concept(concept_id))
   with check (public.is_approved() and public.owns_concept(concept_id));
+create policy "questions: delete own material's" on public.questions for delete to authenticated
+  using (public.is_approved() and public.owns_concept(concept_id));
+
+-- Who is generating questions for which concept right now (so two friends don't do the same one).
+create table public.generation_claims (
+  concept_id uuid primary key references public.concepts (id) on delete cascade,
+  claimed_by uuid not null references auth.users (id) on delete cascade,
+  claimed_at timestamptz not null default now()
+);
+alter table public.generation_claims enable row level security;
+revoke all on public.generation_claims from anon, authenticated;
+
+-- Claim up to 3 visible concepts that have no questions and no fresh claim (2 minutes). Returns the claimed ids.
+create function public.claim_concepts(ids uuid[])
+returns uuid[] language plpgsql security definer set search_path = '' as $
+declare got uuid[] := '{}'; c uuid;
+begin
+  if not public.is_approved() then return got; end if;
+  foreach c in array ids[1:3] loop
+    continue when not public.can_see_concept(c);
+    continue when exists (select 1 from public.questions q where q.concept_id = c);
+    insert into public.generation_claims (concept_id, claimed_by) values (c, (select auth.uid()))
+      on conflict (concept_id) do update set claimed_by = excluded.claimed_by, claimed_at = now()
+      where public.generation_claims.claimed_at < now() - interval '2 minutes';
+    if found then got := got || c; end if;
+  end loop;
+  return got;
+end;
+$;
+revoke all on function public.claim_concepts(uuid[]) from public, anon;
+grant execute on function public.claim_concepts(uuid[]) to authenticated;
 
 create policy "progress: own" on public.concept_progress for all to authenticated
   using (public.is_approved() and user_id = (select auth.uid()))
