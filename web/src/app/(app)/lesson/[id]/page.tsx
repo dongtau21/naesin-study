@@ -1,16 +1,27 @@
+import { Suspense } from "react";
 import { PageFrame } from "@/components/PageFrame";
 import { EmptyState } from "@/components/states/EmptyState";
+import { LoadingState } from "@/components/states/LoadingState";
+import { getLesson } from "@/lib/server/lesson";
+import { apiUser } from "@/lib/server/session";
+import { LessonScreen } from "./LessonScreen";
 
-/** The question screen arrives with M4b; until then the current stone leads here. */
-export default function LessonPage() {
+export default function LessonPage({ params }: PageProps<"/lesson/[id]">) {
   return (
     <PageFrame kind="pushed">
-      <EmptyState
-        art="lesson"
-        title="문제 화면은 다음 업데이트에서 열려요"
-        body="오늘 할 돌다리는 저장돼 있어요. 업데이트되면 바로 여기서 풀 수 있어요."
-        action={{ label: "홈으로", href: "/", back: true }}
-      />
+      <Suspense fallback={<LoadingState />}>
+        <WithLesson params={params} />
+      </Suspense>
     </PageFrame>
   );
+}
+
+async function WithLesson({ params }: Pick<PageProps<"/lesson/[id]">, "params">) {
+  const [{ id }, me] = await Promise.all([params, apiUser()]);
+  if (!me) return <EmptyState title="다시 로그인해 주세요" action={{ label: "로그인", href: "/login" }} />;
+  const lesson = await getLesson(me, decodeURIComponent(id));
+  if (!lesson || lesson.questions.length === 0) {
+    return <EmptyState art="lesson" title="이 돌은 오늘 계획에 없어요" body="날짜가 바뀌었거나 계획을 다시 짰을 수 있어요." action={{ label: "홈으로", href: "/", back: true }} />;
+  }
+  return <LessonScreen stone={lesson.stone} questions={lesson.questions} />;
 }

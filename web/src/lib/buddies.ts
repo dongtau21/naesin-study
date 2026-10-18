@@ -93,8 +93,11 @@ export function getBuddy(id: BuddyId | undefined): Buddy {
  * One picture for this buddy and mood. Moods with several stickers rotate by `seed`
  * (the screen passes something stable, like the day), so the same face isn't shown every time.
  */
+const FALLBACK: Partial<Record<Mood, Mood[]>> = { sad: ["tired", "think"], tired: ["sad", "think"], study: ["think"], shy: ["happy"], wow: ["cheer"] };
+
 export function buddyPicture(id: BuddyId | undefined, mood: Mood, seed = 0): StaticImageData {
   const set = BUDDY_PICTURES[getBuddy(id).id] ?? {};
-  const list = set[mood]?.length ? set[mood] : set.happy;
+  // a mood this buddy has no sticker for borrows the closest one (never a grin for a wrong answer)
+  const list = [mood, ...(FALLBACK[mood] ?? []), "happy"].map((m) => set[m]).find((l) => l?.length)!;
   return list[Math.abs(seed) % list.length];
 }

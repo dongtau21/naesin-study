@@ -6,11 +6,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 const TAB_SCREENS = ["home-empty", "home-exam", "home-path", "home-reading", "cards-empty", "notes-empty", "records-empty", "error-tab"];
-const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done"];
+const TODAY_SCREENS = ["today-intro", "today-lever", "prepare", "prepare-done", "lesson-ox", "lesson-choice", "lesson-blank", "lesson-essay", "lesson-right", "lesson-wrong"];
 const MATERIAL_SCREENS = ["materials-new", "material-reading", "material-done", "library"];
 const SETUP_SCREENS = ["setup-buddy", "setup-buddy-picked", "setup-privacy", "setup-key", "setup-schedule", "setup-schedule-result", "setup-exam", "setup-subjects", "setup-level", "setup-done"];
 // Long by nature: these may scroll inside .app-scroll (never the document).
-const MAY_SCROLL = ["home-path", "today-intro", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
+const MAY_SCROLL = ["lesson-essay", "lesson-right", "lesson-wrong", "home-path", "today-intro", "today-lever", "settings", "setup-privacy", "setup-schedule-result", "material-done", "library"];
 const SCREENS = [...TAB_SCREENS, ...TODAY_SCREENS, ...SETUP_SCREENS, ...MATERIAL_SCREENS, "settings", "error", "loading", "offline", "not-found", "setup"];
 
 for (const name of SCREENS) {
@@ -43,7 +43,8 @@ for (const name of SCREENS) {
     }
 
     const h1 = page.locator("h1").first();
-    if (await h1.count()) {
+    // question text (lesson h1) may run longer than a heading
+    if ((await h1.count()) && !name.startsWith("lesson-")) {
       const lines = await h1.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
       expect(lines).toBeLessThanOrEqual(2);
     }

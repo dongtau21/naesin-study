@@ -80,3 +80,18 @@ input {
     transform: none;
   }
 }
+
+@font-face {
+  font-family: "NanumSquareRound";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/NanumSquareRoundEB.woff2") format("woff2");
+}
+
+/* Rounded display face: page titles, big verdicts, buttons (Duolingo feel). */
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+}

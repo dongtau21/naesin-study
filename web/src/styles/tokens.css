@@ -29,6 +29,9 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* Duolingo-like rounded heavy face for titles, verdicts and buttons; body text stays Pretendard. */
+  --font-display: "NanumSquareRound", Pretendard, system-ui, sans-serif;
+
   --font: Pretendard, system-ui, -apple-system, sans-serif;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }

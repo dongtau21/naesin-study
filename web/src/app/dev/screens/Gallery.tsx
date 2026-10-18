@@ -22,6 +22,25 @@ import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
 import { Mascot, MascotSays } from "@/components/Mascot";
 import { BuddyScreen } from "@/app/(app)/setup/buddy/BuddyScreen";
+import { LessonScreen } from "@/app/(app)/lesson/[id]/LessonScreen";
+import type { LessonQuestion } from "@/lib/lesson";
+
+const lq = (id: string, over: Partial<LessonQuestion>): LessonQuestion => ({
+  id,
+  concept_id: "c1",
+  type: "ox",
+  prompt: "",
+  choices: [],
+  answer: true,
+  explanation: "현재완료는 과거부터 지금까지 이어지는 일을 말할 때 써요.",
+  evidence: "교과서 82쪽 3번째 문단",
+  difficulty: 1,
+  ...over,
+});
+const Q_OX = lq("q1", { type: "ox", prompt: "I have lived here since 2020. 이 문장의 현재완료는 '계속' 용법이다.", answer: true });
+const Q_CHOICE = lq("q2", { type: "choice", prompt: "다음 중 관계대명사 what이 들어갈 곳은?", choices: ["This is the book ___ I bought.", "___ I want is your smile.", "The man ___ lives here is kind."], answer: 1 });
+const Q_BLANK = lq("q3", { type: "blank", prompt: "She ___ already finished her homework.", choices: ["has", "have", "is"], answer: 0 });
+const Q_ESSAY = lq("q4", { type: "essay", prompt: "광합성의 명반응과 암반응이 일어나는 장소와 각각 만들어지는 물질을 서술하시오.", answer: { points: [{ point: "명반응: 틸라코이드, ATP·NADPH", score: 3 }, { point: "암반응: 스트로마, 포도당", score: 3 }], model: "" }, difficulty: 3 });
 import { LevelScreen } from "@/app/(app)/setup/level/LevelScreen";
 import { TodayFlow } from "@/app/(app)/today/TodayFlow";
 import { PrepareScreen } from "@/app/(app)/prepare/PrepareScreen";
@@ -134,6 +153,18 @@ export function Gallery({ name }: { name: string }) {
       return <PageFrame kind="pushed"><BuddyScreen initial="usagi" /></PageFrame>;
     case "setup-level":
       return <PageFrame kind="pushed"><LevelScreen subjects={["english", "science"]} scale={5} /></PageFrame>;
+    case "lesson-ox":
+      return <PageFrame kind="pushed"><LessonScreen stone={SAMPLE_STONES[1]} questions={[Q_OX, Q_CHOICE, Q_BLANK]} preview={{}} /></PageFrame>;
+    case "lesson-choice":
+      return <PageFrame kind="pushed"><LessonScreen stone={SAMPLE_STONES[1]} questions={[Q_CHOICE, Q_OX]} preview={{}} /></PageFrame>;
+    case "lesson-blank":
+      return <PageFrame kind="pushed"><LessonScreen stone={SAMPLE_STONES[1]} questions={[Q_BLANK, Q_OX]} preview={{}} /></PageFrame>;
+    case "lesson-essay":
+      return <PageFrame kind="pushed"><LessonScreen stone={SAMPLE_STONES[2]} questions={[Q_ESSAY, Q_OX]} preview={{}} /></PageFrame>;
+    case "lesson-right":
+      return <PageFrame kind="pushed"><LessonScreen stone={SAMPLE_STONES[1]} questions={[Q_CHOICE, Q_OX]} preview={{ phase: "checked", correct: true }} /></PageFrame>;
+    case "lesson-wrong":
+      return <PageFrame kind="pushed"><LessonScreen stone={SAMPLE_STONES[1]} questions={[Q_OX, Q_CHOICE]} preview={{ phase: "checked", correct: false }} /></PageFrame>;
     case "mascot":
       return (
         <PageFrame kind="pushed">

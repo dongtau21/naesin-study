@@ -1,0 +1,443 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { addTransitionType, startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/Button";
+import { Mascot, useBuddyLine } from "@/components/Mascot";
+import { answerText, fillBlank, gradeObjective, lessonResult, nextQueue, PRAISE, typeLabel, type Attempt, type LessonQuestion } from "@/lib/lesson";
+import type { Stone } from "@/lib/planner";
+import { SUBJECTS } from "@/lib/setup";
+import { aiMessage } from "@/lib/setupClient";
+import { playCorrect, playWrong } from "@/lib/sound";
+import { STAGE_LABEL } from "@/lib/todayView";
+import { setStudying } from "@/lib/update";
+import styles from "./lesson.module.css";
+
+type EssayPoint = { point: string; score: number; met: boolean; why: string };
+type Check = { correct: boolean; essay?: { points: EssayPoint[]; earned: number; total: number; feedback: string } };
+type Finished = { accuracy: number; seconds: number; bestStreak: number };
+
+const REPORT_REASONS = [
+  { id: "wrong_answer", label: "정답이 틀렸어요" },
+  { id: "unclear", label: "문제가 헷갈려요" },
+  { id: "not_in_range", label: "시험 범위가 아니에요" },
+  { id: "typo", label: "오타가 있어요" },
+] as const;
+
+/**
+ * One stone, Duolingo-style: answer → 확인 → a green or red sheet slides up → 계속.
+ * Grading is on the phone (instant); a wrong question comes back once at the end; the stone is saved when it's done.
+ * `preview` never saves (screen gallery).
+ */
+export function LessonScreen({ stone, questions, preview }: { stone: Stone; questions: LessonQuestion[]; preview?: { phase?: "checked"; correct?: boolean } }) {
+  const router = useRouter();
+  const byId = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
+  const [queue, setQueue] = useState(() => questions.map((q) => q.id));
+  const [retried, setRetried] = useState<ReadonlySet<string>>(() => new Set());
+  // a ref too: the last answer must be in the save even when finishing in the same tap
+  const attemptsRef = useRef<Attempt[]>([]);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [given, setGiven] = useState<unknown>(null);
+  const [essay, setEssay] = useState("");
+  const [grading, setGrading] = useState(false);
+  const [gradeError, setGradeError] = useState<string | null>(null);
+  const [check, setCheck] = useState<Check | null>(preview?.phase === "checked" ? { correct: preview.correct ?? true } : null);
+  const [streak, setStreak] = useState(0);
+  const [quitting, setQuitting] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [reported, setReported] = useState(false);
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const shownAt = useRef(0);
+  const cheerLine = useBuddyLine("cheer");
+
+  const q = byId.get(queue[0] ?? "");
+  const isRetry = q ? retried.has(q.id) : false;
+  const solved = questions.length - new Set(queue).size;
+  const progress = Math.round((solved / Math.max(1, questions.length)) * 100);
+  const subject = SUBJECTS.find((s) => s.id === stone.subject);
+
+  // A study session: new versions wait until it's over.
+  useEffect(() => {
+    if (preview) return;
+    setStudying(true);
+    return () => setStudying(false);
+  }, [preview]);
+
+  // Hidden timer: starts when a question appears.
+  useEffect(() => {
+    shownAt.current = now();
+  }, [queue]);
+
+  function record(correct: boolean, extra: Partial<Attempt> = {}) {
+    if (!q) return;
+    const ms = elapsedSince(shownAt.current);
+    attemptsRef.current = [...attemptsRef.current, { id: q.id, correct, ms, retry: isRetry, given: extra.given ?? given, score: extra.score }];
+    setAttempts(attemptsRef.current);
+    setStreak((s) => (correct ? s + 1 : 0));
+    if (correct) playCorrect();
+    else playWrong();
+  }
+
+  function submit() {
+    if (!q || given === null) return;
+    const correct = gradeObjective(q, given);
+    record(correct);
+    setCheck({ correct });
+  }
+
+  async function submitEssay() {
+    if (!q || !essay.trim() || grading) return;
+    setGrading(true);
+    setGradeError(null);
+    try {
+      const res = (await (await fetch("/api/lesson/essay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ questionId: q.id, text: essay }) })).json()) as
+        | { ok: true; grade: { points: EssayPoint[]; earned: number; total: number; correct: boolean; feedback: string } }
+        | { ok: false; reason?: string };
+      if (!res.ok) {
+        setGradeError(res.reason === "nokey" ? "AI 열쇠를 먼저 연결해 주세요." : aiMessage(res.reason));
+        return;
+      }
+      record(res.grade.correct, { given: essay.trim(), score: res.grade.earned });
+      setCheck({ correct: res.grade.correct, essay: res.grade });
+    } catch {
+      setGradeError("채점하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.");
+    } finally {
+      setGrading(false);
+    }
+  }
+
+  function skipEssay() {
+    if (!q) return;
+    record(false, { given: null });
+    // skipped essays don't come back
+    advance(false, true);
+  }
+
+  function advance(correct = check?.correct ?? false, noRetry = false) {
+    const r = new Set(retried);
+    if (noRetry && queue[0]) r.add(queue[0]);
+    const next = nextQueue(queue, correct, r);
+    setRetried(r);
+    setCheck(null);
+    setGiven(null);
+    setEssay("");
+    setReported(false);
+    setGradeError(null);
+    if (next.length === 0) {
+      void finish();
+      return;
+    }
+    setQueue(next);
+  }
+
+  async function finish() {
+    const all = attemptsRef.current;
+    const result = lessonResult(all);
+    setQueue([]);
+    setFinished({ accuracy: result.accuracy, seconds: result.seconds, bestStreak: result.bestStreak });
+    if (preview) return;
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      const res = (await (
+        await fetch(`/api/lesson/${encodeURIComponent(stone.id)}/finish`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ attempts: all.map((a) => ({ questionId: a.id, correct: a.correct, ms: a.ms, retry: a.retry, given: a.given, score: a.score })) }),
+        })
+      ).json()) as { ok: boolean };
+      if (!res.ok) throw new Error("save");
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function report(reason: string) {
+    if (!q) return;
+    setReporting(false);
+    setReported(true);
+    if (preview) return;
+    await fetch(`/api/questions/${q.id}/report`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reason }) }).catch(() => {});
+  }
+
+  function leave() {
+    startTransition(() => {
+      addTransitionType("nav-back");
+      router.refresh();
+      router.replace("/");
+    });
+  }
+
+  // ── Finished ──────────────────────────────────────────────────────────────
+  if (finished) {
+    const m = Math.floor(finished.seconds / 60);
+    const s = finished.seconds % 60;
+    return (
+      <div className={styles.done}>
+        <div className={styles.doneTop}>
+          <Mascot mood="cheer" size={160} />
+          <h1 className={styles.doneTitle}>돌 하나 완료!</h1>
+          <p className={styles.doneLine}>{cheerLine}</p>
+        </div>
+        <div className={styles.stats}>
+          <div className={styles.stat} data-tone="green">
+            <span>정답률</span>
+            <b>{finished.accuracy}%</b>
+          </div>
+          <div className={styles.stat} data-tone="blue">
+            <span>걸린 시간</span>
+            <b>{m > 0 ? `${m}:${String(s).padStart(2, "0")}` : `${s}초`}</b>
+          </div>
+          <div className={styles.stat} data-tone="orange">
+            <span>최고 연속</span>
+            <b>{finished.bestStreak}</b>
+          </div>
+        </div>
+        {saveFailed && (
+          <p className={styles.saveError} role="alert">
+            기록을 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.
+          </p>
+        )}
+        <div className={styles.footerPlain}>
+          {saveFailed ? (
+            <Button variant="primary" onClick={() => void finish()} busy={saving}>
+              다시 저장하기
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={leave} busy={saving}>
+              계속
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!q) return null;
+
+  const answered = q.type === "essay" ? essay.trim().length > 0 : given !== null;
+  const correctTone = check?.correct ? "right" : "wrong";
+  const praise = PRAISE[(attempts.length + q.id.length) % PRAISE.length];
+
+  return (
+    <div className={styles.screen}>
+      <header className={styles.head}>
+        <button type="button" className={styles.close} aria-label="그만하기" onClick={() => setQuitting(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className={styles.barWrap}>
+          {streak >= 2 && <span className={styles.combo}>{streak}연속!</span>}
+          <div className={styles.bar} data-hot={streak >= 3 || undefined} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label="진행">
+            <i style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+      </header>
+
+      <main className={styles.body} key={q.id + (isRetry ? "-again" : "")}>
+        <p className={styles.kind}>
+          {isRetry ? <span className={styles.again}>다시 풀기</span> : <span>{typeLabel(q.type)}</span>}
+          <span className={styles.chip}>
+            {subject?.name} · {STAGE_LABEL[stone.stage]}
+          </span>
+        </p>
+        {q.type === "blank" ? (
+          <BlankPrompt q={q} given={given as number | null} onClear={() => !check && setGiven(null)} />
+        ) : (
+          <h1 className={styles.prompt}>{q.prompt}</h1>
+        )}
+        <p className={styles.source}>근거 · {q.evidence}</p>
+
+        {q.type === "ox" && (
+          <div className={styles.ox} role="radiogroup" aria-label="O 또는 X">
+            {[true, false].map((v) => (
+              <button key={String(v)} type="button" role="radio" aria-checked={given === v} className={styles.oxCard} data-v={v ? "o" : "x"} disabled={!!check} onClick={() => setGiven(v)}>
+                {v ? "O" : "X"}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {q.type === "choice" && (
+          <div className={styles.choices} role="radiogroup" aria-label="보기">
+            {q.choices.map((c, i) => (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={given === i}
+                className={styles.choice}
+                data-result={check ? (i === q.answer ? "right" : given === i ? "wrong" : undefined) : undefined}
+                disabled={!!check}
+                onClick={() => setGiven(i)}
+              >
+                <span className={styles.num}>{i + 1}</span>
+                <span>{c}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {q.type === "blank" && (
+          <div className={styles.tiles} aria-label="낱말">
+            {q.choices.map((c, i) =>
+              given === i ? (
+                <span key={i} className={styles.tileGhost} aria-hidden="true">
+                  {c}
+                </span>
+              ) : (
+                <button key={i} type="button" className={styles.tile} disabled={!!check} onClick={() => setGiven(i)}>
+                  {c}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+
+        {q.type === "essay" && (
+          <div className={styles.essay}>
+            <textarea
+              className={styles.textarea}
+              value={essay}
+              onChange={(e) => setEssay(e.target.value)}
+              placeholder="여기에 답을 써요. 핵심 단어가 들어가면 부분 점수를 받아요."
+              maxLength={1500}
+              disabled={!!check || grading}
+              aria-label="서술형 답"
+            />
+            {grading && (
+              <p className={styles.gradingNote}>
+                <Mascot mood="think" size={44} /> 채점하는 중이에요…
+              </p>
+            )}
+            {gradeError && (
+              <p className={styles.gradeError} role="alert">
+                {gradeError}
+              </p>
+            )}
+          </div>
+        )}
+      </main>
+
+      {!check && (
+        <footer className={styles.footer}>
+          {q.type === "essay" ? (
+            <>
+              <Button variant="primary" onClick={submitEssay} disabled={!answered} busy={grading}>
+                채점하기
+              </Button>
+              <button type="button" className={styles.skip} onClick={skipEssay} disabled={grading}>
+                지금은 건너뛸게요
+              </button>
+            </>
+          ) : (
+            <Button variant="primary" onClick={submit} disabled={!answered}>
+              확인
+            </Button>
+          )}
+        </footer>
+      )}
+
+      {check && (
+        <section className={styles.sheet} data-tone={correctTone} aria-live="assertive">
+          <div className={styles.sheetTop}>
+            <Mascot mood={check.correct ? "cheer" : "sad"} size={64} />
+            <div className={styles.sheetText}>
+              <h2>{check.correct ? praise : check.essay ? `${check.essay.earned}/${check.essay.total}점` : "아쉬워요"}</h2>
+              {!check.correct && !check.essay && (
+                <p>
+                  정답: <b>{answerText(q)}</b>
+                </p>
+              )}
+            </div>
+            <button type="button" className={styles.flag} aria-label="이 문제 이상해요" onClick={() => setReporting(true)} disabled={reported}>
+              {reported ? "신고됨" : "신고"}
+            </button>
+          </div>
+          {check.essay && (
+            <ul className={styles.points}>
+              {check.essay.points.map((p, i) => (
+                <li key={i} data-met={p.met || undefined}>
+                  <b>{p.met ? "✓" : "✕"}</b>
+                  <span>
+                    {p.point} <small>({p.score}점)</small>
+                    {p.why && <em>{p.why}</em>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(check.essay?.feedback || q.explanation) && <p className={styles.explain}>{check.essay?.feedback || q.explanation}</p>}
+          <Button variant="primary" className={styles.sheetButton} onClick={() => advance()}>
+            {check.correct ? "계속" : "알겠어요"}
+          </Button>
+        </section>
+      )}
+
+      {quitting && (
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="그만할까요?">
+          <div className={styles.modal}>
+            <Mascot mood="sad" size={96} />
+            <h2>정말 그만할까요?</h2>
+            <p>이 돌은 처음부터 다시 풀어야 해요.</p>
+            <Button variant="primary" onClick={() => setQuitting(false)}>
+              계속 풀기
+            </Button>
+            <button type="button" className={styles.quit} onClick={leave}>
+              그만하기
+            </button>
+          </div>
+        </div>
+      )}
+
+      {reporting && (
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="이 문제 이상해요">
+          <div className={styles.modal}>
+            <h2>어떤 점이 이상해요?</h2>
+            <div className={styles.reasons}>
+              {REPORT_REASONS.map((r) => (
+                <button key={r.id} type="button" className={styles.reason} onClick={() => void report(r.id)}>
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className={styles.quit} onClick={() => setReporting(false)}>
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Hidden timer helpers (outside render). */
+function now() {
+  return performance.now();
+}
+function elapsedSince(start: number) {
+  return Math.round(performance.now() - start);
+}
+
+/** Blank question: the sentence with a slot; the picked tile sits in the slot (tap it to take it back). */
+function BlankPrompt({ q, given, onClear }: { q: LessonQuestion; given: number | null; onClear: () => void }) {
+  const [before, after] = fillBlank(q.prompt);
+  return (
+    <h1 className={styles.prompt}>
+      {before}
+      {given === null ? (
+        <span className={styles.slot} aria-label="빈칸" />
+      ) : (
+        <button type="button" className={styles.slotFilled} onClick={onClear}>
+          {q.choices[given]}
+        </button>
+      )}
+      {after}
+    </h1>
+  );
+}
