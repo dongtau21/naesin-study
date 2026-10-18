@@ -18,22 +18,22 @@ function client(opts: { rows?: number; error?: unknown; prefs?: unknown; readErr
 
 describe("prefs", () => {
   it("defaults sound to on", () => {
-    expect(DEFAULT_PREFS).toEqual({ sound: true });
-    expect(parsePrefs({})).toEqual({ sound: true });
-    expect(parsePrefs({ sound: false })).toEqual({ sound: false });
-    expect(parsePrefs({ sound: "nope" })).toEqual({ sound: true });
+    expect(DEFAULT_PREFS).toEqual({ sound: true, buddy: "hachiware" });
+    expect(parsePrefs({})).toEqual({ sound: true, buddy: "hachiware" });
+    expect(parsePrefs({ sound: false, buddy: "hachiware" })).toEqual({ sound: false, buddy: "hachiware" });
+    expect(parsePrefs({ sound: "nope" })).toEqual({ sound: true, buddy: "hachiware" });
   });
 
   it("loads saved prefs, falling back to defaults on error", async () => {
-    expect(await loadPrefs(client({ prefs: { sound: false } }).c as never)).toEqual({ sound: false });
-    expect(await loadPrefs(client({ readError: { message: "x" } }).c as never)).toEqual({ sound: true });
+    expect(await loadPrefs(client({ prefs: { sound: false, buddy: "hachiware" } }).c as never)).toEqual({ sound: false, buddy: "hachiware" });
+    expect(await loadPrefs(client({ readError: { message: "x" } }).c as never)).toEqual({ sound: true, buddy: "hachiware" });
   });
 
   it("saves and confirms exactly one row changed", async () => {
     const f = client();
-    expect(await savePrefs(f.c as never, { sound: false })).toEqual({ ok: true });
-    expect(f.update).toHaveBeenCalledWith({ prefs: { sound: false } });
-    expect(await savePrefs(client({ rows: 0 }).c as never, { sound: false })).toEqual({ ok: false });
-    expect(await savePrefs(client({ error: { message: "x" } }).c as never, { sound: false })).toEqual({ ok: false });
+    expect(await savePrefs(f.c as never, { sound: false, buddy: "hachiware" })).toEqual({ ok: true });
+    expect(f.update).toHaveBeenCalledWith({ prefs: { sound: false, buddy: "hachiware" } });
+    expect(await savePrefs(client({ rows: 0 }).c as never, { sound: false, buddy: "hachiware" })).toEqual({ ok: false });
+    expect(await savePrefs(client({ error: { message: "x" } }).c as never, { sound: false, buddy: "hachiware" })).toEqual({ ok: false });
   });
 });

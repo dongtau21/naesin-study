@@ -1,0 +1,93 @@
+.mascot {
+  flex: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: breathe 3.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+/* One picture for now: the mood shows in how it moves. */
+.mascot[data-mood="cheer"] {
+  animation: hop 700ms var(--ease-spring) 2, breathe 3.4s ease-in-out 1.4s infinite;
+}
+
+.mascot[data-mood="think"] {
+  animation: tilt 2.6s ease-in-out infinite;
+}
+
+.mascot[data-mood="wow"] {
+  animation: jump 480ms var(--ease-spring) 1, breathe 3.4s ease-in-out 480ms infinite;
+}
+
+.says {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.bubble {
+  position: relative;
+  flex: 1;
+  padding: var(--s3) var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  animation: bubble-in 260ms var(--ease-spring) both;
+}
+
+/* tail pointing at the character */
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-left: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: #fff;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+@keyframes tilt {
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes jump {
+  30% {
+    transform: translateY(-10px) scale(1.06);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot,
+  .mascot[data-mood],
+  .bubble {
+    animation: none;
+  }
+}

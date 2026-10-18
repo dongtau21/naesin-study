@@ -179,6 +179,10 @@
 }
 
 .delete {
+  margin-top: var(--s3);
+}
+
+.another {
   margin-top: var(--s6);
 }
 

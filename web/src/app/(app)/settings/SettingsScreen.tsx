@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { PushLink } from "@/components/PushLink";
 import { forgetTopBar } from "@/components/RememberedTopBar";
+import { getBuddy } from "@/lib/buddies";
 import { goBack } from "@/lib/nav";
 import { savePrefs, type Prefs } from "@/lib/prefs";
 import { playCorrect, setSoundEnabled } from "@/lib/sound";
@@ -96,6 +98,10 @@ export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; v
             </button>
           </div>
           <Row label="움직임 줄이기" value="기기 설정을 따라요" />
+          <PushLink href="/setup/buddy?edit=1" className={styles.rowButton}>
+            <span>도와주는 친구</span>
+            <span className={styles.value}>{getBuddy(prefs.buddy).name}</span>
+          </PushLink>
         </div>
         {saveFailed && (
           <p className={styles.error} role="alert">

@@ -9,6 +9,10 @@ import { getMyExam } from "@/lib/server/exam";
 import { getMyMaterials } from "@/lib/server/materials";
 import { homeMaterialState } from "@/lib/materials";
 import { ReadingCard } from "@/components/ReadingCard";
+import { apiUser } from "@/lib/server/session";
+import { getTodayPlan, todayStats } from "@/lib/server/today";
+import { homeState } from "@/lib/todayView";
+import { HomePath } from "./HomePath";
 
 export default function HomePage() {
   return (
@@ -31,32 +35,57 @@ async function HomeTop() {
 }
 
 async function HomeBody() {
-  const exam = await getMyExam();
-  if (!exam) {
-    return (
-      <EmptyState
-        title="시험부터 등록해요"
-        body="시험 날짜와 범위를 알려주면 AI가 오늘 할 공부를 정해줘요."
-        action={{ label: "시험 등록하기", href: "/setup" }}
-      />
-    );
+  const [exam, me] = await Promise.all([getMyExam(), apiUser()]);
+  const [materials, plan] = await Promise.all([getMyMaterials(), exam && me ? getTodayPlan(me) : null]);
+  const material = homeMaterialState(materials);
+  const hasPlan = !!plan && plan.stones.length > 0;
+  const stats = exam && me && !hasPlan && material.kind !== "none" ? await todayStats(me) : { ready: 0, toGenerate: 0 };
+  const state = homeState({ hasExam: !!exam, material, plan, stats });
+
+  switch (state.kind) {
+    case "noexam":
+      return (
+        <EmptyState
+          art="calendar"
+          title="시험부터 등록해요"
+          body="시험 날짜와 범위를 알려주면 AI가 오늘 할 공부를 정해줘요."
+          action={{ label: "시험 등록하기", href: "/setup" }}
+        />
+      );
+    case "nomaterials":
+      return (
+        <EmptyState
+          art="upload"
+          title="자료를 올려요"
+          body="교과서·필기·기출을 올리면 AI가 읽고 시험까지의 길을 만들어요."
+          action={{ label: "자료 올리기", href: "/materials/new" }}
+        />
+      );
+    case "path":
+      return <HomePath stones={plan!.stones} />;
+    case "reading":
+      return material.kind === "reading" ? (
+        <ReadingCard id={material.id} title={material.title} progress={material.progress} total={material.total} />
+      ) : null;
+    case "plan":
+      return <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />;
+    case "prepare":
+      return (
+        <EmptyState
+          art="ai"
+          title="AI가 문제를 만들 차례예요"
+          body={`읽은 개념 ${state.left}개로 문제를 만들어요. 다 만들면 오늘 계획을 짤 수 있어요.`}
+          action={{ label: "문제 만들기", href: "/prepare" }}
+        />
+      );
+    case "noconcepts":
+      return (
+        <EmptyState
+          art="upload"
+          title="공부할 개념을 못 찾았어요"
+          body="시험 과목의 자료를 더 올리거나, 자료함에서 다시 읽혀 보세요."
+          action={{ label: "자료함", href: "/materials" }}
+        />
+      );
   }
-  const state = homeMaterialState(await getMyMaterials());
-  if (state.kind === "reading") return <ReadingCard id={state.id} title={state.title} progress={state.progress} total={state.total} />;
-  if (state.kind === "none") {
-    return (
-      <EmptyState
-        title="자료를 올려요"
-        body="교과서·필기·기출을 올리면 AI가 읽고 시험까지의 길을 만들어요."
-        action={{ label: "자료 올리기", href: "/materials/new" }}
-      />
-    );
-  }
-  return (
-    <EmptyState
-      title="곧 길이 생겨요"
-      body="다음 업데이트에서 올린 자료로 시험까지의 돌다리 길을 만들어요."
-      action={{ label: "자료함", href: "/materials" }}
-    />
-  );
 }

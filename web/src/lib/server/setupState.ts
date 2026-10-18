@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { isBuddyId } from "@/lib/buddies";
 import { setupStep, type SetupState } from "@/lib/setup";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -10,13 +11,14 @@ export const getSetupState = cache(async function getSetupState(): Promise<Setup
     const id = data?.claims?.sub;
     if (!id) return null;
     const [profile, key, schedule, exam] = await Promise.all([
-      supabase.from("profiles").select("privacy_ack_at").eq("id", id).maybeSingle(),
+      supabase.from("profiles").select("privacy_ack_at, prefs").eq("id", id).maybeSingle(),
       supabase.from("ai_keys").select("user_id").eq("user_id", id).maybeSingle(),
       supabase.from("schedules").select("user_id").eq("user_id", id).maybeSingle(),
       supabase.from("exams").select("id").eq("user_id", id).maybeSingle(),
     ]);
     if (profile.error || key.error || schedule.error || exam.error) return null;
     return {
+      hasBuddy: isBuddyId((profile.data?.prefs as { buddy?: unknown } | null)?.buddy),
       privacyAck: Boolean(profile.data?.privacy_ack_at),
       hasKey: Boolean(key.data),
       hasSchedule: Boolean(schedule.data),

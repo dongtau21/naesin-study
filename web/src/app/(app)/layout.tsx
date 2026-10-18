@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { AppChrome } from "@/components/AppChrome";
+import { BuddyProvider } from "@/components/Mascot";
 import { SoundPref } from "@/components/SoundPref";
 import { StatusWatch } from "@/components/StatusWatch";
 import { OfflineCover } from "@/components/states/OfflineCover";
@@ -9,7 +10,9 @@ import { getMyProfile } from "@/lib/profile-server";
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <div data-app-content>{children}</div>
+      <Suspense fallback={<div data-app-content>{children}</div>}>
+        <WithBuddy>{children}</WithBuddy>
+      </Suspense>
       {/* usePathname is URL data: keep it inside a boundary so pages with ids can prerender their shell. */}
       <Suspense fallback={null}>
         <AppChrome />
@@ -20,6 +23,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <PrefsLoader />
       </Suspense>
     </>
+  );
+}
+
+/** The chosen buddy reaches every Mascot on every screen. */
+async function WithBuddy({ children }: { children: ReactNode }) {
+  const me = await getMyProfile();
+  return (
+    <BuddyProvider buddy={parsePrefs(me?.prefs).buddy}>
+      <div data-app-content>{children}</div>
+    </BuddyProvider>
   );
 }
 

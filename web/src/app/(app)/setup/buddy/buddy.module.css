@@ -1,0 +1,79 @@
+.says {
+  min-height: 112px;
+  margin: var(--s4) 0 var(--s5);
+  display: flex;
+  align-items: center;
+}
+
+.hint {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+/* Duolingo-style option card: grey border, blue when picked, sinks when pressed. */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--s4) var(--s2) var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: 0 4px 0 var(--line);
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.card[aria-checked="true"] {
+  border-color: var(--blue-ring);
+  background: var(--blue-bg);
+  box-shadow: 0 4px 0 var(--blue-ring);
+}
+
+.card[data-pressed] {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
+  transition-duration: 50ms;
+}
+
+.card b {
+  margin-top: var(--s2);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.card[aria-checked="true"] b {
+  color: var(--blue-d);
+}
+
+.card span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+  word-break: keep-all;
+  text-align: center;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 2px;
+}
+
+.pic {
+  pointer-events: none;
+}
+
+.error {
+  margin-top: var(--s4);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--red);
+}

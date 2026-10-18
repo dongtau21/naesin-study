@@ -1,0 +1,212 @@
+.path {
+  padding: var(--s2) var(--s5) var(--s6);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s4);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.summary h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.summary b {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.replan {
+  padding: var(--s2) var(--s1);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+  text-decoration: none;
+}
+
+.finished {
+  margin-bottom: var(--s4);
+  padding: var(--s4);
+  border-radius: var(--r-card);
+  background: #d7ffb8;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--green-d);
+  text-align: center;
+}
+
+.section + .section {
+  margin-top: var(--s5);
+}
+
+/* Duolingo unit banner: a solid block in the subject colour. */
+.banner {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s4);
+  border-radius: var(--r-card);
+  background: var(--c);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 78%, #000);
+  color: #fff;
+  /* keeps white text readable on light subject colours (science yellow) */
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--c) 40%, rgb(0 0 0 / 0.35));
+}
+
+.banner b {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.banner span {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.stones {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s6) 0 var(--s2);
+  list-style: none;
+}
+
+.art {
+  position: absolute;
+  top: 50%;
+  width: 104px;
+  height: 104px;
+  transform: translateY(-40%);
+  pointer-events: none;
+}
+
+.art[data-side="left"] {
+  left: 0;
+}
+
+.art[data-side="right"] {
+  right: 0;
+}
+
+.art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(var(--x));
+}
+
+/* A fat round stone that sinks into its own shadow when pressed. */
+.stone {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 68px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.stone svg {
+  width: 34px;
+  height: 34px;
+}
+
+.stone[data-state="now"],
+.stone[data-state="done"] {
+  background: var(--c);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--c) 75%, #000);
+  color: #fff;
+}
+
+.stone[data-state="now"] {
+  outline: 6px solid color-mix(in srgb, var(--c) 28%, #fff);
+  outline-offset: 5px;
+}
+
+.stone[data-state="locked"] {
+  background: var(--line);
+  box-shadow: 0 7px 0 #cecece;
+  color: var(--mute);
+}
+
+.stone[data-pressed] {
+  transform: translateY(7px);
+  box-shadow: 0 0 0 transparent;
+  transition-duration: 50ms;
+}
+
+.stone[data-shake] {
+  animation: shake 360ms ease-in-out;
+}
+
+.stone:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 4px;
+}
+
+/* "시작" bubble bobbing over the stone to do now. */
+.bubble {
+  position: relative;
+  margin-bottom: var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-btn);
+  background: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--c);
+  animation: bob 1.4s ease-in-out infinite;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: #fff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .stone[data-shake] {
+    animation: none;
+  }
+}
