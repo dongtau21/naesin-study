@@ -42,9 +42,10 @@ async function call<T>(url: string, init?: RequestInit): Promise<T | null> {
   }
 }
 
-export function ReadScreen({ id }: { id: string }) {
+/** `preview` renders a fixed state without calling the server (screen gallery only). */
+export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
   const router = useRouter();
-  const [detail, setDetail] = useState<Detail | null>(null);
+  const [detail, setDetail] = useState<Detail | null>(preview ?? null);
   const [failed, setFailed] = useState<string | null>(null);
   const [run, setRun] = useState(0);
   const alive = useRef(true);
@@ -61,6 +62,7 @@ export function ReadScreen({ id }: { id: string }) {
 
   // Read chunk after chunk while this screen is open; resume where it stopped.
   useEffect(() => {
+    if (preview) return;
     alive.current = true;
     (async () => {
       setFailed(null);
@@ -90,7 +92,7 @@ export function ReadScreen({ id }: { id: string }) {
     };
     // `detail` is read once at the start of each run; reruns come from `run`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, run, load]);
+  }, [id, run, load, preview]);
 
   if (!detail && failed) return <ErrorState title="자료를 불러오지 못했어요" onRetry={() => setRun((n) => n + 1)} />;
   if (!detail) return <LoadingState />;
@@ -111,7 +113,7 @@ export function ReadScreen({ id }: { id: string }) {
             <span className={styles.count}>{m.total > 0 ? `${m.progress}/${m.total}${unit}` : "준비 중"}</span>
           </>
         }
-        action={{ label: "다시 시도", onClick: () => setRun((n) => n + 1), disabled: !failed }}
+        action={failed ? { label: "다시 시도", onClick: () => setRun((n) => n + 1) } : { label: "읽는 중이에요", onClick: () => {}, busy: true }}
       >
         <p className={styles.lead}>{m.title}</p>
         <p className={styles.note}>이 화면을 열어두면 계속 읽어요. 나갔다 와도 이어서 해요.</p>

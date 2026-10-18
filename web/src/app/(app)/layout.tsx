@@ -10,7 +10,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <div data-app-content>{children}</div>
-      <AppChrome />
+      {/* usePathname is URL data: keep it inside a boundary so pages with ids can prerender their shell. */}
+      <Suspense fallback={null}>
+        <AppChrome />
+      </Suspense>
       <StatusWatch />
       <OfflineCover />
       <Suspense fallback={null}>

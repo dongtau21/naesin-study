@@ -14,6 +14,23 @@ import { ScheduleScreen } from "@/app/(app)/setup/schedule/ScheduleScreen";
 import { ExamScreen } from "@/app/(app)/setup/exam/ExamScreen";
 import { DoneScreen } from "@/app/(app)/setup/done/DoneScreen";
 import type { Slot } from "@/lib/schedule";
+import { UploadScreen } from "@/app/(app)/materials/new/UploadScreen";
+import { ReadScreen } from "@/app/(app)/materials/[id]/ReadScreen";
+import { LibraryList } from "@/app/(app)/materials/LibraryList";
+import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
+import { ReadingCard } from "@/components/ReadingCard";
+
+const MAT = { id: "m1", owner_id: "u1", kind: "past_exam" as const, title: "영어 기출 시험지", mime: "application/pdf", file_count: 1, mine: true };
+const DONE_DETAIL = {
+  material: { ...MAT, status: "done", progress: 12, total: 12 },
+  concepts: [
+    { name: "현재완료 계속 용법", summary: "since/for와 함께 과거부터 지금까지 이어지는 일을 말해요.", evidence: "3쪽 2번 문제" },
+    { name: "관계대명사 what", summary: "선행사를 포함해 '~하는 것'으로 해석해요.", evidence: "5쪽 서술형 1" },
+    { name: "수일치", summary: "주어가 복수면 동사도 복수형.", evidence: "2쪽 4번 문제" },
+  ],
+  issues: [{ item: 7, reason: "흐려요" }],
+  trend: { questions: 25, essay: 6, fromTextbook: 18, concepts: { 수일치: 4, "관계대명사 what": 3, 현재완료: 3 } },
+};
 
 const SAMPLE_SLOTS: Slot[] = [
   { day: "mon", start: "08:00", end: "16:30", kind: "school", label: "학교" },
@@ -43,6 +60,32 @@ export function Gallery({ name }: { name: string }) {
       return <PageFrame kind="pushed"><ExamScreen today={TODAY} initialPage={2} /></PageFrame>;
     case "setup-done":
       return <PageFrame kind="pushed"><DoneScreen /></PageFrame>;
+    case "materials-new":
+      return <PageFrame kind="pushed"><UploadScreen ranges={{ english: "교과서 80~132쪽" }} /></PageFrame>;
+    case "material-reading":
+      return <PageFrame kind="pushed"><ReadScreen id="m1" preview={{ ...DONE_DETAIL, material: { ...DONE_DETAIL.material, status: "reading", progress: 4 } }} /></PageFrame>;
+    case "material-done":
+      return <PageFrame kind="pushed"><ReadScreen id="m1" preview={DONE_DETAIL} /></PageFrame>;
+    case "library":
+      return (
+        <PageFrame kind="pushed">
+          <LibraryHeader />
+          <LibraryList
+            rows={[
+              { id: "a", kind: "notes", title: "과학 10/18 필기", status: "reading", progress: 2, total: 4, created_at: "", mine: true },
+              { id: "b", kind: "past_exam", title: "영어 기출 시험지", status: "done", progress: 12, total: 12, created_at: "", mine: true },
+              { id: "c", kind: "textbook", title: "한국사 교과서", status: "done", progress: 40, total: 40, created_at: "", mine: false },
+            ]}
+          />
+        </PageFrame>
+      );
+    case "home-reading":
+      return (
+        <Tab current="/">
+          <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
+          <ReadingCard id="m1" title="과학 10/18 필기" progress={2} total={4} />
+        </Tab>
+      );
     case "home-exam":
       return (
         <Tab current="/">
