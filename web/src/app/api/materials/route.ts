@@ -68,6 +68,7 @@ export async function POST(request: Request) {
     })
     .select("id")
     .single();
-  if (error || !data) return json({ ok: false, reason: "failed" });
+  // 23514 = a database check (size/count/range) said no
+  if (error || !data) return json({ ok: false, reason: error?.code === "23514" ? (/bytes/.test(error.message) ? "bytes" : /file_count/.test(error.message) ? "count" : "range") : "failed" });
   return json({ ok: true, id: data.id, ownerId: me.userId });
 }

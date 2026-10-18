@@ -10,31 +10,48 @@ const PROGRESS_BYTES = 4 * 1024 * 1024;
 const FILE_TIMEOUT_MS = 6 * 60_000;
 
 /** Upload one file to Storage with byte progress; one retry on a dropped connection. */
-async function putWithProgress(path: string, blob: Blob, mime: string, token: string, onBytes: (sent: number) => void): Promise<boolean> {
+async function putWithProgress(path: string, blob: Blob, mime: string, token: string, onBytes: (sent: number) => void): Promise<true | string> {
   const { url, key } = supabaseEnv();
   const once = () =>
-    new Promise<"ok" | "retry" | "fail">((resolve) => {
+    new Promise<"ok" | "retry" | { fail: string }>((resolve) => {
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `${url}/storage/v1/object/materials/${path.split("/").map(encodeURIComponent).join("/")}`);
       xhr.setRequestHeader("authorization", `Bearer ${token}`);
       xhr.setRequestHeader("apikey", key);
       xhr.setRequestHeader("content-type", mime);
-      xhr.setRequestHeader("x-upsert", "true");
+      xhr.setRequestHeader("x-upsert", "false");
       xhr.timeout = FILE_TIMEOUT_MS;
       xhr.upload.onprogress = (e) => onBytes(e.loaded);
-      xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300 ? "ok" : xhr.status >= 500 ? "retry" : "fail");
+      xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300 ? "ok" : xhr.status >= 500 ? "retry" : { fail: storageMessage(xhr.status, xhr.responseText) });
       xhr.onerror = () => resolve("retry");
       xhr.ontimeout = () => resolve("retry");
       xhr.send(blob);
     });
   const first = await once();
   if (first === "ok") return true;
-  if (first === "fail") return false;
+  if (typeof first === "object") return first.fail;
   onBytes(0);
-  return (await once()) === "ok";
+  const second = await once();
+  return second === "ok" ? true : typeof second === "object" ? second.fail : UPLOAD_FAILED;
 }
 
 export const UPLOAD_FAILED = "올리지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.";
+
+/** Say what really went wrong (a refused size looks nothing like a dropped connection). */
+const CREATE_FAILED: Record<string, string> = {
+  bytes: "파일이 너무 커요. 시험 범위 쪽수를 넣으면 그 쪽만 잘라서 올려요.",
+  count: "PDF가 너무 많은 조각으로 나뉘어요. 시험 범위만 골라서 올려 주세요.",
+  range: "범위가 맞지 않아요. 시작 쪽과 끝 쪽을 다시 확인해 주세요.",
+  group: "학교·학년 그룹을 찾지 못했어요. 설정 → 우리 그룹에서 학교를 확인해 주세요.",
+  signin: "로그인이 풀렸어요. 다시 로그인해 주세요.",
+  failed: "자료를 등록하지 못했어요. 잠시 뒤 다시 시도해 주세요. (계속되면 관리자에게 알려 주세요: 등록 실패)",
+};
+function storageMessage(status: number | string | undefined, text = "") {
+  if (status === 413 || /exceed|too large|maximum allowed size/i.test(text)) return "파일 한 조각이 50MB를 넘어요. 범위를 줄여서 다시 올려 주세요.";
+  if (status === 401 || status === 403 || /row-level|unauthorized|jwt/i.test(text)) return "올릴 권한이 없다고 나와요. 로그아웃했다가 다시 로그인해 주세요.";
+  if (/mime|type/i.test(text)) return "PDF나 JPG만 올릴 수 있어요.";
+  return UPLOAD_FAILED;
+}
 
 type Input = {
   kind: MaterialKind;
@@ -126,7 +143,7 @@ export async function uploadMaterial(input: Input): Promise<{ ok: true; id: stri
     rangeFrom: range?.from ?? null,
     rangeTo: range?.to ?? null,
   });
-  if (!created.ok || !created.id || !created.ownerId) return { ok: false, message: UPLOAD_FAILED };
+  if (!created.ok || !created.id || !created.ownerId) return { ok: false, message: created.reason ? (CREATE_FAILED[created.reason] ?? CREATE_FAILED.failed) : UPLOAD_FAILED };
   const id = created.id;
 
   const supabase = createBrowserSupabase();
@@ -135,16 +152,17 @@ export async function uploadMaterial(input: Input): Promise<{ ok: true; id: stri
   let sentBytes = 0;
   for (let i = 0; i < blobs.length; i++) {
     const path = storagePath(created.ownerId, id, i + 1, ext);
-    let ok: boolean;
+    let result: true | string;
     if (blobs[i].size >= PROGRESS_BYTES) {
       const token = (await supabase.auth.getSession()).data.session?.access_token;
-      ok = !!token && (await putWithProgress(path, blobs[i], mime, token, (sent) => input.onProgress?.(5 + Math.round(((sentBytes + sent) / total) * 90))));
+      result = token ? await putWithProgress(path, blobs[i], mime, token, (sent) => input.onProgress?.(5 + Math.round(((sentBytes + sent) / total) * 90))) : CREATE_FAILED.signin;
     } else {
-      ok = !(await storage.upload(path, blobs[i], { contentType: mime, upsert: false })).error;
+      const { error } = await storage.upload(path, blobs[i], { contentType: mime, upsert: false });
+      result = error ? storageMessage((error as { statusCode?: string }).statusCode, error.message) : true;
     }
-    if (!ok) {
+    if (result !== true) {
       await post(`/api/materials/${id}`, undefined, "DELETE");
-      return { ok: false, message: UPLOAD_FAILED };
+      return { ok: false, message: result };
     }
     sentBytes += blobs[i].size;
     input.onProgress?.(5 + Math.round((sentBytes / total) * 90));
