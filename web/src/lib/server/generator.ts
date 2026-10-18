@@ -14,6 +14,7 @@ import {
 import { SUBJECTS } from "@/lib/setup";
 import { loadMyKey } from "./aiKey";
 import { generateJson, MODEL_LITE, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
+import { chunkPath, PAGES_PER_CHUNK } from "./pdf";
 
 type Me = { supabase: SupabaseClient; userId: string };
 type ConceptRow = {
@@ -22,6 +23,7 @@ type ConceptRow = {
   summary: string;
   evidence: string;
   subject: string | null;
+  page: number | null;
   photo: number | null;
   material_id: string;
   questions: { count: number }[];
@@ -34,7 +36,7 @@ export async function conceptsWithoutQuestions(me: Me): Promise<ConceptRow[]> {
   const subjects = await examSubjects(me);
   let q = me.supabase
     .from("concepts")
-    .select("id, name, summary, evidence, subject, photo, material_id, questions(count)")
+    .select("id, name, summary, evidence, subject, page, photo, material_id, questions(count)")
     .order("created_at")
     .limit(500);
   if (subjects.length) q = q.in("subject", subjects);
@@ -131,13 +133,28 @@ async function doubleCheck(key: string, items: { conceptId: string; q: Question 
 async function sourceParts(me: Me, materialId: string, batch: ConceptRow[]): Promise<MediaPart[]> {
   const { data: m } = await me.supabase
     .from("materials")
-    .select("id, owner_id, mime, gemini_file_uri, gemini_file_expires_at")
+    .select("id, owner_id, mime, range_from, chunk_count")
     .eq("id", materialId)
     .maybeSingle();
   if (!m) return [];
   if (m.mime === "application/pdf") {
-    const fresh = m.gemini_file_uri && m.gemini_file_expires_at && Date.parse(m.gemini_file_expires_at) - Date.now() > 10 * 60_000;
-    return fresh ? [{ file: { mime: "application/pdf", uri: m.gemini_file_uri as string } }] : [];
+    // Send only the 10-page pieces that hold these concepts' pages (at most 2).
+    const first = (m.range_from as number | null) ?? 1;
+    const pieces = [
+      ...new Set(
+        batch
+          .map((c) => c.page)
+          .filter((p): p is number => typeof p === "number" && p >= first)
+          .map((p) => Math.floor((p - first) / PAGES_PER_CHUNK) + 1)
+          .filter((k) => k <= (m.chunk_count as number)),
+      ),
+    ].slice(0, 2);
+    const parts: MediaPart[] = [];
+    for (const k of pieces) {
+      const { data } = await me.supabase.storage.from("materials").download(chunkPath(m.owner_id, m.id, k));
+      if (data) parts.push({ inline: { mime: "application/pdf", base64: Buffer.from(await data.arrayBuffer()).toString("base64") } });
+    }
+    return parts;
   }
   const photos = [...new Set(batch.map((c) => c.photo).filter((p): p is number => typeof p === "number"))].slice(0, 3);
   const parts: MediaPart[] = [];
