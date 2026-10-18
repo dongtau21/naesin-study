@@ -15,10 +15,10 @@ export type Moment = "pick" | "hello" | "start" | "survey" | "level" | "cheer";
 
 /**
  * The friend who helps you study ("누가 도와줄까요?"), each talking like themselves (Chiikawa by Nagano):
- * - 치이카와: shy, cries easily, barely speaks — short sounds ("와아…", "흐에…") but tries hard
- * - 하치와레: the chatty optimist who speaks for the others; "어떻게든 되라~!"
- * - 우사기: fearless chaos; mostly shouts ("우라!", "야하!", "하아?!")
- * - 모몽가: spoiled and bossy, demands praise ("칭찬해 줘!") and acts cute on purpose
+ * - 치이카와: shy, cries easily, barely speaks — "후!", "와아…", "와ㅏ…ㅏ…" (Chiikawa lines need context from the screen)
+ * - 하치와레: the chatty optimist who speaks for the others; "어떻게든 되라ー!!" (なんとかなれーッ)
+ * - 우사기: fearless chaos; only shouts ("야하!", "우라!", "하아?", "후웅")
+ * - 모몽가: spoiled and bossy, acts cute on purpose, "이~야 싫어 싫어" when things go wrong
  * Missing moods fall back to `happy`.
  */
 export type Buddy = {
@@ -36,13 +36,14 @@ export const BUDDIES: Buddy[] = [
     name: "치이카와",
     blurb: "겁은 많아도 끝까지 해요",
     pictures: { happy: chiiHappy },
+    // barely talks: "후!", "와아…", crying "와ㅏ…ㅏ…"
     lines: {
-      pick: "와아…! 같이… 해도 돼…?",
-      hello: "와아…! 돌아왔다…!",
-      start: "할 수 있을까…? 해볼게…!",
-      survey: "으… 조금만 알려줘…!",
-      level: "이… 이 과목은… 어느 정도야…?",
-      cheer: "와아…!! 했다…!",
+      pick: "후…! (같이 해도 돼…?)",
+      hello: "와아…!",
+      start: "후!",
+      survey: "와아…? (알려줄래…?)",
+      level: "……! (이 과목은 어때…?)",
+      cheer: "와ㅏ…ㅏ…!!",
     },
   },
   {
@@ -50,13 +51,14 @@ export const BUDDIES: Buddy[] = [
     name: "하치와레",
     blurb: "수다쟁이 긍정왕",
     pictures: { happy: hachiHappy, cheer: hachiCheer, wow: hachiWow },
+    // the talker: "어떻게든 되라ー!!", "그거… 다정함이잖아"
     lines: {
-      pick: "나랑 같이 하자! 어떻게든 될 거야~!",
-      hello: "돌아왔구나! 오늘도 어떻게든 되라~!",
-      start: "좋아, 우리라면 할 수 있어!",
-      survey: "가장 알맞은 시작점을 같이 찾아보자!",
-      level: "이 과목은 지금 어느 정도야?",
-      cheer: "봐봐, 됐잖아! 역시 최고야!",
+      pick: "같이 하자! 어떻게든 될 거야~",
+      hello: "왔구나! 오늘도 같이 하자~",
+      start: "어떻게든 되라ー!!",
+      survey: "딱 맞는 시작점, 같이 찾아보자!",
+      level: "이 과목은 어때? 솔직하게 골라줘~",
+      cheer: "해냈다!! 역시 너야~",
     },
   },
   {
@@ -64,31 +66,32 @@ export const BUDDIES: Buddy[] = [
     name: "우사기",
     blurb: "무서운 게 없는 야생파",
     pictures: { happy: usaHappy, cheer: usaCheer },
+    // shouts only: "야하!", "우라!", "하아?", "후웅"
     lines: {
-      pick: "우라!! 야하!",
-      hello: "야하! 왔냐!",
-      start: "우라!! 가보자고!",
-      survey: "후으응~ 알려줘 봐!",
-      level: "하아?! 이 과목 어떤데!",
-      cheer: "야하!! 우라라라!",
+      pick: "야하!",
+      hello: "야하!!",
+      start: "우라!!",
+      survey: "후웅…",
+      level: "하아?",
+      cheer: "우라라라!! 야하!",
     },
   },
   {
     id: "momonga",
     name: "모몽가",
-    blurb: "칭찬받고 싶은 귀염둥이",
+    blurb: "제멋대로 귀염둥이",
     pictures: { happy: momoHappy, cheer: momoCheer, wow: momoWow },
+    // spoiled; turns away with "이~야 싫어 싫어"
     lines: {
-      pick: "나 골라! 나 제일 귀엽잖아!",
-      hello: "왜 이제 와! 칭찬해 줘!",
-      start: "공부하면 나 칭찬해 주는 거다?",
-      survey: "흥, 너에 대해 알려줘! 빨리!",
-      level: "이 과목 잘해? 못해? 솔직하게!",
-      cheer: "봤지? 다 내 덕분이야! 칭찬해!",
+      pick: "나! 나 골라! 아니면 싫어!",
+      hello: "흥, 늦었잖아!",
+      start: "공부 싫어 싫어… 그래도 할 거야!",
+      survey: "빨리 알려줘! 빨리!",
+      level: "이 과목 어때? 빨리 골라!",
+      cheer: "봤지?! 다 내 덕분이야!",
     },
   },
 ];
-
 export const DEFAULT_BUDDY: BuddyId = "hachiware";
 
 export function isBuddyId(v: unknown): v is BuddyId {
