@@ -11,7 +11,7 @@ grant all on rls_test.r, rls_test.ids to authenticated;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@rls.test'),
   ('00000000-0000-0000-0000-00000000000b', 'b@rls.test');
-update public.profiles set status = 'approved', grade = 2, school = '경성고'
+update public.profiles set status = 'approved', grade = 2, school = '테스트고'
   where id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b');
 
 do $$
@@ -72,7 +72,7 @@ begin
 end $$;
 
 delete from auth.users where email in ('a@rls.test', 'b@rls.test');
-delete from public.groups g where not exists (select 1 from public.profiles p where p.group_id = g.id);
+delete from public.groups where school_key = '테스트고' and grade = 2;
 revoke all on rls_test.r, rls_test.ids from authenticated;
 revoke usage on schema rls_test from authenticated;
 
