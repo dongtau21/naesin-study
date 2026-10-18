@@ -35,18 +35,21 @@ export function SettingsScreen({
   const [logoutFailed, setLogoutFailed] = useState(false);
   const saveSeq = useRef(0);
   const [shared, setShared] = useState(aiKey?.shared ?? false);
-  const [shareFailed, setShareFailed] = useState(false);
+  const [shareFailed, setShareFailed] = useState<string | null>(null);
 
   async function toggleShare() {
     const next = !shared;
     setShared(next);
-    setShareFailed(false);
+    setShareFailed(null);
     try {
-      const res = (await (await fetch("/api/setup/key/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ share: next }) })).json()) as { ok: boolean };
-      if (!res.ok) throw new Error();
+      const res = (await (await fetch("/api/setup/key/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ share: next }) })).json()) as { ok: boolean; reason?: string };
+      if (!res.ok) {
+        setShared(!next);
+        setShareFailed(res.reason === "setup" ? "아직 준비가 안 됐어요. 관리자가 Supabase에서 SQL 0015를 실행하면 켤 수 있어요." : "바꾸지 못했어요. 다시 시도해 주세요.");
+      }
     } catch {
       setShared(!next);
-      setShareFailed(true);
+      setShareFailed("바꾸지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.");
     }
   }
 
@@ -174,7 +177,7 @@ export function SettingsScreen({
         <p className={styles.hint}>켜 두면 친구들이 올린 자료를 읽고 문제 만들 때 내 무료 한도도 같이 써요. 내 자료도 친구들 한도로 빨리 끝나요.</p>
         {shareFailed && (
           <p className={styles.error} role="alert">
-            바꾸지 못했어요. 다시 시도해 주세요.
+            {shareFailed}
           </p>
         )}
       </section>
