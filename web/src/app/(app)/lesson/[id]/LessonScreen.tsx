@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { addTransitionType, startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/Button";
 import { Mascot, useBuddyLine } from "@/components/Mascot";
+import { StreakCelebration, type StreakNews } from "@/components/Streak";
 import { answerText, fillBlank, gradeObjective, lessonResult, nextQueue, PRAISE, typeLabel, type Attempt, type LessonQuestion } from "@/lib/lesson";
 import type { Stone } from "@/lib/planner";
 import { SUBJECTS } from "@/lib/setup";
@@ -68,6 +69,9 @@ export function LessonScreen({
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [breakdown, setBreakdown] = useState<{ subject: string; right: number; total: number }[] | null>(null);
+  // the streak just grew or the day is finished: shown after the results, like Duolingo
+  const [streakNews, setStreakNews] = useState<StreakNews | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const shownAt = useRef(0);
   const cheerLine = useBuddyLine("cheer");
 
@@ -170,9 +174,10 @@ export function LessonScreen({
     setSaving(true);
     setSaveFailed(false);
     try {
-      const res = (await (await send(true)).json()) as { ok: boolean; subjects?: { subject: string; right: number; total: number }[] };
+      const res = (await (await send(true)).json()) as { ok: boolean; subjects?: { subject: string; right: number; total: number }[]; streak?: StreakNews };
       if (!res.ok) throw new Error("save");
       if (res.subjects) setBreakdown(res.subjects);
+      if (res.streak && (res.streak.justKept || res.streak.justCompleted)) setStreakNews(res.streak);
     } catch {
       setSaveFailed(true);
     } finally {
@@ -199,6 +204,7 @@ export function LessonScreen({
   }
 
   // ── Finished ──────────────────────────────────────────────────────────────
+  if (finished && celebrating && streakNews) return <StreakCelebration news={streakNews} onDone={leave} />;
   if (finished) {
     const m = Math.floor(finished.seconds / 60);
     const s = finished.seconds % 60;
@@ -250,7 +256,7 @@ export function LessonScreen({
               다시 저장하기
             </Button>
           ) : (
-            <Button variant="primary" onClick={leave} busy={saving}>
+            <Button variant="primary" onClick={() => (streakNews ? setCelebrating(true) : leave())} busy={saving}>
               계속
             </Button>
           )}

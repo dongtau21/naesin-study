@@ -95,3 +95,13 @@ h2,
   font-family: var(--font-display);
   font-weight: 800;
 }
+
+/* read by screen readers, not shown */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

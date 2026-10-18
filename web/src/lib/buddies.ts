@@ -3,7 +3,7 @@ import { BUDDY_PICTURES } from "./buddyPictures";
 
 export type Mood = "happy" | "cheer" | "think" | "wow" | "sad" | "tired" | "shy" | "study";
 export type BuddyId = "chiikawa" | "hachiware" | "usagi" | "momonga";
-export type Moment = "pick" | "hello" | "start" | "survey" | "level" | "cheer";
+export type Moment = "pick" | "hello" | "start" | "survey" | "level" | "cheer" | "streak" | "complete" | "records" | "comeback";
 
 /**
  * The friend who helps you study ("누가 도와줄까요?"), each talking like themselves (Chiikawa by Nagano):
@@ -34,6 +34,10 @@ export const BUDDIES: Buddy[] = [
       survey: "와아…? (알려줄래…?)",
       level: "……! (이 과목은 어때…?)",
       cheer: "와ㅏ…ㅏ…!!",
+      streak: "후…! (오늘도 해냈다…!)",
+      complete: "와ㅏ…ㅏ…!! (전부 했어…!)",
+      records: "와아… (이만큼이나…)",
+      comeback: "……! (오늘은 같이 할래…?)",
     },
   },
   {
@@ -48,6 +52,10 @@ export const BUDDIES: Buddy[] = [
       survey: "딱 맞는 시작점, 같이 찾아보자!",
       level: "이 과목은 어때? 솔직하게 골라줘~",
       cheer: "해냈다!! 역시 너야~",
+      streak: "불꽃 이어졌다~! 내일도 같이 하자!",
+      complete: "오늘 거 전부 끝! 대단하잖아~",
+      records: "이만큼 쌓였어! 착실하다~",
+      comeback: "괜찮아, 오늘부터 다시 하면 돼~",
     },
   },
   {
@@ -62,6 +70,10 @@ export const BUDDIES: Buddy[] = [
       survey: "후웅…",
       level: "하아?",
       cheer: "우라라라!! 야하!",
+      streak: "야하!!",
+      complete: "우라라라!!",
+      records: "후웅…!",
+      comeback: "하아? …우라!",
     },
   },
   {
@@ -76,6 +88,10 @@ export const BUDDIES: Buddy[] = [
       survey: "빨리 알려줘! 빨리!",
       level: "이 과목 어때? 빨리 골라!",
       cheer: "봤지?! 다 내 덕분이야!",
+      streak: "흥, 이 정도는 당연하지! 칭찬해!",
+      complete: "다 했어! 그러니까 나 칭찬해 칭찬해!",
+      records: "봐봐, 다 내 덕분이야!",
+      comeback: "왜 안 왔어! 싫어 싫어… 오늘은 해!",
     },
   },
 ];

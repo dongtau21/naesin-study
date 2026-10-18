@@ -47,3 +47,32 @@
   color: var(--red);
   font-weight: 800;
 }
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+/* Duolingo's streak chip: grey flame until today counts */
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-btn);
+  font-size: 18px;
+  font-weight: 800;
+  color: #afb6bf;
+  text-decoration: none;
+}
+
+.streak[data-lit] {
+  color: #ff9600;
+}
+
+.streak:active,
+.streak[data-pressed] {
+  background: var(--field);
+}

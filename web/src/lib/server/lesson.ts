@@ -3,6 +3,7 @@ import { conceptStateAfter, lessonResult, type LessonQuestion } from "@/lib/less
 import type { Stone } from "@/lib/planner";
 import { studyDate } from "@/lib/setup";
 import { addCardsAfterStone, reviewCard } from "./cards";
+import { streakAfterSave } from "./records";
 import { getTodayPlan } from "./today";
 
 type Me = { supabase: SupabaseClient; userId: string };
@@ -97,7 +98,8 @@ export async function finishStone(me: Me, stoneId: string, sent: SentAttempt[]) 
   const stuck = stone.concept_ids.filter((cid) => valid.filter((a) => !a.correct && conceptOf.get(a.questionId) === cid).length >= 2);
   await addCardsAfterStone(me, stone.concept_ids, stuck);
 
-  return { ok: true as const, result, doneToday: next.filter((s) => s.status === "done").length, totalToday: next.length };
+  const streak = await streakAfterSave(me, rows.reduce((s, r) => s + r.ms, 0), 1);
+  return { ok: true as const, result, doneToday: next.filter((s) => s.status === "done").length, totalToday: next.length, streak };
 }
 
 /** Minutes studied on a day (hidden timer: the sum of answer times). */
@@ -184,5 +186,6 @@ export async function finishReview(me: Me, conceptId: string, sent: SentAttempt[
   }
   await addCardsAfterStone(me, [conceptId], []);
   await reviewCard(me, conceptId, result.accuracy === 100);
-  return { ok: true as const, result };
+  const streak = await streakAfterSave(me, rows.reduce((s, r) => s + r.ms, 0), 0);
+  return { ok: true as const, result, streak };
 }

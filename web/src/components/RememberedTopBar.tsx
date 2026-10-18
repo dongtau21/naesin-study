@@ -4,7 +4,12 @@ import { useEffect, useSyncExternalStore } from "react";
 import { examSummary } from "@/lib/setup";
 import { TopBar } from "./TopBar";
 
-export type TopInfo = { school: string | null; grade: number | null; exam: { name: string; exam_date: string } | null };
+export type TopInfo = {
+  school: string | null;
+  grade: number | null;
+  exam: { name: string; exam_date: string } | null;
+  streak?: { count: number; today: boolean } | null;
+};
 
 const KEY = "topbar:v1";
 let memory: TopInfo | null | undefined;
@@ -49,7 +54,7 @@ export function RememberedTopBar({ info }: { info?: TopInfo }) {
     if (info) remember(info);
   }, [info]);
 
-  return <TopBar school={shown?.school} grade={shown?.grade} exam={shown ? examSummary(shown.exam, new Date()) : null} />;
+  return <TopBar school={shown?.school} grade={shown?.grade} exam={shown ? examSummary(shown.exam, new Date()) : null} streak={shown?.streak} />;
 }
 
 /** For tests. */

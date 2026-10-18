@@ -26,6 +26,10 @@ import { LessonScreen } from "@/app/(app)/lesson/[id]/LessonScreen";
 import { CardDeck } from "@/app/(app)/cards/CardDeck";
 import { NotesList } from "@/app/(app)/notes/NotesList";
 import type { LessonQuestion } from "@/lib/lesson";
+import { RecordsView } from "@/app/(app)/records/RecordsView";
+import type { Records } from "@/lib/server/records";
+import { StreakCelebration } from "@/components/Streak";
+import { weekOf, type WeekDay } from "@/lib/streak";
 
 const lq = (id: string, over: Partial<LessonQuestion>): LessonQuestion => ({
   id,
@@ -145,7 +149,7 @@ export function Gallery({ name }: { name: string }) {
     case "home-path":
       return (
         <Tab current="/">
-          <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
+          <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} streak={{ count: 3, today: false }} />
           <HomePath stones={SAMPLE_STONES} />
         </Tab>
       );
@@ -219,9 +223,25 @@ export function Gallery({ name }: { name: string }) {
     case "records-empty":
       return (
         <Tab current="/records">
-          <EmptyState title="시험을 등록하면 진도가 보여요" action={{ label: "시험 등록하기", href: "/setup" }} />
+          <EmptyState art="calendar" title="시험을 등록하면 기록이 쌓여요" action={{ label: "시험 등록하기", href: "/setup" }} />
         </Tab>
       );
+    case "records":
+      return (
+        <Tab current="/records">
+          <RecordsView records={SAMPLE_RECORDS} />
+        </Tab>
+      );
+    case "records-fresh":
+      return (
+        <Tab current="/records">
+          <RecordsView records={{ ...SAMPLE_RECORDS, streak: { count: 0, today: false }, best: 0, week: SAMPLE_WEEK.map((d) => ({ ...d, mark: "none" })), today: { date: "2026-10-14", minutes: 0, done: 0, total: 0 }, totals: { minutes: 0, answers: 0, days: 0 } }} />
+        </Tab>
+      );
+    case "streak-kept":
+      return <PageFrame kind="pushed"><StreakCelebration news={{ count: 3, week: SAMPLE_WEEK, justKept: true, justCompleted: false }} onDone={() => {}} /></PageFrame>;
+    case "streak-complete":
+      return <PageFrame kind="pushed"><StreakCelebration news={{ count: 3, week: SAMPLE_WEEK.map((d) => (d.today ? { ...d, mark: "complete" } : d)), justKept: false, justCompleted: true }} onDone={() => {}} /></PageFrame>;
     case "settings":
       return (
         <PageFrame kind="pushed">
@@ -268,6 +288,28 @@ export function Gallery({ name }: { name: string }) {
       return <p>unknown screen: {name}</p>;
   }
 }
+
+const SAMPLE_WEEK: WeekDay[] = weekOf(
+  new Map([
+    ["2026-10-12", { date: "2026-10-12", minutes: 22, done: 3, total: 3 }],
+    ["2026-10-13", { date: "2026-10-13", minutes: 18, done: 2, total: 4 }],
+    ["2026-10-14", { date: "2026-10-14", minutes: 16, done: 2, total: 4 }],
+  ]),
+  "2026-10-14",
+);
+
+const SAMPLE_RECORDS: Records = {
+  streak: { count: 3, today: true },
+  best: 5,
+  week: SAMPLE_WEEK,
+  today: { date: "2026-10-14", minutes: 16, done: 2, total: 4 },
+  totals: { minutes: 412, answers: 286, days: 9 },
+  subjects: [
+    { subject: "english", total: 24, known: 9, learning: 6, answered: 120, accuracy: 82 },
+    { subject: "science", total: 18, known: 3, learning: 5, answered: 64, accuracy: 67 },
+    { subject: "korean_history", total: 0, known: 0, learning: 0, answered: 0, accuracy: null },
+  ],
+};
 
 function Tab({ current, children }: { current: string; children: React.ReactNode }) {
   return (

@@ -13,6 +13,7 @@ import { homeMaterialState } from "@/lib/materials";
 import { ReadingCard } from "@/components/ReadingCard";
 import { apiUser } from "@/lib/server/session";
 import { getTodayPlan, todayStats } from "@/lib/server/today";
+import { getStreak } from "@/lib/server/records";
 import { parsePrefs } from "@/lib/prefs";
 import { homeState } from "@/lib/todayView";
 import { HomePath } from "./HomePath";
@@ -32,11 +33,12 @@ export default function HomePage() {
 
 async function HomeTop() {
   await connection();
-  const [me, exam] = await Promise.all([getMyProfile(), getMyExam()]);
+  const [me, exam, user] = await Promise.all([getMyProfile(), getMyExam(), apiUser()]);
   // Accounts set up before buddies existed pick one first ("누가 도와줄까요?").
   if (me && !isBuddyId((me.prefs as { buddy?: unknown }).buddy)) redirect("/setup/buddy");
   const examInfo = exam ? { name: exam.name, exam_date: exam.exam_date } : null;
-  return <RememberedTopBar info={{ school: me?.school ?? null, grade: me?.grade ?? null, exam: examInfo }} />;
+  const streak = exam && user ? await getStreak(user) : null;
+  return <RememberedTopBar info={{ school: me?.school ?? null, grade: me?.grade ?? null, exam: examInfo, streak }} />;
 }
 
 async function HomeBody() {

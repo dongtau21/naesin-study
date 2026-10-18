@@ -15,6 +15,13 @@ export function playCorrect() {
   tone(1320, 0.09, 0.09);
 }
 
+/** Streak kept / day finished: three rising notes. */
+export function playStreak() {
+  tone(660, 0, 0.1);
+  tone(880, 0.1, 0.1);
+  tone(1320, 0.2, 0.22);
+}
+
 export function playWrong() {
   tone(196, 0, 0.18);
 }

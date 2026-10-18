@@ -1,0 +1,161 @@
+.flame {
+  flex: none;
+  --flame: #ff9600;
+  --flame-in: #ffc800;
+}
+
+.outer {
+  fill: #d7dbe0;
+}
+
+.inner {
+  fill: #eef0f3;
+}
+
+.flame[data-lit] .outer {
+  fill: var(--flame);
+}
+
+.flame[data-lit] .inner {
+  fill: var(--flame-in);
+}
+
+/* ── week dots ── */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s1);
+  list-style: none;
+  width: 100%;
+  max-width: 340px;
+}
+
+.week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--field);
+  color: #fff;
+}
+
+.dot svg {
+  width: 18px;
+  height: 18px;
+}
+
+.week li[data-mark="kept"] .dot,
+.week li[data-mark="complete"] .dot {
+  background: #ff9600;
+  animation: pop 420ms var(--ease-spring) both;
+}
+
+.week li[data-mark="some"] .dot {
+  background: #ffe2bd;
+}
+
+.week li[data-mark="future"] .dot {
+  background: transparent;
+  border: 2px solid var(--line);
+}
+
+.week li[data-today][data-mark="none"] .dot,
+.week li[data-today][data-mark="some"] .dot {
+  border: 2px dashed #ff9600;
+}
+
+.day {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+.week li[data-today] .day {
+  color: #ff9600;
+  font-weight: 800;
+}
+
+/* ── celebration (after a lesson) ── */
+.celebrate {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: inherit;
+  padding: var(--s6) var(--s5) 0;
+}
+
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  text-align: center;
+}
+
+.big {
+  animation: ignite 700ms var(--ease-spring) both;
+}
+
+.count {
+  margin-top: -18px;
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  color: #ff9600;
+  text-shadow: 0 3px 0 #e07b00;
+  animation: pop 500ms 200ms var(--ease-spring) both;
+}
+
+.title {
+  margin-top: var(--s2);
+  font-size: 30px;
+  font-weight: 800;
+  color: #ff9600;
+}
+
+.sub {
+  margin-bottom: var(--s4);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.footer {
+  padding: var(--s4) 0 calc(var(--s5) + var(--safe-bottom));
+}
+
+@keyframes ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(30px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big,
+  .count,
+  .week li .dot {
+    animation: none;
+  }
+}
