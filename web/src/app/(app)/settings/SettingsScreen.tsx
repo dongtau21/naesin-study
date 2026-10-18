@@ -13,7 +13,18 @@ import styles from "./settings.module.css";
 
 type Me = { name: string | null; school: string | null; grade: number | null };
 
-export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; version: string }) {
+export function SettingsScreen({
+  me,
+  prefs,
+  version,
+  admin = null,
+}: {
+  me: Me;
+  prefs: Prefs;
+  version: string;
+  /** only for the one who approves friends: how many are waiting */
+  admin?: { waiting: number } | null;
+}) {
   const router = useRouter();
   const [sound, setSound] = useState(prefs.sound);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -68,6 +79,12 @@ export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; v
           <Row label="이름" value={me.name ?? "—"} />
           <Row label="학교" value={me.school ?? "—"} />
           <Row label="학년" value={me.grade ? `${me.grade}학년` : "—"} />
+          {admin && (
+            <PushLink href="/settings/people" className={styles.rowButton}>
+              <span>친구 승인</span>
+              <span className={styles.value}>{admin.waiting ? `${admin.waiting}명 기다려요` : "초대하기"}</span>
+            </PushLink>
+          )}
           <button type="button" className={styles.rowButton} onClick={logout} disabled={leaving}>
             로그아웃
           </button>

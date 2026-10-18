@@ -20,6 +20,7 @@ import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
+import { PeopleScreen } from "@/app/(app)/settings/people/PeopleScreen";
 import type { Course } from "@/lib/server/course";
 import type { ConceptState } from "@/lib/coursePath";
 import { Mascot, MascotSays } from "@/components/Mascot";
@@ -180,6 +181,18 @@ export function Gallery({ name }: { name: string }) {
           <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} streak={{ count: 0, today: false }} />
           <HomePath stones={[]} course={SAMPLE_COURSE} />
         </Tab>
+      );
+    case "people":
+      return (
+        <PageFrame kind="pushed">
+          <PeopleScreen
+            people={[
+              { id: "1", name: "김민준", email: "minjun@example.com", school: "경성고등학교", grade: 2, status: "pending", created_at: "2026-10-18T10:00:00Z" },
+              { id: "2", name: "이서연", email: "seoyeon@example.com", school: null, grade: null, status: "pending", created_at: "2026-10-18T11:00:00Z" },
+              { id: "3", name: "박지호", email: "jiho@example.com", school: "경성고등학교", grade: 2, status: "approved", created_at: "2026-10-17T09:00:00Z" },
+            ]}
+          />
+        </PageFrame>
       );
     case "setup-buddy":
       return <PageFrame kind="pushed"><BuddyScreen /></PageFrame>;
