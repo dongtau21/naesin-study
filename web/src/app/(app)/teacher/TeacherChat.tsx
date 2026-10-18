@@ -11,7 +11,8 @@ import { uploadMaterial } from "@/lib/uploadClient";
 import { useKeyboardInset } from "@/lib/keyboard";
 import styles from "./teacher.module.css";
 
-type Shown = ChatMessage & { emphasized?: string[]; wantsPhoto?: boolean; materialId?: string | null; failed?: string; retry?: { text: string; materialId: string | null } };
+type Shown = ChatMessage & {
+  link?: string; emphasized?: string[]; wantsPhoto?: boolean; materialId?: string | null; failed?: string; retry?: { text: string; materialId: string | null } };
 
 const SUGGESTIONS = ["쌤이 이거 시험에 꼭 나온대", "과학에 문제집 추가해줘", "오늘 뭐부터 하면 돼?", "관계대명사 what 쉽게 설명해줘"];
 
@@ -25,6 +26,17 @@ const FAILED: Record<string, string> = {
 
 let localId = -1;
 
+type Json = Record<string, unknown> & { ok?: boolean; reason?: string };
+async function call(url: string, body?: unknown): Promise<Json | null> {
+  try {
+    const r = await fetch(url, { method: body === undefined ? "GET" : "POST", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return (await r.json()) as Json;
+  } catch {
+    return null;
+  }
+}
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /**
  * AI 선생님, like Notion AI but your buddy: talk, give PDFs/photos ("과학에 이 문제집 추가해줘"),
  * and "쌤이 이거 나온대" marks concepts so they come earlier and harder in the plan.
@@ -36,6 +48,13 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
   const [kind, setKind] = useState<MaterialKind | null>(null);
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const hello = useBuddyLine("hello");
@@ -86,6 +105,8 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
       const res = (await r.json()) as { ok: boolean; reason?: string; reply?: ChatMessage; emphasized?: string[]; wantsPhoto?: boolean };
       if (!res.ok || !res.reply) throw Object.assign(new Error("ai"), { reason: res.reason ?? "failed" });
       setMessages((m) => [...m, { ...res.reply!, emphasized: res.emphasized, wantsPhoto: res.wantsPhoto, materialId }]);
+      // like Notion AI: what was given or marked goes straight into the path
+      if (materialId || res.emphasized?.length) await follow(materialId);
     } catch (e) {
       const reason = (e as { reason?: string }).reason ?? "failed";
       setMessages((m) => [
@@ -94,6 +115,49 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
       ]);
     } finally {
       setBusy(null);
+    }
+  }
+
+  /** After a turn: read the new material, make its questions, then lay today's stones again. */
+  async function follow(materialId: string | null) {
+    const note = (body: string, extra: Partial<Shown> = {}) =>
+      setMessages((m) => [...m, { id: localId--, role: "buddy", body, material_id: null, created_at: "", ...extra }]);
+    if (materialId) {
+      for (let guard = 0; guard < 200 && alive.current; guard++) {
+        const r = await call(`/api/materials/${materialId}/read`, {});
+        if (!r?.ok) {
+          note("자료를 읽다가 멈췄어요. 자료 화면에서 이어서 읽을 수 있어요.", { materialId, failed: "read" });
+          return;
+        }
+        const total = Number(r.total ?? 0);
+        setBusy(total ? `📖 자료 읽는 중… ${Number(r.progress ?? 0)}/${total}` : "📖 자료 읽는 중…");
+        if (r.status === "done") break;
+        if (r.busy) await wait(3000);
+      }
+      let made = 0;
+      for (let rounds = 0, empty = 0; rounds < 120 && alive.current; rounds++) {
+        const r = await call("/api/questions/generate", {});
+        if (!r?.ok) break; // the questions screen can finish it later
+        made += Number(r.made ?? 0);
+        setBusy(`✏️ 문제 만드는 중… ${made}개`);
+        if (!r.remaining) break;
+        if (r.busy) await wait(4000);
+        else if (!r.made && ++empty >= 4) break;
+      }
+      if (!alive.current) return;
+      if (made) note(`새 문제 ${made}개 만들었어!`);
+    }
+    // today's plan exists → lay the stones again with the same condition (done stones stay)
+    const today = await call("/api/today");
+    const plan = today?.plan as { condition: number } | null | undefined;
+    if (!alive.current) return;
+    if (plan) {
+      setBusy("🪨 돌다리 다시 놓는 중…");
+      const r = await call("/api/today", { condition: plan.condition });
+      setBusy(null);
+      note(r?.ok ? "오늘 돌다리를 다시 놓았어! 홈에서 확인해 봐." : "돌다리를 다시 놓지 못했어. 홈에서 '다시 짜기'를 눌러 줘.", { link: "/" });
+    } else {
+      note("내일 계획부터 바로 반영할게! 오늘 계획을 짜면 지금 바로 들어가.", { link: "/today" });
     }
   }
 
@@ -145,6 +209,11 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
                   <button type="button" className={styles.chip} onClick={() => fileRef.current?.click()}>
                     📷 사진 보내기
                   </button>
+                )}
+                {m.link && (
+                  <PushLink href={m.link} className={styles.chip}>
+                    {m.link === "/" ? "홈에서 보기" : "오늘 계획 짜기"}
+                  </PushLink>
                 )}
                 {m.retry && (
                   <button type="button" className={styles.chip} onClick={() => send(m.retry)}>

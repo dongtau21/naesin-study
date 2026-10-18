@@ -56,10 +56,6 @@ body {
   transition: background-color 300ms ease-out;
 }
 
-:root[data-splash] .status-band {
-  background: #ffa3bc;
-}
-
 button,
 input {
   font: inherit;

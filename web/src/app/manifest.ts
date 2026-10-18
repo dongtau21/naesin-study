@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "any",
-    // Android's launch screen: the icon's pink, then our own splash takes over
-    background_color: "#FF8FAE",
+    // iOS paints the status bar with this in the installed app, so it stays the app's white
+    background_color: "#FFFFFF",
     theme_color: "#FFFFFF",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -8,7 +8,7 @@ describe("manifest", () => {
     expect(m.short_name).toBe("경성을 명문고로");
     expect(m.display).toBe("standalone");
     expect(m.start_url).toBe("/");
-    expect(m.background_color).toBe("#FF8FAE"); // the icon's pink
+    expect(m.background_color).toBe("#FFFFFF");
     expect(m.theme_color).toBe("#FFFFFF");
     expect(m.lang).toBe("ko");
     const sizes = (m.icons ?? []).map((i) => i.sizes);
