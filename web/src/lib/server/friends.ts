@@ -1,0 +1,27 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Friend } from "@/lib/friends";
+import { studyDate } from "@/lib/setup";
+
+type Me = { supabase: SupabaseClient; userId: string };
+
+/** Me and my group (null until migration 0018 has run). */
+export async function groupBoard(me: Me): Promise<Friend[] | null> {
+  const { data, error } = await me.supabase.rpc("group_board", { today: studyDate(new Date()) });
+  return error ? null : ((data as Friend[] | null) ?? []);
+}
+
+/** 찌르기: once per friend per day. */
+export async function poke(me: Me, friendId: string): Promise<"ok" | "already" | "failed"> {
+  const { error } = await me.supabase.from("pokes").insert({ to_user: friendId, day: studyDate(new Date()) });
+  if (!error) return "ok";
+  return error.code === "23505" ? "already" : "failed";
+}
+
+/** Pokes for me today I haven't seen yet (names only), marked seen as they're read. */
+export async function myNewPokes(me: Me): Promise<string[]> {
+  const { data, error } = await me.supabase.from("pokes").select("id, from_user").eq("to_user", me.userId).eq("seen", false).limit(10);
+  if (error || !data?.length) return [];
+  await me.supabase.from("pokes").update({ seen: true }).in("id", data.map((p) => p.id));
+  const board = (await groupBoard(me)) ?? [];
+  return data.map((p) => board.find((f) => f.id === p.from_user)?.name ?? "친구");
+}

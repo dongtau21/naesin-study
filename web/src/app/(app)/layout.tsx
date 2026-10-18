@@ -4,6 +4,7 @@ import { BuddyProvider } from "@/components/Mascot";
 import { SoundPref } from "@/components/SoundPref";
 import { StatusWatch } from "@/components/StatusWatch";
 import { LiteNotice } from "@/components/LiteNotice";
+import { PokeNotice } from "@/components/PokeNotice";
 import { OfflineCover } from "@/components/states/OfflineCover";
 import { parsePrefs } from "@/lib/prefs";
 import { getMyProfile } from "@/lib/profile-server";
@@ -21,6 +22,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <StatusWatch />
       <OfflineCover />
       <LiteNotice />
+      <PokeNotice />
       <Suspense fallback={null}>
         <PrefsLoader />
       </Suspense>

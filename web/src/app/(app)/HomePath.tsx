@@ -170,6 +170,14 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
           {info?.name ?? "과목"}
           <span aria-hidden="true">▾</span>
         </button>
+        <PushLink href="/friends" className={styles.friendsLink} aria-label="친구">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" fill="currentColor" />
+            <circle cx="17" cy="9" r="2.8" fill="currentColor" opacity="0.6" />
+            <path d="M2.5 19c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5z" fill="currentColor" />
+            <path d="M15.5 13.6c2.9-.3 5.3 1.3 6 4.4h-4.6" fill="currentColor" opacity="0.6" />
+          </svg>
+        </PushLink>
         <PushLink href="/today" className={styles.goalChip} aria-label={`오늘 목표 ${goal}돌 중 ${done}돌, 바꾸기`}>
           <svg viewBox="0 0 36 36" aria-hidden="true">
             <circle cx="18" cy="18" r="15" />

@@ -56,3 +56,17 @@
     animation: none;
   }
 }
+
+.action {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border-radius: 999px;
+  background: #ffc800;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4a3800;
+  text-decoration: none;
+}
