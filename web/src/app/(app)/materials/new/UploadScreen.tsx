@@ -32,6 +32,7 @@ export function UploadScreen({ ranges }: { ranges: Partial<Record<SubjectId, str
   const [to, setTo] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
+  const [cutting, setCutting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
 
@@ -59,7 +60,9 @@ export function UploadScreen({ ranges }: { ranges: Partial<Record<SubjectId, str
       files,
       range: isPdf && from && to ? { from: Number(from), to: Number(to) } : null,
       onProgress: setProgress,
+      onStage: (stage) => setCutting(stage === "cutting"),
     });
+    setCutting(false);
     if (res.ok) {
       router.refresh(); // the library and home must show the new material
       router.replace(`/materials/${res.id}`);
@@ -148,7 +151,7 @@ export function UploadScreen({ ranges }: { ranges: Partial<Record<SubjectId, str
       onBack={() => {
         if (progress === null) setStep(meta?.needsSubject ? "subject" : "kind");
       }}
-      action={{ label: progress !== null ? `올리는 중 ${progress}%` : "올리기", onClick: upload, disabled: !check?.ok, busy: progress !== null }}
+      action={{ label: cutting ? "PDF 자르는 중…" : progress !== null ? `올리는 중 ${progress}%` : "올리기", onClick: upload, disabled: !check?.ok, busy: progress !== null }}
     >
       <div className={own.pickers}>
         {meta?.accepts !== "pdf" && (
@@ -163,7 +166,15 @@ export function UploadScreen({ ranges }: { ranges: Partial<Record<SubjectId, str
         </label>
       </div>
       {files.length > 0 && check?.ok && (
-        <p className={styles.lead}>{check.mode === "pdf" ? files[0].name : `사진 ${files.length}장`}</p>
+        <p className={styles.lead}>
+          {check.mode === "pdf" ? files[0].name : `사진 ${files.length}장`}
+          {check.mode === "pdf" && files[0].size > 50 * 1024 * 1024 && (
+            <>
+              <br />
+              <span className={own.hint}>큰 PDF라 {from && to ? "시험 범위 쪽만" : "여러 조각으로"} 잘라서 올려요. 화면을 켜 두세요.</span>
+            </>
+          )}
+        </p>
       )}
       {check && !check.ok && (
         <p className={`${styles.message} ${styles.error}`} role="alert">

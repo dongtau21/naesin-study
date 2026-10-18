@@ -93,3 +93,9 @@
 .rangeRow input {
   padding-right: var(--s4);
 }
+
+.hint {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}

@@ -1,4 +1,4 @@
-import { KIND_META, MATERIAL_KINDS, MAX_PDF_BYTES, MAX_PHOTOS, type MaterialKind } from "@/lib/materials";
+import { KIND_META, MATERIAL_KINDS, MAX_PDF_BYTES, MAX_PDF_PARTS, MAX_PHOTOS, type MaterialKind } from "@/lib/materials";
 import { SUBJECTS } from "@/lib/setup";
 import { apiUser, json } from "@/lib/server/session";
 
@@ -30,8 +30,9 @@ export async function POST(request: Request) {
 
   const fileCount = Number(b.fileCount);
   const bytes = Number(b.bytes);
-  if (!Number.isInteger(fileCount) || fileCount < 1 || fileCount > (mime === "application/pdf" ? 1 : MAX_PHOTOS)) return bad("count");
-  if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_PDF_BYTES) return bad("bytes");
+  if (!Number.isInteger(fileCount) || fileCount < 1 || fileCount > (mime === "application/pdf" ? MAX_PDF_PARTS : MAX_PHOTOS)) return bad("count");
+  // a big PDF comes as parts of at most 50MB each
+  if (!Number.isFinite(bytes) || bytes <= 0 || bytes > MAX_PDF_BYTES * (mime === "application/pdf" ? fileCount : 1)) return bad("bytes");
 
   let rangeFrom: number | null = null;
   let rangeTo: number | null = null;
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
     rangeTo = Number(b.rangeTo);
     if (!Number.isInteger(rangeFrom) || !Number.isInteger(rangeTo) || rangeFrom < 1 || rangeTo < rangeFrom || rangeTo > 1000) return bad("range");
   }
+  // parts are always pre-cut pages of a range
+  if (mime === "application/pdf" && fileCount > 1 && rangeFrom === null) return bad("range");
 
   let groupId: string | null = null;
   if (meta.shared) {

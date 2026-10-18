@@ -4,7 +4,7 @@ import { cleanConcepts, mergeTrend, nextChunk, PDF_SCHEMA, PHOTO_SCHEMA, READING
 import { storagePath } from "@/lib/materials";
 import { loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
-import { chunkPath, PAGES_PER_CHUNK, splitRange } from "./pdf";
+import { chunkPath, PAGES_PER_CHUNK, pdfPageCount, splitRange } from "./pdf";
 
 // Longer than the route's maxDuration (120s): a claim never expires while its owner is still working.
 const CLAIM_MS = 150_000;
@@ -64,25 +64,57 @@ export async function readNextChunk(me: Me, materialId: string): Promise<ReadRes
 
 /** First call for a PDF: cut the exam range into 10-page pieces and store them next to the original. */
 async function preparePdf(me: Me, m: Material): Promise<ReadResult> {
-  const { data, error } = await me.supabase.storage.from(BUCKET).download(storagePath(m.owner_id, m.id, 1, "pdf"));
-  if (error || !data) return { ok: false, reason: "storage" };
-  const split = await splitRange(new Uint8Array(await data.arrayBuffer()), m.range_from, m.range_to);
-  if (!split.ok) {
+  const fail = async (reason: "pdf" | "range") => {
     await me.supabase.from("materials").update({ status: "failed" }).eq("id", m.id);
-    return { ok: false, reason: split.reason };
+    return { ok: false as const, reason };
+  };
+  // The phone may have cut the PDF already (lib/pdfParts): the files then hold exactly the range's pages,
+  // in order, one or more parts. Otherwise file 1 is the whole book and the range is cut here.
+  const chunks: Uint8Array[] = [];
+  let pageCount = 0;
+  let from = 1;
+  let to = 0;
+  const range = m.range_from !== null && m.range_to !== null ? m.range_to - m.range_from + 1 : 0;
+  let cutPages = 0;
+  for (let i = 1; i <= Math.max(1, m.file_count); i++) {
+    const { data, error } = await me.supabase.storage.from(BUCKET).download(storagePath(m.owner_id, m.id, i, "pdf"));
+    if (error || !data) return { ok: false, reason: "storage" };
+    const bytes = new Uint8Array(await data.arrayBuffer());
+    const count = await pdfPageCount(bytes);
+    if (count === null) return fail("pdf");
+    const preCut = m.file_count > 1 || (range > 0 && count === range && count < m.range_to!);
+    if (!preCut) {
+      // the original book: cut the range out here
+      const split = await splitRange(bytes, m.range_from, m.range_to);
+      if (!split.ok) return fail(split.reason);
+      chunks.push(...split.chunks);
+      ({ pageCount, from, to } = split);
+      break;
+    }
+    const whole = await splitRange(bytes, null, null);
+    if (!whole.ok) return fail(whole.reason);
+    chunks.push(...whole.chunks);
+    cutPages += count;
+    // parts must add up to exactly the range they were cut from
+    if (i === m.file_count) {
+      if (cutPages !== range) return fail("pdf");
+      from = m.range_from!;
+      to = m.range_to!;
+      pageCount = to;
+    }
   }
-  for (let k = 0; k < split.chunks.length; k++) {
+  for (let k = 0; k < chunks.length; k++) {
     const { error: up } = await me.supabase.storage
       .from(BUCKET)
-      .upload(chunkPath(m.owner_id, m.id, k + 1), split.chunks[k], { contentType: "application/pdf", upsert: true });
+      .upload(chunkPath(m.owner_id, m.id, k + 1), chunks[k], { contentType: "application/pdf", upsert: true });
     if (up) return { ok: false, reason: "storage" };
   }
   const patch = {
-    page_count: split.pageCount,
-    chunk_count: split.chunks.length,
-    range_from: split.from,
-    range_to: split.to,
-    total: split.to - split.from + 1,
+    page_count: pageCount,
+    chunk_count: chunks.length,
+    range_from: from,
+    range_to: to,
+    total: to - from + 1,
     progress: 0,
   };
   await me.supabase.from("materials").update(patch).eq("id", m.id);

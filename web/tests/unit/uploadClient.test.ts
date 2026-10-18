@@ -9,7 +9,14 @@ vi.mock("@/lib/materials", async (orig) => ({
   shrinkImage: async (f: File) => new Blob([new Uint8Array(f.size > 10 ? 10 : f.size)], { type: "image/jpeg" }),
 }));
 
+import { PDFDocument } from "pdf-lib";
 import { uploadMaterial } from "@/lib/uploadClient";
+
+async function realPdf(pages: number, name = "book.pdf") {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pages; i++) doc.addPage([100, 100]);
+  return new File([(await doc.save()) as BlobPart], name, { type: "application/pdf" });
+}
 
 const pdf = new File([new Uint8Array(100)], "eng.pdf", { type: "application/pdf" });
 const photo = (n: number) => new File([new Uint8Array(50)], `${n}.jpg`, { type: "image/jpeg" });
@@ -40,11 +47,29 @@ describe("uploadMaterial", () => {
     expect(progress.at(-1)).toBe(100);
   });
 
-  it("uploads a PDF as-is with its page range", async () => {
+  it("uploads a small PDF without a range as it is", async () => {
     const fetchMock = api({ ok: true, id: "m2", ownerId: "u1" }, { ok: true });
-    await uploadMaterial({ kind: "textbook", subject: "english", title: "교과서", files: [pdf], range: { from: 80, to: 132 } });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ mime: "application/pdf", bytes: 100, rangeFrom: 80, rangeTo: 132 });
+    await uploadMaterial({ kind: "textbook", subject: "english", title: "교과서", files: [pdf] });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ mime: "application/pdf", bytes: 100, fileCount: 1, rangeFrom: null });
     expect(upload.mock.calls[0][0]).toBe("u/u1/m2/1.pdf");
+  });
+
+  it("with a range, only those pages go up (cut on the phone), keeping the original page numbers", async () => {
+    const fetchMock = api({ ok: true, id: "m4", ownerId: "u1" }, { ok: true });
+    const stages: string[] = [];
+    const res = await uploadMaterial({ kind: "textbook", subject: "english", title: "교과서", files: [await realPdf(200)], range: { from: 80, to: 132 }, onStage: (s) => stages.push(s) });
+    expect(res.ok).toBe(true);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ fileCount: 1, rangeFrom: 80, rangeTo: 132 });
+    const sent = upload.mock.calls[0][1] as Blob;
+    expect((await PDFDocument.load(await sent.arrayBuffer())).getPageCount()).toBe(53);
+    expect(stages).toEqual(["cutting", "uploading"]);
+  });
+
+  it("a range past the end of the PDF is caught before uploading", async () => {
+    const fetchMock = api();
+    const res = await uploadMaterial({ kind: "textbook", subject: "english", title: "교과서", files: [await realPdf(30)], range: { from: 80, to: 132 } });
+    expect(res).toEqual({ ok: false, message: "이 PDF는 30쪽까지 있어요. 범위를 다시 확인해 주세요." });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("refuses bad files before touching the server", async () => {

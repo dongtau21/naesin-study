@@ -33,6 +33,15 @@ export async function splitRange(
   return { ok: true, pageCount, from, to, chunks };
 }
 
+/** Pages in a PDF, or null if it can't be opened. */
+export async function pdfPageCount(bytes: Uint8Array): Promise<number | null> {
+  try {
+    return (await PDFDocument.load(bytes, { ignoreEncryption: true })).getPageCount();
+  } catch {
+    return null;
+  }
+}
+
 export function chunkPath(ownerId: string, materialId: string, k: number) {
   return `u/${ownerId}/${materialId}/c${k}.pdf`;
 }

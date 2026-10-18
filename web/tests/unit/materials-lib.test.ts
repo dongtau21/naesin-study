@@ -24,9 +24,11 @@ describe("checkFiles", () => {
       ok: false,
       message: "사진은 한 번에 20장까지 올릴 수 있어요.",
     });
-    expect(checkFiles("textbook", [file("big.pdf", "application/pdf", 60_000_000)])).toEqual({
+    // over 50MB is fine now (cut on the phone); only truly huge files are refused
+    expect(checkFiles("textbook", [file("big.pdf", "application/pdf", 60_000_000)])).toEqual({ ok: true, mode: "pdf" });
+    expect(checkFiles("textbook", [file("huge.pdf", "application/pdf", 700 * 1024 * 1024)])).toEqual({
       ok: false,
-      message: "PDF는 50MB까지 올릴 수 있어요.",
+      message: "PDF가 너무 커요 (600MB까지). 시험 범위 쪽만 따로 저장해서 올려 주세요.",
     });
     expect(checkFiles("textbook", [file("a.jpg", "image/jpeg", 1)])).toEqual({ ok: false, message: "교과서는 PDF로 올려 주세요." });
     expect(checkFiles("notes", [file("a.pdf", "application/pdf", 1)])).toEqual({ ok: false, message: "필기는 사진으로 올려 주세요." });

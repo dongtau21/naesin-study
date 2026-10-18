@@ -12,7 +12,12 @@ export const KIND_META: Record<MaterialKind, { label: string; hint: string; shar
 };
 
 export const MAX_PHOTOS = 20;
+/** Storage's limit per file; bigger PDFs are cut on the phone (lib/pdfParts) */
 export const MAX_PDF_BYTES = 50 * 1024 * 1024;
+/** biggest PDF we try to open on a phone */
+export const MAX_SOURCE_PDF_BYTES = 600 * 1024 * 1024;
+/** parts one PDF may be cut into */
+export const MAX_PDF_PARTS = 20;
 export const PHOTO_LONG_SIDE = 1600;
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
@@ -51,7 +56,7 @@ export function checkFiles(kind: MaterialKind, files: File[]): Check {
   if (pdfs.length) {
     if (accepts === "photos") return { ok: false, message: `${topic(KIND_META[kind].label.replace("오늘 ", ""))} 사진으로 올려 주세요.` };
     if (pdfs.length > 1) return { ok: false, message: "PDF는 한 번에 하나만 올릴 수 있어요." };
-    if (pdfs[0].size > MAX_PDF_BYTES) return { ok: false, message: "PDF는 50MB까지 올릴 수 있어요." };
+    if (pdfs[0].size > MAX_SOURCE_PDF_BYTES) return { ok: false, message: "PDF가 너무 커요 (600MB까지). 시험 범위 쪽만 따로 저장해서 올려 주세요." };
     return { ok: true, mode: "pdf" };
   }
   if (accepts === "pdf") return { ok: false, message: `${topic(KIND_META[kind].label)} PDF로 올려 주세요.` };
