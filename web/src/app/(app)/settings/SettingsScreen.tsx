@@ -18,12 +18,15 @@ export function SettingsScreen({
   prefs,
   version,
   admin = null,
+  aiKey = null,
 }: {
   me: Me;
   prefs: Prefs;
   version: string;
   /** only for the one who approves friends: how many are waiting */
   admin?: { waiting: number } | null;
+  /** my saved Gemini key (last 4 only) and whether group work may use it */
+  aiKey?: { last4: string; shared: boolean } | null;
 }) {
   const router = useRouter();
   const [sound, setSound] = useState(prefs.sound);
@@ -31,6 +34,21 @@ export function SettingsScreen({
   const [leaving, setLeaving] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const saveSeq = useRef(0);
+  const [shared, setShared] = useState(aiKey?.shared ?? false);
+  const [shareFailed, setShareFailed] = useState(false);
+
+  async function toggleShare() {
+    const next = !shared;
+    setShared(next);
+    setShareFailed(false);
+    try {
+      const res = (await (await fetch("/api/setup/key/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ share: next }) })).json()) as { ok: boolean };
+      if (!res.ok) throw new Error();
+    } catch {
+      setShared(!next);
+      setShareFailed(true);
+    }
+  }
 
   // The page brings fresh prefs from the server; make the sound engine match what the switch shows.
   useEffect(() => setSoundEnabled(prefs.sound), [prefs.sound]);
@@ -131,6 +149,32 @@ export function SettingsScreen({
         {saveFailed && (
           <p className={styles.error} role="alert">
             저장하지 못했어요. 다시 시도해 주세요.
+          </p>
+        )}
+      </section>
+
+      <section className={styles.group} aria-labelledby="g-ai">
+        <h2 id="g-ai" className={styles.groupTitle}>
+          AI
+        </h2>
+        <div className={styles.rows}>
+          <PushLink href="/setup/key?edit=1" className={styles.rowButton}>
+            <span>AI 열쇠</span>
+            <span className={styles.value}>{aiKey ? `연결됨 …${aiKey.last4}` : "연결하기"}</span>
+          </PushLink>
+          {aiKey && (
+            <div className={styles.row}>
+              <span id="share-label">그룹 공동 작업에 내 키 쓰기</span>
+              <button type="button" role="switch" aria-checked={shared} aria-labelledby="share-label" className={styles.switch} onClick={toggleShare}>
+                <i />
+              </button>
+            </div>
+          )}
+        </div>
+        <p className={styles.hint}>켜 두면 친구들이 올린 자료를 읽고 문제 만들 때 내 무료 한도도 같이 써요. 내 자료도 친구들 한도로 빨리 끝나요.</p>
+        {shareFailed && (
+          <p className={styles.error} role="alert">
+            바꾸지 못했어요. 다시 시도해 주세요.
           </p>
         )}
       </section>

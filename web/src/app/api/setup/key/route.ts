@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const me = await apiUser();
   if (!me) return json({ ok: false, reason: "signin" }, 401);
 
-  const body = (await request.json().catch(() => ({}))) as { key?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { key?: unknown; share?: unknown };
   // Keys never contain spaces; pasted ones often pick up newlines in the middle.
   const key = typeof body.key === "string" ? body.key.replace(/\s+/g, "") : "";
   if (!key) return json({ ok: false, reason: "empty" }, 400);
@@ -27,10 +27,10 @@ export async function POST(request: Request) {
   }
 
   const last4 = key.slice(-4);
-  const { data, error } = await me.supabase
-    .from("ai_keys")
-    .upsert({ user_id: me.userId, ...sealed, last4, verified_at: new Date().toISOString() })
-    .select("user_id");
+  const row = { user_id: me.userId, ...sealed, last4, verified_at: new Date().toISOString() };
+  let { data, error } = await me.supabase.from("ai_keys").upsert({ ...row, shared: body.share === true }).select("user_id");
+  // before migration 0015 there is no "shared" column: save the key anyway
+  if (error && /shared/.test(error.message)) ({ data, error } = await me.supabase.from("ai_keys").upsert(row).select("user_id"));
   if (error || data?.length !== 1) return json({ ok: false, reason: "failed" });
 
   return json({ ok: true, last4 });

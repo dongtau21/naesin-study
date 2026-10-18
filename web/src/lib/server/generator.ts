@@ -12,7 +12,7 @@ import {
   type Question,
 } from "@/lib/questions";
 import { SUBJECTS } from "@/lib/setup";
-import { loadMyKey } from "./aiKey";
+import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_LITE, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { chunkPath, PAGES_PER_CHUNK } from "./pdf";
 
@@ -75,6 +75,7 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
   const first = batch[0];
 
   const parts = await sourceParts(me, first.material_id, batch);
+  const moreKeys = await loadGroupKeys(me.supabase);
   const subjectName = SUBJECTS.find((s) => s.id === first.subject)?.name ?? "알아서 판단";
   const gen = await generateJson<{ questions?: Record<string, unknown>[] }>({
     key,
@@ -83,6 +84,7 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
     prompt: generationPrompt(subjectName, batch),
     schema: QUESTIONS_SCHEMA,
     parts,
+    moreKeys,
   });
   if (!gen.ok) return { ok: false, reason: gen.reason };
 
@@ -94,7 +96,7 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
   }
 
   // The checker sees the same pages; if it can't run (limit, timeout) nothing is saved, so we can retry later.
-  const check = await doubleCheck(key, candidates, parts);
+  const check = await doubleCheck(key, candidates, parts, moreKeys);
   if (!check.ok) return { ok: false, reason: check.reason };
   const { save, failed } = keepEnough(batch.map((c) => c.id), check.kept);
 
@@ -149,6 +151,7 @@ async function doubleCheck(
   key: string,
   items: { conceptId: string; q: Question }[],
   parts: MediaPart[],
+  moreKeys: string[],
 ): Promise<{ ok: true; kept: { conceptId: string; q: Question }[] } | { ok: false; reason: AiFailure }> {
   const checkable = items.filter((i) => i.q.type !== "essay");
   if (checkable.length === 0) return { ok: true, kept: items };
@@ -165,6 +168,7 @@ async function doubleCheck(
     prompt: listing,
     schema: CHECK_SCHEMA,
     parts,
+    moreKeys,
   });
   if (!res.ok) return { ok: false, reason: res.reason };
   const answers = new Map((res.data.answers ?? []).map((a) => [a.n, a]));

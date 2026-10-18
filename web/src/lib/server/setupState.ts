@@ -25,8 +25,7 @@ export const getSetupState = cache(async function getSetupState(): Promise<Setup
         const key = groupKey(profile.data?.school as string | null, profile.data?.grade as number | null);
         return key !== null && parsePrefs(profile.data?.prefs).group === key;
       })(),
-      // the app's shared Gemini key (server env) stands in for anyone without their own
-      hasKey: Boolean(key.data) || Boolean(process.env.GEMINI_API_KEY),
+      hasKey: Boolean(key.data),
       hasSchedule: Boolean(schedule.data),
       hasExam: Boolean(exam.data),
       // the 내 상태 survey: every exam subject has a level, and the study habit is known

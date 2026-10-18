@@ -155,3 +155,11 @@ a.rowButton {
   color: var(--ink);
   text-decoration: none;
 }
+
+.hint {
+  margin-top: var(--s2);
+  padding: 0 var(--s2);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8b95a1;
+}

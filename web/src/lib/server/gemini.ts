@@ -9,8 +9,8 @@ export const MODEL_LITE = "gemini-3.5-flash-lite";
  * Every Gemini model has its own free limits (per minute and per day), so when one is used up the next answers.
  * Best first; listed for our key on 2026-10-19. A model Google doesn't offer a key is skipped.
  */
-export const MAIN_LADDER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
-export const LITE_LADDER = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
+export const MAIN_LADDER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview"];
+export const LITE_LADDER = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
 const ROOT = "https://generativelanguage.googleapis.com";
 const BASE = `${ROOT}/v1beta`;
@@ -83,6 +83,8 @@ type JsonCall = {
   fallback?: boolean;
   /** Text-only work the app's shared free AIs (lib/server/pool) take first, sparing Gemini's limits. */
   pool?: PoolKind;
+  /** Group work only: friends' keys they agreed to share (after the person's own key, before the app's). */
+  moreKeys?: string[];
 };
 type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure | "missing"; perDay?: boolean; retryMs?: number };
 
@@ -111,10 +113,9 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
   const main = MAIN_LADDER.includes(opts.model);
   const ladder = [...(main ? MAIN_LADDER.slice(MAIN_LADDER.indexOf(opts.model)) : []), ...(!main || opts.fallback ? LITE_LADDER : [])];
   if (!ladder.length) ladder.push(opts.model);
-  // the person's own key first; the app's shared key when theirs is used up
-  const shared = process.env.GEMINI_API_KEY;
-  const keys = shared && shared !== opts.key ? [opts.key, shared] : [opts.key];
-  const steps = keys.flatMap((key) => ladder.map((model, i) => ({ key, model, i })));
+  // own key, then friends' shared keys, then the app's; the best model on every key before a lesser one
+  const keys = [...new Set([opts.key, ...(opts.moreKeys ?? []), process.env.GEMINI_API_KEY ?? ""].filter(Boolean))];
+  const steps = ladder.flatMap((model, i) => keys.map((key) => ({ key, model, i })));
   let onlyMinute = true;
   let limited = false;
   let invalid = false;

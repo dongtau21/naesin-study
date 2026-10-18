@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { SUBJECTS } from "@/lib/setup";
 import { cleanConcepts, mergeTrend, nextChunk, PDF_SCHEMA, PHOTO_SCHEMA, READING_SYSTEM, readingPrompt, type Concept, type Trend } from "@/lib/reading";
 import { storagePath } from "@/lib/materials";
-import { loadMyKey } from "./aiKey";
+import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { chunkPath, PAGES_PER_CHUNK, pdfPageCount, splitRange } from "./pdf";
 
@@ -132,6 +132,7 @@ async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResul
     key,
     model: MODEL_MAIN,
     thinking: "low",
+    moreKeys: await loadGroupKeys(me.supabase),
     system: READING_SYSTEM,
     prompt: `이 PDF는 원본의 ${chunk.from}~${chunk.to}쪽이에요 (첫 쪽이 ${chunk.from}쪽). 쪽 번호는 원본 기준으로 적어.\n` +
       readingPrompt(m.kind, subjectName(m.subject), "page", chunk.from, chunk.to),
@@ -161,6 +162,7 @@ async function readPhotoChunk(me: Me, m: Material, key: string): Promise<ReadRes
     key,
     model: MODEL_MAIN,
     thinking: "low",
+    moreKeys: await loadGroupKeys(me.supabase),
     system: READING_SYSTEM,
     prompt: readingPrompt(m.kind, subjectName(m.subject), "photo", chunk.from, chunk.to),
     schema: PHOTO_SCHEMA,
@@ -251,6 +253,7 @@ export async function rereadPhoto(me: Me, materialId: string, item: number): Pro
     key,
     model: MODEL_MAIN,
     thinking: "low",
+    moreKeys: await loadGroupKeys(me.supabase),
     system: READING_SYSTEM,
     prompt: readingPrompt(m.kind, subjectName(m.subject), "photo", item, item),
     schema: PHOTO_SCHEMA,
