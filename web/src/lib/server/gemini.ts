@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { LITE_COOKIE } from "@/lib/aiLite";
+
 // The only place that talks to Gemini. Free-tier models confirmed on ai.google.dev (2026-10-18).
 export const MODEL_MAIN = "gemini-3.8-flash";
 export const MODEL_LITE = "gemini-3.5-flash-lite";
@@ -64,30 +67,53 @@ type JsonCall = {
   parts?: MediaPart[];
   /** "low" for plain extraction (reading pages): much faster than the default medium thinking. */
   thinking?: "low" | "medium" | "high";
+  /**
+   * Allowed to go to the lighter model when the main model's daily limit is used up. Only for work the student
+   * checks right away (chat, reading handwriting, schedule). Reading pages, making questions and grading stay on
+   * the main model: their quality decides what gets studied, so they wait for the refill instead.
+   */
+  fallback?: boolean;
 };
 type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure; perDay?: boolean; retryMs?: number };
 
 /** A 429 says which limit was hit: per minute (wait a little) or per day (this model is done for today). */
-function quotaOf(body: unknown): { perDay: boolean; retryMs: number } {
+function quotaOf(body: unknown): { perDay: boolean; retryMs?: number } {
   const details = (body as { error?: { details?: { violations?: { quotaId?: string }[]; retryDelay?: string }[] } } | undefined)?.error?.details ?? [];
   const ids = details.flatMap((d) => d?.violations ?? []).map((v) => v?.quotaId ?? "");
   const delay = details.map((d) => d?.retryDelay).find((d) => typeof d === "string");
-  return { perDay: ids.some((id) => /PerDay/i.test(id)), retryMs: delay ? Math.ceil(parseFloat(delay) * 1000) : 10_000 };
+  return { perDay: ids.some((id) => /PerDay/i.test(id)), retryMs: delay ? Math.ceil(parseFloat(delay) * 1000) : undefined };
 }
 
 /**
  * One structured call: Gemini must answer JSON matching `schema`.
- * Limits: a per-minute limit waits once (≤ 15s) and tries again; when the main model's daily limit is used up,
- * the call goes to the lighter model, which has its own daily limit — so studying doesn't stop.
+ * Limits: a per-minute limit waits once (≤ 15s, as Google asks) and tries again; with `fallback`, a used-up main
+ * model hands the call to the lighter model (its own daily limit) and the app shows a notice (LITE_COOKIE).
  */
 export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
   let res = await callOnce<T>(opts);
-  if (!res.ok && res.reason === "quota" && !res.perDay && (res.retryMs ?? 0) <= 15_000) {
-    await new Promise((r) => setTimeout(r, res.ok ? 0 : (res.retryMs ?? 10_000)));
+  if (!res.ok && res.reason === "quota" && !res.perDay && res.retryMs !== undefined && res.retryMs <= 15_000) {
+    const ms = res.retryMs;
+    await new Promise((r) => setTimeout(r, ms));
     res = await callOnce<T>(opts);
   }
-  if (!res.ok && res.reason === "quota" && opts.model === MODEL_MAIN) res = await callOnce<T>({ ...opts, model: MODEL_LITE, thinking: undefined });
+  if (!res.ok && res.reason === "quota" && opts.fallback && opts.model === MODEL_MAIN) {
+    res = await callOnce<T>({ ...opts, model: MODEL_LITE, thinking: undefined });
+    if (res.ok) await markLite();
+  }
   return res.ok ? res : { ok: false, reason: res.reason };
+}
+
+/** Tell the app the lighter model is answering, until Google refills the limit (midnight Pacific). */
+async function markLite() {
+  try {
+    const now = new Date();
+    const refill = new Date(now);
+    refill.setUTCHours(8, 0, 0, 0); // midnight PST = 08:00 UTC (PDT refills an hour earlier; the notice may linger)
+    if (refill <= now) refill.setUTCDate(refill.getUTCDate() + 1);
+    (await cookies()).set(LITE_COOKIE, "1", { maxAge: Math.round((refill.getTime() - now.getTime()) / 1000), path: "/", sameSite: "lax" });
+  } catch {
+    // not inside a request (tests): nothing to tell
+  }
 }
 
 async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {

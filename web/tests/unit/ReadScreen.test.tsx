@@ -37,6 +37,7 @@ describe("ReadScreen", () => {
     routes({
       "GET /api/materials/m1": [
         detail({}),
+        detail({ progress: 4 }),
         detail(
           { status: "done", progress: 8 },
           { concepts: [{ name: "광합성", summary: "빛에너지를…", evidence: "사진 1", page: null, photo: 1 }, { name: "엽록체", summary: "…", evidence: "사진 3", page: null, photo: 3 }] },
@@ -81,7 +82,7 @@ describe("ReadScreen", () => {
       "POST /api/materials/m1/read": [{ ok: false, reason: "quota" }],
     });
     render(<ReadScreen id="m1" />);
-    expect(await screen.findByText("오늘 AI 한도가 찼어요. 내일 다시 해 주세요.")).toBeInTheDocument();
+    expect(await screen.findByText("오늘 무료 AI 한도를 다 썼어요. 오후 4~5시쯤 다시 채워져요.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 시도" })).toBeInTheDocument();
   });
 

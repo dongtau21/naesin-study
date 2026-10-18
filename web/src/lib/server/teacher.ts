@@ -110,6 +110,7 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
   const res = await generateJson<{ reply?: string; emphasize?: { n?: number; reason?: string }[]; wants_photo?: boolean }>({
     key,
     model: MODEL_MAIN,
+    fallback: true,
     system: system(buddy),
     prompt,
     schema: SCHEMA,

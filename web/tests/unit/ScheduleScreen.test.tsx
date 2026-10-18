@@ -56,7 +56,7 @@ describe("ScheduleScreen", () => {
 
   it.each([
     ["empty", "요일과 시간을 넣어서 다시 적어 주세요."],
-    ["quota", "오늘 AI 한도가 찼어요. 내일 다시 해 주세요."],
+    ["quota", "오늘 무료 AI 한도를 다 썼어요. 오후 4~5시쯤 다시 채워져요."],
     ["nokey", "AI 열쇠부터 연결해 주세요."],
   ])("explains %s", async (reason, message) => {
     respondSequence({ ok: false, reason });

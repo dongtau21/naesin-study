@@ -3,6 +3,7 @@ import { AppChrome } from "@/components/AppChrome";
 import { BuddyProvider } from "@/components/Mascot";
 import { SoundPref } from "@/components/SoundPref";
 import { StatusWatch } from "@/components/StatusWatch";
+import { LiteNotice } from "@/components/LiteNotice";
 import { OfflineCover } from "@/components/states/OfflineCover";
 import { parsePrefs } from "@/lib/prefs";
 import { getMyProfile } from "@/lib/profile-server";
@@ -19,6 +20,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <StatusWatch />
       <OfflineCover />
+      <LiteNotice />
       <Suspense fallback={null}>
         <PrefsLoader />
       </Suspense>

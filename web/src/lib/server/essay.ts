@@ -74,6 +74,7 @@ export async function readHandwriting(
   const res = await generateJson<{ text?: string; unsure?: boolean }>({
     key,
     model: MODEL_MAIN,
+    fallback: true,
     system: "너는 학생 손글씨를 그대로 옮겨 적는 사람이야. 고치거나 보태지 말고 쓴 그대로 적어. 줄바꿈은 유지. 알아볼 수 없는 글자는 □로 적고 unsure=true.",
     prompt: `이 손글씨는 다음 문제의 답이야 (맥락 참고용, 내용을 보태지 마): ${q.prompt}`,
     schema: READ_SCHEMA,
