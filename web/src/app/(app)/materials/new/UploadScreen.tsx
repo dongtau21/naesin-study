@@ -61,6 +61,7 @@ export function UploadScreen({ ranges }: { ranges: Partial<Record<SubjectId, str
       onProgress: setProgress,
     });
     if (res.ok) {
+      router.refresh(); // the library and home must show the new material
       router.replace(`/materials/${res.id}`);
       return;
     }

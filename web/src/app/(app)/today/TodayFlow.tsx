@@ -105,6 +105,7 @@ export function TodayFlow({
       // Home shows the new path; replacing keeps the lever out of history.
       startTransition(() => {
         addTransitionType("nav-back");
+        router.refresh(); // saved: drop cached screens so home shows the new path
         router.replace("/");
       });
     } catch {

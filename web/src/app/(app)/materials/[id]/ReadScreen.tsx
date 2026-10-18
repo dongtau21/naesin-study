@@ -117,7 +117,7 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
       <div className={styles.screen}>
         <h1 className={styles.title}>올리다 멈춘 자료예요</h1>
         <p className={styles.note}>{m.title} · 지우고 다시 올려 주세요.</p>
-        {m.mine && <DeleteMaterial id={m.id} onDeleted={() => router.replace("/materials")} />}
+        {m.mine && <DeleteMaterial id={m.id} onDeleted={() => (router.refresh(), router.replace("/materials"))} />}
       </div>
     );
   }
@@ -169,7 +169,7 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
           하나 더 올리기
         </PushLink>
       )}
-      {m.mine ? <DeleteMaterial id={m.id} onDeleted={() => router.replace("/materials")} /> : <p className={styles.note}>친구가 올린 자료예요</p>}
+      {m.mine ? <DeleteMaterial id={m.id} onDeleted={() => (router.refresh(), router.replace("/materials"))} /> : <p className={styles.note}>친구가 올린 자료예요</p>}
       {failed && (
         <p className={styles.error} role="alert">
           {failed}

@@ -10,6 +10,7 @@ export function DoneScreen() {
   function home() {
     startTransition(() => {
       addTransitionType("nav-back");
+      router.refresh();
       router.replace("/");
     });
   }

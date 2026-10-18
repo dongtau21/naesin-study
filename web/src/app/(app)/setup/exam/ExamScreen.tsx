@@ -39,6 +39,7 @@ export function ExamScreen({ today, initialPage = 1, initial = null }: { today: 
     const subjects = SUBJECTS.filter((s) => picked.includes(s.id)).map((s) => ({ subject: s.id, range: ranges[s.id]?.trim() ?? "" }));
     const res = await postJson<{ ok: boolean }>("/api/setup/exam", { name, date, subjects });
     if (res.ok) {
+      router.refresh();
       goForward(router, "/setup/done");
       return;
     }

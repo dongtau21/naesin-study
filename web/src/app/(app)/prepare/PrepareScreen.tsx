@@ -97,7 +97,7 @@ export function PrepareScreen({ total, preview }: { total: number; preview?: { l
             <span className={styles.count}>{made > 0 ? `${made}문제` : "다 만들었어요"}</span>
           </>
         }
-        action={{ label: "오늘 계획 짜기", onClick: () => router.replace("/today") }}
+        action={{ label: "오늘 계획 짜기", onClick: () => (router.refresh(), router.replace("/today")) }}
       >
         <p className={styles.note}>
           두 번 검사해서 답이 확실한 문제만 남겼어요.

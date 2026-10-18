@@ -14,7 +14,10 @@ export function WaitingScreen() {
   useEffect(() => {
     async function check() {
       if (document.visibilityState !== "visible") return;
-      if ((await fetchStatus(createBrowserSupabase())) === "approved") router.replace("/");
+      if ((await fetchStatus(createBrowserSupabase())) === "approved") {
+        router.refresh();
+        router.replace("/");
+      }
     }
     document.addEventListener("visibilitychange", check);
     const timer = window.setInterval(check, 10_000);

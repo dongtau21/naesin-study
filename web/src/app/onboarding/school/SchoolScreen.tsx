@@ -28,6 +28,7 @@ export function SchoolScreen() {
     setFailed(false);
     const result = await saveSchool(createBrowserSupabase(), { school, grade });
     if (result.ok) {
+      router.refresh();
       router.replace("/");
       return;
     }
