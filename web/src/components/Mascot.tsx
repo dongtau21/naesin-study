@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { buddyPicture, DEFAULT_BUDDY, getBuddy, type BuddyId, type Moment, type Mood } from "@/lib/buddies";
 import styles from "./Mascot.module.css";
 
@@ -12,6 +12,11 @@ const BuddyContext = createContext<BuddyId>(DEFAULT_BUDDY);
 /** Days since 1970 on the 4am study clock (same on server and phone). */
 function studyDay() {
   return Math.floor((Date.now() + (9 - 4) * 3_600_000) / 86_400_000);
+}
+const noSubscribe = () => () => {};
+/** The clock is read on the phone only: a prerender must never touch Date.now() (cacheComponents). */
+function useStudyDay() {
+  return useSyncExternalStore(noSubscribe, studyDay, () => 0);
 }
 
 /** The app layout passes the chosen buddy (profiles.prefs.buddy) down to every Mascot. */
@@ -37,10 +42,11 @@ export function Mascot({
 }) {
   const chosen = useContext(BuddyContext);
   const buddy = override ?? chosen;
+  const day = useStudyDay();
   return (
     <Image
       key={buddy}
-      src={buddyPicture(buddy, mood, seed ?? studyDay())}
+      src={buddyPicture(buddy, mood, seed ?? day)}
       alt=""
       aria-hidden="true"
       width={size}

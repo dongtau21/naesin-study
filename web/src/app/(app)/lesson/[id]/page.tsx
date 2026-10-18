@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageFrame } from "@/components/PageFrame";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -17,6 +18,8 @@ export default function LessonPage({ params }: PageProps<"/lesson/[id]">) {
 }
 
 async function WithLesson({ params }: Pick<PageProps<"/lesson/[id]">, "params">) {
+  // request time: making 개념 카드 reads the clock (AI time budgets) — never part of a prerender
+  await connection();
   const [{ id }, me] = await Promise.all([params, apiUser()]);
   if (!me) return <EmptyState title="다시 로그인해 주세요" action={{ label: "로그인", href: "/login" }} />;
   const lesson = await getLesson(me, decodeURIComponent(id));
