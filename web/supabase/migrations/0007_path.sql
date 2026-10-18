@@ -75,7 +75,7 @@ revoke all on public.generation_claims from anon, authenticated;
 
 -- Claim up to 3 visible concepts that have no questions and no fresh claim (2 minutes). Returns the claimed ids.
 create function public.claim_concepts(ids uuid[])
-returns uuid[] language plpgsql security definer set search_path = '' as $
+returns uuid[] language plpgsql security definer set search_path = '' as $$
 declare got uuid[] := '{}'; c uuid;
 begin
   if not public.is_approved() then return got; end if;
@@ -89,7 +89,7 @@ begin
   end loop;
   return got;
 end;
-$;
+$$;
 revoke all on function public.claim_concepts(uuid[]) from public, anon;
 grant execute on function public.claim_concepts(uuid[]) to authenticated;
 
