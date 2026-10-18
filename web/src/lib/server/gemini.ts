@@ -55,8 +55,7 @@ export async function verifyKey(key: string): Promise<KeyCheck> {
   }
 }
 
-/** One structured call: Gemini must answer JSON matching `schema`. */
-export async function generateJson<T>(opts: {
+type JsonCall = {
   key: string;
   model: string;
   system: string;
@@ -65,7 +64,33 @@ export async function generateJson<T>(opts: {
   parts?: MediaPart[];
   /** "low" for plain extraction (reading pages): much faster than the default medium thinking. */
   thinking?: "low" | "medium" | "high";
-}): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
+};
+type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure; perDay?: boolean; retryMs?: number };
+
+/** A 429 says which limit was hit: per minute (wait a little) or per day (this model is done for today). */
+function quotaOf(body: unknown): { perDay: boolean; retryMs: number } {
+  const details = (body as { error?: { details?: { violations?: { quotaId?: string }[]; retryDelay?: string }[] } } | undefined)?.error?.details ?? [];
+  const ids = details.flatMap((d) => d?.violations ?? []).map((v) => v?.quotaId ?? "");
+  const delay = details.map((d) => d?.retryDelay).find((d) => typeof d === "string");
+  return { perDay: ids.some((id) => /PerDay/i.test(id)), retryMs: delay ? Math.ceil(parseFloat(delay) * 1000) : 10_000 };
+}
+
+/**
+ * One structured call: Gemini must answer JSON matching `schema`.
+ * Limits: a per-minute limit waits once (≤ 15s) and tries again; when the main model's daily limit is used up,
+ * the call goes to the lighter model, which has its own daily limit — so studying doesn't stop.
+ */
+export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
+  let res = await callOnce<T>(opts);
+  if (!res.ok && res.reason === "quota" && !res.perDay && (res.retryMs ?? 0) <= 15_000) {
+    await new Promise((r) => setTimeout(r, res.ok ? 0 : (res.retryMs ?? 10_000)));
+    res = await callOnce<T>(opts);
+  }
+  if (!res.ok && res.reason === "quota" && opts.model === MODEL_MAIN) res = await callOnce<T>({ ...opts, model: MODEL_LITE, thinking: undefined });
+  return res.ok ? res : { ok: false, reason: res.reason };
+}
+
+async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
   try {
     const res = await fetch(`${BASE}/models/${opts.model}:generateContent`, {
       method: "POST",
@@ -81,7 +106,11 @@ export async function generateJson<T>(opts: {
       }),
       signal: AbortSignal.timeout(opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS),
     });
-    if (!res.ok) return { ok: false, reason: classify(res.status, await bodyOf(res)) };
+    if (!res.ok) {
+      const err = await bodyOf(res);
+      const reason = classify(res.status, err);
+      return reason === "quota" ? { ok: false, reason, ...quotaOf(err) } : { ok: false, reason };
+    }
     const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
     const text = (body.candidates?.[0]?.content?.parts ?? [])
       .filter((p) => typeof p.text === "string" && !p.thought)

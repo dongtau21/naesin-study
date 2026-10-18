@@ -4,7 +4,7 @@ import { createBrowserSupabase } from "@/lib/supabase/client";
 
 export const AI_MESSAGES: Record<string, string> = {
   invalid: "키가 맞지 않아요. 복사한 키를 다시 붙여넣어 주세요.",
-  quota: "오늘 AI 한도가 찼어요. 내일 다시 해 주세요.",
+  quota: "오늘 무료 AI 한도를 다 썼어요. 오후 4~5시쯤 다시 채워져요.",
   config: "앱 설정이 덜 됐어요. 관리자에게 알려주세요.",
   failed: "AI가 응답하지 않아요. 다시 시도해 주세요.",
 };
