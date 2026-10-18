@@ -7,8 +7,8 @@ import { Mascot, useBuddyLine } from "@/components/Mascot";
 import { StreakCelebration, type StreakNews } from "@/components/Streak";
 import { LessonTeacher } from "./LessonTeacher";
 import { HandwritingPad, type PadHandle } from "./HandwritingPad";
-import { answerText, CARD, fillBlank, gradeObjective, lessonOrder, lessonResult, nextQueue, PRAISE, SAY, typeLabel, type Attempt, type ConceptCard, type LessonQuestion } from "@/lib/lesson";
-import { ConceptCardStep, SayStep } from "./ConceptStep";
+import { answerText, CARD, PRE, fillBlank, gradeObjective, lessonOrder, lessonResult, nextQueue, PRAISE, SAY, typeLabel, type Attempt, type ConceptCard, type LessonQuestion } from "@/lib/lesson";
+import { ConceptCardStep, RecallStep, SayStep } from "./ConceptStep";
 import type { Stone } from "@/lib/planner";
 import { SUBJECTS } from "@/lib/setup";
 import { aiMessage } from "@/lib/setupClient";
@@ -94,6 +94,9 @@ export function LessonScreen({
   // 하루 = 한 번에 쭉: the next stone of today, and how far along the day is
   const [upNext, setUpNext] = useState<{ id: string; title: string; done: number; total: number } | null>(null);
   const [resting, setResting] = useState<number | null>(null);
+  // the day's last stone ends with 백지 인출 (today's stones only)
+  const [recalling, setRecalling] = useState(false);
+  const todayStone = !checkMode && finishUrl.startsWith("/api/lesson/");
   const shownAt = useRef(0);
   const cheerLine = useBuddyLine("cheer");
   // AI 선생님: questions they helped with become 막힘 cards
@@ -101,7 +104,9 @@ export function LessonScreen({
   const [highlight, setHighlight] = useState<string | null>(null);
   const helpedRef = useRef<Set<string>>(new Set());
 
-  const q = byId.get(queue[0] ?? "");
+  // 미리 찍어보기: a first guess before the card (not saved, not scored)
+  const guessing = (queue[0] ?? "").startsWith(PRE);
+  const q = byId.get(guessing ? queue[0].slice(PRE.length) : (queue[0] ?? ""));
   const isRetry = q ? retried.has(q.id) : false;
   const solved = steps - new Set(queue).size;
   const progress = Math.round((solved / Math.max(1, steps)) * 100);
@@ -121,6 +126,11 @@ export function LessonScreen({
 
   function record(correct: boolean, extra: Partial<Attempt> = {}) {
     if (!q) return;
+    if (guessing) {
+      if (correct) playCorrect();
+      else playWrong();
+      return;
+    }
     const ms = elapsedSince(shownAt.current);
     attemptsRef.current = [...attemptsRef.current, { id: q.id, correct, ms, retry: isRetry, given: extra.given ?? given, score: extra.score, helped: helpedRef.current.has(q.id) }];
     setAttempts(attemptsRef.current);
@@ -240,7 +250,7 @@ export function LessonScreen({
   function advance(correct = check?.correct ?? false, noRetry = false) {
     const r = new Set(retried);
     if ((noRetry || checkMode) && queue[0]) r.add(queue[0]);
-    const next = nextQueue(queue, correct, r);
+    const next = guessing ? queue.slice(1) : nextQueue(queue, correct, r);
     setRetried(r);
     setCheck(null);
     setGiven(null);
@@ -344,6 +354,7 @@ export function LessonScreen({
   // ── Finished ──────────────────────────────────────────────────────────────
   if (finished && celebrating && streakNews) return <StreakCelebration news={streakNews} onDone={upNext ? goNext : leave} />;
   if (finished && resting !== null) return <RestScreen seconds={resting} onDone={goNext} />;
+  if (finished && recalling) return <RecallStep preview={!!preview} onDone={() => (streakNews ? setCelebrating(true) : leave())} />;
   if (finished) {
     const m = Math.floor(finished.seconds / 60);
     const s = finished.seconds % 60;
@@ -414,8 +425,8 @@ export function LessonScreen({
               </button>
             </>
           ) : (
-            <Button variant="primary" onClick={() => (streakNews ? setCelebrating(true) : leave())} busy={saving}>
-              {checkMode ? "계속" : "오늘 공부 끝!"}
+            <Button variant="primary" onClick={() => (todayStone ? setRecalling(true) : streakNews ? setCelebrating(true) : leave())} busy={saving}>
+              {todayStone ? "마무리하기" : "계속"}
             </Button>
           )}
         </div>
@@ -485,7 +496,7 @@ export function LessonScreen({
 
       <main className={styles.body} key={q.id + (isRetry ? "-again" : "")}>
         <p className={styles.kind}>
-          {isRetry ? <span className={styles.again}>다시 풀기</span> : <span>{typeLabel(q.type)}</span>}
+          {guessing ? <span className={styles.again}>먼저 찍어보기</span> : isRetry ? <span className={styles.again}>다시 풀기</span> : <span>{typeLabel(q.type)}</span>}
           <span className={styles.chip}>
             {checkMode ? "내 실력 확인" : `${subject?.name} · ${STAGE_LABEL[stone.stage]}`}
           </span>
@@ -627,7 +638,7 @@ export function LessonScreen({
           <div className={styles.sheetTop}>
             <Mascot mood={check.correct ? "cheer" : "sad"} size={64} />
             <div className={styles.sheetText}>
-              <h2>{check.correct ? praise : check.essay ? `${check.essay.earned}/${check.essay.total}점` : "아쉬워요"}</h2>
+              <h2>{guessing ? (check.correct ? "감이 좋은데요!" : "괜찮아요, 이제 배울 거예요") : check.correct ? praise : check.essay ? `${check.essay.earned}/${check.essay.total}점` : "아쉬워요"}</h2>
               {!check.correct && !check.essay && (
                 <p>
                   정답: <b>{answerText(q)}</b>
@@ -657,12 +668,13 @@ export function LessonScreen({
               {grading ? "다시 보는 중…" : "채점이 이상해요, 다시 봐줘"}
             </button>
           )}
-          {!check.correct && !checkMode && (
+          {guessing && <p className={styles.explain}>찍어 본 건 점수에 안 들어가요. 다음 카드에서 왜 그런지 배우고, 이 문제를 한 번 더 풀어요.</p>}
+          {!check.correct && !checkMode && !guessing && (
             <button type="button" className={styles.askWhy} onClick={() => openTutor()}>
               AI 선생님한테 왜 틀렸는지 물어보기
             </button>
           )}
-          {!check.correct && !checkMode && (
+          {!check.correct && !checkMode && !guessing && (
             // 강의 찾기: a search, never a made-up link (원 #42)
             <a
               className={styles.askWhy}
@@ -674,7 +686,7 @@ export function LessonScreen({
             </a>
           )}
           <Button variant="primary" className={styles.sheetButton} onClick={() => advance()}>
-            {check.correct ? "계속" : "알겠어요"}
+            {guessing ? "개념 배우러 가기" : check.correct ? "계속" : "알겠어요"}
           </Button>
         </section>
       )}

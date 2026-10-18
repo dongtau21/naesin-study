@@ -11,6 +11,7 @@ import {
   validateQuestion,
   type Question,
 } from "@/lib/questions";
+import { groundedIn } from "@/lib/reading";
 import { SUBJECTS } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_LITE, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
@@ -116,6 +117,8 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
   for (const g of made.questions ?? []) {
     const concept = batch[Number(g.concept_n) - 1] ?? (batch.length === 1 ? batch[0] : null);
     const q = validateQuestion(fromGenerated(g));
+    // made from the textbook text: the right answer must be something the text actually says (환각 방지)
+    if (q && maker && text && (q.type === "choice" || q.type === "blank") && !groundedIn({ name: String(q.choices[q.answer as number] ?? ""), summary: "" }, text)) continue;
     if (concept && q) candidates.push({ conceptId: concept.id, q });
   }
 

@@ -1073,3 +1073,36 @@
   color: #4a3800;
   cursor: pointer;
 }
+
+.recall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s4);
+  list-style: none;
+  padding: 0;
+}
+
+.recall li {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  border-radius: 12px;
+  background: var(--red-bg);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.recall li[data-ok] {
+  background: #e5f8d4;
+}
+
+.recall b {
+  color: var(--red);
+}
+
+.recall li[data-ok] b {
+  color: #3c8a00;
+}

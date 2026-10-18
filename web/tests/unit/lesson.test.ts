@@ -57,8 +57,14 @@ describe("helpers", () => {
 import { lessonOrder } from "@/lib/lesson";
 describe("lessonOrder", () => {
   it("explains each concept before its questions, then asks to say one in my own words", () => {
-    const qs = [{ id: "q1", concept_id: "b" }, { id: "q2", concept_id: "a" }, { id: "q3", concept_id: "b" }, { id: "q4", concept_id: "z" }];
-    expect(lessonOrder(qs, [{ concept_id: "a" }, { concept_id: "b" }])).toEqual(["card:a", "q2", "card:b", "q1", "q3", "q4", "say:a"]);
+    const qs = [
+      { id: "q1", concept_id: "b", type: "choice" as const },
+      { id: "q2", concept_id: "a", type: "ox" as const },
+      { id: "q3", concept_id: "b", type: "blank" as const },
+      { id: "q4", concept_id: "z", type: "ox" as const },
+    ];
+    // a guesses its OX first (pre:q2), b has no OX so goes straight to its card
+    expect(lessonOrder(qs, [{ concept_id: "a" }, { concept_id: "b" }])).toEqual(["pre:q2", "card:a", "q2", "card:b", "q1", "q3", "q4", "say:a"]);
     expect(lessonOrder(qs, [])).toEqual(["q1", "q2", "q3", "q4"]);
   });
 });

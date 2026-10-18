@@ -80,16 +80,21 @@ export type ConceptCard = { concept_id: string; name: string; core: string; quot
 
 export const CARD = "card:";
 export const SAY = "say:";
+/** 미리 찍어보기: the same question is asked again after the card; this first try isn't scored */
+export const PRE = "pre:";
 
 /**
- * The 이해하기 order (원 §6 ①): for each concept, its card first, then its check questions;
+ * The 이해하기 order (원 §6 ①, curriculum v2): for each concept, guess one OX first (미리 찍어보기),
+ * then its card, then its check questions (the guessed one again among them);
  * after the last concept, "내 말로 설명해봐" on the first one. Without cards it's just the questions.
  */
-export function lessonOrder(questions: Pick<LessonQuestion, "id" | "concept_id">[], cards: Pick<ConceptCard, "concept_id">[]): string[] {
+export function lessonOrder(questions: Pick<LessonQuestion, "id" | "concept_id" | "type">[], cards: Pick<ConceptCard, "concept_id">[]): string[] {
   if (!cards.length) return questions.map((q) => q.id);
   const out: string[] = [];
   const placed = new Set<string>();
   for (const c of cards) {
+    const guess = questions.find((q) => q.concept_id === c.concept_id && q.type === "ox");
+    if (guess) out.push(PRE + guess.id);
     out.push(CARD + c.concept_id);
     for (const q of questions) {
       if (q.concept_id !== c.concept_id || placed.has(q.id)) continue;

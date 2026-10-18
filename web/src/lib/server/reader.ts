@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SUBJECTS } from "@/lib/setup";
-import { cleanConcepts, mergeTrend, nextChunk, PDF_SCHEMA, PHOTO_SCHEMA, READING_SYSTEM, readingPrompt, type Concept, type Trend } from "@/lib/reading";
+import { cleanConcepts, groundedIn, mergeTrend, nextChunk, PDF_SCHEMA, PHOTO_SCHEMA, READING_SYSTEM, readingPrompt, type Concept, type Trend } from "@/lib/reading";
 import { storagePath } from "@/lib/materials";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
@@ -137,16 +137,22 @@ async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResul
     const pooled = await poolJson<Read>({
       kind: "material",
       system: READING_SYSTEM,
-      prompt: `아래는 PDF ${chunk.from}~${chunk.to}쪽에서 뽑은 글이에요. [N쪽] 표시가 원본 쪽 번호예요. 그림·표는 빠져 있어요.\n` +
+      prompt:
+        `아래는 PDF ${chunk.from}~${chunk.to}쪽에서 뽑은 글이에요. [N쪽] 표시가 원본 쪽 번호예요. 그림·표는 빠져 있어요. ` +
+        `표 조각·그림 설명·쪽 머리글·학습 목표·탐구 활동 지시문은 개념으로 만들지 마. 요약은 원문 표현을 최대한 그대로 써.\n` +
         readingPrompt(m.kind, subjectName(m.subject), "page", chunk.from, chunk.to) +
         `\n\n${pagesBlock(texts, chunk.from)}`,
       schema: PDF_SCHEMA,
       timeoutMs: 25_000,
       budgetMs: 30_000, // leaves Gemini its time inside the 120s request if every model is busy
     });
-    const concepts = pooled ? cleanConcepts(pooled.data.concepts, { kind: "page", ...chunk }) : [];
+    const all = pooled ? cleanConcepts(pooled.data.concepts, { kind: "page", ...chunk }) : [];
+    const pagesText = texts.join("\n");
+    const grounded = all.filter((c) => groundedIn(c, pagesText));
+    const concepts = pooled ? await crossCheck(grounded, pagesBlock(texts, chunk.from), pooled.by) : [];
     // nothing usable (every model busy, or it found nothing): Gemini looks at the pages
-    if (pooled && concepts.length) return commitChunk(me, m, chunk.to - chunk.from + 1, concepts, pooled.data.questions, []);
+    // (the checker rejecting everything is a verdict too: no second, slower read that could outrun the request)
+    if (pooled && grounded.length) return commitChunk(me, m, chunk.to - chunk.from + 1, concepts, pooled.data.questions, []);
   }
 
   const res = await generateJson<Read>({
@@ -165,7 +171,10 @@ async function readPdfChunk(me: Me, m: Material, key: string): Promise<ReadResul
   const issues = (res.data.unreadable_pages ?? [])
     .filter((p) => Number.isInteger(p) && p >= chunk.from && p <= chunk.to)
     .map((p) => ({ material_id: m.id, item: p, reason: "읽을 수 없는 쪽이에요" }));
-  return commitChunk(me, m, chunk.to - chunk.from + 1, cleanConcepts(res.data.concepts, { kind: "page", ...chunk }), res.data.questions, issues);
+  // pages with real text: whatever Gemini found must be in it too
+  const found = cleanConcepts(res.data.concepts, { kind: "page", ...chunk });
+  const checked = texts && textRich(texts) ? found.filter((c) => groundedIn(c, texts.join("\n"))) : found;
+  return commitChunk(me, m, chunk.to - chunk.from + 1, checked, res.data.questions, issues);
 }
 
 async function readPhotoChunk(me: Me, m: Material, key: string): Promise<ReadResult> {
@@ -294,4 +303,33 @@ export async function rereadPhoto(me: Me, materialId: string, item: number): Pro
   }
   await supabase.from("material_issues").delete().eq("material_id", m.id).eq("item", item);
   return finish(me, m);
+}
+
+const CHECK_SCHEMA = {
+  type: "object",
+  properties: { results: { type: "array", items: { type: "object", properties: { n: { type: "integer" }, is_valid: { type: "boolean" } }, required: ["n", "is_valid"] } } },
+  required: ["results"],
+};
+
+/**
+ * 2차 검증 (환각·오개념 방지): a different free AI reads the same pages and judges each concept — is it really
+ * in the text, and is the summary true to it (no swapped facts)? Words alone can't catch "명반응은 스트로마에서".
+ * If no checker answers, the word-grounded concepts are kept (reading never stalls on the checker).
+ */
+async function crossCheck(concepts: Concept[], pages: string, maker: string): Promise<Concept[]> {
+  if (!concepts.length) return concepts;
+  const verdict = await poolJson<{ results?: { n: number; is_valid: boolean }[] }>({
+    kind: "material",
+    avoid: maker,
+    system:
+      "너는 교과서 내용 검수자야. 각 개념이 아래 원문에 실제로 있고, 요약이 원문과 사실이 같은지만 판정해. " +
+      "원문에 없거나, 요약에 원문과 다른 사실(장소·주체·원인·결과 뒤바뀜, 숫자 틀림)이 있으면 is_valid=false. 표현이 달라도 뜻이 같으면 true.",
+    prompt: `원문:\n${pages}\n\n개념:\n${concepts.map((c, i) => `${i + 1}. ${c.name} — ${c.summary}`).join("\n")}`,
+    schema: CHECK_SCHEMA,
+    timeoutMs: 20_000,
+    budgetMs: 25_000,
+  });
+  if (!verdict?.data.results) return concepts;
+  const bad = new Set(verdict.data.results.filter((r) => r.is_valid === false).map((r) => Number(r.n)));
+  return concepts.filter((_, i) => !bad.has(i + 1));
 }

@@ -48,6 +48,30 @@ export function cleanConcepts(raw: unknown, bounds: { kind: "page" | "photo"; fr
   return out;
 }
 
+/** Words that carry meaning (2+ letters, Korean/English/numbers), without spaces or common endings. */
+function terms(s: string): string[] {
+  return (s.match(/[가-힣A-Za-z0-9]{2,}/g) ?? [])
+    .map((w) => w.replace(/(은|는|이|가|을|를|의|에|에서|으로|로|와|과|하는|하고|한다|된다|이다|있다|에게|까지|부터)$/, ""))
+    .filter((w) => w.length >= 2);
+}
+
+const squash = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
+/**
+ * Is this concept really in the textbook text? (환각 방지: the AI must not turn a table caption, broken layout
+ * or its own guess into a "concept"). The name must appear in the pages (or most of its words must), and most
+ * of the summary's words must be found there too. Only used when the pages carry real text.
+ */
+export function groundedIn(c: Pick<Concept, "name" | "summary">, pagesText: string): boolean {
+  const hay = squash(pagesText);
+  const has = (w: string) => hay.includes(w.toLowerCase());
+  const nameWords = terms(c.name);
+  const nameOk = has(squash(c.name)) || (nameWords.length > 0 && nameWords.filter(has).length / nameWords.length >= 0.6);
+  const sum = terms(c.summary);
+  const sumOk = sum.length === 0 || sum.filter(has).length / sum.length >= 0.5;
+  return nameOk && sumOk;
+}
+
 export type Trend = { questions: number; essay: number; fromTextbook: number; concepts: Record<string, number> };
 type Question = { type: "choice" | "essay"; concept: string; from_textbook: boolean };
 
