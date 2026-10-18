@@ -86,7 +86,8 @@ export async function finishStone(me: Me, stoneId: string, sent: SentAttempt[]) 
     return {
       user_id: me.userId,
       concept_id: cid,
-      state: p?.state === "known" ? "known" : state,
+      // a warm-up is review: it never moves a concept back or forward, the cards do that
+      state: p?.state === "known" ? "known" : stone.stage === "warmup" ? (p?.state ?? "learning") : state,
       correct: (p?.correct ?? 0) + mine.filter((a) => a.correct).length,
       wrong: (p?.wrong ?? 0) + mine.filter((a) => !a.correct).length,
       last_seen_at: new Date().toISOString(),
@@ -96,7 +97,13 @@ export async function finishStone(me: Me, stoneId: string, sent: SentAttempt[]) 
 
   // review cards: every concept of the stone; missed twice in this stone = 막힘 카드
   const stuck = stone.concept_ids.filter((cid) => valid.filter((a) => !a.correct && conceptOf.get(a.questionId) === cid).length >= 2);
-  await addCardsAfterStone(me, stone.concept_ids, stuck);
+  if (stone.stage === "warmup") {
+    // each reviewed card: all right → further out, any miss → back tomorrow
+    for (const cid of stone.concept_ids) {
+      const mine = valid.filter((a) => !a.retry && conceptOf.get(a.questionId) === cid);
+      if (mine.length) await reviewCard(me, cid, mine.every((a) => a.correct));
+    }
+  } else await addCardsAfterStone(me, stone.concept_ids, stuck);
 
   const streak = await streakAfterSave(me, rows.reduce((s, r) => s + r.ms, 0), 1);
   return { ok: true as const, result, doneToday: next.filter((s) => s.status === "done").length, totalToday: next.length, streak };

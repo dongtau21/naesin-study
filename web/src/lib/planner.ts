@@ -10,7 +10,8 @@ const MAX_Q = 8;
 const FINISH_DAYS_BEFORE_EXAM = 14;
 const CONCEPTS_PER_GROUP = 2;
 
-export type Stage = "understand" | "fill" | "practice";
+/** warmup = a short review of due cards before the day's new work */
+export type Stage = "warmup" | "understand" | "fill" | "practice";
 export type Stone = {
   id: string;
   stage: Stage;
@@ -30,7 +31,24 @@ export type PlanInput = {
   levels?: Partial<Record<SubjectId, { level: number; target: number | null }>>;
   /** Verified questions only, by concept id. */
   questions: Record<string, Q[]>;
+  /** Review cards due today (막힘 first): a warm-up stone opens the day. */
+  warmup?: string[];
+  /** Last week's first-try accuracy per subject: 90%+ goes harder, 60% or less slows down. */
+  recent?: Partial<Record<SubjectId, { accuracy: number; answered: number }>>;
 };
+
+// 15분 days keep every stone for new work
+export const WARMUP_MIN_CAPACITY = 4;
+const WARMUP_Q = 5;
+const RECENT_MIN_ANSWERS = 10;
+
+export type Adjust = "harder" | "easier" | null;
+/** Difficulty follows how you're doing: 90%+ → harder, ≤60% → back up (needs 10 answers this week). */
+export function adjustFor(recent: PlanInput["recent"], subject: SubjectId): Adjust {
+  const r = recent?.[subject];
+  if (!r || r.answered < RECENT_MIN_ANSWERS) return null;
+  return r.accuracy >= 90 ? "harder" : r.accuracy <= 60 ? "easier" : null;
+}
 
 const DAY = 86_400_000;
 const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
@@ -43,19 +61,56 @@ export function newConceptsPerDay(remaining: number, today: string, examDate: st
   return Math.ceil(remaining / left);
 }
 
-const STAGE_TYPES: Record<Stage, (q: Q) => boolean> = {
+const STAGE_TYPES: Record<Exclude<Stage, "warmup">, (q: Q) => boolean> = {
   understand: (q) => (q.type === "ox" || q.type === "choice") && q.difficulty === 1,
   fill: (q) => q.type === "blank" || q.type === "ox" || q.type === "order" || q.type === "match",
   practice: (q) => q.difficulty >= 2 || q.type === "essay",
 };
 /** Early stages stay short so later, harder stages still have questions left. */
-const STAGE_TARGET: Record<Stage, number> = { understand: 5, fill: 6, practice: MAX_Q };
-const STAGE_LABEL: Record<Stage, string> = { understand: "이해하기", fill: "빈칸 채우기", practice: "실전" };
+const STAGE_TARGET: Record<Exclude<Stage, "warmup">, number> = { understand: 5, fill: 6, practice: MAX_Q };
+const STAGE_LABEL: Record<Stage, string> = { warmup: "워밍업 복습", understand: "이해하기", fill: "빈칸 채우기", practice: "실전" };
+
+/** Up to 5 questions from due cards of one subject (the one with the most due), essays left out. */
+function warmupStone(input: PlanInput): Stone | null {
+  const subjectOf = new Map(input.concepts.map((c) => [c.id, c.subject]));
+  const due = (input.warmup ?? []).filter((id) => subjectOf.has(id) && (input.questions[id]?.length ?? 0) > 0);
+  if (!due.length) return null;
+  const count = new Map<SubjectId, number>();
+  for (const id of due) count.set(subjectOf.get(id)!, (count.get(subjectOf.get(id)!) ?? 0) + 1);
+  const order = SUBJECTS.map((x) => x.id);
+  const subject = [...count].sort((a, b) => b[1] - a[1] || order.indexOf(a[0]) - order.indexOf(b[0]))[0][0];
+  const ids = due.filter((id) => subjectOf.get(id) === subject);
+  // one question per concept first (spread), then more from the same concepts
+  const chosen: Q[] = [];
+  const conceptIds: string[] = [];
+  for (let round = 0; chosen.length < WARMUP_Q && round < 3; round++) {
+    for (const id of ids) {
+      if (chosen.length >= WARMUP_Q) break;
+      const q = (input.questions[id] ?? []).filter((x) => x.type !== "essay" && !chosen.includes(x))[0];
+      if (!q) continue;
+      chosen.push(q);
+      if (!conceptIds.includes(id)) conceptIds.push(id);
+    }
+  }
+  if (chosen.length < 3) return null;
+  return {
+    id: `${input.today}-w`,
+    stage: "warmup",
+    subject,
+    title: `${SUBJECTS.find((x) => x.id === subject)!.name} · 워밍업 복습`,
+    concept_ids: conceptIds,
+    question_ids: chosen.map((q) => q.id),
+    status: "todo",
+  };
+}
 
 export function planToday(input: PlanInput): Stone[] {
-  const capacity = Math.max(1, Math.floor(CONDITION_MINUTES[Math.min(4, Math.max(0, input.condition))] / STONE_MINUTES));
+  const total = Math.max(1, Math.floor(CONDITION_MINUTES[Math.min(4, Math.max(0, input.condition))] / STONE_MINUTES));
+  // a warm-up opens the day when there's room for it and new work too
+  const warm = total >= WARMUP_MIN_CAPACITY ? warmupStone(input) : null;
+  const capacity = total - (warm ? 1 : 0);
   const usable = input.concepts.filter((c) => c.state !== "known" && (input.questions[c.id]?.length ?? 0) > 0);
-  if (usable.length === 0) return [];
+  if (usable.length === 0) return warm ? [warm] : [];
 
   // Per-subject queues: concepts in progress first, then new ones from the earliest page.
   const queues = new Map<SubjectId, typeof usable>();
@@ -70,23 +125,28 @@ export function planToday(input: PlanInput): Stone[] {
     const subject = [...queues.entries()]
       .filter(([, q]) => q.length)
       .sort((a, b) => b[1].length - a[1].length || order.indexOf(a[0]) - order.indexOf(b[0]))[0][0];
-    const group = queues.get(subject)!.splice(0, CONCEPTS_PER_GROUP);
+    // struggling (≤60%): one concept at a time
+    const group = queues.get(subject)!.splice(0, adjustFor(input.recent, subject) === "easier" ? 1 : CONCEPTS_PER_GROUP);
     picks.push(group);
   }
 
-  const used = new Set<string>();
-  const stones: Stone[] = [];
+  const used = new Set<string>(warm?.question_ids ?? []);
+  const stones: Stone[] = warm ? [warm] : [];
+  const limit = total;
   for (const group of picks) {
-    for (const stage of ["understand", "fill", "practice"] as Stage[]) {
-      if (stones.length >= capacity) break;
+    for (const stage of ["understand", "fill", "practice"] as const) {
+      if (stones.length >= limit) break;
       // A learning-only group skips the introduction; so does a subject you said you're good at (3+),
-      // and "자신 있어요" (4) goes straight to practice.
+      // and "자신 있어요" (4) goes straight to practice. Recent accuracy moves this: 90%+ skips the
+      // introduction too, ≤60% always starts from it.
       const self = input.levels?.[group[0].subject];
-      if (stage === "understand" && (group.every((c) => c.state === "learning") || (self?.level ?? 2) >= 3)) continue;
-      if (stage === "fill" && (self?.level ?? 2) >= 4) continue;
+      const adjust = adjustFor(input.recent, group[0].subject);
+      const level = adjust === "harder" ? Math.max(3, self?.level ?? 2) : adjust === "easier" ? Math.min(2, self?.level ?? 2) : (self?.level ?? 2);
+      if (stage === "understand" && adjust !== "easier" && (group.every((c) => c.state === "learning") || level >= 3)) continue;
+      if (stage === "fill" && level >= 4) continue;
       const pool = group.flatMap((c) => (input.questions[c.id] ?? []).filter((q) => STAGE_TYPES[stage](q) && !used.has(q.id)));
       // Aiming for the top grades (1–2): the hardest practice questions first.
-      if (stage === "practice" && self?.target != null && self.target <= 2) pool.sort((a, b) => b.difficulty - a.difficulty);
+      if (stage === "practice" && ((self?.target != null && self.target <= 2) || adjust === "harder")) pool.sort((a, b) => b.difficulty - a.difficulty);
       const extra = group
         .flatMap((c) => (input.questions[c.id] ?? []).filter((q) => !used.has(q.id) && !pool.includes(q)))
         // borrow what later stages don't need first
@@ -108,7 +168,7 @@ export function planToday(input: PlanInput): Stone[] {
         status: "todo",
       });
     }
-    if (stones.length >= capacity) break;
+    if (stones.length >= limit) break;
   }
   return stones;
 }

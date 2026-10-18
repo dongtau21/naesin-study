@@ -2,7 +2,7 @@ import type { homeMaterialState } from "./materials";
 import { STONE_MINUTES, type Stage, type Stone } from "./planner";
 import type { SubjectId } from "./setup";
 
-export const STAGE_LABEL: Record<Stage, string> = { understand: "개념 익히기", fill: "구멍 메우기", practice: "실전 문제" };
+export const STAGE_LABEL: Record<Stage, string> = { warmup: "워밍업 복습", understand: "개념 익히기", fill: "구멍 메우기", practice: "실전 문제" };
 
 /** Face colour along the condition lever, 방전 → 쌩쌩. */
 export const CONDITION_COLORS = ["#FF4B4B", "#FF9600", "#FFC800", "#9BD92F", "#58CC02"] as const;

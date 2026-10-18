@@ -102,6 +102,10 @@ export function SettingsScreen({ me, prefs, version }: { me: Me; prefs: Prefs; v
             <span>도와주는 친구</span>
             <span className={styles.value}>{getBuddy(prefs.buddy).name}</span>
           </PushLink>
+          <PushLink href="/placement" className={styles.rowButton}>
+            <span>내 실력 다시 확인</span>
+            <span className={styles.value}>과목마다 3문제</span>
+          </PushLink>
         </div>
         {saveFailed && (
           <p className={styles.error} role="alert">

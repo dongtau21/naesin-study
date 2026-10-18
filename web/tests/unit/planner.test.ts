@@ -120,3 +120,35 @@ describe("minutesNeededPerDay", () => {
     expect(minutesNeededPerDay(0, "2026-10-18", "2026-12-04")).toBe(0);
   });
 });
+
+describe("warm-up and auto difficulty", () => {
+  it("opens the day with a review of due cards (one subject, no essays, counts as a stone)", () => {
+    const stones = planToday(input({ warmup: ["c1", "c2", "c9"] }));
+    expect(stones[0]).toMatchObject({ stage: "warmup", subject: "english", status: "todo" });
+    expect(stones[0].concept_ids).toEqual(["c1", "c2"]);
+    expect(stones[0].question_ids).toHaveLength(5);
+    expect(stones[0].question_ids.some((id) => id.includes("-e"))).toBe(false);
+    expect(stones.length).toBeLessThanOrEqual(6);
+    // warm-up questions aren't reused later today
+    const later = stones.slice(1).flatMap((s) => s.question_ids);
+    expect(later.some((id) => stones[0].question_ids.includes(id))).toBe(false);
+  });
+
+  it("no warm-up on the shortest day or without due cards", () => {
+    expect(planToday(input({ condition: 0, warmup: ["c1"] }))[0].stage).not.toBe("warmup");
+    expect(planToday(input({ warmup: [] }))[0].stage).not.toBe("warmup");
+  });
+
+  it("90%+ this week skips the introduction; 60% or less starts from it, one concept at a time", () => {
+    const harder = planToday(input({ recent: { english: { accuracy: 95, answered: 20 } } }));
+    expect(harder.filter((s) => s.subject === "english").some((s) => s.stage === "understand")).toBe(false);
+    const easier = planToday(input({ levels: { english: { level: 3, target: null } }, recent: { english: { accuracy: 50, answered: 20 } } }));
+    const first = easier.find((s) => s.subject === "english")!;
+    expect(first.stage).toBe("understand");
+    expect(first.concept_ids).toHaveLength(1);
+  });
+
+  it("too few answers this week changes nothing", () => {
+    expect(planToday(input({ recent: { english: { accuracy: 100, answered: 4 } } }))).toEqual(planToday(input()));
+  });
+});

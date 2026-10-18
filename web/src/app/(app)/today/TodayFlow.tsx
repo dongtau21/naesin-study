@@ -7,6 +7,8 @@ import { SetupFrame } from "@/components/SetupFrame";
 import { StoneList } from "@/components/StoneList";
 import { CONDITION_MINUTES, CONDITION_NAMES, type Stone } from "@/lib/planner";
 import { CONDITION_COLORS, planMinutes } from "@/lib/todayView";
+import { SUBJECTS } from "@/lib/setup";
+import type { PlanNote } from "@/lib/server/today";
 import styles from "./today.module.css";
 
 
@@ -16,12 +18,15 @@ import styles from "./today.module.css";
  */
 export function TodayFlow({
   plans,
+  notes = [],
   toGenerate = 0,
   startCondition = 2,
   initialStep = "intro",
   preview,
 }: {
   plans: Stone[][];
+  /** subjects made harder/easier from last week's accuracy */
+  notes?: PlanNote[];
   /** Concepts still waiting for questions (decides where the empty state sends you). */
   toGenerate?: number;
   /** Where the lever starts (from the study habit). */
@@ -87,6 +92,18 @@ export function TodayFlow({
           <MascotSays mood="cheer">{hello}</MascotSays>
         </div>
         <p className={styles.lead}>올린 자료로 짠 오늘 할 일이에요. 다음 화면에서 컨디션에 맞게 늘리거나 줄여요.</p>
+        {notes.length > 0 && (
+          <ul className={styles.notes}>
+            {notes.map((n) => {
+              const s = SUBJECTS.find((x) => x.id === n.subject);
+              return (
+                <li key={n.subject} data-adjust={n.adjust} style={{ "--c": s?.color } as CSSProperties}>
+                  <b>{s?.name}</b> 이번 주 정답률 {n.accuracy}% · {n.adjust === "harder" ? "개념 설명은 건너뛰고 어려운 문제부터 해요" : "한 개념씩, 개념 익히기부터 천천히 다시 해요"}
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <StoneList stones={today} />
       </SetupFrame>
     );

@@ -83,6 +83,7 @@ const SAMPLE_COURSE: Course = {
 };
 const pst = (id: string, subject: Stone["subject"], stage: Stone["stage"], ids: string[], status: Stone["status"] = "todo"): Stone => ({ ...st(id, subject, stage, "", status), concept_ids: ids });
 const PATH_STONES: Stone[] = [
+  pst("p0", "english", "warmup", ["e0", "e2"], "done"),
   pst("p1", "english", "fill", ["e4", "e5"], "done"),
   pst("p2", "english", "practice", ["e4", "e5"]),
   pst("p3", "english", "understand", ["e6", "e7"]),
@@ -212,7 +213,7 @@ export function Gallery({ name }: { name: string }) {
         </PageFrame>
       );
     case "today-intro":
-      return <PageFrame kind="pushed"><TodayFlow plans={SAMPLE_PLANS} preview /></PageFrame>;
+      return <PageFrame kind="pushed"><TodayFlow plans={SAMPLE_PLANS} notes={[{ subject: "english", adjust: "harder", accuracy: 94 }, { subject: "science", adjust: "easier", accuracy: 52 }]} preview /></PageFrame>;
     case "today-lever":
       return <PageFrame kind="pushed"><TodayFlow plans={SAMPLE_PLANS} initialStep="lever" preview /></PageFrame>;
     case "prepare":

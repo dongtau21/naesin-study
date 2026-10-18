@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CONDITION_MINUTES, minutesNeededPerDay, planToday, type Stone } from "@/lib/planner";
+import { adjustFor, CONDITION_MINUTES, minutesNeededPerDay, planToday, type Stone } from "@/lib/planner";
 import { studyDate, SUBJECTS, type SubjectId } from "@/lib/setup";
 
 type Me = { supabase: SupabaseClient; userId: string };
@@ -37,7 +37,15 @@ async function planInputs(me: Me) {
     .limit(PAGE);
   const list = (concepts ?? []) as ConceptRow[];
 
-  const { data: progress } = await me.supabase.from("concept_progress").select("concept_id, state").eq("user_id", me.userId);
+  const today = studyDate(new Date());
+  const weekAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
+  const [{ data: progress }, { data: due }, { data: answers }] = await Promise.all([
+    me.supabase.from("concept_progress").select("concept_id, state").eq("user_id", me.userId),
+    // warm-up: cards due today, 막힘 first
+    me.supabase.from("cards").select("concept_id").eq("user_id", me.userId).lte("due", today).order("stuck", { ascending: false }).order("due").limit(20),
+    // last week's answers → difficulty per subject (review/placement answers count too)
+    me.supabase.from("answers").select("concept_id, correct").eq("user_id", me.userId).gte("study_date", weekAgo).limit(1000),
+  ]);
   const state = new Map((progress ?? []).map((p) => [p.concept_id, p.state as "new" | "learning" | "known"]));
 
   // Upload order of materials, then page/photo inside each.
@@ -50,9 +58,23 @@ async function planInputs(me: Me) {
     if (verified.length) questions[c.id] = verified.map(({ id, type, difficulty }) => ({ id, type, difficulty }));
   }
 
+  const subjectOf = new Map(list.map((c) => [c.id, c.subject as SubjectId]));
+  const tally = new Map<SubjectId, { right: number; n: number }>();
+  for (const a of answers ?? []) {
+    const subject = subjectOf.get(a.concept_id as string);
+    if (!subject) continue;
+    const t = tally.get(subject) ?? { right: 0, n: 0 };
+    t.n++;
+    if (a.correct) t.right++;
+    tally.set(subject, t);
+  }
+  const recent = Object.fromEntries([...tally].map(([k, t]) => [k, { accuracy: Math.round((t.right / t.n) * 100), answered: t.n }]));
+
   return {
     examDate: exam.exam_date as string,
     levels,
+    recent,
+    warmup: (due ?? []).map((d) => d.concept_id as string),
     names: new Map(list.map((c) => [c.id, c.name])),
     concepts: list.map((c) => ({
       id: c.id,
@@ -98,9 +120,21 @@ export async function todayStats(me: Me): Promise<TodayStats> {
 
 /** Plans for all five lever positions (the lever screen shows tasks appear as you drag). */
 export async function previewPlans(me: Me): Promise<Stone[][]> {
+  return (await previewWithNotes(me)).plans;
+}
+
+export type PlanNote = { subject: SubjectId; adjust: "harder" | "easier"; accuracy: number };
+
+/** The five plans, plus which subjects got harder or easier from last week's accuracy (shown on the intro). */
+export async function previewWithNotes(me: Me): Promise<{ plans: Stone[][]; notes: PlanNote[] }> {
   const input = await planInputs(me);
-  if (!input) return [[], [], [], [], []];
-  return CONDITION_MINUTES.map((_, condition) => plan(input, condition));
+  if (!input) return { plans: [[], [], [], [], []], notes: [] };
+  const subjects = [...new Set(input.concepts.map((c) => c.subject))];
+  const notes = subjects.flatMap((subject): PlanNote[] => {
+    const adjust = adjustFor(input.recent, subject);
+    return adjust ? [{ subject, adjust, accuracy: input.recent[subject]!.accuracy }] : [];
+  });
+  return { plans: CONDITION_MINUTES.map((_, condition) => plan(input, condition)), notes };
 }
 
 /**
