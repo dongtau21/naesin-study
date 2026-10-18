@@ -1,0 +1,33 @@
+.page {
+  height: var(--app-h, 100dvh);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(var(--s6) + env(safe-area-inset-top, 0px)) var(--s5) var(--s6);
+  overflow-y: auto;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.page h1 {
+  font-size: 26px;
+  color: var(--ink);
+}
+
+.page h2 {
+  margin: var(--s5) 0 var(--s2);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.page ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding-left: 1.2em;
+}
+
+.meta {
+  margin: var(--s1) 0 var(--s4);
+  font-size: 14px;
+  color: var(--mute);
+}
