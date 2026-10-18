@@ -8,11 +8,48 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { LoadingState } from "@/components/states/LoadingState";
 import { OfflineView } from "@/components/states/OfflineCover";
 import { SettingsScreen } from "@/app/(app)/settings/SettingsScreen";
+import { PrivacyScreen } from "@/app/(app)/setup/privacy/PrivacyScreen";
+import { KeyScreen } from "@/app/(app)/setup/key/KeyScreen";
+import { ScheduleScreen } from "@/app/(app)/setup/schedule/ScheduleScreen";
+import { ExamScreen } from "@/app/(app)/setup/exam/ExamScreen";
+import { DoneScreen } from "@/app/(app)/setup/done/DoneScreen";
+import type { Slot } from "@/lib/schedule";
+
+const SAMPLE_SLOTS: Slot[] = [
+  { day: "mon", start: "08:00", end: "16:30", kind: "school", label: "학교" },
+  { day: "mon", start: "18:00", end: "22:00", kind: "academy", label: "영어학원" },
+  { day: "mon", start: "22:30", end: "23:30", kind: "self", label: "자습" },
+  { day: "mon", start: "00:30", end: "07:00", kind: "sleep", label: "취침" },
+  { day: "tue", start: "08:00", end: "16:30", kind: "school", label: "학교" },
+  { day: "tue", start: "19:00", end: "22:00", kind: "academy", label: "과학학원" },
+];
+const TODAY = "2026-10-18";
 
 const noop = () => {};
 
 export function Gallery({ name }: { name: string }) {
   switch (name) {
+    case "setup-privacy":
+      return <PageFrame kind="pushed"><PrivacyScreen /></PageFrame>;
+    case "setup-key":
+      return <PageFrame kind="pushed"><KeyScreen /></PageFrame>;
+    case "setup-schedule":
+      return <PageFrame kind="pushed"><ScheduleScreen /></PageFrame>;
+    case "setup-schedule-result":
+      return <PageFrame kind="pushed"><ScheduleScreen initialText="학교 8시~4시 반" initialSlots={SAMPLE_SLOTS} /></PageFrame>;
+    case "setup-exam":
+      return <PageFrame kind="pushed"><ExamScreen today={TODAY} /></PageFrame>;
+    case "setup-subjects":
+      return <PageFrame kind="pushed"><ExamScreen today={TODAY} initialPage={2} /></PageFrame>;
+    case "setup-done":
+      return <PageFrame kind="pushed"><DoneScreen /></PageFrame>;
+    case "home-exam":
+      return (
+        <Tab current="/">
+          <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
+          <EmptyState title="시험 준비 끝" body="다음 업데이트에서 교과서와 필기를 올리면 AI가 시험까지의 길을 만들어요." action={{ label: "시험 바꾸기", href: "/setup/exam" }} />
+        </Tab>
+      );
     case "home-empty":
       return (
         <Tab current="/">

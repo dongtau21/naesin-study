@@ -1,0 +1,33 @@
+import { cache } from "react";
+import { setupStep, type SetupState } from "@/lib/setup";
+import { createServerSupabase } from "@/lib/supabase/server";
+
+/** What the signed-in person has finished so far; null if it can't be read. */
+export const getSetupState = cache(async function getSetupState(): Promise<SetupState | null> {
+  try {
+    const supabase = await createServerSupabase();
+    const { data } = await supabase.auth.getClaims();
+    const id = data?.claims?.sub;
+    if (!id) return null;
+    const [profile, key, schedule, exam] = await Promise.all([
+      supabase.from("profiles").select("privacy_ack_at").eq("id", id).maybeSingle(),
+      supabase.from("ai_keys").select("user_id").eq("user_id", id).maybeSingle(),
+      supabase.from("schedules").select("user_id").eq("user_id", id).maybeSingle(),
+      supabase.from("exams").select("id").eq("user_id", id).maybeSingle(),
+    ]);
+    if (profile.error || key.error || schedule.error || exam.error) return null;
+    return {
+      privacyAck: Boolean(profile.data?.privacy_ack_at),
+      hasKey: Boolean(key.data),
+      hasSchedule: Boolean(schedule.data),
+      hasExam: Boolean(exam.data),
+    };
+  } catch {
+    return null;
+  }
+});
+
+export async function currentSetupStep() {
+  const state = await getSetupState();
+  return state ? setupStep(state) : null;
+}

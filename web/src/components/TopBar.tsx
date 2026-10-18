@@ -2,10 +2,25 @@ import { PushLink } from "./PushLink";
 import styles from "./TopBar.module.css";
 
 /** School line + settings. Without a readable profile the settings icon still shows (logout lives there). */
-export function TopBar({ school, grade }: { school?: string | null; grade?: number | null }) {
+export function TopBar({
+  school,
+  grade,
+  exam,
+}: {
+  school?: string | null;
+  grade?: number | null;
+  exam?: { name: string; dday: number } | null;
+}) {
   return (
     <header className={styles.bar}>
-      <p className={styles.school}>{school && grade ? `${school} ${grade}학년` : ""}</p>
+      <div>
+        <p className={styles.school}>{school && grade ? `${school} ${grade}학년` : ""}</p>
+        {exam && (
+          <p className={styles.exam}>
+            <span>{exam.name.split(" ").pop()}</span> <b>{exam.dday === 0 ? "D-day" : `D-${exam.dday}`}</b>
+          </p>
+        )}
+      </div>
       <PushLink href="/settings" aria-label="설정" className={styles.icon}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path

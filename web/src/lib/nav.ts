@@ -21,3 +21,13 @@ export function goBack(router: Router) {
     router.replace("/");
   });
 }
+
+type Pusher = { push: (href: string) => void };
+
+/** Move deeper (slides in from the right) — for buttons that navigate after doing something. */
+export function goForward(router: Pusher, href: string) {
+  startTransition(() => {
+    addTransitionType("nav-forward");
+    router.push(href);
+  });
+}
