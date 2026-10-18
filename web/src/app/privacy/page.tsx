@@ -39,6 +39,7 @@ export default function PrivacyPolicy() {
         <li>Supabase: 계정·기록·파일 저장</li>
         <li>Vercel: 앱 실행</li>
         <li>Google Gemini: 올린 자료 읽기와 문제 만들기 (내 키로 호출해요. 무료 키는 입력 내용이 구글 서비스 개선에 쓰일 수 있어요)</li>
+        <li>Groq · Cerebras · OpenRouter: 친구 대화, 문제 힌트, 일정 정리 같은 글자만 오가는 일 (앱의 공용 키로 호출해요. 올린 자료 파일과 사진은 보내지 않아요)</li>
       </ul>
 
       <h2>5. 보관과 삭제</h2>

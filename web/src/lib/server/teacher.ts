@@ -111,6 +111,7 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
     key,
     model: MODEL_MAIN,
     fallback: true,
+    pool: true,
     system: system(buddy),
     prompt,
     schema: SCHEMA,

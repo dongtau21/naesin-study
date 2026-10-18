@@ -1,0 +1,127 @@
+.live {
+  margin-top: var(--s4);
+  padding: var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.step + .step {
+  margin-top: var(--s3);
+}
+
+.step b {
+  font-weight: 800;
+}
+
+.done {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #58cc02;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+}
+
+.spin {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--blue-bg);
+  border-top-color: var(--blue-d);
+  border-radius: 50%;
+  animation: readSpin 0.9s linear infinite;
+}
+
+.wait {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  color: #c2c8d0;
+}
+
+.next {
+  color: #8b95a1;
+}
+
+.sec {
+  color: #8b95a1;
+  font-variant-numeric: tabular-nums;
+}
+
+.phase {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #8b95a1;
+}
+
+.dots::after {
+  content: "";
+  animation: readDots 1.2s steps(4) infinite;
+}
+
+.eta {
+  margin-top: var(--s3);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-d);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  list-style: none;
+  padding: 0;
+}
+
+.chips li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--blue-bg);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue-d);
+  animation: chipIn 0.3s ease-out;
+}
+
+@keyframes readSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes readDots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .dots::after,
+  .chips li {
+    animation: none;
+  }
+}

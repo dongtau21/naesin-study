@@ -9,6 +9,8 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { LoadingState } from "@/components/states/LoadingState";
 import { CLASS_QUESTION, KIND_META, shrinkImage, storagePath, type MaterialKind } from "@/lib/materials";
 import { nextChunk, PDF_CHUNK, PHOTO_CHUNK } from "@/lib/reading";
+import { LiveLog, useSeconds, waitingLine } from "@/components/LiveLog";
+import { onFailure, RATE_WAIT_MS, whenVisible } from "@/lib/aiLoop";
 import { aiMessage } from "@/lib/setupClient";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import styles from "./read.module.css";
@@ -28,7 +30,7 @@ type Material = {
   mine: boolean;
 };
 /** What the reading loop is doing right now (shown live, like a "thinking…" line). */
-type Live = { since: number; avgMs: number | null; retry: number; busy: boolean };
+type Live = { since: number; avgMs: number | null; retry: number; wait: "retry" | "rate" | "busy" | null; until: number };
 type Concept = { name: string; summary: string; evidence: string };
 type Issue = { item: number; reason: string };
 type Trend = { questions: number; essay: number; fromTextbook: number; concepts: Record<string, number> } | null;
@@ -56,7 +58,7 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
   const [detail, setDetail] = useState<Detail | null>(preview ?? null);
   const [failed, setFailed] = useState<string | null>(null);
   const [run, setRun] = useState(0);
-  const [live, setLive] = useState<Live>({ since: 0, avgMs: null, retry: 0, busy: false });
+  const [live, setLive] = useState<Live>({ since: 0, avgMs: null, retry: 0, wait: null, until: 0 });
   const alive = useRef(true);
 
   const load = useCallback(async () => {
@@ -98,21 +100,24 @@ export function ReadScreen({ id, preview }: { id: string; preview?: Detail }) {
         );
         if (!alive.current) return;
         if (!r?.ok) {
-          // A slow or dropped AI answer is common: try the same pages again twice before bothering the user
-          if ((!r || !r.reason || r.reason === "failed") && retry < 2) {
-            retry += 1;
-            setLive((l) => ({ ...l, retry }));
-            await wait(4000);
-            continue;
+          // screen off / slow AI: retry quietly; per-minute limit: wait it out; anything else: tell the user
+          const next = onFailure(r?.reason, retry);
+          if (next === "stop") {
+            setFailed(MESSAGES[r?.reason ?? ""] ?? aiMessage(r?.reason));
+            return;
           }
-          setFailed(MESSAGES[r?.reason ?? ""] ?? aiMessage(r?.reason));
-          return;
+          if (next === "retry") retry += 1;
+          const ms = next === "rate" ? RATE_WAIT_MS : 4000;
+          setLive((l) => ({ ...l, retry, wait: next, until: Date.now() + ms }));
+          await wait(ms);
+          await whenVisible();
+          continue;
         }
         retry = 0;
         const moved = (r.progress ?? 0) !== d.material.progress;
         if (moved && d.material.total > 0) times.push(Date.now() - since);
         const avgMs = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null;
-        setLive((l) => ({ ...l, retry: 0, busy: !!r.busy, avgMs: avgMs ?? l.avgMs }));
+        setLive((l) => ({ ...l, retry: 0, wait: r.busy ? "busy" : null, avgMs: avgMs ?? l.avgMs }));
         if (r.busy) await wait(3000);
         d = { ...d, material: { ...d.material, status: r.status ?? "reading", progress: r.progress ?? 0, total: r.total ?? 0 } };
         setDetail(d);
@@ -215,12 +220,7 @@ const PHASES = ["쪽을 펼쳐보는 중", "핵심 개념 찾는 중", "시험�
 
 /** The live log while reading: what's done, what's being read right now (with seconds), what's next. */
 function ReadingLive({ m, concepts, live }: { m: Material; concepts: Concept[]; live: Live }) {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const secs = live.since && now > live.since ? Math.round((now - live.since) / 1000) : 0;
+  const secs = useSeconds(live.since);
   const pdf = m.mime === "application/pdf";
   const span = (a: number, b: number) => (pdf ? `${a}~${b}쪽` : `사진 ${a}~${b}장`);
   const state = { mime: m.mime, progress: m.progress, total: m.total, range_from: m.range_from ?? null, range_to: m.range_to ?? null };
@@ -231,58 +231,29 @@ function ReadingLive({ m, concepts, live }: { m: Material; concepts: Concept[]; 
   const chunksLeft = Math.ceil(Math.max(0, m.total - m.progress) / size);
   const perChunk = live.avgMs ?? (pdf ? 40_000 : 25_000);
   const etaMin = Math.max(1, Math.round((chunksLeft * perChunk - secs * 1000) / 60_000));
-  const phase = PHASES[Math.min(PHASES.length - 1, Math.floor(secs / 8))];
+  const left = Math.max(0, Math.ceil((live.until - live.since) / 1000) - secs);
+  const waiting = waitingLine(live.wait, live.retry, left);
 
   let doing: string;
   let detail: string;
-  if (live.retry > 0) {
-    doing = `AI가 잠깐 버벅여서 다시 부르는 중 (${live.retry}/2)`;
-    detail = "같은 쪽부터 다시 읽어요. 읽은 건 그대로 있어요.";
-  } else if (live.busy) {
-    doing = "아까 시작한 읽기를 마무리하는 중";
-    detail = "나갔다 오기 전에 보낸 부분이에요. 끝나면 바로 이어서 해요.";
-  } else if (!current) {
+  if (waiting) ({ doing, detail } = waiting);
+  else if (!current) {
     doing = pdf ? "PDF를 10쪽씩 나누는 중" : "사진 정리하는 중";
     detail = "큰 파일은 이 단계가 조금 걸려요.";
   } else {
     doing = `${span(current.from, current.to)} 읽는 중`;
-    detail = secs > 75 ? "이번 쪽이 좀 빽빽하네요. 그래도 잘 읽고 있어요." : phase;
+    detail = secs > 75 ? "이번 쪽이 좀 빽빽하네요. 그래도 잘 읽고 있어요." : PHASES[Math.min(PHASES.length - 1, Math.floor(secs / 8))];
   }
-
   return (
-    <div className={styles.live} aria-live="polite">
-      {m.progress > 0 && (
-        <p className={styles.step}>
-          <span className={styles.done} aria-hidden>✓</span>
-          {span(first, first + m.progress - 1)} 다 읽었어요{concepts.length ? ` · 개념 ${concepts.length}개` : ""}
-        </p>
-      )}
-      <div className={styles.step}>
-        <span className={styles.spin} aria-hidden />
-        <div>
-          <b>
-            {doing}
-            <span className={styles.dots} aria-hidden />
-          </b>
-          <span className={styles.sec}>{secs > 0 ? ` ${secs}초` : ""}</span>
-          <p className={styles.phase}>{detail}</p>
-        </div>
-      </div>
-      {after && (
-        <p className={`${styles.step} ${styles.next}`}>
-          <span className={styles.wait} aria-hidden>○</span>
-          다음 {span(after.from, after.to)}
-        </p>
-      )}
-      {m.total > 0 && <p className={styles.eta}>{live.avgMs ? `남은 시간 약 ${etaMin}분` : `${pdf ? "10쪽" : "사진 4장"}에 30초~1분쯤 걸려요`}</p>}
-      {concepts.length > 0 && (
-        <ul className={styles.chips}>
-          {concepts.slice(-8).reverse().map((c, i) => (
-            <li key={`${c.name}-${i}`}>{c.name}</li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <LiveLog
+      done={m.progress > 0 ? `${span(first, first + m.progress - 1)} 다 읽었어요${concepts.length ? ` · 개념 ${concepts.length}개` : ""}` : null}
+      doing={doing}
+      detail={detail}
+      secs={waiting ? 0 : secs}
+      next={after ? `다음 ${span(after.from, after.to)}` : null}
+      eta={m.total > 0 ? (live.avgMs ? `남은 시간 약 ${etaMin}분` : `${pdf ? "10쪽" : "사진 4장"}에 30초~1분쯤 걸려요`) : null}
+      chips={concepts.slice(-8).reverse().map((c) => c.name)}
+    />
   );
 }
 

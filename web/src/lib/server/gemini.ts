@@ -1,9 +1,13 @@
 import { cookies } from "next/headers";
-import { LITE_COOKIE } from "@/lib/aiLite";
+import { LITE_COOKIE, type LiteMode } from "@/lib/aiLite";
+import { poolJson } from "./pool";
 
 // The only place that talks to Gemini. Free-tier models confirmed on ai.google.dev (2026-10-18).
 export const MODEL_MAIN = "gemini-3.8-flash";
 export const MODEL_LITE = "gemini-3.5-flash-lite";
+// One step down for the main work when MODEL_MAIN's daily limit is used up (its own limit, same key).
+// Not confirmed for every key: if Google refuses it, the call just reports the original limit.
+export const MODEL_BACKUP = "gemini-3.5-flash";
 
 const ROOT = "https://generativelanguage.googleapis.com";
 const BASE = `${ROOT}/v1beta`;
@@ -21,7 +25,8 @@ function toPart(p: MediaPart) {
 }
 
 export type KeyCheck = "ok" | "invalid" | "quota" | "network";
-export type AiFailure = "invalid" | "quota" | "failed";
+/** quota = today's limit is used up; rate = too many calls this minute (try again shortly). */
+export type AiFailure = "invalid" | "quota" | "rate" | "failed";
 
 function classify(status: number, body?: unknown): AiFailure {
   if (status === 401 || status === 403) return "invalid";
@@ -52,7 +57,7 @@ export async function verifyKey(key: string): Promise<KeyCheck> {
     if (res.ok) return "ok";
     // Listing models with a bad key answers 400 API_KEY_INVALID (or 401/403).
     const kind = res.status === 400 ? "invalid" : classify(res.status);
-    return kind === "failed" ? "network" : kind;
+    return kind === "failed" ? "network" : kind === "rate" ? "quota" : kind;
   } catch {
     return "network";
   }
@@ -73,6 +78,8 @@ type JsonCall = {
    * the main model: their quality decides what gets studied, so they wait for the refill instead.
    */
   fallback?: boolean;
+  /** Text-only work the app's shared free AIs (lib/server/pool) may take first, sparing the student's Gemini limit. */
+  pool?: boolean;
 };
 type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure; perDay?: boolean; retryMs?: number };
 
@@ -81,36 +88,57 @@ function quotaOf(body: unknown): { perDay: boolean; retryMs?: number } {
   const details = (body as { error?: { details?: { violations?: { quotaId?: string }[]; retryDelay?: string }[] } } | undefined)?.error?.details ?? [];
   const ids = details.flatMap((d) => d?.violations ?? []).map((v) => v?.quotaId ?? "");
   const delay = details.map((d) => d?.retryDelay).find((d) => typeof d === "string");
-  return { perDay: ids.some((id) => /PerDay/i.test(id)), retryMs: delay ? Math.ceil(parseFloat(delay) * 1000) : undefined };
+  const perMinute = ids.length > 0 && ids.every((id) => /PerMinute/i.test(id));
+  return { perDay: !perMinute, retryMs: delay ? Math.ceil(parseFloat(delay) * 1000) : undefined };
 }
 
 /**
  * One structured call: Gemini must answer JSON matching `schema`.
- * Limits: a per-minute limit waits once (≤ 15s, as Google asks) and tries again; with `fallback`, a used-up main
- * model hands the call to the lighter model (its own daily limit) and the app shows a notice (LITE_COOKIE).
+ * - `pool` text work goes to the app's shared free AIs first (no student key, no student limit).
+ * - Per-minute limit: wait once (≤ 15s, as Google asks) and try again; still busy → "rate" (the screen waits and retries).
+ * - Daily limit of MODEL_MAIN: MODEL_BACKUP (one step down, own limit); with `fallback` also MODEL_LITE.
+ *   Either way the app shows a notice that a different AI is answering today (LITE_COOKIE).
  */
 export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
+  if (opts.pool && !opts.parts?.length) {
+    const data = await poolJson<T>({ system: opts.system, prompt: opts.prompt, schema: opts.schema });
+    if (data) return { ok: true, data };
+  }
   let res = await callOnce<T>(opts);
-  if (!res.ok && res.reason === "quota" && !res.perDay && res.retryMs !== undefined && res.retryMs <= 15_000) {
+  if (!res.ok && res.reason === "quota" && !res.perDay) {
+    if (res.retryMs === undefined || res.retryMs > 15_000) return { ok: false, reason: "rate" };
     const ms = res.retryMs;
     await new Promise((r) => setTimeout(r, ms));
     res = await callOnce<T>(opts);
+    if (!res.ok && res.reason === "quota" && !res.perDay) return { ok: false, reason: "rate" };
   }
-  if (!res.ok && res.reason === "quota" && opts.fallback && opts.model === MODEL_MAIN) {
-    res = await callOnce<T>({ ...opts, model: MODEL_LITE, thinking: undefined });
-    if (res.ok) await markLite();
+  if (!res.ok && res.reason === "quota" && opts.model === MODEL_MAIN) {
+    const backup = await callOnce<T>({ ...opts, model: MODEL_BACKUP });
+    if (backup.ok) {
+      await markLite("backup");
+      return backup;
+    }
+    if (opts.fallback) {
+      const lite = await callOnce<T>({ ...opts, model: MODEL_LITE, thinking: undefined });
+      if (lite.ok) {
+        await markLite("lite");
+        return lite;
+      }
+    }
   }
   return res.ok ? res : { ok: false, reason: res.reason };
 }
 
-/** Tell the app the lighter model is answering, until Google refills the limit (midnight Pacific). */
-async function markLite() {
+/** Tell the app another model is answering, until Google refills the limit (midnight Pacific). */
+async function markLite(mode: LiteMode) {
   try {
     const now = new Date();
     const refill = new Date(now);
     refill.setUTCHours(8, 0, 0, 0); // midnight PST = 08:00 UTC (PDT refills an hour earlier; the notice may linger)
     if (refill <= now) refill.setUTCDate(refill.getUTCDate() + 1);
-    (await cookies()).set(LITE_COOKIE, "1", { maxAge: Math.round((refill.getTime() - now.getTime()) / 1000), path: "/", sameSite: "lax" });
+    const jar = await cookies();
+    if (mode === "backup" && jar.get(LITE_COOKIE)?.value === "lite") return; // already told the bigger news
+    jar.set(LITE_COOKIE, mode, { maxAge: Math.round((refill.getTime() - now.getTime()) / 1000), path: "/", sameSite: "lax" });
   } catch {
     // not inside a request (tests): nothing to tell
   }

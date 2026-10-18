@@ -29,7 +29,7 @@ type ConceptRow = {
   questions: { count: number }[];
 };
 
-export type GenerateResult = { ok: true; made: number; remaining: number; busy?: boolean } | { ok: false; reason: AiFailure | "nokey" };
+export type GenerateResult = { ok: true; made: number; remaining: number; busy?: boolean; names?: string[] } | { ok: false; reason: AiFailure | "nokey" };
 
 /** Concepts of the current exam's subjects that still have no questions (visible to me: mine + my group's). */
 export async function conceptsWithoutQuestions(me: Me): Promise<ConceptRow[]> {
@@ -116,7 +116,7 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
   }
   // Concepts with too few sure questions rest for a while instead of being retried right away.
   if (failed.length) await me.supabase.rpc("mark_concepts_failed", { ids: failed });
-  return { ok: true, made: save.length, remaining: Math.max(0, pending.length - batch.length) };
+  return { ok: true, made: save.length, remaining: Math.max(0, pending.length - batch.length), names: batch.map((c) => c.name) };
 }
 
 const MAX_CLAIM_TRIES = 5;

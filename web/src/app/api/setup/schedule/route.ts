@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const key = await loadMyKey(me.supabase, me.userId);
   if (!key) return json({ ok: false, reason: "nokey" });
 
-  const result = await generateJson<unknown>({ key, model: MODEL_MAIN, fallback: true, system: SYSTEM, prompt: text, schema: SLOTS_SCHEMA });
+  const result = await generateJson<unknown>({ key, model: MODEL_MAIN, fallback: true, pool: true, system: SYSTEM, prompt: text, schema: SLOTS_SCHEMA });
   if (!result.ok) return json({ ok: false, reason: result.reason });
 
   const slots = validateSlots(result.data);

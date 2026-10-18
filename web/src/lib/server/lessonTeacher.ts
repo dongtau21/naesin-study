@@ -56,6 +56,7 @@ export async function lessonHelp(me: Me, questionId: string, mode: HelpMode, giv
   const res = await generateJson<{ text?: string; highlight?: string }>({
     key,
     model: MODEL_LITE,
+    pool: true,
     system: [
       `너는 내신 공부 앱의 AI 선생님 "${getBuddy(parsePrefs(profile?.prefs).buddy).name}"이야. ${VOICE[parsePrefs(profile?.prefs).buddy]}`,
       "교과서 근거 안에서만 설명하고, 모르면 지어내지 마.",

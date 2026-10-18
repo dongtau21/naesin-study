@@ -9,6 +9,7 @@ import { SUBJECTS, type SubjectId } from "@/lib/setup";
 import { guessKind, guessSubject, kindsFor, materialTitle } from "@/lib/teacherIntent";
 import { uploadMaterial } from "@/lib/uploadClient";
 import { useKeyboardInset } from "@/lib/keyboard";
+import { onFailure, RATE_WAIT_MS, whenVisible } from "@/lib/aiLoop";
 import styles from "./teacher.module.css";
 
 type Shown = ChatMessage & {
@@ -127,10 +128,12 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
       for (let guard = 0, retry = 0; guard < 200 && alive.current; guard++) {
         const r = await call(`/api/materials/${materialId}/read`, {});
         // a slow AI answer: try the same pages twice more before giving up
-        if (!r?.ok && (!r?.reason || r.reason === "failed") && retry < 2) {
-          retry++;
-          setBusy(`📖 AI가 잠깐 버벅여서 다시 부르는 중… (${retry}/2)`);
-          await wait(4000);
+        const next = r?.ok ? null : onFailure(r?.reason as string | undefined, retry);
+        if (next === "retry" || next === "rate") {
+          if (next === "retry") retry++;
+          setBusy(next === "rate" ? "📖 AI가 1분 한도에 걸려서 30초 쉬었다 이어서 읽어요…" : `📖 AI 답이 끊겨서 다시 부르는 중… (${retry}/2)`);
+          await wait(next === "rate" ? RATE_WAIT_MS : 4000);
+          await whenVisible();
           continue;
         }
         retry = 0;
