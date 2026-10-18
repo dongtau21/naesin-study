@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { SetupFrame } from "@/components/SetupFrame";
 import { aiMessage } from "@/lib/setupClient";
 import styles from "./prepare.module.css";
@@ -21,14 +21,16 @@ export function PrepareScreen({ total, preview }: { total: number; preview?: { l
   const [failed, setFailed] = useState<string | null>(preview?.failed ?? null);
   const [stopped, setStopped] = useState(false);
   const [run, setRun] = useState(0);
-  const alive = useRef(true);
+  const [failedReason, setFailedReason] = useState<string | null>(null);
 
   useEffect(() => {
     if (preview) return;
-    alive.current = true;
+    // Each run has its own flag, so a run left over from a hidden screen can never keep calling the AI.
+    let cancelled = false;
     (async () => {
       setFailed(null);
-      // Some concepts may never yield a question that passes the double check; don't spend the AI limit on them forever.
+      setFailedReason(null);
+      // Failing concepts rest on the server after two tries; these caps are a last guard for this screen.
       let emptyRounds = 0;
       let busyRounds = 0;
       for (;;) {
@@ -36,26 +38,28 @@ export function PrepareScreen({ total, preview }: { total: number; preview?: { l
         try {
           r = (await (await fetch("/api/questions/generate", { method: "POST" })).json()) as Step;
         } catch {}
-        if (!alive.current) return;
+        if (cancelled) return;
         if (!r?.ok) {
+          setFailedReason(r?.reason ?? null);
           setFailed(MESSAGES[r?.reason ?? ""] ?? aiMessage(r?.reason));
           return;
         }
         setMade((n) => n + (r.made ?? 0));
         setLeft(r.remaining ?? 0);
         if (!r.remaining) return;
-        emptyRounds = r.made || r.busy ? 0 : emptyRounds + 1;
-        busyRounds = r.busy ? busyRounds + 1 : 0;
-        if (emptyRounds >= 3 || busyRounds >= 30) {
+        if (r.busy) busyRounds++;
+        else if (!r.made) emptyRounds++;
+        if (emptyRounds >= 4 || busyRounds >= 45) {
           setStopped(true);
           return;
         }
         // Another of my devices (or a friend) is on the same concepts: wait and pick up what's left.
         if (r.busy) await new Promise((res) => setTimeout(res, 4000));
+        if (cancelled) return;
       }
     })();
     return () => {
-      alive.current = false;
+      cancelled = true;
     };
   }, [run, preview]);
 
@@ -114,7 +118,13 @@ export function PrepareScreen({ total, preview }: { total: number; preview?: { l
           <span className={styles.count}>개념 {left}개 남음</span>
         </>
       }
-      action={failed ? { label: "다시 시도", onClick: () => setRun((n) => n + 1) } : { label: "만드는 중이에요", onClick: () => {}, busy: true }}
+      action={
+        failedReason === "nokey"
+          ? { label: "AI 열쇠 연결하기", onClick: () => router.push("/setup/key") }
+          : failed
+            ? { label: "다시 시도", onClick: () => setRun((n) => n + 1) }
+            : { label: "만드는 중이에요", onClick: () => {}, busy: true }
+      }
     >
       <p className={styles.note}>
         이 화면을 열어두면 계속 만들어요. 나갔다 와도 이어서 해요.

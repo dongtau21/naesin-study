@@ -34,14 +34,19 @@ export type GenerateResult = { ok: true; made: number; remaining: number; busy?:
 /** Concepts of the current exam's subjects that still have no questions (visible to me: mine + my group's). */
 export async function conceptsWithoutQuestions(me: Me): Promise<ConceptRow[]> {
   const subjects = await examSubjects(me);
-  let q = me.supabase
+  // Same subject set as the planner (no exam subjects → all four), so we never make questions it won't use.
+  const { data } = await me.supabase
     .from("concepts")
     .select("id, name, summary, evidence, subject, page, photo, material_id, questions(count)")
+    .in("subject", subjects.length ? subjects : SUBJECTS.map((s) => s.id))
     .order("created_at")
     .limit(500);
-  if (subjects.length) q = q.in("subject", subjects);
-  const { data } = await q;
-  return ((data ?? []) as ConceptRow[]).filter((c) => (c.questions?.[0]?.count ?? 0) === 0);
+  const empty = ((data ?? []) as ConceptRow[]).filter((c) => (c.questions?.[0]?.count ?? 0) === 0);
+  if (empty.length === 0) return empty;
+  // Leave out concepts resting after repeated failures.
+  const { data: resting } = await me.supabase.rpc("resting_concepts", { ids: empty.map((c) => c.id) });
+  const skip = new Set((resting as string[] | null) ?? []);
+  return empty.filter((c) => !skip.has(c.id));
 }
 
 async function examSubjects(me: Me): Promise<string[]> {
@@ -83,15 +88,19 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
 
   const candidates: { conceptId: string; q: Question }[] = [];
   for (const g of gen.data.questions ?? []) {
-    const concept = batch.find((c) => c.name === String(g.concept ?? "").trim()) ?? (batch.length === 1 ? batch[0] : null);
+    const concept = batch[Number(g.concept_n) - 1] ?? (batch.length === 1 ? batch[0] : null);
     const q = validateQuestion(fromGenerated(g));
     if (concept && q) candidates.push({ conceptId: concept.id, q });
   }
 
-  const kept = await doubleCheck(key, candidates);
-  if (kept.length) {
-    await me.supabase.from("questions").insert(
-      kept.map(({ conceptId, q }) => ({
+  // The checker sees the same pages; if it can't run (limit, timeout) nothing is saved, so we can retry later.
+  const check = await doubleCheck(key, candidates, parts);
+  if (!check.ok) return { ok: false, reason: check.reason };
+  const { save, failed } = keepEnough(batch.map((c) => c.id), check.kept);
+
+  if (save.length) {
+    const { error } = await me.supabase.from("questions").insert(
+      save.map(({ conceptId, q }) => ({
         concept_id: conceptId,
         type: q.type,
         prompt: q.prompt,
@@ -103,11 +112,28 @@ export async function generateNext(me: Me): Promise<GenerateResult> {
         verified: true,
       })),
     );
+    if (error) return { ok: false, reason: "failed" };
   }
-  return { ok: true, made: kept.length, remaining: Math.max(0, pending.length - batch.length) };
+  // Concepts with too few sure questions rest for a while instead of being retried right away.
+  if (failed.length) await me.supabase.rpc("mark_concepts_failed", { ids: failed });
+  return { ok: true, made: save.length, remaining: Math.max(0, pending.length - batch.length) };
 }
 
 const MAX_CLAIM_TRIES = 5;
+/** A concept is usable only with this many checked (non-essay) questions: one stone needs 5 across 2 concepts. */
+export const MIN_SURE_PER_CONCEPT = 4;
+
+/** Per concept: save its questions only if enough of them survived the double check; otherwise it failed. */
+export function keepEnough<T extends { conceptId: string; q: { type: string } }>(conceptIds: string[], kept: T[]) {
+  const save: T[] = [];
+  const failed: string[] = [];
+  for (const id of conceptIds) {
+    const mine = kept.filter((k) => k.conceptId === id);
+    if (mine.filter((k) => k.q.type !== "essay").length >= MIN_SURE_PER_CONCEPT) save.push(...mine);
+    else failed.push(id);
+  }
+  return { save, failed };
+}
 
 /** Pending concepts cut into batches of up to 3 that share a material (one source per Gemini call). */
 export function candidateBatches(pending: { id: string; material_id: string }[]): string[][] {
@@ -119,9 +145,13 @@ export function candidateBatches(pending: { id: string; material_id: string }[])
 }
 
 /** The second model answers without seeing ours; only questions where both agree survive. */
-async function doubleCheck(key: string, items: { conceptId: string; q: Question }[]) {
+async function doubleCheck(
+  key: string,
+  items: { conceptId: string; q: Question }[],
+  parts: MediaPart[],
+): Promise<{ ok: true; kept: { conceptId: string; q: Question }[] } | { ok: false; reason: AiFailure }> {
   const checkable = items.filter((i) => i.q.type !== "essay");
-  if (checkable.length === 0) return items;
+  if (checkable.length === 0) return { ok: true, kept: items };
   const listing = checkable
     .map((i, n) => {
       const opts = "choices" in i.q ? `\n${i.q.choices.map((c, k) => `  ${k}) ${c}`).join("\n")}` : "";
@@ -134,14 +164,15 @@ async function doubleCheck(key: string, items: { conceptId: string; q: Question 
     system: CHECK_SYSTEM,
     prompt: listing,
     schema: CHECK_SCHEMA,
+    parts,
   });
-  if (!res.ok) return items.filter((i) => i.q.type === "essay");
+  if (!res.ok) return { ok: false, reason: res.reason };
   const answers = new Map((res.data.answers ?? []).map((a) => [a.n, a]));
   const agreed = checkable.filter((i, n) => {
     const a = answers.get(n + 1);
     return a !== undefined && agrees(i.q, i.q.type === "ox" ? a.answer_bool : a.answer_index);
   });
-  return [...agreed, ...items.filter((i) => i.q.type === "essay")];
+  return { ok: true, kept: [...agreed, ...items.filter((i) => i.q.type === "essay")] };
 }
 
 /** Ground questions in the real source: the PDF Gemini already holds, or the photos the concepts point to. */

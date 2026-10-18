@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { dday, EXAM_NAMES, setupStep, SUBJECTS } from "@/lib/setup";
 
-const none = { privacyAck: false, hasKey: false, hasSchedule: false, hasExam: false };
+const none = { hasBuddy: true, privacyAck: false, hasKey: false, hasSchedule: false, hasExam: false };
 
 describe("setupStep", () => {
   it("goes through the steps in order and resumes at the first unfinished one", () => {
+    expect(setupStep({ ...none, hasBuddy: false })).toBe("buddy");
     expect(setupStep(none)).toBe("privacy");
-    expect(setupStep({ ...none, privacyAck: true })).toBe("key");
-    expect(setupStep({ ...none, privacyAck: true, hasKey: true })).toBe("schedule");
-    expect(setupStep({ privacyAck: true, hasKey: true, hasSchedule: true, hasExam: false })).toBe("exam");
-    expect(setupStep({ privacyAck: true, hasKey: true, hasSchedule: true, hasExam: true })).toBe("done");
+    expect(setupStep({ ...none, hasBuddy: true, privacyAck: true })).toBe("key");
+    expect(setupStep({ ...none, hasBuddy: true, privacyAck: true, hasKey: true })).toBe("schedule");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: false })).toBe("exam");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: true, hasSchedule: true, hasExam: true })).toBe("done");
   });
 
   it("never skips an earlier step even if later data exists", () => {
-    expect(setupStep({ privacyAck: true, hasKey: false, hasSchedule: true, hasExam: true })).toBe("key");
+    expect(setupStep({ hasBuddy: true, privacyAck: true, hasKey: false, hasSchedule: true, hasExam: true })).toBe("key");
   });
 });
 

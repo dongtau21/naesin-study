@@ -35,7 +35,7 @@ const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) 
 
 /** New concepts to start today so the range is finished two weeks before the exam (or ASAP inside them). */
 export function newConceptsPerDay(remaining: number, today: string, examDate: string): number {
-  if (remaining <= 0) return 0;
+  if (remaining <= 0 || days(today, examDate) < 0) return 0; // exam over: nothing to pace
   const toFinish = days(today, examDate) - FINISH_DAYS_BEFORE_EXAM + 1;
   const left = toFinish >= 1 ? toFinish : Math.max(1, days(today, examDate));
   return Math.ceil(remaining / left);

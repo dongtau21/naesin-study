@@ -1,13 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { DEFAULT_BUDDY, isBuddyId, type BuddyId } from "./buddies";
 
 /** Settings that follow the account across devices (profiles.prefs). */
-export type Prefs = { sound: boolean };
+export type Prefs = { sound: boolean; buddy: BuddyId };
 
-export const DEFAULT_PREFS: Prefs = { sound: true };
+export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY };
 
 export function parsePrefs(raw: unknown): Prefs {
   const r = (raw ?? {}) as Record<string, unknown>;
-  return { sound: typeof r.sound === "boolean" ? r.sound : DEFAULT_PREFS.sound };
+  return {
+    sound: typeof r.sound === "boolean" ? r.sound : DEFAULT_PREFS.sound,
+    // keep a known buddy even before its pictures arrive, so a save never drops the choice
+    buddy: isBuddyId(r.buddy) ? r.buddy : DEFAULT_PREFS.buddy,
+  };
 }
 
 type Client = Pick<SupabaseClient, "auth" | "from">;

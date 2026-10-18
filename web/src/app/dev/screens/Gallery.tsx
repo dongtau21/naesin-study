@@ -20,6 +20,8 @@ import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
+import { Mascot, MascotSays } from "@/components/Mascot";
+import { BuddyScreen } from "@/app/(app)/setup/buddy/BuddyScreen";
 import { TodayFlow } from "@/app/(app)/today/TodayFlow";
 import { PrepareScreen } from "@/app/(app)/prepare/PrepareScreen";
 import type { Stone } from "@/lib/planner";
@@ -125,6 +127,23 @@ export function Gallery({ name }: { name: string }) {
           <HomePath stones={SAMPLE_STONES} />
         </Tab>
       );
+    case "setup-buddy":
+      return <PageFrame kind="pushed"><BuddyScreen /></PageFrame>;
+    case "setup-buddy-picked":
+      return <PageFrame kind="pushed"><BuddyScreen initial="usagi" /></PageFrame>;
+    case "mascot":
+      return (
+        <PageFrame kind="pushed">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 16, padding: 24 }}>
+            <h1 style={{ width: "100%" }}>캐릭터</h1>
+            <Mascot mood="happy" size={150} />
+            <Mascot mood="cheer" size={150} />
+            <Mascot mood="think" size={150} />
+            <Mascot mood="wow" size={150} />
+            <MascotSays mood="happy">이제 가장 알맞은 시작점을 찾아봐요!</MascotSays>
+          </div>
+        </PageFrame>
+      );
     case "today-intro":
       return <PageFrame kind="pushed"><TodayFlow plans={SAMPLE_PLANS} preview /></PageFrame>;
     case "today-lever":
@@ -166,7 +185,7 @@ export function Gallery({ name }: { name: string }) {
     case "settings":
       return (
         <PageFrame kind="pushed">
-          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true }} version="0.1.0" />
+          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware" }} version="0.1.0" />
         </PageFrame>
       );
     case "error":

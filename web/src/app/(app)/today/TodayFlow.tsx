@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { addTransitionType, startTransition, useState, type CSSProperties } from "react";
+import { addTransitionType, startTransition, useLayoutEffect, useState, type CSSProperties } from "react";
+import { MascotSays, useBuddyLine } from "@/components/Mascot";
 import { SetupFrame } from "@/components/SetupFrame";
 import { StoneList } from "@/components/StoneList";
 import { CONDITION_MINUTES, CONDITION_NAMES, type Stone } from "@/lib/planner";
@@ -14,7 +15,18 @@ const DEFAULT_CONDITION = 2;
  * 인트로 → 컨디션 레버, one route. Plans for all five lever positions come with the page,
  * so dragging the lever never waits for the server. `preview` never saves (screen gallery).
  */
-export function TodayFlow({ plans, initialStep = "intro", preview }: { plans: Stone[][]; initialStep?: "intro" | "lever"; preview?: boolean }) {
+export function TodayFlow({
+  plans,
+  toGenerate = 0,
+  initialStep = "intro",
+  preview,
+}: {
+  plans: Stone[][];
+  /** Concepts still waiting for questions (decides where the empty state sends you). */
+  toGenerate?: number;
+  initialStep?: "intro" | "lever";
+  preview?: boolean;
+}) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
   const [condition, setCondition] = useState(DEFAULT_CONDITION);
@@ -22,11 +34,23 @@ export function TodayFlow({ plans, initialStep = "intro", preview }: { plans: St
   const [failed, setFailed] = useState(false);
 
   const stones = plans[condition] ?? [];
+  const hello = useBuddyLine("hello");
+
+  // Next keeps this screen alive in the background; when it is hidden, start over next time.
+  useLayoutEffect(
+    () => () => {
+      setStep(initialStep);
+      setSaving(false);
+      setFailed(false);
+    },
+    [initialStep],
+  );
 
   if (step === "intro") {
     const today = plans[DEFAULT_CONDITION] ?? [];
     if (today.length === 0) {
-      return (
+      // Questions still to make → go make them. Otherwise say why, without bouncing between screens.
+      return toGenerate > 0 ? (
         <SetupFrame
           progress={50}
           progressLabel="오늘 계획"
@@ -34,6 +58,15 @@ export function TodayFlow({ plans, initialStep = "intro", preview }: { plans: St
           action={{ label: "문제 만들기", onClick: () => router.replace("/prepare") }}
         >
           <p className={styles.lead}>AI가 올린 자료로 문제를 먼저 만들어야 해요.</p>
+        </SetupFrame>
+      ) : (
+        <SetupFrame
+          progress={50}
+          progressLabel="오늘 계획"
+          title="오늘 풀 문제가 없어요"
+          action={{ label: "자료함 보기", onClick: () => router.replace("/materials") }}
+        >
+          <p className={styles.lead}>확실한 문제가 충분히 나오지 않았어요. 시험 과목 자료를 더 올리거나 더 선명한 사진으로 다시 올려 주세요.</p>
         </SetupFrame>
       );
     }
@@ -43,13 +76,14 @@ export function TodayFlow({ plans, initialStep = "intro", preview }: { plans: St
         progressLabel="오늘 계획"
         title={
           <>
-            돌아오셨군요!
-            <br />
             오늘은 <span className={styles.minutes}>{planMinutes(today)}분</span>이면 돼요
           </>
         }
         action={{ label: "시작하기", onClick: () => setStep("lever") }}
       >
+        <div className={styles.buddy}>
+          <MascotSays mood="cheer">{hello}</MascotSays>
+        </div>
         <p className={styles.lead}>올린 자료로 짠 오늘 할 일이에요. 다음 화면에서 컨디션에 맞게 늘리거나 줄여요.</p>
         <StoneList stones={today} />
       </SetupFrame>

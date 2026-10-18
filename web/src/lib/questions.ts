@@ -53,10 +53,11 @@ export function validateQuestion(raw: unknown): Question | null {
       const a = r.answer as { points?: unknown; model?: unknown } | null;
       const points = Array.isArray(a?.points)
         ? (a!.points as { point?: unknown; score?: unknown }[])
-            .map((p) => ({ point: text(p?.point, 200), score: Number(p?.score) }))
+            .map((p) => ({ point: text(p?.point, 120), score: Number(p?.score) }))
             .filter((p) => p.point && Number.isInteger(p.score) && p.score >= 1 && p.score <= 10)
         : [];
-      const model = text(a?.model, 1000);
+      // Kept short enough for the answer column (under 4 KB of Korean text).
+      const model = text(a?.model, 400);
       if (points.length === 0 || points.length > 4 || !model) return null;
       return { type: "essay", ...common, answer: { points, model } };
     }
@@ -81,7 +82,7 @@ export const QUESTIONS_SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          concept: { type: "STRING", description: "이 문제가 다루는 개념 이름(주어진 목록 그대로)" },
+          concept_n: { type: "INTEGER", description: "이 문제가 다루는 개념의 목록 번호(1부터)" },
           type: { type: "STRING", enum: ["choice", "ox", "blank", "essay"] },
           prompt: { type: "STRING" },
           choices: { type: "ARRAY", items: { type: "STRING" } },
@@ -96,7 +97,7 @@ export const QUESTIONS_SCHEMA = {
           evidence: { type: "STRING", description: "근거 위치 (예: 82쪽 3번째 문단, 사진 2)" },
           difficulty: { type: "INTEGER" },
         },
-        required: ["concept", "type", "prompt", "explanation", "evidence", "difficulty"],
+        required: ["concept_n", "type", "prompt", "explanation", "evidence", "difficulty"],
       },
     },
   },
@@ -133,7 +134,7 @@ export const GENERATION_SYSTEM = `너는 한국 고등학교 내신 문제를 �
 export function generationPrompt(subject: string, concepts: { name: string; summary: string; evidence: string }[]) {
   const list = concepts.map((c, i) => `${i + 1}. ${c.name} — ${c.summary} (근거: ${c.evidence})`).join("\n");
   const mix = GENERATION_MIX.map((m) => `- ${m.type} 난이도${m.difficulty} ${m.count}개: ${m.note}`).join("\n");
-  return `과목: ${subject}\n개념:\n${list}\n\n개념마다 아래 구성으로 문제를 만들어:\n${mix}\n영어는 빈칸을 본문 문장으로, 한국사·사회는 사료·인물·사건으로, 과학은 원리와 실험으로.`;
+  return `과목: ${subject}\n개념:\n${list}\n\n문제마다 concept_n에 개념 번호를 적어. 개념마다 아래 구성으로 문제를 만들어:\n${mix}\n영어는 빈칸을 본문 문장으로, 한국사·사회는 사료·인물·사건으로, 과학은 원리와 실험으로.`;
 }
 
 export const CHECK_SYSTEM = `너는 문제를 처음 보는 우수한 고등학생이야. 각 문제를 풀어서 답만 적어. choice/blank는 번호(0부터), ox는 true/false.`;

@@ -132,3 +132,7 @@
     animation: none;
   }
 }
+
+.buddy {
+  margin-top: var(--s4);
+}
