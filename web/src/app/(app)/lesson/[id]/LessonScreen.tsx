@@ -452,6 +452,17 @@ export function LessonScreen({
               AI 선생님한테 왜 틀렸는지 물어보기
             </button>
           )}
+          {!check.correct && !checkMode && (
+            // 강의 찾기: a search, never a made-up link (원 #42)
+            <a
+              className={styles.askWhy}
+              href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${subject?.name ?? ""} ${stone.title.split(" · ")[0]} 개념 강의`)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              유튜브에서 이 개념 강의 찾기
+            </a>
+          )}
           <Button variant="primary" className={styles.sheetButton} onClick={() => advance()}>
             {check.correct ? "계속" : "알겠어요"}
           </Button>
