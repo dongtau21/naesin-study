@@ -6,7 +6,7 @@
   transform-origin: 50% 100%;
 }
 
-/* One picture for now: the mood shows in how it moves. */
+/* Each mood moves its own way (on top of its own picture). */
 .mascot[data-mood="cheer"] {
   animation: hop 700ms var(--ease-spring) 2, breathe 3.4s ease-in-out 1.4s infinite;
 }
@@ -17,6 +17,16 @@
 
 .mascot[data-mood="wow"] {
   animation: jump 480ms var(--ease-spring) 1, breathe 3.4s ease-in-out 480ms infinite;
+}
+
+.mascot[data-mood="sad"] {
+  animation: droop 3s ease-in-out infinite;
+}
+
+@keyframes droop {
+  50% {
+    transform: translateY(3px) scale(1.02, 0.96);
+  }
 }
 
 .says {

@@ -1,15 +1,23 @@
 import type { StaticImageData } from "next/image";
+import chiiCheer from "@/assets/buddies/chiikawa/cheer.png";
 import chiiHappy from "@/assets/buddies/chiikawa/happy.png";
+import chiiSad from "@/assets/buddies/chiikawa/sad.png";
+import chiiThink from "@/assets/buddies/chiikawa/think.png";
+import chiiWow from "@/assets/buddies/chiikawa/wow.png";
 import hachiCheer from "@/assets/buddies/hachiware/cheer.png";
 import hachiHappy from "@/assets/buddies/hachiware/happy.png";
+import hachiThink from "@/assets/buddies/hachiware/think.png";
 import hachiWow from "@/assets/buddies/hachiware/wow.png";
 import momoCheer from "@/assets/buddies/momonga/cheer.png";
 import momoHappy from "@/assets/buddies/momonga/happy.png";
+import momoThink from "@/assets/buddies/momonga/think.png";
 import momoWow from "@/assets/buddies/momonga/wow.png";
 import usaCheer from "@/assets/buddies/usagi/cheer.png";
 import usaHappy from "@/assets/buddies/usagi/happy.png";
+import usaThink from "@/assets/buddies/usagi/think.png";
+import usaWow from "@/assets/buddies/usagi/wow.png";
 
-export type Mood = "happy" | "cheer" | "think" | "wow";
+export type Mood = "happy" | "cheer" | "think" | "wow" | "sad";
 export type BuddyId = "chiikawa" | "hachiware" | "usagi" | "momonga";
 export type Moment = "pick" | "hello" | "start" | "survey" | "level" | "cheer";
 
@@ -35,7 +43,7 @@ export const BUDDIES: Buddy[] = [
     id: "chiikawa",
     name: "치이카와",
     blurb: "겁은 많아도 끝까지 해요",
-    pictures: { happy: chiiHappy },
+    pictures: { happy: chiiHappy, cheer: chiiCheer, think: chiiThink, wow: chiiWow, sad: chiiSad },
     // barely talks: "후!", "와아…", crying "와ㅏ…ㅏ…"
     lines: {
       pick: "후…! (같이 해도 돼…?)",
@@ -50,7 +58,7 @@ export const BUDDIES: Buddy[] = [
     id: "hachiware",
     name: "하치와레",
     blurb: "수다쟁이 긍정왕",
-    pictures: { happy: hachiHappy, cheer: hachiCheer, wow: hachiWow },
+    pictures: { happy: hachiHappy, cheer: hachiCheer, think: hachiThink, wow: hachiWow },
     // the talker: "어떻게든 되라ー!!", "그거… 다정함이잖아"
     lines: {
       pick: "같이 하자! 어떻게든 될 거야~",
@@ -65,7 +73,7 @@ export const BUDDIES: Buddy[] = [
     id: "usagi",
     name: "우사기",
     blurb: "무서운 게 없는 야생파",
-    pictures: { happy: usaHappy, cheer: usaCheer },
+    pictures: { happy: usaHappy, cheer: usaCheer, think: usaThink, wow: usaWow },
     // shouts only: "야하!", "우라!", "하아?", "후웅"
     lines: {
       pick: "야하!",
@@ -80,7 +88,7 @@ export const BUDDIES: Buddy[] = [
     id: "momonga",
     name: "모몽가",
     blurb: "제멋대로 귀염둥이",
-    pictures: { happy: momoHappy, cheer: momoCheer, wow: momoWow },
+    pictures: { happy: momoHappy, cheer: momoCheer, think: momoThink, wow: momoWow },
     // spoiled; turns away with "이~야 싫어 싫어"
     lines: {
       pick: "나! 나 골라! 아니면 싫어!",
