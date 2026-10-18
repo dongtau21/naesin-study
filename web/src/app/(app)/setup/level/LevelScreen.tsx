@@ -44,7 +44,7 @@ export function LevelScreen({ subjects, scale }: { subjects: SubjectId[]; scale:
     const res = await postJson<{ ok: boolean }>("/api/setup/levels", { levels, habit, start });
     if (res.ok) {
       router.refresh();
-      goForward(router, "/setup");
+      goForward(router, "/setup/done");
       return;
     }
     sending.current = false;

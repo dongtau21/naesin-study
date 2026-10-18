@@ -27,14 +27,16 @@ export async function POST(request: Request) {
   if (levels.length !== subjects.length) return bad();
 
   for (const l of levels) {
-    const { error } = await me.supabase
+    const { data: updated, error } = await me.supabase
       .from("exam_subjects")
       .update({ level: l.level, last_grade: l.last_grade, target_grade: l.target_grade })
       .eq("exam_id", exam.id)
-      .eq("subject", l.subject);
-    if (error) return json({ ok: false, reason: "failed" });
+      .eq("subject", l.subject)
+      .select("subject");
+    // no row changed = not saved (never report success for a silent no-op)
+    if (error || updated?.length !== 1) return json({ ok: false, reason: "failed" });
   }
   const prefs = { ...((profile?.prefs as Record<string, unknown> | null) ?? {}), start: body.start };
-  const { error } = await me.supabase.from("profiles").update({ study_habit: body.habit, prefs }).eq("id", me.userId);
-  return error ? json({ ok: false, reason: "failed" }) : json({ ok: true });
+  const { data: saved, error } = await me.supabase.from("profiles").update({ study_habit: body.habit, prefs }).eq("id", me.userId).select("id");
+  return error || saved?.length !== 1 ? json({ ok: false, reason: "failed" }) : json({ ok: true });
 }
