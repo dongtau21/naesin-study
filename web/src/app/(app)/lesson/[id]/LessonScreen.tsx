@@ -91,6 +91,9 @@ export function LessonScreen({
   // the streak just grew or the day is finished: shown after the results, like Duolingo
   const [streakNews, setStreakNews] = useState<StreakNews | null>(null);
   const [celebrating, setCelebrating] = useState(false);
+  // 하루 = 한 번에 쭉: the next stone of today, and how far along the day is
+  const [upNext, setUpNext] = useState<{ id: string; title: string; done: number; total: number } | null>(null);
+  const [resting, setResting] = useState<number | null>(null);
   const shownAt = useRef(0);
   const cheerLine = useBuddyLine("cheer");
   // AI 선생님: questions they helped with become 막힘 cards
@@ -275,8 +278,16 @@ export function LessonScreen({
     setSaving(true);
     setSaveFailed(false);
     try {
-      const res = (await (await send(true)).json()) as { ok: boolean; subjects?: { subject: string; right: number; total: number }[]; streak?: StreakNews };
+      const res = (await (await send(true)).json()) as {
+        ok: boolean;
+        subjects?: { subject: string; right: number; total: number }[];
+        streak?: StreakNews;
+        upNext?: { id: string; title: string } | null;
+        doneToday?: number;
+        totalToday?: number;
+      };
       if (!res.ok) throw new Error("save");
+      if (res.upNext && !checkMode) setUpNext({ ...res.upNext, done: res.doneToday ?? 0, total: res.totalToday ?? 0 });
       if (res.subjects) setBreakdown(res.subjects);
       if (res.streak && (res.streak.justKept || res.streak.justCompleted)) setStreakNews(res.streak);
     } catch {
@@ -292,6 +303,16 @@ export function LessonScreen({
     setReported(true);
     if (preview) return;
     await fetch(`/api/questions/${q.id}/report`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reason }) }).catch(() => {});
+  }
+
+  /** Straight on to the next stone of today (the session never drops back home in between). */
+  function goNext() {
+    if (!upNext) return leave();
+    markBreak(false);
+    startTransition(() => {
+      router.refresh();
+      router.replace(`/lesson/${encodeURIComponent(upNext.id)}`);
+    });
   }
 
   function leave() {
@@ -321,7 +342,8 @@ export function LessonScreen({
   );
 
   // ── Finished ──────────────────────────────────────────────────────────────
-  if (finished && celebrating && streakNews) return <StreakCelebration news={streakNews} onDone={leave} />;
+  if (finished && celebrating && streakNews) return <StreakCelebration news={streakNews} onDone={upNext ? goNext : leave} />;
+  if (finished && resting !== null) return <RestScreen seconds={resting} onDone={goNext} />;
   if (finished) {
     const m = Math.floor(finished.seconds / 60);
     const s = finished.seconds % 60;
@@ -372,9 +394,28 @@ export function LessonScreen({
             <Button variant="primary" onClick={() => void finish()} busy={saving}>
               다시 저장하기
             </Button>
+          ) : upNext ? (
+            <>
+              {breakDue() && (
+                <div className={styles.restAsk}>
+                  <b>20분 넘게 달렸어요!</b>
+                  <span>1분만 눈 쉬었다 가면 더 잘 들어와요.</span>
+                  <button type="button" onClick={() => setResting(60)}>
+                    1분 쉬기
+                  </button>
+                </div>
+              )}
+              <Button variant="primary" onClick={() => (streakNews ? setCelebrating(true) : goNext())} busy={saving}>
+                다음 돌로 ({upNext.done + 1}/{upNext.total})
+              </Button>
+              <p className={styles.upNext}>다음: {upNext.title}</p>
+              <button type="button" className={styles.skip} onClick={leave}>
+                오늘은 여기까지
+              </button>
+            </>
           ) : (
             <Button variant="primary" onClick={() => (streakNews ? setCelebrating(true) : leave())} busy={saving}>
-              계속
+              {checkMode ? "계속" : "오늘 공부 끝!"}
             </Button>
           )}
         </div>
@@ -719,5 +760,55 @@ function BlankPrompt({ q, given, onClear }: { q: LessonQuestion; given: number |
       )}
       {after}
     </h1>
+  );
+}
+
+const BREAK_KEY = "study-last-break";
+const BREAK_EVERY_MS = 20 * 60_000;
+
+/** 20 minutes since the session started or the last rest → offer a 1-minute break. */
+function breakDue() {
+  try {
+    const last = Number(sessionStorage.getItem(BREAK_KEY) ?? 0);
+    if (!last) {
+      sessionStorage.setItem(BREAK_KEY, String(Date.now()));
+      return false;
+    }
+    return Date.now() - last >= BREAK_EVERY_MS;
+  } catch {
+    return false;
+  }
+}
+
+function markBreak(rested: boolean) {
+  try {
+    if (rested || !sessionStorage.getItem(BREAK_KEY)) sessionStorage.setItem(BREAK_KEY, String(Date.now()));
+  } catch {}
+}
+
+/** 쉬는 시간: a calm minute, then straight back in (or sooner). */
+function RestScreen({ seconds, onDone }: { seconds: number; onDone: () => void }) {
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    markBreak(true);
+    const t = setInterval(() => setLeft((n) => Math.max(0, n - 1)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    if (left === 0) onDone();
+  }, [left, onDone]);
+  return (
+    <div className={styles.done}>
+      <div className={styles.doneTop}>
+        <Mascot mood="cheer" size={140} />
+        <h1 className={styles.doneTitle}>쉬는 시간 {left}초</h1>
+        <p className={styles.doneLine}>먼 곳을 보고, 물 한 모금. 끝나면 바로 이어서 해요.</p>
+      </div>
+      <div className={styles.footerPlain}>
+        <Button variant="primary" onClick={onDone}>
+          바로 계속할래요
+        </Button>
+      </div>
+    </div>
   );
 }

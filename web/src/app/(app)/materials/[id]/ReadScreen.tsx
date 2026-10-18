@@ -294,14 +294,6 @@ function Results({ detail, onChanged }: { detail: Detail; onChanged: () => void 
         </div>
       )}
 
-      {m.mine && issues.length > 0 && (
-        <ul className={styles.issues}>
-          {issues.map((i) => (
-            <Retake key={i.item} material={m} item={i.item} onDone={onChanged} />
-          ))}
-        </ul>
-      )}
-
       <ul className={styles.concepts}>
         {shown.map((c, i) => (
           <li key={`${i}-${c.name}`}>
@@ -315,6 +307,13 @@ function Results({ detail, onChanged }: { detail: Detail; onChanged: () => void 
         <Button variant="flat" onClick={() => setAll(true)}>
           {concepts.length - 30}개 더 보기
         </Button>
+      )}
+      {m.mine && issues.length > 0 && (
+        <ul className={styles.issues}>
+          {issues.map((i) => (
+            <Retake key={i.item} material={m} item={i.item} onDone={onChanged} />
+          ))}
+        </ul>
       )}
     </>
   );
@@ -351,7 +350,12 @@ function Retake({ material: m, item, onDone }: { material: Material; item: numbe
 
   return (
     <li className={styles.issue}>
-      <p>{isPdf ? `${item}쪽을 읽지 못했어요.` : `${item}번째 사진이 흐려요. 그 장만 다시 찍어 주세요.`}</p>
+      <p>
+        <b>{isPdf ? `${item}쪽은 건너뛰었어요` : `${item}번째 사진이 흐려요`}</b>
+        {isPdf
+          ? "그림만 있거나 글씨가 흐린 쪽이라 AI가 못 읽었어요. 나머지 쪽은 다 읽었으니 공부엔 문제없어요. 중요한 쪽이면 그 쪽만 사진으로 찍어 올려 주세요."
+          : "초점이 안 맞았거나 빛이 반사됐어요. 그 장만 밝은 곳에서 다시 찍으면 돼요."}
+      </p>
       {!isPdf && (
         <label className={styles.retake} aria-busy={busy || undefined}>
           {busy ? "올리는 중…" : "다시 찍기"}

@@ -1029,3 +1029,47 @@
   background: #e5f8d4;
   color: #2c5e00;
 }
+
+/* ── 하루 세션: 다음 돌 · 쉬는 시간 ── */
+.upNext {
+  margin-top: var(--s2);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+.restAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--s3);
+  margin-bottom: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: 16px;
+  background: #fff8d6;
+  color: #6b5200;
+  font-size: 14px;
+}
+
+.restAsk b {
+  flex-basis: 100%;
+  font-size: 15px;
+  color: #4a3800;
+}
+
+.restAsk span {
+  flex: 1;
+}
+
+.restAsk button {
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: 999px;
+  background: #ffc800;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4a3800;
+  cursor: pointer;
+}

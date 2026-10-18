@@ -114,7 +114,10 @@ export async function finishStone(me: Me, stoneId: string, sent: SentAttempt[]) 
   } else await addCardsAfterStone(me, stone.concept_ids, stuck);
 
   const streak = await streakAfterSave(me, rows.reduce((s, r) => s + r.ms, 0), 1);
-  return { ok: true as const, result, doneToday: next.filter((s) => s.status === "done").length, totalToday: next.length, streak };
+  // the session goes straight on to the next stone (원 §6: 하루 = 한 번에 쭉)
+  const up = next.find((s) => s.status !== "done");
+  const upNext = up ? { id: up.id, title: up.title } : null;
+  return { ok: true as const, result, doneToday: next.filter((s) => s.status === "done").length, totalToday: next.length, streak, upNext };
 }
 
 /** Minutes studied on a day (hidden timer: the sum of answer times). */
