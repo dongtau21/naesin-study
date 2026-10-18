@@ -11,6 +11,9 @@
 - M4b 남은 것: 내 실력 확인(placement, prefs.start === "placement"), 본문암기 5단계, 난이도 자동(90%↑ 어렵게 / 60%↓ 보강), 완료 두 단계(15분=연속 유지 / 전부=완주), 워밍업 복습 돌.
 - 위젯·라이브 액티비티는 PWA로 불가 → 앱 아이콘 배지 + 푸시로 대체 (사용자에게 설명함).
 
+## 전체 큰 틀
+- **작업 전 `docs/feature-tree.md`부터 본다** (대단원 → 소단원 → 잔가지, ✅/🟡/❌). 기능을 끝낼 때마다 거기 표시를 고친다.
+
 ## 작업 규칙
 - 매 단계: 테스트 → 구현 → `npx vitest run` → `npx next typegen`(두 번) → `npx tsc --noEmit` → `npx eslint src` → `npm run build` → `npx playwright test` → 커밋(Co-Authored-By + Claude-Session) → main fast-forward → push.
 - PowerShell 배열 안에서 `'a'+"`n"+'b'` 문자열 합치기 금지(요소가 쪼개짐). 여러 줄 교체는 Edit 도구.

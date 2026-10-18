@@ -274,3 +274,16 @@
     animation: none;
   }
 }
+
+.clear {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mute);
+  cursor: pointer;
+}

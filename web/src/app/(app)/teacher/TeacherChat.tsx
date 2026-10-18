@@ -27,9 +27,9 @@ const FAILED: Record<string, string> = {
 let localId = -1;
 
 type Json = Record<string, unknown> & { ok?: boolean; reason?: string };
-async function call(url: string, body?: unknown): Promise<Json | null> {
+async function call(url: string, body?: unknown, method?: string): Promise<Json | null> {
   try {
-    const r = await fetch(url, { method: body === undefined ? "GET" : "POST", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const r = await fetch(url, { method: method ?? (body === undefined ? "GET" : "POST"), headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
     return (await r.json()) as Json;
   } catch {
     return null;
@@ -48,6 +48,7 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
   const [kind, setKind] = useState<MaterialKind | null>(null);
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -169,6 +170,23 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
           <h1>AI 선생님</h1>
           <p>자료 주기 · 시험 나올 것 알려주기 · 모르는 것 묻기</p>
         </div>
+        {messages.length > 0 && (
+          <button
+            type="button"
+            className={styles.clear}
+            disabled={!!busy}
+            onClick={async () => {
+              // first tap asks, second tap clears (⭐ marks stay in the plan)
+              if (!clearing) return setClearing(true);
+              setClearing(false);
+              const r = await call("/api/teacher", undefined, "DELETE");
+              if (r?.ok) setMessages([]);
+            }}
+            onBlur={() => setClearing(false)}
+          >
+            {clearing ? "지울까요?" : "새 대화"}
+          </button>
+        )}
       </header>
 
       <ol className={styles.list}>
