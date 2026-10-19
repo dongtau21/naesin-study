@@ -122,8 +122,11 @@ export async function finishStone(me: Me, stoneId: string, sent: SentAttempt[]) 
 
 /** Minutes studied on a day (hidden timer: the sum of answer times). */
 export async function minutesOn(me: Me, day: string) {
-  const { data } = await me.supabase.from("answers").select("ms").eq("user_id", me.userId).eq("study_date", day).limit(2000);
-  return Math.round((data ?? []).reduce((s, r) => s + (r.ms as number), 0) / 60000);
+  const [{ data }, { data: packs }] = await Promise.all([
+    me.supabase.from("answers").select("ms").eq("user_id", me.userId).eq("study_date", day).limit(2000),
+    me.supabase.from("pack_activity").select("ms").eq("user_id", me.userId).eq("study_date", day).limit(5000),
+  ]);
+  return Math.round([...(data ?? []), ...(packs ?? [])].reduce((s, r) => s + (r.ms as number), 0) / 60000);
 }
 
 export type WrongConcept = { concept_id: string; name: string; subject: string | null; wrong: number; question_ids: string[]; last: string };

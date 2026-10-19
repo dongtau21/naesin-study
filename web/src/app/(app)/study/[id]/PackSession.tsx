@@ -14,6 +14,7 @@ import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } f
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
 import { AskContext, MiniChat, useAsk } from "./MiniChat";
+import { logActivity, startActivity } from "@/lib/packActivity";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
 import { packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
@@ -130,6 +131,8 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
     setStudying(true);
     return () => setStudying(false);
   }, []);
+  // 공부 시간·푼 문제를 기록 (연속·기록·친구 화면)
+  useEffect(() => startActivity(pack.id), [pack.id]);
 
   function update(next: Partial<Saved>) {
     setState((s) => {
@@ -146,6 +149,7 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   const stage = typeof startAt === "number" ? packStages(steps)[startAt] : undefined;
   function go(step: number) {
     const to = Math.max(0, Math.min(steps.length - 1, step));
+    logActivity("step");
     if (stage && state.step < stage.to && to >= stage.to && to > state.step) {
       update({ step: to });
       router.push("/");
@@ -158,6 +162,7 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   }
   const next = () => go(state.step + 1);
   function record(key: QuizKey, i: number, ok: boolean, given: string) {
+    logActivity("answer", ok);
     setState((s) => {
       const merged = { ...s, results: [...s.results.filter((r) => !(r.key === key && r.i === i)), { key, i, ok, given }] };
       save(pack.id, merged);

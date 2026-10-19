@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { studyDate, SUBJECTS, type SubjectId } from "@/lib/setup";
+import { getPack } from "./packs";
 import { bestStreak, buildDays, shiftDay, streakChange, streakOf, weekOf, type Streak, type StudyDay, type WeekDay } from "@/lib/streak";
 
 type Me = { supabase: SupabaseClient; userId: string };
@@ -7,7 +8,8 @@ const PAGE = 1000;
 /** How far back streaks and stats look (a 내신 cycle is ~2 months). */
 const HISTORY_DAYS = 120;
 
-type AnswerRow = { study_date: string; ms: number; correct: boolean; concept_id: string };
+/** One answer, or (팩) one answer or one step of reading — `step` rows add time but are not answers. */
+type AnswerRow = { study_date: string; ms: number; correct: boolean; concept_id: string; subject?: string; step?: boolean };
 
 /** Supabase hands out at most 1000 rows per request, so read in pages. */
 async function answersSince(me: Me, since: string): Promise<AnswerRow[]> {
@@ -21,6 +23,19 @@ async function answersSince(me: Me, since: string): Promise<AnswerRow[]> {
       .order("id")
       .range(from, from + PAGE - 1);
     out.push(...((data ?? []) as AnswerRow[]));
+    if (!data || data.length < PAGE) break;
+  }
+  // 팩 공부 (0022 이전이면 테이블이 없어 그냥 빈 채로)
+  for (let from = 0; from < 30 * PAGE; from += PAGE) {
+    const { data, error } = await me.supabase
+      .from("pack_activity")
+      .select("study_date, ms, correct, kind, pack_id")
+      .eq("user_id", me.userId)
+      .gte("study_date", since)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) break;
+    for (const r of data ?? []) out.push({ study_date: r.study_date, ms: r.ms, correct: !!r.correct, concept_id: "", subject: getPack(r.pack_id)?.subject, step: r.kind === "step" });
     if (!data || data.length < PAGE) break;
   }
   return out;
@@ -73,7 +88,7 @@ export async function getRecords(me: Me): Promise<Records> {
   const recent = shiftDay(today, -30);
   const bySubject = subjects.map((subject): SubjectRecord => {
     const ids = [...subjectOf].filter(([, s]) => s === subject).map(([id]) => id);
-    const mine = answers.filter((a) => a.study_date >= recent && subjectOf.get(a.concept_id) === subject);
+    const mine = answers.filter((a) => !a.step && a.study_date >= recent && (subjectOf.get(a.concept_id) ?? a.subject) === subject);
     return {
       subject,
       total: ids.length,
@@ -91,7 +106,7 @@ export async function getRecords(me: Me): Promise<Records> {
     today: days.get(today) ?? empty(today),
     totals: {
       minutes: Math.floor(answers.reduce((s, a) => s + a.ms, 0) / 60_000),
-      answers: answers.length,
+      answers: answers.filter((a) => !a.step).length,
       days: [...days.values()].filter((d) => d.minutes > 0 || d.done > 0).length,
     },
     subjects: bySubject,
