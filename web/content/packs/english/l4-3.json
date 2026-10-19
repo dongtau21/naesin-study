@@ -1,0 +1,328 @@
+{
+  "id": "english-l4-3",
+  "subject": "english",
+  "book": "공통영어2 능률(오) Lesson 4 Good for All of Us",
+  "title": "4과 ③ 키보드 탐색 + 색 이외의 지표 + 결론 + Culture Notes",
+  "order": 43,
+  "pages": "본문 3쪽 (Complete Navigation Using the Keyboard ~ 결론, Culture Notes: Making the Web More Culturally Accessible)",
+  "context": [
+    { "label": "앞 내용", "text": "특징 ① 대체 텍스트 ② 대본·자막 ③ 대비 색·음량 조절." },
+    { "label": "특징 ④ 키보드 탐색", "text": "손 움직임이 제한되는 장애가 있는 사람은 마우스 대신 키보드로 탐색한다 → 접근성 있는 사이트는 키보드만으로 링크·버튼·입력란(필드)까지 모두 접근 가능. 스페이스 바·화살표·엔터·탭 키 사용(탭으로 다음 부분으로 이동). 일시적으로 손을 다친 사람도 혜택." },
+    { "label": "특징 ⑤ 색 이외의 지표", "text": "색맹(흔한 시각 장애)은 어떤 색들을 구별하기 어렵다 → 그래프·차트가 색으로만 차이를 보여 주면 문제. 접근성 있는 사이트는 색과 함께 다른 지표(점선/실선 등)를 써서 모두가 구별 가능." },
+    { "label": "결론(주제)", "text": "접근성 기능은 장애인만 돕는 게 아니라, 능력·상황과 상관없이 모두의 온라인 경험을 쉽게 만든다 → 더 차별 없는(inclusive) 온라인 경험. 4과 제목 'Good for All of Us'의 의미." },
+    { "label": "Culture Notes", "text": "문화마다 읽고 쓰는 방향이 다르다(서양: 왼→오, 일부 중동: 오→왼, 일본 등: 위→아래). 일부 글로벌 사이트는 이를 고려해 지역별로 배치를 바꾼다(오→왼 국가: 검색 버튼 왼쪽, 로고 오른쪽) → 문화적 접근성." }
+  ],
+  "lines": [
+    {
+      "heading": "Complete Navigation Using the Keyboard",
+      "text": "Some users have disabilities that limit the movement of their hands.",
+      "meaning": "일부 사용자들은 그들의 손의 움직임을 제한하는 장애를 가지고 있다.",
+      "cloze": "Some users have disabilities that [[limit]] the [[movement]] of their [[hands]].",
+      "notes": ["소제목: 키보드를 사용하는 완전한 탐색", "that limit: 주격 관계대명사, 선행사 disabilities(복수) → limit", "limit: 제한하다 / movement: 움직임"],
+      "exam": ["순서"]
+    },
+    {
+      "text": "They rely on their keyboards, rather than a mouse, to navigate websites.",
+      "meaning": "그들은 웹사이트를 탐색하기 위해 마우스보다는 그들의 키보드에 의존한다.",
+      "cloze": "They [[rely on]] their keyboards, [[rather than]] a mouse, [[to navigate]] websites.",
+      "notes": ["★ 선생님 표시: 문장삽입", "rely on: ~에 의존하다", "A rather than B: B보다는 A", "to navigate: 목적(~하기 위해) / navigate: 탐색하다"],
+      "exam": ["문장삽입", "어휘"]
+    },
+    {
+      "text": "On accessible websites, users can access everything on the site using only a keyboard.",
+      "meaning": "접근성 있는 웹사이트에서는, 사용자가 키보드만을 사용하여 사이트에 있는 모든 것에 접근할 수 있다.",
+      "cloze": "On accessible websites, users can [[access]] [[everything]] on the site using [[only a keyboard]].",
+      "notes": ["using only a keyboard: 분사구문(키보드만 사용하여)", "access(타동사) + 목적어 — access to X"],
+      "exam": ["순서"]
+    },
+    {
+      "text": "This means that links, buttons, and fields, which are spaces where information is entered, can be accessed through keyboard navigation.",
+      "meaning": "이것은 링크, 버튼, 그리고 정보가 입력되는 공간인 필드가 키보드 탐색을 통해 접근될 수 있다는 것을 의미한다.",
+      "cloze": "This means that links, buttons, and [[fields]], [[which]] are [[spaces]] [[where]] information is [[entered]], [[can be accessed]] through keyboard [[navigation]].",
+      "notes": [
+        "★ 선생님 표시: which are, where, can be accessed",
+        ", which are spaces ~: 계속적 용법(fields 보충 설명), 선행사 fields(복수) → are",
+        "spaces where information is entered: 관계부사 where, 정보가 입력되는 공간",
+        "주어 links, buttons, and fields ↔ 동사 can be accessed (삽입절 사이가 멀어서 수동태·수일치 어법 단골)",
+        "field: (웹) 입력란"
+      ],
+      "exam": ["어법", "서술형"]
+    },
+    {
+      "text": "Users navigate the websites by making use of keys such as the space bar, the arrow keys, the enter key, and the tab key.",
+      "meaning": "사용자들은 스페이스 바, 화살표 키, 엔터 키, 그리고 탭 키와 같은 키들을 사용함으로써 웹사이트를 탐색한다.",
+      "cloze": "Users [[navigate]] the websites [[by]] [[making use of]] keys such as the [[space bar]], the [[arrow keys]], the [[enter key]], and the [[tab key]].",
+      "notes": ["by -ing: ~함으로써", "make use of: ~을 이용하다", "키 4종(스페이스 바·화살표·엔터·탭) — 내용 일치"]
+    },
+    {
+      "text": "For example, they can use the tab key to jump from one part of a web page to another.",
+      "meaning": "예를 들어, 그들은 웹 페이지의 한 부분에서 다른 부분으로 넘어가기 위해 탭 키를 사용할 수 있다.",
+      "cloze": "For example, they can use the [[tab key]] to [[jump]] from [[one]] part of a web page to [[another]].",
+      "notes": ["★ 선생님 표시: 문장삽입", "from one A to another: 한 A에서 다른 A로 (another = another part)", "to jump: 목적"],
+      "exam": ["문장삽입"]
+    },
+    {
+      "text": "Both users with disabilities and those with temporarily injured hands can benefit from this kind of navigation.",
+      "meaning": "장애가 있는 사용자들과 일시적으로 손을 다친 사용자들 모두 이러한 종류의 탐색으로부터 혜택을 얻을 수 있다.",
+      "cloze": "[[Both]] users with disabilities [[and]] [[those]] with [[temporarily]] injured hands can [[benefit from]] this kind of navigation.",
+      "notes": ["★ 선생님 표시: those = users", "Both A and B: A와 B 둘 다 → 복수 동사", "those: 앞의 복수 명사(users) 반복 피하기 (that X — 복수이므로)", "temporarily injured: 부사가 형용사(과거분사) 수식", "benefit from: ~에서 이익을 얻다 — 도입부 '팔 부러진 상황'과 연결"],
+      "exam": ["어법", "지칭"]
+    },
+    {
+      "heading": "Indicators Other than Color That Convey Information",
+      "text": "Color blindness is a common visual disability.",
+      "meaning": "색맹은 흔한 시각 장애이다.",
+      "cloze": "Color [[blindness]] is a [[common]] visual disability.",
+      "notes": ["소제목: 정보를 전달하는 색상 이외의 지표들 (other than: ~ 이외의, convey: 전달하다)", "color blindness: 색맹"]
+    },
+    {
+      "text": "People with color blindness find it difficult to tell some colors apart.",
+      "meaning": "색맹이 있는 사람들은 몇몇 색들을 구별하는 것을 어렵다고 여긴다.",
+      "cloze": "People with color blindness [[find]] [[it]] [[difficult]] [[to tell]] some colors [[apart]].",
+      "notes": ["★ 선생님 표시: 서술형·빈칸", "find + it(가목적어) + 형용사 + to-v(진목적어)", "tell A apart: A를 구별하다 — 결론부 tell the two lines apart와 짝"],
+      "exam": ["서술형", "빈칸", "어법"]
+    },
+    {
+      "text": "This can cause problems, especially when graphs and charts only use colors to show the differences between sets of information.",
+      "meaning": "이것은 특히 그래프와 차트가 정보 묶음들 간의 차이를 보여 주기 위해 색상만을 사용할 때 문제를 일으킬 수 있다.",
+      "cloze": "This can cause [[problems]], [[especially]] when graphs and charts [[only use colors]] to show the [[differences]] between sets of information.",
+      "notes": ["This = 색을 구별하기 어려운 것", "especially when ~: 특히 ~할 때", "between: 둘 이상의 대상 간 차이"]
+    },
+    {
+      "text": "Accessible websites use other indicators along with the colors.",
+      "meaning": "접근성 있는 웹사이트는 색상과 함께 다른 지표들도 사용한다.",
+      "cloze": "Accessible websites use other [[indicators]] [[along with]] the colors.",
+      "notes": ["★ 선생님 표시: 빈칸", "indicator: 지표, 표시", "along with: ~와 함께 — 색을 '없애는' 게 아니라 색 '과 함께' 다른 지표를 쓴다 (내용 일치 함정)"],
+      "exam": ["빈칸", "내용 일치"]
+    },
+    {
+      "text": "For example, a line in green may also be dotted, while a line in blue is solid.",
+      "meaning": "예를 들어, 초록색 선은 점선일 수도 있는 반면, 파란색 선은 실선이다.",
+      "cloze": "For example, a line in [[green]] may also be [[dotted]], while a line in [[blue]] is [[solid]].",
+      "notes": ["dotted: 점선의 / solid: 실선의", "while: 대조(~인 반면)", "초록=점선, 파랑=실선 — 짝 바꾸기 함정"],
+      "exam": ["내용 일치"]
+    },
+    {
+      "text": "This ensures that everyone can tell the two lines apart.",
+      "meaning": "이것은 모든 사람이 두 선을 구별할 수 있도록 보장한다.",
+      "cloze": "This [[ensures]] that [[everyone]] can tell the two lines [[apart]].",
+      "notes": ["ensure that: 보장하다", "everyone — 색맹인 사람만이 아니라 '모두'"]
+    },
+    {
+      "heading": "결론",
+      "text": "The accessibility features of websites don’t just help people with disabilities.",
+      "meaning": "웹사이트의 접근성 특징들은 단지 장애가 있는 사람들만을 돕는 것이 아니다.",
+      "cloze": "The accessibility [[features]] of websites [[don’t just]] help people with disabilities.",
+      "notes": ["주어 The accessibility features(복수) → don’t", "not just: ~만이 아니다 → 다음 문장 '모두에게'로 연결", "4과 주제문의 앞부분"],
+      "exam": ["주제"]
+    },
+    {
+      "text": "They can make online experiences easier for everyone, regardless of abilities or situations.",
+      "meaning": "그것들은 능력이나 상황과 관계없이 모든 사람에게 온라인 경험을 더 쉽게 만들어 줄 수 있다.",
+      "cloze": "They can make online experiences [[easier]] for [[everyone]], [[regardless of]] [[abilities]] or [[situations]].",
+      "notes": ["★ 선생님 표시: easier", "make + O + 형용사 비교급(easier) — easily X", "regardless of: ~와 관계없이", "4과 주제문 — 주제·요지·제목 문제의 정답 근거 (Good for All of Us)"],
+      "exam": ["주제", "어법", "빈칸"]
+    },
+    {
+      "text": "When websites are easy to navigate and understand, we can all benefit from a more inclusive online experience.",
+      "meaning": "웹사이트가 탐색하고 이해하기 쉬울 때, 우리는 모두 더 포용적인(차별 없는) 온라인 경험으로부터 혜택을 얻을 수 있다.",
+      "cloze": "When websites are easy to [[navigate]] and [[understand]], we can [[all]] benefit from a more [[inclusive]] online experience.",
+      "notes": ["★ 선생님 표시: inclusive(더 차별 없는)", "easy to navigate and understand: 난이형용사 + to부정사 병렬", "we can all: all이 조동사 뒤 (we all can도 가능)", "inclusive: 포용적인, 모두를 포함하는"],
+      "exam": ["주제", "어휘"]
+    },
+    {
+      "heading": "Culture Notes — Making the Web More Culturally Accessible",
+      "text": "Reading and writing systems are different across cultures.",
+      "meaning": "읽기와 쓰기 체계는 문화마다 다르다.",
+      "cloze": "Reading and writing [[systems]] are [[different]] [[across cultures]].",
+      "notes": ["소제목: 웹을 문화적으로 더 접근 가능하게 만들기", "across cultures: 문화에 따라, 문화 전반에 걸쳐"]
+    },
+    {
+      "text": "People from Western cultures read and write from left to right, while those from some Middle Eastern cultures read and write from right to left.",
+      "meaning": "서양 문화권의 사람들은 왼쪽에서 오른쪽으로 읽고 쓰는 반면, 일부 중동 문화권의 사람들은 오른쪽에서 왼쪽으로 읽고 쓴다.",
+      "cloze": "People from [[Western]] cultures read and write from [[left to right]], while [[those]] from some [[Middle Eastern]] cultures read and write from [[right to left]].",
+      "notes": ["those = people", "while: 대조", "방향 짝 바꾸기 함정: 서양 왼→오 / 중동 오→왼"],
+      "exam": ["내용 일치"]
+    },
+    {
+      "text": "People from some Eastern cultures, like that of Japan, read and write from top to bottom.",
+      "meaning": "일본의 문화와 같은 일부 동양 문화권의 사람들은 위에서 아래로 읽고 쓴다.",
+      "cloze": "People from some [[Eastern]] cultures, like [[that]] of Japan, read and write from [[top to bottom]].",
+      "notes": ["that of Japan: that = the culture (단수 명사 반복 피하기 → that, 복수면 those)", "위→아래: 일본"],
+      "exam": ["어법", "내용 일치"]
+    },
+    {
+      "text": "Some global websites take these differences into consideration and adjust their websites for people in different regions.",
+      "meaning": "일부 글로벌 웹사이트들은 이러한 차이들을 고려하여 서로 다른 지역의 사람들을 위해 그들의 웹사이트를 조정한다.",
+      "cloze": "Some global websites [[take]] these differences [[into consideration]] and [[adjust]] their websites for people in different [[regions]].",
+      "notes": ["take A into consideration: A를 고려하다 (= consider A)", "adjust: 조정하다", "region: 지역"],
+      "exam": ["어휘", "서술형"]
+    },
+    {
+      "text": "In countries where text is read from right to left, the website’s search button is on the left and the logo is on the right.",
+      "meaning": "텍스트가 오른쪽에서 왼쪽으로 읽히는 나라들에서는, 웹사이트의 검색 버튼이 왼쪽에 있고 로고는 오른쪽에 있다.",
+      "cloze": "In countries [[where]] text [[is read]] from right to left, the website’s [[search button]] is on the [[left]] and the [[logo]] is on the [[right]].",
+      "notes": ["관계부사 where (= in which), 선행사 countries", "is read: 수동태", "오→왼 국가: 검색 버튼 왼쪽, 로고 오른쪽 — 위치 짝 바꾸기 함정"],
+      "exam": ["어법", "내용 일치"]
+    },
+    {
+      "text": "If you visit the same websites in a different language setting, you will see a different format.",
+      "meaning": "만약 당신이 다른 언어 설정으로 같은 웹사이트를 방문한다면, 당신은 다른 구성(형식)을 보게 될 것이다.",
+      "cloze": "If you visit the same websites in a different [[language setting]], you will see a different [[format]].",
+      "notes": ["조건의 if절은 현재시제가 미래를 대신(visit, will visit X)", "format: 형식, 구성"],
+      "exam": ["어법"]
+    }
+  ],
+  "keys": [
+    { "term": "limit", "meaning": "제한하다" },
+    { "term": "movement", "meaning": "움직임" },
+    { "term": "rely on", "meaning": "~에 의존하다" },
+    { "term": "A rather than B", "meaning": "B보다는 A" },
+    { "term": "navigate", "meaning": "탐색하다 (navigation 탐색)" },
+    { "term": "field", "meaning": "(웹) 입력란" },
+    { "term": "make use of", "meaning": "~을 이용하다" },
+    { "term": "arrow key", "meaning": "화살표 키" },
+    { "term": "from one A to another", "meaning": "한 A에서 다른 A로" },
+    { "term": "temporarily", "meaning": "일시적으로" },
+    { "term": "benefit from", "meaning": "~에서 혜택을 얻다" },
+    { "term": "other than", "meaning": "~ 이외의" },
+    { "term": "convey", "meaning": "전달하다" },
+    { "term": "color blindness", "meaning": "색맹" },
+    { "term": "tell A apart", "meaning": "A를 구별하다" },
+    { "term": "indicator", "meaning": "지표, 표시" },
+    { "term": "dotted / solid", "meaning": "점선의 / 실선의" },
+    { "term": "regardless of", "meaning": "~와 관계없이" },
+    { "term": "inclusive", "meaning": "포용적인, 차별 없는" },
+    { "term": "across cultures", "meaning": "문화에 따라" },
+    { "term": "take A into consideration", "meaning": "A를 고려하다" },
+    { "term": "region", "meaning": "지역" },
+    { "term": "format", "meaning": "형식, 구성" }
+  ],
+  "grammar": [
+    {
+      "point": "계속적 용법 , which + 관계부사 where가 한 문장에",
+      "explain": "links, buttons, and fields, which are spaces where information is entered, can be accessed … — which는 fields를 보충 설명(복수 → are), where는 spaces를 수식, 문장의 진짜 동사는 can be accessed.",
+      "examples": ["links, buttons, and fields, which are spaces where information is entered, can be accessed through keyboard navigation."],
+      "trap": "which is / which information is entered / can access(능동)로 바꾼 선지"
+    },
+    {
+      "point": "가목적어 find it + 형용사 + to-v",
+      "explain": "4과 ②의 make it difficult for them to read와 같은 구조.",
+      "examples": ["People with color blindness find it difficult to tell some colors apart."],
+      "trap": "find difficult to tell / find it difficultly"
+    },
+    {
+      "point": "대명사 that / those (앞 명사 반복 피하기)",
+      "explain": "단수 명사 → that, 복수 명사 → those.",
+      "examples": ["those with temporarily injured hands (= users)", "those from some Middle Eastern cultures (= people)", "like that of Japan (= the culture)"],
+      "trap": "that with temporarily injured hands"
+    },
+    {
+      "point": "make + O + 형용사 비교급",
+      "explain": "목적격 보어 자리에 형용사(비교급 easier).",
+      "examples": ["They can make online experiences easier for everyone"],
+      "trap": "more easily"
+    },
+    {
+      "point": "Both A and B / A rather than B / regardless of",
+      "explain": "Both A and B 주어 → 복수 동사. A rather than B = B보다는 A. regardless of + 명사.",
+      "examples": ["Both users with disabilities and those with temporarily injured hands can benefit", "rely on their keyboards, rather than a mouse", "regardless of abilities or situations"]
+    }
+  ],
+  "checks": [
+    { "type": "choice", "prompt": "키보드로 웹사이트를 탐색하는 사람들은?", "choices": ["시각 장애가 있는 사람", "손의 움직임이 제한되는 장애가 있는 사람", "청각 장애가 있는 사람", "색맹인 사람"], "answer": 1, "explanation": "disabilities that limit the movement of their hands" },
+    { "type": "ox", "prompt": "접근성 있는 웹사이트에서는 키보드만으로 사이트의 모든 것에 접근할 수 있다.", "answer": true, "explanation": "users can access everything on the site using only a keyboard" },
+    { "type": "choice", "prompt": "필드(fields)의 설명으로 알맞은 것은?", "choices": ["사이트의 배경 그림", "정보가 입력되는 공간", "광고가 나오는 칸", "로고가 있는 곳"], "answer": 1, "explanation": "spaces where information is entered" },
+    { "type": "choice", "prompt": "키보드 탐색에 쓰는 키로 본문에 나오지 않은 것은?", "choices": ["스페이스 바", "화살표 키", "탭 키", "시프트 키"], "answer": 3, "explanation": "space bar, arrow keys, enter key, tab key" },
+    { "type": "choice", "prompt": "탭 키의 쓰임으로 본문에 나온 것은?", "choices": ["글자를 지우기", "웹 페이지의 한 부분에서 다른 부분으로 넘어가기", "음량 조절하기", "화면 확대하기"], "answer": 1, "explanation": "to jump from one part of a web page to another" },
+    { "type": "ox", "prompt": "키보드 탐색은 장애가 있는 사용자에게만 도움이 된다.", "answer": false, "explanation": "those with temporarily injured hands도 혜택" },
+    { "type": "ox", "prompt": "색맹은 흔한 시각 장애이다.", "answer": true, "explanation": "Color blindness is a common visual disability." },
+    { "type": "choice", "prompt": "색맹인 사람에게 특히 문제가 되는 경우는?", "choices": ["글자가 작을 때", "그래프와 차트가 색으로만 차이를 보여 줄 때", "영상에 자막이 없을 때", "사이트가 느릴 때"], "answer": 1, "explanation": "when graphs and charts only use colors to show the differences" },
+    { "type": "ox", "prompt": "접근성 있는 웹사이트는 색을 쓰지 않는다.", "answer": false, "explanation": "other indicators along with the colors — 색과 '함께'" },
+    { "type": "choice", "prompt": "본문 예시에서 초록색 선과 파란색 선의 모양은?", "choices": ["초록 실선, 파랑 점선", "초록 점선, 파랑 실선", "둘 다 점선", "둘 다 실선"], "answer": 1, "explanation": "a line in green may also be dotted, while a line in blue is solid" },
+    { "type": "choice", "prompt": "4과 본문의 결론(주제)으로 알맞은 것은?", "choices": ["장애인 전용 웹사이트가 필요하다", "접근성 기능은 장애인만이 아니라 모두에게 도움이 된다", "키보드가 마우스보다 낫다", "색맹은 고칠 수 있다"], "answer": 1, "explanation": "don’t just help people with disabilities … easier for everyone" },
+    { "type": "choice", "prompt": "Culture Notes에서 일부 중동 문화권의 읽기·쓰기 방향은?", "choices": ["왼쪽 → 오른쪽", "오른쪽 → 왼쪽", "위 → 아래", "아래 → 위"], "answer": 1, "explanation": "from right to left" },
+    { "type": "choice", "prompt": "위에서 아래로 읽고 쓰는 예로 든 나라는?", "choices": ["중국", "일본", "한국", "인도"], "answer": 1, "explanation": "like that of Japan" },
+    { "type": "choice", "prompt": "오른쪽에서 왼쪽으로 읽는 나라의 웹사이트 배치는?", "choices": ["검색 버튼 오른쪽, 로고 왼쪽", "검색 버튼 왼쪽, 로고 오른쪽", "둘 다 가운데", "둘 다 아래"], "answer": 1, "explanation": "search button is on the left and the logo is on the right" }
+  ],
+  "explain": [
+    { "prompt": "키보드 탐색이 누구에게 왜 필요한지, 접근성 있는 사이트는 어떻게 하는지 설명해 봐.", "points": ["손 움직임이 제한되는 장애 → 마우스 대신 키보드에 의존", "키보드만으로 링크·버튼·필드까지 모두 접근", "스페이스 바·화살표·엔터·탭 키 / 탭으로 다른 부분으로 이동", "일시적으로 손 다친 사람도 혜택"] },
+    { "prompt": "색 이외의 지표가 왜 필요한지와 예를 설명해 봐.", "points": ["색맹은 흔한 시각 장애, 일부 색 구별 어려움", "그래프·차트가 색으로만 차이를 보이면 문제", "색과 함께 다른 지표 사용", "예: 초록 점선 / 파랑 실선 → 모두가 구별"] },
+    { "prompt": "4과 제목 'Good for All of Us'가 무슨 뜻인지 결론 문장을 근거로 설명해 봐.", "points": ["접근성 기능은 장애인만 돕는 게 아님", "능력·상황과 관계없이 모두의 온라인 경험을 쉽게", "더 포용적인 온라인 경험의 혜택을 모두가 얻음", "본문 예: 도서관 이용자, 손 다친 사람, 청각 문제없는 사용자"] }
+  ],
+  "practice1": [
+    { "type": "choice", "prompt": "rely on의 뜻은?", "choices": ["~에 의존하다", "~을 거절하다", "~을 반복하다", "~에 기대어 쉬다만"], "answer": 0, "explanation": "rely on" },
+    { "type": "choice", "prompt": "navigate의 뜻은?", "choices": ["항해만 하다", "탐색하다", "협상하다", "무시하다"], "answer": 1, "explanation": "navigate websites: 웹사이트를 탐색하다" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? fields, ___ are spaces where information is entered", "choices": ["that", "which", "what", "where"], "answer": 1, "explanation": "계속적 용법 , which" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? spaces ___ information is entered", "choices": ["which", "where", "what", "when"], "answer": 1, "explanation": "관계부사 where" },
+    { "type": "choice", "prompt": "make use of의 뜻은?", "choices": ["~을 이용하다", "~을 만들다", "~을 버리다", "~을 고치다"], "answer": 0, "explanation": "make use of keys" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? Both users with disabilities and ___ with temporarily injured hands can benefit.", "choices": ["that", "those", "this", "them"], "answer": 1, "explanation": "복수 users → those" },
+    { "type": "choice", "prompt": "temporarily의 뜻은?", "choices": ["영원히", "일시적으로", "자주", "갑자기"], "answer": 1, "explanation": "temporarily injured hands" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? People with color blindness find ___ difficult to tell some colors apart.", "choices": ["that", "it", "them", "this"], "answer": 1, "explanation": "가목적어 it" },
+    { "type": "choice", "prompt": "tell A apart의 뜻은?", "choices": ["A에게 말하다", "A를 구별하다", "A를 분해하다", "A를 떼어 놓다만"], "answer": 1, "explanation": "tell some colors apart" },
+    { "type": "choice", "prompt": "indicator의 뜻은?", "choices": ["지표, 표시", "지시자", "발명가", "조사관"], "answer": 0, "explanation": "other indicators" },
+    { "type": "choice", "prompt": "dotted의 반대 의미로 본문에 쓰인 단어는?", "choices": ["solid", "liquid", "straight", "bold"], "answer": 0, "explanation": "dotted(점선) ↔ solid(실선)" },
+    { "type": "choice", "prompt": "regardless of의 뜻은?", "choices": ["~에 관해", "~와 관계없이", "~ 덕분에", "~ 대신에"], "answer": 1, "explanation": "regardless of abilities or situations" },
+    { "type": "choice", "prompt": "inclusive의 뜻은?", "choices": ["포용적인, 차별 없는", "배타적인", "비싼", "개인적인"], "answer": 0, "explanation": "a more inclusive online experience" },
+    { "type": "choice", "prompt": "take A into consideration의 뜻은?", "choices": ["A를 고려하다", "A를 무시하다", "A를 가져가다", "A를 비교하다"], "answer": 0, "explanation": "= consider A" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? They can make online experiences ___ for everyone.", "choices": ["easy more", "easier", "more easily", "easily"], "answer": 1, "explanation": "make + O + 형용사(비교급)" }
+  ],
+  "practice2": [
+    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] They rely on their keyboards, rather than a mouse, to navigate websites.\nSome users have disabilities that limit the movement of their hands. (①) On accessible websites, users can access everything using only a keyboard. (②) This means that links, buttons, and fields can be accessed through keyboard navigation. (③) Users navigate the websites by making use of keys. (④) Both users with disabilities and those with temporarily injured hands can benefit. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 0, "explanation": "손 장애 → 키보드에 의존 → 키보드만으로 접근 (선생님 ★ 문장삽입)" },
+    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] For example, they can use the tab key to jump from one part of a web page to another.\nOn accessible websites, users can access everything using only a keyboard. (①) This means that links, buttons, and fields can be accessed. (②) Users navigate the websites by making use of keys such as the space bar, the arrow keys, the enter key, and the tab key. (③) Both users with disabilities and those with temporarily injured hands can benefit from this kind of navigation. (④) Color blindness is a common visual disability. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "키 나열(탭 키 포함) 바로 뒤 → 탭 키 예시" },
+    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① links, buttons, and fields, which are spaces where information is entered, can be accessed\n② Both users with disabilities and that with injured hands can benefit\n③ People with color blindness find it difficult to tell some colors apart\n④ They can make online experiences easier for everyone\n⑤ like that of Japan", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "복수 users → those" },
+    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nPeople with color blindness find it difficult to ______. This can cause problems when graphs only use colors.", "choices": ["read long texts", "tell some colors apart", "hear background sounds", "use a keyboard", "see in the dark"], "answer": 1, "explanation": "선생님 ★ 빈칸" },
+    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nAccessible websites use other indicators ______ the colors. For example, a line in green may also be dotted, while a line in blue is solid.", "choices": ["instead of", "along with", "because of", "rather than", "except for"], "answer": 1, "explanation": "색과 '함께' (선생님 ★ 빈칸) — instead of(대신)는 함정" },
+    { "type": "choice", "prompt": "4과 본문 전체의 주제로 가장 알맞은 것은?", "choices": ["the dangers of using the Internet", "how web accessibility benefits everyone", "the history of screen readers", "why people should use keyboards", "how to design colorful websites"], "answer": 1, "explanation": "결론: easier for everyone, more inclusive" },
+    { "type": "choice", "prompt": "4과 본문의 제목으로 가장 알맞은 것은?", "choices": ["Websites for Experts Only", "Good for All of Us: Accessible Websites", "The End of the Mouse", "Colors Make Websites Beautiful", "How to Become a Web Designer"], "answer": 1, "explanation": "과 제목 Good for All of Us" },
+    { "type": "choice", "prompt": "밑줄 친 They가 가리키는 것은?\nThe accessibility features of websites don’t just help people with disabilities. They can make online experiences easier for everyone.", "choices": ["people with disabilities", "the accessibility features of websites", "online experiences", "websites designers", "abilities or situations"], "answer": 1, "explanation": "접근성 특징들" },
+    { "type": "choice", "prompt": "Culture Notes의 내용과 일치하지 않는 것은?", "choices": ["읽기·쓰기 체계는 문화마다 다르다.", "서양 문화권은 왼쪽에서 오른쪽으로 쓴다.", "일본은 위에서 아래로 쓰기도 한다.", "오른쪽에서 왼쪽으로 읽는 나라에선 로고가 왼쪽에 있다.", "다른 언어 설정으로 같은 사이트에 가면 다른 형식을 볼 수 있다."], "answer": 3, "explanation": "로고는 오른쪽, 검색 버튼이 왼쪽" },
+    { "type": "choice", "prompt": "다음 중 that/those가 가리키는 것이 바르게 짝지어진 것은?\n(A) those with temporarily injured hands\n(B) those from some Middle Eastern cultures\n(C) like that of Japan", "choices": ["users - people - the culture", "hands - cultures - Japan", "people - users - the language", "users - cultures - the people", "keys - people - the culture"], "answer": 0, "explanation": "(A) users (B) people (C) the culture" },
+    { "type": "choice", "prompt": "다음 중 문장의 동사로 알맞은 것은?\nThis means that links, buttons, and fields, which are spaces where information is entered, ______ through keyboard navigation.", "choices": ["can access", "can be accessed", "can accessing", "is accessed", "accesses"], "answer": 1, "explanation": "주어(링크·버튼·필드)가 접근'되는' 것 → 수동, 복수" },
+    { "type": "choice", "prompt": "윗글에서 '모두에게 이롭다'는 근거로 제시된 사람이 아닌 것은?", "choices": ["일시적으로 손을 다친 사람", "조용한 도서관에 있는 사람", "청각에 어려움이 없는 사용자", "색맹이 아닌 사람도 두 선을 구별하기 쉬움", "인터넷 요금을 아끼려는 사람"], "answer": 4, "explanation": "요금 이야기는 없다 (앞의 네 가지는 4과 곳곳의 근거)" },
+    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'including everyone and not leaving out any group'", "choices": ["accessible", "inclusive", "temporary", "solid", "global"], "answer": 1, "explanation": "inclusive" },
+    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'to find your way around a website or place'", "choices": ["convey", "navigate", "adjust", "detect", "limit"], "answer": 1, "explanation": "navigate" },
+    { "type": "choice", "prompt": "(A), (B)의 네모 안에서 알맞은 것은?\nThe features (A)[don’t / doesn’t] just help people with disabilities. They can make online experiences (B)[easier / more easily] for everyone.", "choices": ["don’t - easier", "doesn’t - easier", "don’t - more easily", "doesn’t - more easily", "don’t - easily"], "answer": 0, "explanation": "복수 주어 / 형용사 보어" }
+  ],
+  "practice3": [
+    { "type": "choice", "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nSome users have disabilities that ⓐlimits the movement of their hands. They rely on their keyboards, rather than a mouse, ⓑto navigate websites. This means that links, buttons, and fields, which ⓒis spaces where information is entered, can ⓓbe accessed through keyboard navigation. Both users with disabilities and ⓔthose with injured hands can benefit.", "choices": ["1개", "2개", "3개", "4개", "5개"], "answer": 1, "explanation": "ⓐ limits → limit (선행사 disabilities), ⓒ is → are (선행사 fields). 2개." },
+    { "type": "choice", "prompt": "4과 본문 전체를 한 문장으로 요약할 때 (A), (B)에 알맞은 말은?\n[요약] By offering alt text, captions, clear contrast, keyboard navigation, and indicators other than color, accessible websites become (A)____ to people with disabilities and make the web (B)____ for everyone.", "choices": ["useful - easier", "harmful - harder", "closed - simpler", "expensive - safer", "unknown - faster"], "answer": 0, "explanation": "장애인에게 유용 / 모두에게 더 쉬움" },
+    { "type": "choice", "prompt": "4과의 접근성 특징과 그 특징이 주로 돕는 사람의 짝이 틀린 것은?", "choices": ["대체 텍스트 - 시각 장애인", "대본·자막 - 청각 장애인", "키보드 탐색 - 손의 움직임이 제한된 사람", "색 이외의 지표 - 색맹인 사람", "배경색 대비 - 청각 장애인"], "answer": 4, "explanation": "배경색 대비는 시력이 나쁜 사람(노인 등)" },
+    { "type": "choice", "prompt": "Culture Notes를 바탕으로, 오른쪽에서 왼쪽으로 읽는 사용자를 위한 웹사이트 배치로 알맞은 것은?", "choices": ["검색 버튼과 로고를 모두 오른쪽에", "검색 버튼은 왼쪽, 로고는 오른쪽에", "검색 버튼은 오른쪽, 로고는 왼쪽에", "모든 글을 위에서 아래로", "로고를 없앤다"], "answer": 1, "explanation": "본문 그대로" },
+    { "type": "choice", "prompt": "글의 흐름으로 보아 관계없는 문장은?\n① Color blindness is a common visual disability. ② People with color blindness find it difficult to tell some colors apart. ③ Many artists use bright colors to express their emotions. ④ Accessible websites use other indicators along with the colors. ⑤ This ensures that everyone can tell the two lines apart.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "③ 예술가의 색 사용 — 무관" },
+    { "type": "choice", "prompt": "Culture Notes가 본문(웹 접근성)과 연결되는 점으로 가장 알맞은 것은?", "choices": ["장애인만 고려하면 된다는 점", "문화적 차이까지 고려해야 웹이 모두에게 접근 가능해진다는 점", "글로벌 사이트는 한 가지 형식만 써야 한다는 점", "일본어가 가장 어렵다는 점", "로고가 가장 중요하다는 점"], "answer": 1, "explanation": "문화적으로 더 접근 가능한 웹" },
+    { "type": "choice", "prompt": "다음 중 4과 전체에서 쓰인 구문의 쓰임이 바르지 않은 것은?", "choices": ["make it difficult for them to read", "find it difficult to tell some colors apart", "clear enough for most people to see", "make online experiences easier", "allow users adjusting the volume"], "answer": 4, "explanation": "allow users to adjust" },
+    { "type": "essay", "prompt": "[서술형] 다음 우리말을 가목적어 it을 사용하여 영작하시오.\n'색맹이 있는 사람들은 몇몇 색들을 구별하는 것을 어렵다고 여긴다.' (find, tell, apart 사용)", "rubric": [{ "point": "People with color blindness find it difficult", "score": 2 }, { "point": "to tell some colors apart", "score": 2 }], "model": "People with color blindness find it difficult to tell some colors apart." },
+    { "type": "essay", "prompt": "[서술형] 다음 문장에서 어법상 틀린 부분을 모두 찾아 고치시오.\nBoth users with disabilities and that with temporarily injured hands can benefit from this kind of navigation, and accessible websites can make online experiences more easily for everyone.", "rubric": [{ "point": "that → those", "score": 2 }, { "point": "more easily → easier", "score": 2 }], "model": "Both users with disabilities and those with temporarily injured hands can benefit from this kind of navigation, and accessible websites can make online experiences easier for everyone." },
+    { "type": "essay", "prompt": "[서술형] 4과 제목 'Good for All of Us'의 의미를 본문 결론을 근거로 우리말로 쓰고, 장애가 없는 사람이 혜택을 받는 본문 속 예를 두 가지 쓰시오.", "rubric": [{ "point": "접근성 기능은 장애인뿐 아니라 능력·상황과 관계없이 모두에게 이롭다", "score": 2 }, { "point": "예 1 (일시적으로 손 다친 사람의 키보드 탐색 / 도서관에서 자막 / 청각 문제없는 사용자의 음량 조절 중 하나)", "score": 1 }, { "point": "예 2 (위와 다른 하나)", "score": 1 }], "model": "웹 접근성 기능은 장애가 있는 사람만이 아니라 능력이나 상황과 관계없이 모든 사람의 온라인 경험을 쉽게 만들어 준다는 뜻이다. 예를 들어 일시적으로 손을 다친 사람도 키보드 탐색의 혜택을 받고, 조용한 도서관에 있는 사람도 자막으로 영상 내용을 알 수 있다." }
+  ],
+  "deep": {
+    "patterns": [
+      "선생님 ★: 문장삽입 2개(They rely on their keyboards / For example, they can use the tab key), which are·where·can be accessed(어법), those = users, find it difficult to tell ~ apart(서술형·빈칸), along with the colors(빈칸), easier, inclusive",
+      "4과 전체 '특징-대상' 짝 문제: 대체 텍스트-시각 / 대본·자막-청각·상황 / 대비 색-저시력 / 음량-청각(모두) / 키보드-손 / 색 이외 지표-색맹",
+      "주제·제목: Good for All of Us = 모두에게 이롭다 (regardless of abilities or situations)",
+      "대명사 that/those 지칭 3개",
+      "Culture Notes 방향·위치 짝 바꾸기"
+    ],
+    "traps": [
+      "색과 '함께(along with)' 다른 지표 — 색 '대신(instead of)' X",
+      "초록=점선(dotted), 파랑=실선(solid)",
+      "오→왼 국가: 검색 버튼 왼쪽, 로고 오른쪽",
+      "키보드 탐색은 손 다친 '비장애인'도 혜택",
+      "fields, which are(복수) / disabilities that limit(복수)"
+    ],
+    "tips": [
+      "4과 서술형 구문 4종을 한 번에: make it difficult for them to read / find it difficult to tell ~ apart / clear enough for most people to see / make online experiences easier",
+      "4과 관계사 총정리: the reason why · places where · , which read · , which are spaces where · countries where",
+      "결론 문장(They can make online experiences easier for everyone, regardless of abilities or situations.)은 통째로 외워서 주제 영작에 쓰기"
+    ],
+    "questions": [
+      { "type": "choice", "prompt": "4과에 나온 관계사 중 쓰임이 바르지 않은 것은?", "choices": ["the reason why web accessibility is important", "places where they can’t listen to audio", "programs called “screen readers,” which read online text aloud", "fields, which is spaces where information is entered", "countries where text is read from right to left"], "answer": 3, "explanation": "fields(복수) → which are" },
+      { "type": "choice", "prompt": "다음 중 '장애가 없는 사람도 혜택을 받는 상황'으로 4과에서 언급되지 않은 것은?", "choices": ["조용한 도서관에서 영상을 볼 때", "손을 일시적으로 다쳤을 때", "배경음 음량을 조절하고 싶을 때", "인터넷 속도가 느릴 때", "팔이 부러져 왼손으로 마우스를 써야 할 때"], "answer": 3, "explanation": "인터넷 속도는 없다" },
+      { "type": "choice", "prompt": "다음 문장의 빈칸에 공통으로 알맞은 말은?\n· People with color blindness find it difficult to tell some colors ___.\n· This ensures that everyone can tell the two lines ___.", "choices": ["off", "apart", "away", "out", "up"], "answer": 1, "explanation": "tell A apart" },
+      { "type": "choice", "prompt": "4과 본문의 글 구조로 가장 알맞은 것은?", "choices": ["문제 제기 → 정의 → 특징 5가지 나열 → 결론(모두에게 이로움)", "시간 순서로 사건 전개", "두 대상 비교·대조만", "주장 → 반론 → 재반론", "실험 과정 → 결과"], "answer": 0, "explanation": "팔 부상(문제) → 웹 접근성 정의 → 특징 ①~⑤ → 결론" },
+      { "type": "essay", "prompt": "[심화 서술형] 다음 문장의 구조를 분석하시오: 문장 전체의 주어, 동사, 그리고 which와 where가 각각 꾸미는 말을 쓰시오.\nlinks, buttons, and fields, which are spaces where information is entered, can be accessed through keyboard navigation.", "rubric": [{ "point": "주어: links, buttons, and fields", "score": 1 }, { "point": "동사: can be accessed", "score": 1 }, { "point": "which → fields (계속적 용법)", "score": 1 }, { "point": "where → spaces", "score": 1 }], "model": "주어는 links, buttons, and fields, 동사는 can be accessed이다. which는 fields를 보충 설명하고(그 필드들은 ~ 공간이다), where는 spaces를 꾸민다(정보가 입력되는 공간)." },
+      { "type": "essay", "prompt": "[심화 서술형] 4과에 나온 접근성 특징 5가지를 각각 그것이 돕는 사람과 함께 영어 단어(구)로 쓰시오. (예: alt text - people with visual disabilities)", "rubric": [{ "point": "alt text - people with visual disabilities", "score": 1 }, { "point": "transcripts and captions - people with hearing disabilities / people in quiet places", "score": 1 }, { "point": "contrasting colors (and volume control) - people with poor eyesight (and users with/without hearing difficulties)", "score": 1 }, { "point": "keyboard navigation - people whose hand movement is limited", "score": 1 }, { "point": "indicators other than color - people with color blindness", "score": 1 }], "model": "alt text - people with visual disabilities / transcripts and captions - people with hearing disabilities or people in places like a quiet library / contrasting background colors and volume control - people with poor eyesight, users with and without hearing difficulties / keyboard navigation - people with disabilities that limit hand movement / indicators other than color - people with color blindness" }
+    ]
+  }
+}
