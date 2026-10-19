@@ -12,6 +12,7 @@ import lesson from "../../lesson/[id]/lesson.module.css";
 import styles from "./pack.module.css";
 import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } from "./Drills";
 import { MemorizeDrill, VocabDrill } from "./Memorize";
+import { CIRCLED, QuestionText } from "./QuestionText";
 
 /** Which question list a quiz runs (the pack's own lists, or today's wrong ones again). */
 type QuizKey = "checks" | "practice1" | "practice2" | "practice3" | "deep" | "wrongs";
@@ -877,7 +878,7 @@ function Quiz({
             {streak >= 2 ? ` · ${streak}연속!` : ""}
           </span>
         </p>
-        <h1 className={`${lesson.prompt} ${styles.pre}`}>{q.prompt}</h1>
+        <QuestionText prompt={q.prompt} source={q.source} />
         {q.type === "ox" && (
           <div className={styles.oxRow} role="radiogroup" aria-label="O 또는 X">
             {[true, false].map((v) => (
@@ -900,7 +901,7 @@ function Quiz({
                 disabled={!!result}
                 onClick={() => setPicked(k)}
               >
-                <span className={styles.optionNo}>{k + 1}</span>
+                <span className={styles.optionNo}>{q.type === "choice" && q.choices.length > 2 ? CIRCLED[k] ?? k + 1 : k + 1}</span>
                 <span className={styles.pre}>{c}</span>
               </button>
             ))}
@@ -960,7 +961,6 @@ function Quiz({
           ) : (
             <p className={lesson.explain}>{q.explanation}</p>
           )}
-          {q.source && <p className={styles.sub}>출처: {q.source}</p>}
           <Button variant="primary" className={lesson.sheetButton} onClick={advance}>
             {result.ok ? "계속" : "알겠어요"}
           </Button>

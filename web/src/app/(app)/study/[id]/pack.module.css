@@ -790,3 +790,76 @@
   border-color: var(--red);
   background: var(--red-bg);
 }
+
+/* 시험지처럼: 발문 → 자료 박스 → <보기> 박스 */
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.qMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.qTag,
+.qSource {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.qTag {
+  background: #ffe8e8;
+  color: #d12f2f;
+}
+
+.qSource {
+  background: var(--blue-bg);
+  color: var(--blue-ink, #1c7cc7);
+}
+
+.qStem {
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.qBox {
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fafaf7;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.qBogi {
+  position: relative;
+  padding: 18px 16px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.qBogi p {
+  margin: 0 0 4px;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+.qBogiLabel {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 0 6px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft, #777);
+}
