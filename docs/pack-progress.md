@@ -7,6 +7,7 @@
 - 한 번에 제대로(고치면 비용 더 듦). 문제 화면은 시험지처럼(발문·자료 박스·<보기>·①~⑤·출처 칩 = QuestionText.tsx).
 - 510제(스캔)는 mupdf로 렌더: scratchpad render/mu.mjs → hi510/pNNN.png (135dpi). 510제 단원: 06 p50~57(241~279) 07 p58~65(280~319) 08 p66~73 09 p74~79 마무리 p80~85 10 p86~93 11 p94~99 마무리 p100~103. 답지 없음 → 직접 풀어서 넣음. 추출 문제 JSON = scratchpad x510/NN.json, 합치기 = scratchpad merge510.cjs (insertLines로 개념 줄도 추가).
 - 진행 중(코드): packSteps.ts(단계·돌) ✓, PackSession ?stage=k·max 진도·"mine" 단계 ✓, 0020_pack_notes.sql + lib/server/packNotes.ts + /api/study/notes ✓. 남은 것: 홈 PackPath.tsx(과목별 돌다리+단원 배너+＋내 자료 시트+시험 범위 카드) → page.tsx HomeBody가 PackPath를 그리게 → /study 목록·packBanner 제거 → dev 갤러리로 화면 확인 → 커밋·푸시 → 사용자에게 0020 SQL 실행 안내.
+- ★ 문제집 전부 사용(사용자 요구 "하나하나 모두 다"): 문제마다 source에 "867제 NNN"/"510제 NNN" 꼭 쓰기 → 번호 대조로 빠진 문제 0 확인. 2026-10-19 기준 867제 501~691, 510제 241~358 빠짐 0.
 - 510제 06·07 반영 완료(2-1·2-2·2-3). 다음: 510제 08(민주화) 읽기 → 2-4 팩(867제 p150~)과 함께 작성.
 
 > 설계: `docs/superpowers/specs/2026-10-19-study-packs-design.md` · 형식: `web/src/lib/packs.ts` · 파일: `web/content/packs/<subject>/<id>.json`
