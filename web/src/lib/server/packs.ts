@@ -11,8 +11,9 @@ import enL43 from "../../../content/packs/english/l4-3.json";
 import kh21 from "../../../content/packs/korean_history/2-1.json";
 import kh22 from "../../../content/packs/korean_history/2-2.json";
 import kh23 from "../../../content/packs/korean_history/2-3.json";
+import kh24 from "../../../content/packs/korean_history/2-4.json";
 
-const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23] as unknown as Pack[];
+const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24] as unknown as Pack[];
 
 export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number; stages: { name: string; from: number; to: number }[] };
 
