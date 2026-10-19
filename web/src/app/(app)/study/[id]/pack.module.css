@@ -653,3 +653,118 @@
   font-weight: 800;
   color: #fff;
 }
+
+/* ── 암기 드릴 ── */
+.typeLine {
+  margin-top: var(--s4);
+  font-size: 18px;
+  line-height: 2.4;
+  color: var(--ink);
+}
+
+.typeSlot {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: top;
+  line-height: 1.2;
+  margin: 0 2px;
+}
+
+.typeInput {
+  min-width: 3ch;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 3px solid var(--blue);
+  border-radius: 6px 6px 0 0;
+  background: var(--blue-bg);
+  font: inherit;
+  font-weight: 800;
+  color: var(--blue-d);
+}
+
+.typeInput[data-state="right"] {
+  border-bottom-color: #58cc02;
+  background: #e7f8d6;
+  color: #2c6e00;
+}
+
+.typeInput[data-state="wrong"] {
+  border-bottom-color: var(--red);
+  background: var(--red-bg);
+  color: var(--red);
+  text-decoration: line-through;
+}
+
+.fix {
+  font-size: 14px;
+  font-weight: 800;
+  color: #2c6e00;
+}
+
+.answerSentences,
+.answerWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-height: 72px;
+  margin-top: var(--s4);
+  padding: var(--s3);
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+}
+
+.answerWords,
+.poolWords {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.poolSentences,
+.poolWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.poolWords {
+  flex-direction: row;
+}
+
+.sentenceTile,
+.wordTile {
+  display: flex;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sentenceTile b {
+  flex: none;
+  color: var(--blue-d);
+}
+
+.wordTile {
+  padding: 8px 12px;
+  font-weight: 700;
+}
+
+.diff span {
+  color: var(--red);
+  font-weight: 800;
+}
+
+.diff span[data-ok] {
+  color: var(--ink);
+  font-weight: 500;
+}
