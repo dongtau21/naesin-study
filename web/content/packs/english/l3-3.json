@@ -6,11 +6,26 @@
   "order": 33,
   "pages": "본문 3쪽 (The Continuing Impact of the Monuments Men, Culture Notes: Don’t Lose Your Language!)",
   "context": [
-    { "label": "앞 내용", "text": "알타우제 광산에서 수천 점의 예술품을 두 달 만에 구해 냈다." },
-    { "label": "전쟁 후", "text": "모뉴먼츠 맨의 일은 전쟁과 함께 끝나지 않았다. 몇 년 동안 문화재를 되찾고 원래 어디서 도난당했는지 밝혀서, 500만 점 이상을 원래 장소로 돌려보냈다." },
-    { "label": "평가(글쓴이의 주장)", "text": "아직 다 찾진 못했지만 그들의 업적은 놀랍다. 그들이 없었다면 도난품 수색은 시작조차 안 됐을 수 있고, 수많은 명소가 영원히 사라졌을 것이다 → 그들의 기여를 기억할 가치가 있다." },
-    { "label": "글 전체 주제", "text": "문화유산 보존의 중요성 — 오늘날에도 그 작품들을 감상할 수 있는 건 그들 덕분." },
-    { "label": "Culture Notes 연결", "text": "문화유산은 건물·그림만이 아니다. 언어도 정체성과 문화를 잇는 유산 → 7,000여 개 언어 중 절반이 다음 세대 안에 사라질 수 있어 Wikitongues 같은 단체가 보존 중." }
+    {
+      "label": "앞 내용",
+      "text": "알타우제 광산에서 수천 점의 예술품을 두 달 만에 구해 냈다."
+    },
+    {
+      "label": "전쟁 후",
+      "text": "모뉴먼츠 맨의 일은 전쟁과 함께 끝나지 않았다. 몇 년 동안 문화재를 되찾고 원래 어디서 도난당했는지 밝혀서, 500만 점 이상을 원래 장소로 돌려보냈다."
+    },
+    {
+      "label": "평가(글쓴이의 주장)",
+      "text": "아직 다 찾진 못했지만 그들의 업적은 놀랍다. 그들이 없었다면 도난품 수색은 시작조차 안 됐을 수 있고, 수많은 명소가 영원히 사라졌을 것이다 → 그들의 기여를 기억할 가치가 있다."
+    },
+    {
+      "label": "글 전체 주제",
+      "text": "문화유산 보존의 중요성 — 오늘날에도 그 작품들을 감상할 수 있는 건 그들 덕분."
+    },
+    {
+      "label": "Culture Notes 연결",
+      "text": "문화유산은 건물·그림만이 아니다. 언어도 정체성과 문화를 잇는 유산 → 7,000여 개 언어 중 절반이 다음 세대 안에 사라질 수 있어 Wikitongues 같은 단체가 보존 중."
+    }
   ],
   "lines": [
     {
@@ -18,14 +33,23 @@
       "text": "The Continuing Impact of the Monuments Men",
       "meaning": "모뉴먼츠 맨의 지속적인 영향",
       "cloze": "The [[Continuing]] [[Impact]] of the Monuments Men",
-      "notes": ["continuing: 계속되는(현재분사 형용사)", "impact: 영향"]
+      "notes": [
+        "continuing: 계속되는(현재분사 형용사)",
+        "impact: 영향"
+      ]
     },
     {
       "text": "The efforts of the Monuments Men did not end with the war.",
       "meaning": "모뉴먼츠 맨의 노력은 전쟁과 함께 끝나지 않았다.",
       "cloze": "The [[efforts]] of the Monuments Men did not [[end]] with the war.",
-      "notes": ["주어 The efforts(복수) — of the Monuments Men은 수식어", "end with ~: ~와 함께 끝나다"],
-      "exam": ["주제", "문장삽입"]
+      "notes": [
+        "주어 The efforts(복수) — of the Monuments Men은 수식어",
+        "end with ~: ~와 함께 끝나다"
+      ],
+      "exam": [
+        "주제",
+        "문장삽입"
+      ]
     },
     {
       "text": "For several years, they continued the work of recovering cultural treasures and identifying where they had been stolen from.",
@@ -37,7 +61,10 @@
         "had been stolen: 과거완료 수동태(되찾는 것보다 도난당한 게 먼저)",
         "identify: (신원·출처를) 확인하다, 밝히다"
       ],
-      "exam": ["어법", "서술형"]
+      "exam": [
+        "어법",
+        "서술형"
+      ]
     },
     {
       "text": "In the end, the Monuments Men returned more than five million works of art and objects of cultural importance to their places of origin.",
@@ -49,7 +76,10 @@
         "of cultural importance = culturally important (of + 추상명사)",
         "place of origin: 원산지, 원래 있던 곳"
       ],
-      "exam": ["내용 일치", "어법"]
+      "exam": [
+        "내용 일치",
+        "어법"
+      ]
     },
     {
       "text": "Not everything that was stolen by the Nazis has been found, but what the Monuments Men accomplished is truly amazing.",
@@ -60,7 +90,11 @@
         "what the Monuments Men accomplished: 관계대명사 what절이 주어 → 단수 동사 is",
         "amazing: 사물(업적)이 놀라움을 주므로 -ing (amazed X)"
       ],
-      "exam": ["어법", "내용 일치", "서술형"]
+      "exam": [
+        "어법",
+        "내용 일치",
+        "서술형"
+      ]
     },
     {
       "text": "Without this determined group, the search for stolen works of art might never have begun.",
@@ -72,7 +106,10 @@
         "determined: 결연한, 단호한",
         "begin-began-begun"
       ],
-      "exam": ["어법", "서술형"]
+      "exam": [
+        "어법",
+        "서술형"
+      ]
     },
     {
       "text": "In addition, countless historical and cultural landmarks would have been lost forever due to the destruction of war.",
@@ -83,7 +120,10 @@
         "countless = 셀 수 없이 많은 (≠ 셀 가치가 없는) — priceless와 같은 'less' 함정",
         "due to + 명사: ~ 때문에 (because + 절)"
       ],
-      "exam": ["어법", "어휘"]
+      "exam": [
+        "어법",
+        "어휘"
+      ]
     },
     {
       "text": "It is worth remembering the Monuments Men’s contribution to the preservation of cultural heritage.",
@@ -95,7 +135,11 @@
         "preservation(명) ← preserve(동): 보존",
         "글의 주제문(글쓴이의 주장) — 주제·요지 문제의 정답 근거"
       ],
-      "exam": ["주제", "어법", "서술형"]
+      "exam": [
+        "주제",
+        "어법",
+        "서술형"
+      ]
     },
     {
       "text": "Thanks to their efforts, many incredible cultural sites and works of art have survived and can still be appreciated to this day.",
@@ -107,36 +151,65 @@
         "can be appreciated: 조동사 수동(감상될 수 있다)",
         "appreciate: 감상하다, 진가를 알아보다"
       ],
-      "exam": ["주제", "어법"]
+      "exam": [
+        "주제",
+        "어법"
+      ]
     },
     {
       "heading": "Culture Notes — Don’t Lose Your Language!",
       "text": "Did you know that there are over 7,000 languages currently being used around the world?",
       "meaning": "현재 전 세계에서 7,000개가 넘는 언어가 사용되고 있다는 것을 알고 있었는가?",
       "cloze": "Did you know that there are over [[7,000]] languages currently [[being used]] around the world?",
-      "notes": ["being used: 진행 수동의 분사구(사용되고 있는)가 languages를 꾸밈", "over 7,000: 7,000개 이상 — 숫자 내용 일치"],
-      "exam": ["내용 일치"]
+      "notes": [
+        "being used: 진행 수동의 분사구(사용되고 있는)가 languages를 꾸밈",
+        "over 7,000: 7,000개 이상 — 숫자 내용 일치"
+      ],
+      "exam": [
+        "내용 일치"
+      ]
     },
     {
       "text": "Most of these languages are spoken by very small groups of people, and half of them could disappear within the next generation.",
       "meaning": "이 언어들의 대부분은 매우 적은 집단의 사람들에 의해 사용되며, 그것들 중 절반은 다음 세대 안에 사라질 수 있다.",
       "cloze": "Most of these languages [[are spoken]] by very small groups of people, and [[half]] of them could [[disappear]] within the next [[generation]].",
-      "notes": ["Most of + 복수명사 → 복수 동사(are)", "half of them: 그것들 중 절반 — 절반이 '이미' 사라졌다로 바꾼 선지 함정(could disappear = 사라질 수 있다)", "generation: 세대"],
-      "exam": ["내용 일치", "어법"]
+      "notes": [
+        "Most of + 복수명사 → 복수 동사(are)",
+        "half of them: 그것들 중 절반 — 절반이 '이미' 사라졌다로 바꾼 선지 함정(could disappear = 사라질 수 있다)",
+        "generation: 세대"
+      ],
+      "exam": [
+        "내용 일치",
+        "어법"
+      ]
     },
     {
       "text": "This would be a great loss because language plays a big role in connecting people’s identity to their culture.",
       "meaning": "언어는 사람들의 정체성을 그들의 문화와 연결하는 데 큰 역할을 하기 때문에 이것은 큰 손실이 될 것이다.",
       "cloze": "This would be a great [[loss]] because language [[plays a big role in]] connecting people’s [[identity]] to their culture.",
-      "notes": ["play a role in -ing: ~하는 데 역할을 하다", "connect A to B: A를 B와 연결하다", "identity: 정체성", "언어가 왜 '유산'인지의 근거 — 서술형 단골"],
-      "exam": ["서술형", "인과"]
+      "notes": [
+        "play a role in -ing: ~하는 데 역할을 하다",
+        "connect A to B: A를 B와 연결하다",
+        "identity: 정체성",
+        "언어가 왜 '유산'인지의 근거 — 서술형 단골"
+      ],
+      "exam": [
+        "서술형",
+        "인과"
+      ]
     },
     {
       "text": "This is why some organizations work to preserve them.",
       "meaning": "이것이 몇몇 단체들이 그것들을 보존하기 위해 일하는 이유이다.",
       "cloze": "This is [[why]] some organizations work to [[preserve]] them.",
-      "notes": ["This is why + 결과: 이것이 ~하는 이유이다 (앞=원인, 뒤=결과) vs This is because + 원인", "them = languages"],
-      "exam": ["어법", "빈칸"]
+      "notes": [
+        "This is why + 결과: 이것이 ~하는 이유이다 (앞=원인, 뒤=결과) vs This is because + 원인",
+        "them = languages"
+      ],
+      "exam": [
+        "어법",
+        "빈칸"
+      ]
     },
     {
       "text": "For example, a nonprofit organization called Wikitongues has set the goal of preserving all languages that are in danger of being lost.",
@@ -148,7 +221,9 @@
         "be in danger of -ing: ~할 위험에 처하다 / being lost: 동명사 수동(사라지게 되는 것)",
         "nonprofit: 비영리의"
       ],
-      "exam": ["어법"]
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "The organization works to achieve this by recording videos of individuals speaking these languages and making mother-tongue resources more accessible.",
@@ -160,141 +235,923 @@
         "make + O + 형용사(more accessible): 5형식",
         "mother tongue: 모국어 / accessible: 접근하기 쉬운 (4과 핵심어와 연결!)"
       ],
-      "exam": ["어법", "내용 일치"]
+      "exam": [
+        "어법",
+        "내용 일치"
+      ]
     }
   ],
   "keys": [
-    { "term": "impact", "meaning": "영향" },
-    { "term": "identify", "meaning": "확인하다, 밝혀내다" },
-    { "term": "return A to B", "meaning": "A를 B에 돌려주다" },
-    { "term": "of importance", "meaning": "중요한 (= important)" },
-    { "term": "place of origin", "meaning": "원래 장소, 원산지" },
-    { "term": "Not everything ~", "meaning": "모든 것이 ~한 것은 아니다 (부분 부정)" },
-    { "term": "determined", "meaning": "결연한, 단호한" },
-    { "term": "countless", "meaning": "셀 수 없이 많은" },
-    { "term": "due to", "meaning": "~ 때문에 (+ 명사)" },
-    { "term": "be worth -ing", "meaning": "~할 가치가 있다" },
-    { "term": "contribution to", "meaning": "~에 대한 기여" },
-    { "term": "preservation", "meaning": "보존 (preserve 보존하다)" },
-    { "term": "thanks to", "meaning": "~ 덕분에" },
-    { "term": "appreciate", "meaning": "감상하다, 진가를 알다" },
-    { "term": "generation", "meaning": "세대" },
-    { "term": "identity", "meaning": "정체성" },
-    { "term": "play a role in", "meaning": "~에 역할을 하다" },
-    { "term": "nonprofit", "meaning": "비영리의" },
-    { "term": "be in danger of", "meaning": "~할 위험에 처하다" },
-    { "term": "mother tongue", "meaning": "모국어" },
-    { "term": "accessible", "meaning": "접근하기 쉬운" }
+    {
+      "term": "impact",
+      "meaning": "영향"
+    },
+    {
+      "term": "identify",
+      "meaning": "확인하다, 밝혀내다"
+    },
+    {
+      "term": "return A to B",
+      "meaning": "A를 B에 돌려주다"
+    },
+    {
+      "term": "of importance",
+      "meaning": "중요한 (= important)"
+    },
+    {
+      "term": "place of origin",
+      "meaning": "원래 장소, 원산지"
+    },
+    {
+      "term": "Not everything ~",
+      "meaning": "모든 것이 ~한 것은 아니다 (부분 부정)"
+    },
+    {
+      "term": "determined",
+      "meaning": "결연한, 단호한"
+    },
+    {
+      "term": "countless",
+      "meaning": "셀 수 없이 많은"
+    },
+    {
+      "term": "due to",
+      "meaning": "~ 때문에 (+ 명사)"
+    },
+    {
+      "term": "be worth -ing",
+      "meaning": "~할 가치가 있다"
+    },
+    {
+      "term": "contribution to",
+      "meaning": "~에 대한 기여"
+    },
+    {
+      "term": "preservation",
+      "meaning": "보존 (preserve 보존하다)"
+    },
+    {
+      "term": "thanks to",
+      "meaning": "~ 덕분에"
+    },
+    {
+      "term": "appreciate",
+      "meaning": "감상하다, 진가를 알다"
+    },
+    {
+      "term": "generation",
+      "meaning": "세대"
+    },
+    {
+      "term": "identity",
+      "meaning": "정체성"
+    },
+    {
+      "term": "play a role in",
+      "meaning": "~에 역할을 하다"
+    },
+    {
+      "term": "nonprofit",
+      "meaning": "비영리의"
+    },
+    {
+      "term": "be in danger of",
+      "meaning": "~할 위험에 처하다"
+    },
+    {
+      "term": "mother tongue",
+      "meaning": "모국어"
+    },
+    {
+      "term": "accessible",
+      "meaning": "접근하기 쉬운"
+    }
   ],
   "grammar": [
     {
       "point": "Without을 이용한 가정법 과거완료",
       "explain": "Without ~ = If it had not been for ~ = Had it not been for ~ (~이 없었다면). 주절은 would/might/could + have p.p.",
-      "examples": ["Without this determined group, the search … might never have begun.", "= If it had not been for this determined group, …", "= Had it not been for this determined group, …"],
+      "examples": [
+        "Without this determined group, the search … might never have begun.",
+        "= If it had not been for this determined group, …",
+        "= Had it not been for this determined group, …"
+      ],
       "trap": "If it were not for(가정법 과거)와 섞거나, 주절을 might never begin으로 바꿔 시제 불일치"
     },
     {
       "point": "부분 부정 Not everything / Not all",
       "explain": "모두가 ~한 것은 아니다(일부는 ~). 전체 부정(nothing)과 다르다.",
-      "examples": ["Not everything that was stolen by the Nazis has been found."],
+      "examples": [
+        "Not everything that was stolen by the Nazis has been found."
+      ],
       "trap": "'도난품이 하나도 발견되지 않았다'로 해석한 선지"
     },
     {
       "point": "관계대명사 what절 주어 + 단수 동사",
       "explain": "what the Monuments Men accomplished(그들이 이룬 것)는 하나의 명사절 → is.",
-      "examples": ["what the Monuments Men accomplished is truly amazing"],
+      "examples": [
+        "what the Monuments Men accomplished is truly amazing"
+      ],
       "trap": "are / that으로 바꾼 선지"
     },
     {
       "point": "be worth -ing",
       "explain": "~할 가치가 있다. worth 뒤에는 동명사(또는 명사).",
-      "examples": ["It is worth remembering the Monuments Men’s contribution …"],
+      "examples": [
+        "It is worth remembering the Monuments Men’s contribution …"
+      ],
       "trap": "worth to remember / worth remember"
     },
     {
       "point": "간접의문문 (의문사 + 주어 + 동사)",
       "explain": "문장 안에 들어간 의문문은 평서문 어순.",
-      "examples": ["identifying where they had been stolen from"],
+      "examples": [
+        "identifying where they had been stolen from"
+      ],
       "trap": "where had they been stolen from"
     },
     {
       "point": "This is why vs This is because",
       "explain": "This is why + 결과 / This is because + 원인.",
-      "examples": ["This is why some organizations work to preserve them. (원인: 언어 소멸은 큰 손실 → 결과: 보존 노력)"]
+      "examples": [
+        "This is why some organizations work to preserve them. (원인: 언어 소멸은 큰 손실 → 결과: 보존 노력)"
+      ]
     },
     {
       "point": "분사의 명사 수식 (현재분사 능동 / 과거분사 수동)",
       "explain": "languages currently being used(사용되고 있는), an organization called Wikitongues(불리는), individuals speaking these languages(말하는).",
-      "examples": ["a nonprofit organization called Wikitongues", "videos of individuals speaking these languages"],
+      "examples": [
+        "a nonprofit organization called Wikitongues",
+        "videos of individuals speaking these languages"
+      ],
       "trap": "calling / spoken 으로 바꾼 선지"
     }
   ],
   "checks": [
-    { "type": "ox", "prompt": "모뉴먼츠 맨의 활동은 전쟁이 끝나자 바로 끝났다.", "answer": false, "explanation": "did not end with the war — 몇 년 더 계속." },
-    { "type": "choice", "prompt": "전쟁 후 모뉴먼츠 맨이 계속한 일 두 가지는?", "choices": ["전투 참여와 포로 교환", "문화재 되찾기와 도난 출처 밝히기", "박물관 건설과 관광 안내", "예술품 판매와 경매"], "answer": 1, "explanation": "recovering cultural treasures and identifying where they had been stolen from" },
-    { "type": "choice", "prompt": "모뉴먼츠 맨이 원래 장소로 돌려보낸 물건은 몇 점 이상인가?", "choices": ["수천 점", "50만 점", "500만 점", "5,000만 점"], "answer": 2, "explanation": "more than five million" },
-    { "type": "ox", "prompt": "나치가 훔친 물건은 모두 발견되었다.", "answer": false, "explanation": "Not everything … has been found — 다 찾진 못했다." },
-    { "type": "choice", "prompt": "글쓴이가 '이 집단이 없었다면' 일어났을 것이라고 한 일은?", "choices": ["전쟁이 더 빨리 끝났을 것이다", "도난품 수색이 시작조차 안 됐을 수 있다", "나치가 예술품을 팔았을 것이다", "광부들이 생계를 잃었을 것이다"], "answer": 1, "explanation": "the search for stolen works of art might never have begun" },
-    { "type": "ox", "prompt": "글쓴이는 모뉴먼츠 맨의 기여를 기억할 가치가 있다고 말한다.", "answer": true, "explanation": "It is worth remembering the Monuments Men’s contribution …" },
-    { "type": "choice", "prompt": "이 글(3과 본문)의 주제로 가장 알맞은 것은?", "choices": ["나치의 예술 취향", "전쟁 중 문화유산을 지킨 모뉴먼츠 맨의 기여", "알타우제 광산의 역사", "연합군의 전략"], "answer": 1, "explanation": "결론부 주제문: 문화유산 보존에 대한 그들의 기여" },
-    { "type": "ox", "prompt": "그들 덕분에 많은 작품을 오늘날에도 감상할 수 있다.", "answer": true, "explanation": "can still be appreciated to this day" },
-    { "type": "choice", "prompt": "현재 전 세계에서 사용되는 언어의 수는?", "choices": ["약 700개", "700개 이상", "7,000개 이상", "7만 개 이상"], "answer": 2, "explanation": "over 7,000 languages" },
-    { "type": "ox", "prompt": "대부분의 언어는 매우 적은 수의 사람들이 사용한다.", "answer": true, "explanation": "Most of these languages are spoken by very small groups of people" },
-    { "type": "ox", "prompt": "언어의 절반은 이미 사라졌다.", "answer": false, "explanation": "half of them could disappear within the next generation — 사라질 '수 있다'." },
-    { "type": "choice", "prompt": "언어가 사라지는 것이 큰 손실인 이유는?", "choices": ["번역이 어려워져서", "언어가 사람들의 정체성을 문화와 연결하기 때문에", "관광객이 줄어서", "책이 팔리지 않아서"], "answer": 1, "explanation": "language plays a big role in connecting people’s identity to their culture" },
-    { "type": "choice", "prompt": "Wikitongues에 대한 설명으로 맞는 것은?", "choices": ["정부 기관이다", "이윤을 내는 회사다", "사라질 위험에 처한 모든 언어를 보존하려는 비영리 단체다", "영어 교육 단체다"], "answer": 2, "explanation": "a nonprofit organization … preserving all languages that are in danger of being lost" },
-    { "type": "choice", "prompt": "Wikitongues가 목표를 이루는 방법으로 언급된 것은?", "choices": ["새 언어를 만든다", "언어 사용자의 영상을 녹화하고 모국어 자료를 접근하기 쉽게 만든다", "학교를 세운다", "법을 바꾼다"], "answer": 1, "explanation": "recording videos of individuals speaking these languages and making mother-tongue resources more accessible" }
+    {
+      "type": "ox",
+      "prompt": "모뉴먼츠 맨의 활동은 전쟁이 끝나자 바로 끝났다.",
+      "answer": false,
+      "explanation": "did not end with the war — 몇 년 더 계속."
+    },
+    {
+      "type": "choice",
+      "prompt": "전쟁 후 모뉴먼츠 맨이 계속한 일 두 가지는?",
+      "choices": [
+        "전투 참여와 포로 교환",
+        "문화재 되찾기와 도난 출처 밝히기",
+        "박물관 건설과 관광 안내",
+        "예술품 판매와 경매"
+      ],
+      "answer": 1,
+      "explanation": "recovering cultural treasures and identifying where they had been stolen from"
+    },
+    {
+      "type": "choice",
+      "prompt": "모뉴먼츠 맨이 원래 장소로 돌려보낸 물건은 몇 점 이상인가?",
+      "choices": [
+        "수천 점",
+        "50만 점",
+        "500만 점",
+        "5,000만 점"
+      ],
+      "answer": 2,
+      "explanation": "more than five million"
+    },
+    {
+      "type": "ox",
+      "prompt": "나치가 훔친 물건은 모두 발견되었다.",
+      "answer": false,
+      "explanation": "Not everything … has been found — 다 찾진 못했다."
+    },
+    {
+      "type": "choice",
+      "prompt": "글쓴이가 '이 집단이 없었다면' 일어났을 것이라고 한 일은?",
+      "choices": [
+        "전쟁이 더 빨리 끝났을 것이다",
+        "도난품 수색이 시작조차 안 됐을 수 있다",
+        "나치가 예술품을 팔았을 것이다",
+        "광부들이 생계를 잃었을 것이다"
+      ],
+      "answer": 1,
+      "explanation": "the search for stolen works of art might never have begun"
+    },
+    {
+      "type": "ox",
+      "prompt": "글쓴이는 모뉴먼츠 맨의 기여를 기억할 가치가 있다고 말한다.",
+      "answer": true,
+      "explanation": "It is worth remembering the Monuments Men’s contribution …"
+    },
+    {
+      "type": "choice",
+      "prompt": "이 글(3과 본문)의 주제로 가장 알맞은 것은?",
+      "choices": [
+        "나치의 예술 취향",
+        "전쟁 중 문화유산을 지킨 모뉴먼츠 맨의 기여",
+        "알타우제 광산의 역사",
+        "연합군의 전략"
+      ],
+      "answer": 1,
+      "explanation": "결론부 주제문: 문화유산 보존에 대한 그들의 기여"
+    },
+    {
+      "type": "ox",
+      "prompt": "그들 덕분에 많은 작품을 오늘날에도 감상할 수 있다.",
+      "answer": true,
+      "explanation": "can still be appreciated to this day"
+    },
+    {
+      "type": "choice",
+      "prompt": "현재 전 세계에서 사용되는 언어의 수는?",
+      "choices": [
+        "약 700개",
+        "700개 이상",
+        "7,000개 이상",
+        "7만 개 이상"
+      ],
+      "answer": 2,
+      "explanation": "over 7,000 languages"
+    },
+    {
+      "type": "ox",
+      "prompt": "대부분의 언어는 매우 적은 수의 사람들이 사용한다.",
+      "answer": true,
+      "explanation": "Most of these languages are spoken by very small groups of people"
+    },
+    {
+      "type": "ox",
+      "prompt": "언어의 절반은 이미 사라졌다.",
+      "answer": false,
+      "explanation": "half of them could disappear within the next generation — 사라질 '수 있다'."
+    },
+    {
+      "type": "choice",
+      "prompt": "언어가 사라지는 것이 큰 손실인 이유는?",
+      "choices": [
+        "번역이 어려워져서",
+        "언어가 사람들의 정체성을 문화와 연결하기 때문에",
+        "관광객이 줄어서",
+        "책이 팔리지 않아서"
+      ],
+      "answer": 1,
+      "explanation": "language plays a big role in connecting people’s identity to their culture"
+    },
+    {
+      "type": "choice",
+      "prompt": "Wikitongues에 대한 설명으로 맞는 것은?",
+      "choices": [
+        "정부 기관이다",
+        "이윤을 내는 회사다",
+        "사라질 위험에 처한 모든 언어를 보존하려는 비영리 단체다",
+        "영어 교육 단체다"
+      ],
+      "answer": 2,
+      "explanation": "a nonprofit organization … preserving all languages that are in danger of being lost"
+    },
+    {
+      "type": "choice",
+      "prompt": "Wikitongues가 목표를 이루는 방법으로 언급된 것은?",
+      "choices": [
+        "새 언어를 만든다",
+        "언어 사용자의 영상을 녹화하고 모국어 자료를 접근하기 쉽게 만든다",
+        "학교를 세운다",
+        "법을 바꾼다"
+      ],
+      "answer": 1,
+      "explanation": "recording videos of individuals speaking these languages and making mother-tongue resources more accessible"
+    }
   ],
   "explain": [
-    { "prompt": "전쟁이 끝난 뒤 모뉴먼츠 맨이 한 일과 그 결과를 설명해 봐.", "points": ["몇 년 동안 계속 활동", "문화재를 되찾음", "어디서 도난당했는지 밝혀냄", "500만 점 이상을 원래 장소로 돌려보냄"] },
-    { "prompt": "글쓴이가 왜 모뉴먼츠 맨을 '기억할 가치가 있다'고 하는지, 그들이 없었다면 어땠을지와 연결해서 설명해 봐.", "points": ["다 찾진 못했지만 업적이 놀라움", "그들이 없었다면 수색이 시작되지 않았을 수도", "수많은 명소가 전쟁으로 영원히 사라졌을 것", "덕분에 오늘날도 작품 감상 가능"] },
-    { "prompt": "Culture Notes에서 언어를 지켜야 하는 이유와 Wikitongues가 하는 일을 설명해 봐.", "points": ["7,000개 이상 언어, 대부분 소수 집단 사용", "절반이 다음 세대 안에 사라질 수 있음", "언어는 정체성과 문화를 연결", "Wikitongues: 비영리, 영상 녹화 + 모국어 자료 접근성 높이기"] }
+    {
+      "prompt": "전쟁이 끝난 뒤 모뉴먼츠 맨이 한 일과 그 결과를 설명해 봐.",
+      "points": [
+        "몇 년 동안 계속 활동",
+        "문화재를 되찾음",
+        "어디서 도난당했는지 밝혀냄",
+        "500만 점 이상을 원래 장소로 돌려보냄"
+      ]
+    },
+    {
+      "prompt": "글쓴이가 왜 모뉴먼츠 맨을 '기억할 가치가 있다'고 하는지, 그들이 없었다면 어땠을지와 연결해서 설명해 봐.",
+      "points": [
+        "다 찾진 못했지만 업적이 놀라움",
+        "그들이 없었다면 수색이 시작되지 않았을 수도",
+        "수많은 명소가 전쟁으로 영원히 사라졌을 것",
+        "덕분에 오늘날도 작품 감상 가능"
+      ]
+    },
+    {
+      "prompt": "Culture Notes에서 언어를 지켜야 하는 이유와 Wikitongues가 하는 일을 설명해 봐.",
+      "points": [
+        "7,000개 이상 언어, 대부분 소수 집단 사용",
+        "절반이 다음 세대 안에 사라질 수 있음",
+        "언어는 정체성과 문화를 연결",
+        "Wikitongues: 비영리, 영상 녹화 + 모국어 자료 접근성 높이기"
+      ]
+    }
   ],
   "practice1": [
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? It is worth ___ their contribution.", "choices": ["remember", "to remember", "remembering", "remembered"], "answer": 2, "explanation": "be worth -ing" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? ___ this group, the search might never have begun.", "choices": ["With", "Without", "Because", "Since"], "answer": 1, "explanation": "Without ~: ~이 없었다면" },
-    { "type": "choice", "prompt": "countless의 뜻은?", "choices": ["셀 가치가 없는", "셀 수 없이 많은", "몇 개 안 되는", "숫자로 된"], "answer": 1, "explanation": "countless = 셀 수 없이 많은" },
-    { "type": "choice", "prompt": "preserve의 명사형은?", "choices": ["preservation", "preservance", "preservement", "preserver만 가능"], "answer": 0, "explanation": "preserve → preservation" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? ___ their efforts, many works of art have survived.", "choices": ["Thanks to", "Instead of", "In spite of", "According to"], "answer": 0, "explanation": "Thanks to: ~ 덕분에" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? What the Monuments Men accomplished ___ truly amazing.", "choices": ["are", "is", "were", "be"], "answer": 1, "explanation": "what절 주어 → 단수" },
-    { "type": "choice", "prompt": "of cultural importance와 같은 뜻은?", "choices": ["culturally important", "cultural importantly", "culture important", "importantly cultural"], "answer": 0, "explanation": "of + 추상명사 = 형용사" },
-    { "type": "choice", "prompt": "identify의 뜻은?", "choices": ["확인하다, 밝혀내다", "모방하다", "무시하다", "구별 못하다"], "answer": 0, "explanation": "where they had been stolen from을 밝혀내다" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? landmarks would have been lost ___ the destruction of war.", "choices": ["because", "due to", "although", "so that"], "answer": 1, "explanation": "due to + 명사" },
-    { "type": "choice", "prompt": "identity의 뜻은?", "choices": ["정체성", "독립", "신분증만", "동일한 것"], "answer": 0, "explanation": "정체성" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? a nonprofit organization ___ Wikitongues", "choices": ["calling", "called", "calls", "to call"], "answer": 1, "explanation": "불리는 → 과거분사 called" },
-    { "type": "choice", "prompt": "be in danger of의 뜻은?", "choices": ["~할 위험에 처하다", "~을 위험하게 하다", "~을 피하다", "~에 익숙하다"], "answer": 0, "explanation": "be in danger of -ing" },
-    { "type": "choice", "prompt": "mother tongue의 뜻은?", "choices": ["모국어", "어머니의 말투", "제2외국어", "사투리"], "answer": 0, "explanation": "모국어" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? This is ___ some organizations work to preserve them.", "choices": ["why", "because", "what", "which"], "answer": 0, "explanation": "This is why + 결과" },
-    { "type": "choice", "prompt": "appreciate의 본문 속 뜻은?", "choices": ["감사하다", "감상하다", "가격을 올리다", "칭찬하다"], "answer": 1, "explanation": "can still be appreciated: 여전히 감상될 수 있다" }
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? It is worth ___ their contribution.",
+      "choices": [
+        "remember",
+        "to remember",
+        "remembering",
+        "remembered"
+      ],
+      "answer": 2,
+      "explanation": "be worth -ing"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? ___ this group, the search might never have begun.",
+      "choices": [
+        "With",
+        "Without",
+        "Because",
+        "Since"
+      ],
+      "answer": 1,
+      "explanation": "Without ~: ~이 없었다면"
+    },
+    {
+      "type": "choice",
+      "prompt": "countless의 뜻은?",
+      "choices": [
+        "셀 가치가 없는",
+        "셀 수 없이 많은",
+        "몇 개 안 되는",
+        "숫자로 된"
+      ],
+      "answer": 1,
+      "explanation": "countless = 셀 수 없이 많은"
+    },
+    {
+      "type": "choice",
+      "prompt": "preserve의 명사형은?",
+      "choices": [
+        "preservation",
+        "preservance",
+        "preservement",
+        "preserver만 가능"
+      ],
+      "answer": 0,
+      "explanation": "preserve → preservation"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? ___ their efforts, many works of art have survived.",
+      "choices": [
+        "Thanks to",
+        "Instead of",
+        "In spite of",
+        "According to"
+      ],
+      "answer": 0,
+      "explanation": "Thanks to: ~ 덕분에"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? What the Monuments Men accomplished ___ truly amazing.",
+      "choices": [
+        "are",
+        "is",
+        "were",
+        "be"
+      ],
+      "answer": 1,
+      "explanation": "what절 주어 → 단수"
+    },
+    {
+      "type": "choice",
+      "prompt": "of cultural importance와 같은 뜻은?",
+      "choices": [
+        "culturally important",
+        "cultural importantly",
+        "culture important",
+        "importantly cultural"
+      ],
+      "answer": 0,
+      "explanation": "of + 추상명사 = 형용사"
+    },
+    {
+      "type": "choice",
+      "prompt": "identify의 뜻은?",
+      "choices": [
+        "확인하다, 밝혀내다",
+        "모방하다",
+        "무시하다",
+        "구별 못하다"
+      ],
+      "answer": 0,
+      "explanation": "where they had been stolen from을 밝혀내다"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? landmarks would have been lost ___ the destruction of war.",
+      "choices": [
+        "because",
+        "due to",
+        "although",
+        "so that"
+      ],
+      "answer": 1,
+      "explanation": "due to + 명사"
+    },
+    {
+      "type": "choice",
+      "prompt": "identity의 뜻은?",
+      "choices": [
+        "정체성",
+        "독립",
+        "신분증만",
+        "동일한 것"
+      ],
+      "answer": 0,
+      "explanation": "정체성"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? a nonprofit organization ___ Wikitongues",
+      "choices": [
+        "calling",
+        "called",
+        "calls",
+        "to call"
+      ],
+      "answer": 1,
+      "explanation": "불리는 → 과거분사 called"
+    },
+    {
+      "type": "choice",
+      "prompt": "be in danger of의 뜻은?",
+      "choices": [
+        "~할 위험에 처하다",
+        "~을 위험하게 하다",
+        "~을 피하다",
+        "~에 익숙하다"
+      ],
+      "answer": 0,
+      "explanation": "be in danger of -ing"
+    },
+    {
+      "type": "choice",
+      "prompt": "mother tongue의 뜻은?",
+      "choices": [
+        "모국어",
+        "어머니의 말투",
+        "제2외국어",
+        "사투리"
+      ],
+      "answer": 0,
+      "explanation": "모국어"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? This is ___ some organizations work to preserve them.",
+      "choices": [
+        "why",
+        "because",
+        "what",
+        "which"
+      ],
+      "answer": 0,
+      "explanation": "This is why + 결과"
+    },
+    {
+      "type": "choice",
+      "prompt": "appreciate의 본문 속 뜻은?",
+      "choices": [
+        "감사하다",
+        "감상하다",
+        "가격을 올리다",
+        "칭찬하다"
+      ],
+      "answer": 1,
+      "explanation": "can still be appreciated: 여전히 감상될 수 있다"
+    }
   ],
   "practice2": [
-    { "type": "choice", "prompt": "Without this determined group, the search might never have begun.과 같은 뜻이 아닌 것은?", "choices": ["If it had not been for this determined group, the search might never have begun.", "Had it not been for this determined group, the search might never have begun.", "But for this determined group, the search might never have begun.", "If it were not for this determined group, the search might never begin.", "If there had not been this determined group, the search might never have begun."], "answer": 3, "explanation": "④는 가정법 과거(현재 사실 반대) — 시제가 다르다" },
-    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① they continued the work of recovering treasures and identifying where they had been stolen from.\n② Not everything that was stolen has been found.\n③ It is worth to remember their contribution.\n④ Thanks to their efforts, many works of art have survived.\n⑤ Most of these languages are spoken by small groups.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "worth remembering" },
-    { "type": "choice", "prompt": "Not everything that was stolen by the Nazis has been found.의 의미로 알맞은 것은?", "choices": ["나치가 훔친 것은 아무것도 발견되지 않았다.", "나치가 훔친 것이 모두 발견되었다.", "나치가 훔친 것이 모두 발견된 것은 아니다.", "나치는 아무것도 훔치지 않았다.", "나치가 훔친 것은 곧 발견될 것이다."], "answer": 2, "explanation": "부분 부정" },
-    { "type": "choice", "prompt": "윗글(본문)의 요지로 가장 알맞은 것은?", "choices": ["전쟁은 예술을 발전시킨다.", "모뉴먼츠 맨의 문화유산 보존 노력은 기억할 가치가 있다.", "도난품은 모두 원래 장소로 돌아갔다.", "박물관은 전쟁에서 가장 안전한 곳이다.", "나치는 예술을 보존하려 했다."], "answer": 1, "explanation": "It is worth remembering … contribution to the preservation of cultural heritage" },
-    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] In addition, countless historical and cultural landmarks would have been lost forever due to the destruction of war.\n(①) Not everything that was stolen has been found, but what they accomplished is amazing. (②) Without this determined group, the search for stolen works of art might never have begun. (③) It is worth remembering their contribution. (④) Thanks to their efforts, many works of art have survived. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "'그들이 없었다면 ① 수색이 시작되지 않았을 것 ② 게다가(In addition) 명소가 사라졌을 것' → ③" },
-    { "type": "choice", "prompt": "Culture Notes의 내용과 일치하지 않는 것은?", "choices": ["현재 7,000개 이상의 언어가 사용되고 있다.", "대부분의 언어는 소수 집단이 사용한다.", "언어의 절반이 다음 세대 안에 사라질 수 있다.", "Wikitongues는 이윤을 목적으로 한다.", "Wikitongues는 언어 사용자의 영상을 녹화한다."], "answer": 3, "explanation": "nonprofit — 비영리" },
-    { "type": "choice", "prompt": "밑줄 친 This is why의 앞뒤 관계로 알맞은 것은?\nThis would be a great loss because language plays a big role in connecting people’s identity to their culture. This is why some organizations work to preserve them.", "choices": ["앞: 결과, 뒤: 원인", "앞: 원인, 뒤: 결과", "앞: 예시, 뒤: 주장", "앞: 반론, 뒤: 재반론", "관계없음"], "answer": 1, "explanation": "This is why + 결과 — 언어 소멸은 큰 손실(원인) → 보존 노력(결과)" },
-    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nLike works of art and buildings, ________ is also a part of cultural heritage worth preserving.", "choices": ["money", "language", "technology", "war", "the Internet"], "answer": 1, "explanation": "본문 + Culture Notes 연결: 언어도 문화유산" },
-    { "type": "choice", "prompt": "다음 중 밑줄 친 부분의 쓰임이 나머지와 다른 것은?\n① the work of recovering cultural treasures\n② It is worth remembering their contribution\n③ the goal of preserving all languages\n④ individuals speaking these languages\n⑤ by recording videos", "choices": ["①", "②", "③", "④", "⑤"], "answer": 3, "explanation": "④만 현재분사(명사 수식), 나머지는 동명사" },
-    { "type": "choice", "prompt": "다음 중 어법상 옳은 것은?", "choices": ["identifying where had they been stolen from", "languages currently being used around the world", "a nonprofit organization calling Wikitongues", "what the Monuments Men accomplished are amazing", "languages that are in danger of lose"], "answer": 1, "explanation": "나머지: where they had been / called / is / of being lost" },
-    { "type": "choice", "prompt": "윗글에서 모뉴먼츠 맨이 돌려보낸 물건 수와 알타우제에서 구한 물건 수를 바르게 짝지은 것은?", "choices": ["500만 점 이상 - 수천 점", "수천 점 - 500만 점 이상", "345점 - 14점", "7,000점 - 500만 점", "500점 - 수백 점"], "answer": 0, "explanation": "returned more than five million / rescued thousands (알타우제)" },
-    { "type": "choice", "prompt": "글쓴이의 태도로 가장 알맞은 것은?", "choices": ["critical(비판적인)", "appreciative(감사하는, 높이 평가하는)", "indifferent(무관심한)", "doubtful(의심하는)", "humorous(익살스러운)"], "answer": 1, "explanation": "truly amazing, worth remembering, Thanks to their efforts" },
-    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'too many to be counted'", "choices": ["priceless", "countless", "determined", "accessible", "incredible"], "answer": 1, "explanation": "countless" },
-    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'the act of keeping something safe from harm or loss'", "choices": ["contribution", "preservation", "generation", "destruction", "organization"], "answer": 1, "explanation": "preservation" },
-    { "type": "choice", "prompt": "Culture Notes가 3과 본문과 연결되는 공통 주제는?", "choices": ["전쟁의 비극", "사라질 위기의 문화유산을 지키려는 노력", "외국어 학습법", "인터넷의 발달", "예술가의 삶"], "answer": 1, "explanation": "예술품(본문) / 언어(Culture Notes) — 모두 문화유산 보존" }
+    {
+      "type": "choice",
+      "prompt": "Without this determined group, the search might never have begun.과 같은 뜻이 아닌 것은?",
+      "choices": [
+        "If it had not been for this determined group, the search might never have begun.",
+        "Had it not been for this determined group, the search might never have begun.",
+        "But for this determined group, the search might never have begun.",
+        "If it were not for this determined group, the search might never begin.",
+        "If there had not been this determined group, the search might never have begun."
+      ],
+      "answer": 3,
+      "explanation": "④는 가정법 과거(현재 사실 반대) — 시제가 다르다"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 어법상 틀린 것은?\n① they continued the work of recovering treasures and identifying where they had been stolen from.\n② Not everything that was stolen has been found.\n③ It is worth to remember their contribution.\n④ Thanks to their efforts, many works of art have survived.\n⑤ Most of these languages are spoken by small groups.",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 2,
+      "explanation": "worth remembering"
+    },
+    {
+      "type": "choice",
+      "prompt": "Not everything that was stolen by the Nazis has been found.의 의미로 알맞은 것은?",
+      "choices": [
+        "나치가 훔친 것은 아무것도 발견되지 않았다.",
+        "나치가 훔친 것이 모두 발견되었다.",
+        "나치가 훔친 것이 모두 발견된 것은 아니다.",
+        "나치는 아무것도 훔치지 않았다.",
+        "나치가 훔친 것은 곧 발견될 것이다."
+      ],
+      "answer": 2,
+      "explanation": "부분 부정"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글(본문)의 요지로 가장 알맞은 것은?",
+      "choices": [
+        "전쟁은 예술을 발전시킨다.",
+        "모뉴먼츠 맨의 문화유산 보존 노력은 기억할 가치가 있다.",
+        "도난품은 모두 원래 장소로 돌아갔다.",
+        "박물관은 전쟁에서 가장 안전한 곳이다.",
+        "나치는 예술을 보존하려 했다."
+      ],
+      "answer": 1,
+      "explanation": "It is worth remembering … contribution to the preservation of cultural heritage"
+    },
+    {
+      "type": "choice",
+      "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] In addition, countless historical and cultural landmarks would have been lost forever due to the destruction of war.\n(①) Not everything that was stolen has been found, but what they accomplished is amazing. (②) Without this determined group, the search for stolen works of art might never have begun. (③) It is worth remembering their contribution. (④) Thanks to their efforts, many works of art have survived. (⑤)",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 2,
+      "explanation": "'그들이 없었다면 ① 수색이 시작되지 않았을 것 ② 게다가(In addition) 명소가 사라졌을 것' → ③"
+    },
+    {
+      "type": "choice",
+      "prompt": "Culture Notes의 내용과 일치하지 않는 것은?",
+      "choices": [
+        "현재 7,000개 이상의 언어가 사용되고 있다.",
+        "대부분의 언어는 소수 집단이 사용한다.",
+        "언어의 절반이 다음 세대 안에 사라질 수 있다.",
+        "Wikitongues는 이윤을 목적으로 한다.",
+        "Wikitongues는 언어 사용자의 영상을 녹화한다."
+      ],
+      "answer": 3,
+      "explanation": "nonprofit — 비영리"
+    },
+    {
+      "type": "choice",
+      "prompt": "밑줄 친 This is why의 앞뒤 관계로 알맞은 것은?\nThis would be a great loss because language plays a big role in connecting people’s identity to their culture. This is why some organizations work to preserve them.",
+      "choices": [
+        "앞: 결과, 뒤: 원인",
+        "앞: 원인, 뒤: 결과",
+        "앞: 예시, 뒤: 주장",
+        "앞: 반론, 뒤: 재반론",
+        "관계없음"
+      ],
+      "answer": 1,
+      "explanation": "This is why + 결과 — 언어 소멸은 큰 손실(원인) → 보존 노력(결과)"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nLike works of art and buildings, ________ is also a part of cultural heritage worth preserving.",
+      "choices": [
+        "money",
+        "language",
+        "technology",
+        "war",
+        "the Internet"
+      ],
+      "answer": 1,
+      "explanation": "본문 + Culture Notes 연결: 언어도 문화유산"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 밑줄 친 부분의 쓰임이 나머지와 다른 것은?\n① the work of recovering cultural treasures\n② It is worth remembering their contribution\n③ the goal of preserving all languages\n④ individuals speaking these languages\n⑤ by recording videos",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 3,
+      "explanation": "④만 현재분사(명사 수식), 나머지는 동명사"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 어법상 옳은 것은?",
+      "choices": [
+        "identifying where had they been stolen from",
+        "languages currently being used around the world",
+        "a nonprofit organization calling Wikitongues",
+        "what the Monuments Men accomplished are amazing",
+        "languages that are in danger of lose"
+      ],
+      "answer": 1,
+      "explanation": "나머지: where they had been / called / is / of being lost"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글에서 모뉴먼츠 맨이 돌려보낸 물건 수와 알타우제에서 구한 물건 수를 바르게 짝지은 것은?",
+      "choices": [
+        "500만 점 이상 - 수천 점",
+        "수천 점 - 500만 점 이상",
+        "345점 - 14점",
+        "7,000점 - 500만 점",
+        "500점 - 수백 점"
+      ],
+      "answer": 0,
+      "explanation": "returned more than five million / rescued thousands (알타우제)"
+    },
+    {
+      "type": "choice",
+      "prompt": "글쓴이의 태도로 가장 알맞은 것은?",
+      "choices": [
+        "critical(비판적인)",
+        "appreciative(감사하는, 높이 평가하는)",
+        "indifferent(무관심한)",
+        "doubtful(의심하는)",
+        "humorous(익살스러운)"
+      ],
+      "answer": 1,
+      "explanation": "truly amazing, worth remembering, Thanks to their efforts"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'too many to be counted'",
+      "choices": [
+        "priceless",
+        "countless",
+        "determined",
+        "accessible",
+        "incredible"
+      ],
+      "answer": 1,
+      "explanation": "countless"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'the act of keeping something safe from harm or loss'",
+      "choices": [
+        "contribution",
+        "preservation",
+        "generation",
+        "destruction",
+        "organization"
+      ],
+      "answer": 1,
+      "explanation": "preservation"
+    },
+    {
+      "type": "choice",
+      "prompt": "Culture Notes가 3과 본문과 연결되는 공통 주제는?",
+      "choices": [
+        "전쟁의 비극",
+        "사라질 위기의 문화유산을 지키려는 노력",
+        "외국어 학습법",
+        "인터넷의 발달",
+        "예술가의 삶"
+      ],
+      "answer": 1,
+      "explanation": "예술품(본문) / 언어(Culture Notes) — 모두 문화유산 보존"
+    }
   ],
   "practice3": [
-    { "type": "choice", "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nNot everything that ⓐwas stolen by the Nazis has been found, but what the Monuments Men accomplished ⓑare truly amazing. Without this determined group, the search ⓒmight never begin. It is worth ⓓremembering their contribution. Thanks to their efforts, many works of art ⓔhave survived.", "choices": ["1개", "2개", "3개", "4개", "5개"], "answer": 1, "explanation": "ⓑ are → is, ⓒ might never begin → might never have begun (가정법 과거완료). 2개." },
-    { "type": "choice", "prompt": "다음 글을 요약할 때 (A), (B)에 알맞은 말은?\n[요약] The Monuments Men (A)____ millions of works of art to their original places, and without them, much of our cultural heritage would have been (B)____.", "choices": ["returned - lost", "stole - found", "sold - protected", "hid - saved", "destroyed - appreciated"], "answer": 0, "explanation": "돌려보냄(returned) / 사라졌을 것(lost)" },
-    { "type": "choice", "prompt": "윗글을 읽고 답할 수 없는 질문은?", "choices": ["모뉴먼츠 맨은 전쟁 후 무엇을 했는가?", "모뉴먼츠 맨은 몇 점 이상을 돌려보냈는가?", "아직 찾지 못한 도난품은 정확히 몇 점인가?", "현재 사용되는 언어는 몇 개 이상인가?", "Wikitongues는 어떤 방법으로 언어를 보존하는가?"], "answer": 2, "explanation": "다 찾지 못했다는 말만 있고 정확한 수는 없다" },
-    { "type": "choice", "prompt": "밑줄 친 them이 가리키는 것으로 알맞은 것은?\nThis is why some organizations work to preserve them.", "choices": ["the Monuments Men", "works of art", "languages in danger", "organizations", "people"], "answer": 2, "explanation": "앞 문맥의 these languages" },
-    { "type": "choice", "prompt": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nJust as the Monuments Men protected works of art from war, Wikitongues tries to protect languages from ______.", "choices": ["being sold", "disappearing", "being translated", "spreading", "changing slightly"], "answer": 1, "explanation": "언어 소멸(disappear)로부터 보호" },
-    { "type": "choice", "prompt": "글의 흐름으로 보아 관계없는 문장은?\n① Over 7,000 languages are being used around the world. ② Most of them are spoken by very small groups. ③ English is the most popular language to learn online. ④ Half of them could disappear within the next generation. ⑤ This would be a great loss.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "③ 영어 학습 인기 — 소멸 위기 언어와 무관" },
-    { "type": "choice", "prompt": "다음 우리말을 영작할 때 쓰이지 않는 단어는?\n'이것이 몇몇 단체들이 그것들을 보존하기 위해 일하는 이유이다.'", "choices": ["why", "work", "preserve", "because", "organizations"], "answer": 3, "explanation": "This is why some organizations work to preserve them." },
-    { "type": "essay", "prompt": "[서술형] 다음 문장을 If를 사용한 가정법 과거완료 문장으로 바꾸어 쓰시오.\nWithout this determined group, the search for stolen works of art might never have begun.", "rubric": [{ "point": "If it had not been for this determined group", "score": 3 }, { "point": "주절 might never have begun 유지", "score": 1 }], "model": "If it had not been for this determined group, the search for stolen works of art might never have begun." },
-    { "type": "essay", "prompt": "[서술형] 다음 우리말을 조건에 맞게 영작하시오.\n'문화유산 보존에 대한 모뉴먼츠 맨의 기여를 기억할 가치가 있다.'\n조건: It으로 시작, worth 사용, contribution과 preservation 사용", "rubric": [{ "point": "It is worth remembering", "score": 2 }, { "point": "the Monuments Men’s contribution to the preservation of cultural heritage", "score": 2 }], "model": "It is worth remembering the Monuments Men’s contribution to the preservation of cultural heritage." },
-    { "type": "essay", "prompt": "[서술형] Culture Notes를 읽고, 언어가 사라지는 것이 '큰 손실'인 이유와 Wikitongues의 보존 방법 두 가지를 우리말로 쓰시오.", "rubric": [{ "point": "언어는 사람들의 정체성을 문화와 연결하는 역할", "score": 2 }, { "point": "언어 사용자 영상 녹화", "score": 1 }, { "point": "모국어 자료를 더 접근하기 쉽게 만듦", "score": 1 }], "model": "언어는 사람들의 정체성을 그들의 문화와 연결하는 데 큰 역할을 하기 때문이다. Wikitongues는 그 언어를 말하는 사람들의 영상을 녹화하고, 모국어 자료를 더 쉽게 접근할 수 있게 만든다." }
+    {
+      "type": "choice",
+      "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nNot everything that ⓐwas stolen by the Nazis has been found, but what the Monuments Men accomplished ⓑare truly amazing. Without this determined group, the search ⓒmight never begin. It is worth ⓓremembering their contribution. Thanks to their efforts, many works of art ⓔhave survived.",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "4개",
+        "5개"
+      ],
+      "answer": 1,
+      "explanation": "ⓑ are → is, ⓒ might never begin → might never have begun (가정법 과거완료). 2개."
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 글을 요약할 때 (A), (B)에 알맞은 말은?\n[요약] The Monuments Men (A)____ millions of works of art to their original places, and without them, much of our cultural heritage would have been (B)____.",
+      "choices": [
+        "returned - lost",
+        "stole - found",
+        "sold - protected",
+        "hid - saved",
+        "destroyed - appreciated"
+      ],
+      "answer": 0,
+      "explanation": "돌려보냄(returned) / 사라졌을 것(lost)"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글을 읽고 답할 수 없는 질문은?",
+      "choices": [
+        "모뉴먼츠 맨은 전쟁 후 무엇을 했는가?",
+        "모뉴먼츠 맨은 몇 점 이상을 돌려보냈는가?",
+        "아직 찾지 못한 도난품은 정확히 몇 점인가?",
+        "현재 사용되는 언어는 몇 개 이상인가?",
+        "Wikitongues는 어떤 방법으로 언어를 보존하는가?"
+      ],
+      "answer": 2,
+      "explanation": "다 찾지 못했다는 말만 있고 정확한 수는 없다"
+    },
+    {
+      "type": "choice",
+      "prompt": "밑줄 친 them이 가리키는 것으로 알맞은 것은?\nThis is why some organizations work to preserve them.",
+      "choices": [
+        "the Monuments Men",
+        "works of art",
+        "languages in danger",
+        "organizations",
+        "people"
+      ],
+      "answer": 2,
+      "explanation": "앞 문맥의 these languages"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nJust as the Monuments Men protected works of art from war, Wikitongues tries to protect languages from ______.",
+      "choices": [
+        "being sold",
+        "disappearing",
+        "being translated",
+        "spreading",
+        "changing slightly"
+      ],
+      "answer": 1,
+      "explanation": "언어 소멸(disappear)로부터 보호"
+    },
+    {
+      "type": "choice",
+      "prompt": "글의 흐름으로 보아 관계없는 문장은?\n① Over 7,000 languages are being used around the world. ② Most of them are spoken by very small groups. ③ English is the most popular language to learn online. ④ Half of them could disappear within the next generation. ⑤ This would be a great loss.",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 2,
+      "explanation": "③ 영어 학습 인기 — 소멸 위기 언어와 무관"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 우리말을 영작할 때 쓰이지 않는 단어는?\n'이것이 몇몇 단체들이 그것들을 보존하기 위해 일하는 이유이다.'",
+      "choices": [
+        "why",
+        "work",
+        "preserve",
+        "because",
+        "organizations"
+      ],
+      "answer": 3,
+      "explanation": "This is why some organizations work to preserve them."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 다음 문장을 If를 사용한 가정법 과거완료 문장으로 바꾸어 쓰시오.\nWithout this determined group, the search for stolen works of art might never have begun.",
+      "rubric": [
+        {
+          "point": "If it had not been for this determined group",
+          "score": 3
+        },
+        {
+          "point": "주절 might never have begun 유지",
+          "score": 1
+        }
+      ],
+      "model": "If it had not been for this determined group, the search for stolen works of art might never have begun."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 다음 우리말을 조건에 맞게 영작하시오.\n'문화유산 보존에 대한 모뉴먼츠 맨의 기여를 기억할 가치가 있다.'\n조건: It으로 시작, worth 사용, contribution과 preservation 사용",
+      "rubric": [
+        {
+          "point": "It is worth remembering",
+          "score": 2
+        },
+        {
+          "point": "the Monuments Men’s contribution to the preservation of cultural heritage",
+          "score": 2
+        }
+      ],
+      "model": "It is worth remembering the Monuments Men’s contribution to the preservation of cultural heritage."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] Culture Notes를 읽고, 언어가 사라지는 것이 '큰 손실'인 이유와 Wikitongues의 보존 방법 두 가지를 우리말로 쓰시오.",
+      "rubric": [
+        {
+          "point": "언어는 사람들의 정체성을 문화와 연결하는 역할",
+          "score": 2
+        },
+        {
+          "point": "언어 사용자 영상 녹화",
+          "score": 1
+        },
+        {
+          "point": "모국어 자료를 더 접근하기 쉽게 만듦",
+          "score": 1
+        }
+      ],
+      "model": "언어는 사람들의 정체성을 그들의 문화와 연결하는 데 큰 역할을 하기 때문이다. Wikitongues는 그 언어를 말하는 사람들의 영상을 녹화하고, 모국어 자료를 더 쉽게 접근할 수 있게 만든다."
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 중 가정법 표현이 바르게 쓰인 것은?",
+      "choices": [
+        "Without this group, the search might never begin.",
+        "If it were not for this group, the search might never have begun.",
+        "Had it not been for this group, the search might never have begun.",
+        "But for this group, the search will never begin.",
+        "If it had not been for this group, the search might never begin."
+      ],
+      "answer": 2,
+      "explanation": "과거 사실 반대 = Had it not been for ~, 주절 might have p.p."
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 글의 요지로 가장 적절한 것은?",
+      "choices": [
+        "전쟁은 문화유산을 파괴할 수밖에 없다.",
+        "모뉴먼츠 맨의 노력 덕분에 많은 문화유산이 보존되어 오늘날 감상할 수 있다.",
+        "도난당한 예술품은 모두 원래 장소로 돌아갔다.",
+        "언어는 문화유산이 아니다.",
+        "비영리 단체는 영상을 녹화해야 한다."
+      ],
+      "answer": 1,
+      "explanation": "Thanks to their efforts … can still be appreciated to this day"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 중 의미가 나머지 넷과 다른 것은?",
+      "choices": [
+        "It is worth remembering their contribution.",
+        "Their contribution is worth remembering.",
+        "Their contribution deserves to be remembered.",
+        "It is worthwhile to remember their contribution.",
+        "It is not worth remembering their contribution."
+      ],
+      "answer": 4,
+      "explanation": "⑤만 부정(기억할 가치가 없다)"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] Culture Notes에서 Wikitongues의 활동이 본문 모뉴먼츠 맨의 활동과 닮은 점으로 가장 적절한 것은?",
+      "choices": [
+        "둘 다 전쟁 중에 활동했다.",
+        "둘 다 사라질 위기의 문화유산을 지키려 했다.",
+        "둘 다 예술품을 원래 장소로 돌려보냈다.",
+        "둘 다 영리 단체이다.",
+        "둘 다 정부가 만든 단체이다."
+      ],
+      "answer": 1,
+      "explanation": "문화유산 보존 — 예술품 / 언어"
+    },
+    {
+      "type": "essay",
+      "prompt": "[고난도 서술형] 다음 문장을 두 가지 방식(If ~ / Had ~)으로 바꾸어 쓰시오.\nWithout this determined group, the search for stolen works of art might never have begun.",
+      "rubric": [
+        {
+          "point": "If it had not been for this determined group, …",
+          "score": 2
+        },
+        {
+          "point": "Had it not been for this determined group, …",
+          "score": 2
+        }
+      ],
+      "model": "If it had not been for this determined group, the search for stolen works of art might never have begun. / Had it not been for this determined group, the search for stolen works of art might never have begun."
+    },
+    {
+      "type": "essay",
+      "prompt": "[고난도 서술형] 다음 우리말을 <조건>에 맞게 영작하시오.\n'나치에 의해 도난당한 모든 것이 발견된 것은 아니다.'\n<조건> ① 부분 부정 ② 관계대명사 that ③ 현재완료 수동태",
+      "rubric": [
+        {
+          "point": "Not everything that was stolen by the Nazis",
+          "score": 2
+        },
+        {
+          "point": "has been found",
+          "score": 2
+        }
+      ],
+      "model": "Not everything that was stolen by the Nazis has been found."
+    }
   ],
   "deep": {
     "patterns": [
@@ -319,12 +1176,92 @@
       "서술형 가정법 공식: Without N = If it had not been for N = Had it not been for N, 주절 would/might/could have p.p."
     ],
     "questions": [
-      { "type": "choice", "prompt": "다음 중 Without this group(이 집단이 없었다면, 과거)의 의미로 쓸 수 없는 것은?", "choices": ["If it had not been for this group", "Had it not been for this group", "But for this group", "If it were not for this group", "If there had not been this group"], "answer": 3, "explanation": "If it were not for = 가정법 과거(지금 ~이 없다면)" },
-      { "type": "choice", "prompt": "3과 본문 전체에서 모뉴먼츠 맨에 대한 설명으로 옳지 않은 것은?", "choices": ["1943년에 결성되었다.", "처음 목표는 문화 명소의 파괴 방지였다.", "알타우제에서 수천 점의 예술품을 구했다.", "전쟁이 끝나자마자 활동을 멈췄다.", "500만 점 이상을 원래 장소로 돌려보냈다."], "answer": 3, "explanation": "did not end with the war" },
-      { "type": "choice", "prompt": "다음 중 의미가 나머지와 다른 문장은?", "choices": ["Not everything was found.", "Not all the items were found.", "Some items were not found.", "Nothing was found.", "Only part of the items was found."], "answer": 3, "explanation": "Nothing was found = 전체 부정" },
-      { "type": "choice", "prompt": "다음 문장의 빈칸에 공통으로 알맞은 것은?\n· It is worth ___ their story.\n· Wikitongues has set the goal of ___ all languages.", "choices": ["remember / preserve", "remembering / preserving", "to remember / to preserve", "remembered / preserved", "remembers / preserves"], "answer": 1, "explanation": "worth -ing / the goal of -ing" },
-      { "type": "essay", "prompt": "[심화 서술형] 3과 전체를 바탕으로, 모뉴먼츠 맨이 한 일을 시간 순서대로 3단계로 영어 한 문장씩 쓰시오. (각 문장에 본문 표현 하나 이상 사용)", "rubric": [{ "point": "1단계: 문화 명소 파괴 방지(prevent the destruction / persuaded not to bomb)", "score": 2 }, { "point": "2단계: 도난품 수색·알타우제 구출(looked for / rescued)", "score": 2 }, { "point": "3단계: 전쟁 후 반환(returned more than five million … to their places of origin)", "score": 2 }], "model": "First, they tried to prevent the destruction of cultural landmarks. Then, they looked for the treasures stolen by the Nazis and rescued thousands of works of art at Altaussee. After the war, they returned more than five million works of art to their places of origin." },
-      { "type": "essay", "prompt": "[심화 서술형] 'Our Heritage, Our Treasure'라는 3과 제목이 본문과 Culture Notes 모두에 어울리는 이유를 우리말 2문장으로 쓰시오.", "rubric": [{ "point": "본문: 예술품·건축물 같은 문화유산을 지킨 이야기", "score": 2 }, { "point": "Culture Notes: 언어도 지켜야 할 문화유산", "score": 2 }], "model": "본문은 전쟁 속에서 예술품과 건축물 같은 문화유산을 지켜 낸 모뉴먼츠 맨의 이야기이다. Culture Notes는 정체성과 문화를 잇는 언어 역시 사라지지 않게 보존해야 할 유산이라고 말한다." }
+      {
+        "type": "choice",
+        "prompt": "다음 중 Without this group(이 집단이 없었다면, 과거)의 의미로 쓸 수 없는 것은?",
+        "choices": [
+          "If it had not been for this group",
+          "Had it not been for this group",
+          "But for this group",
+          "If it were not for this group",
+          "If there had not been this group"
+        ],
+        "answer": 3,
+        "explanation": "If it were not for = 가정법 과거(지금 ~이 없다면)"
+      },
+      {
+        "type": "choice",
+        "prompt": "3과 본문 전체에서 모뉴먼츠 맨에 대한 설명으로 옳지 않은 것은?",
+        "choices": [
+          "1943년에 결성되었다.",
+          "처음 목표는 문화 명소의 파괴 방지였다.",
+          "알타우제에서 수천 점의 예술품을 구했다.",
+          "전쟁이 끝나자마자 활동을 멈췄다.",
+          "500만 점 이상을 원래 장소로 돌려보냈다."
+        ],
+        "answer": 3,
+        "explanation": "did not end with the war"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 중 의미가 나머지와 다른 문장은?",
+        "choices": [
+          "Not everything was found.",
+          "Not all the items were found.",
+          "Some items were not found.",
+          "Nothing was found.",
+          "Only part of the items was found."
+        ],
+        "answer": 3,
+        "explanation": "Nothing was found = 전체 부정"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 문장의 빈칸에 공통으로 알맞은 것은?\n· It is worth ___ their story.\n· Wikitongues has set the goal of ___ all languages.",
+        "choices": [
+          "remember / preserve",
+          "remembering / preserving",
+          "to remember / to preserve",
+          "remembered / preserved",
+          "remembers / preserves"
+        ],
+        "answer": 1,
+        "explanation": "worth -ing / the goal of -ing"
+      },
+      {
+        "type": "essay",
+        "prompt": "[심화 서술형] 3과 전체를 바탕으로, 모뉴먼츠 맨이 한 일을 시간 순서대로 3단계로 영어 한 문장씩 쓰시오. (각 문장에 본문 표현 하나 이상 사용)",
+        "rubric": [
+          {
+            "point": "1단계: 문화 명소 파괴 방지(prevent the destruction / persuaded not to bomb)",
+            "score": 2
+          },
+          {
+            "point": "2단계: 도난품 수색·알타우제 구출(looked for / rescued)",
+            "score": 2
+          },
+          {
+            "point": "3단계: 전쟁 후 반환(returned more than five million … to their places of origin)",
+            "score": 2
+          }
+        ],
+        "model": "First, they tried to prevent the destruction of cultural landmarks. Then, they looked for the treasures stolen by the Nazis and rescued thousands of works of art at Altaussee. After the war, they returned more than five million works of art to their places of origin."
+      },
+      {
+        "type": "essay",
+        "prompt": "[심화 서술형] 'Our Heritage, Our Treasure'라는 3과 제목이 본문과 Culture Notes 모두에 어울리는 이유를 우리말 2문장으로 쓰시오.",
+        "rubric": [
+          {
+            "point": "본문: 예술품·건축물 같은 문화유산을 지킨 이야기",
+            "score": 2
+          },
+          {
+            "point": "Culture Notes: 언어도 지켜야 할 문화유산",
+            "score": 2
+          }
+        ],
+        "model": "본문은 전쟁 속에서 예술품과 건축물 같은 문화유산을 지켜 낸 모뉴먼츠 맨의 이야기이다. Culture Notes는 정체성과 문화를 잇는 언어 역시 사라지지 않게 보존해야 할 유산이라고 말한다."
+      }
     ]
   }
 }

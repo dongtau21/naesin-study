@@ -6,12 +6,30 @@
   "order": 31,
   "pages": "본문 1쪽 (Rescuing Cultural Treasures ~ From Preventing Destruction to Saving Treasures)",
   "context": [
-    { "label": "배경", "text": "제2차 세계대전(1939~1945) 중 유럽 전역이 폭격과 전투로 무너지고 있었다. 성당·박물관 같은 문화유산도 함께 파괴됐고, 나치 독일은 점령한 나라들에서 예술품을 조직적으로 약탈하고 있었다." },
-    { "label": "사건", "text": "1943년, 14개 연합국에서 온 약 345명이 MFAA(기념물·미술품·기록물) 프로그램을 만든다. 군인이 아니라 교수·역사학자·건축가 같은 전문가들이 자원해서 '모뉴먼츠 맨'이 된다." },
-    { "label": "처음 임무", "text": "문화 명소가 파괴되지 않게 막는 것: 연합군을 설득해 박물관·교회가 있는 지역은 폭격하지 않게 하고, 이미 부서진 건축물과 예술품을 복원했다." },
-    { "label": "임무가 커짐", "text": "나치가 훔쳐 성·광산·동굴에 숨긴 보물을 찾아 나선다 → '역사상 가장 위대한 보물찾기'." },
-    { "label": "위기", "text": "독일이 지기 시작하자 히틀러가 '후퇴할 때 연합군에 쓸모 있을 만한 건 다 파괴하라'고 명령. 일부 나치 지도자는 훔친 예술품까지 여기에 들어간다고 믿었다 → 다음 장면(알타우제 소금 광산)으로 이어짐." },
-    { "label": "이 글의 주제", "text": "전쟁 속에서 목숨을 걸고 인류의 문화유산을 지킨 사람들 — 3과 전체 주제 'Our Heritage, Our Treasure(우리의 유산, 우리의 보물)'와 연결된다." }
+    {
+      "label": "배경",
+      "text": "제2차 세계대전(1939~1945) 중 유럽 전역이 폭격과 전투로 무너지고 있었다. 성당·박물관 같은 문화유산도 함께 파괴됐고, 나치 독일은 점령한 나라들에서 예술품을 조직적으로 약탈하고 있었다."
+    },
+    {
+      "label": "사건",
+      "text": "1943년, 14개 연합국에서 온 약 345명이 MFAA(기념물·미술품·기록물) 프로그램을 만든다. 군인이 아니라 교수·역사학자·건축가 같은 전문가들이 자원해서 '모뉴먼츠 맨'이 된다."
+    },
+    {
+      "label": "처음 임무",
+      "text": "문화 명소가 파괴되지 않게 막는 것: 연합군을 설득해 박물관·교회가 있는 지역은 폭격하지 않게 하고, 이미 부서진 건축물과 예술품을 복원했다."
+    },
+    {
+      "label": "임무가 커짐",
+      "text": "나치가 훔쳐 성·광산·동굴에 숨긴 보물을 찾아 나선다 → '역사상 가장 위대한 보물찾기'."
+    },
+    {
+      "label": "위기",
+      "text": "독일이 지기 시작하자 히틀러가 '후퇴할 때 연합군에 쓸모 있을 만한 건 다 파괴하라'고 명령. 일부 나치 지도자는 훔친 예술품까지 여기에 들어간다고 믿었다 → 다음 장면(알타우제 소금 광산)으로 이어짐."
+    },
+    {
+      "label": "이 글의 주제",
+      "text": "전쟁 속에서 목숨을 걸고 인류의 문화유산을 지킨 사람들 — 3과 전체 주제 'Our Heritage, Our Treasure(우리의 유산, 우리의 보물)'와 연결된다."
+    }
   ],
   "lines": [
     {
@@ -19,7 +37,10 @@
       "text": "Rescuing Cultural Treasures",
       "meaning": "문화유산 구하기",
       "cloze": "[[Rescuing]] Cultural [[Treasures]]",
-      "notes": ["rescue: 구하다, 구조하다 (동명사 Rescuing이 제목의 주어처럼 쓰임)", "cultural treasure = cultural heritage(문화유산)와 같은 뜻으로 본문 전체에 반복된다"]
+      "notes": [
+        "rescue: 구하다, 구조하다 (동명사 Rescuing이 제목의 주어처럼 쓰임)",
+        "cultural treasure = cultural heritage(문화유산)와 같은 뜻으로 본문 전체에 반복된다"
+      ]
     },
     {
       "text": "During World War II, there was a group of people who risked everything to protect priceless works of art from ruin.",
@@ -33,7 +54,10 @@
         "to protect: 목적을 나타내는 to부정사(~하기 위해)",
         "ruin(명): 파괴, 붕괴"
       ],
-      "exam": ["어휘", "빈칸"]
+      "exam": [
+        "어휘",
+        "빈칸"
+      ]
     },
     {
       "text": "In 1943, around 345 people from 14 different Allied nations came together to form the Monuments, Fine Arts, and Archives (MFAA) program.",
@@ -46,7 +70,10 @@
         "came together to form: 모여서 ~을 결성했다 (to부정사 목적/결과)",
         "archive(s): 기록 보관소, 기록물"
       ],
-      "exam": ["내용 일치", "빈칸"]
+      "exam": [
+        "내용 일치",
+        "빈칸"
+      ]
     },
     {
       "text": "They were not trained soldiers but scholars and experts of various kinds, such as professors, historians, and architects.",
@@ -58,7 +85,11 @@
         "trained soldiers: 과거분사 trained가 soldiers를 꾸밈(훈련받은 군인)",
         "scholar 학자 / historian 역사학자 / architect 건축가"
       ],
-      "exam": ["어법", "서술형", "내용 일치"]
+      "exam": [
+        "어법",
+        "서술형",
+        "내용 일치"
+      ]
     },
     {
       "text": "These brave men and women volunteered to protect Europe’s cultural heritage and became known as the “Monuments Men.”",
@@ -70,7 +101,10 @@
         "heritage: 유산 — 3과 제목 Our Heritage의 핵심어",
         "men and women: 모뉴먼츠 '맨'이지만 여성도 있었다는 점 — 내용 일치 함정"
       ],
-      "exam": ["어법", "내용 일치"]
+      "exam": [
+        "어법",
+        "내용 일치"
+      ]
     },
     {
       "heading": "From Preventing Destruction to Saving Treasures",
@@ -84,7 +118,10 @@
         "destruction(명) ← destroy(동) — 품사 바꿔 쓰기 문제",
         "landmark: 명소, 랜드마크"
       ],
-      "exam": ["주제", "어휘"]
+      "exam": [
+        "주제",
+        "어휘"
+      ]
     },
     {
       "text": "The Monuments Men persuaded the Allied forces not to bomb areas with museums, churches, or other culturally significant buildings.",
@@ -96,7 +133,10 @@
         "the Allied forces: 연합군",
         "culturally significant: 부사(culturally)가 형용사(significant)를 꾸밈 — cultural significant로 바꿔 틀리게 내는 어법 문제"
       ],
-      "exam": ["어법", "서술형"]
+      "exam": [
+        "어법",
+        "서술형"
+      ]
     },
     {
       "text": "They also visited areas that had already been destroyed to restore damaged architecture and works of art.",
@@ -108,7 +148,9 @@
         "restore: 복원하다 / damaged: 손상된(과거분사 형용사)",
         "architecture: 건축물(셀 수 없는 명사)"
       ],
-      "exam": ["어법"]
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "It wasn’t long before their role expanded.",
@@ -119,7 +161,11 @@
         "expand: 확장되다, 넓어지다",
         "글의 흐름 전환점: 파괴 방지 → 도난품 찾기로 임무 확대"
       ],
-      "exam": ["서술형", "순서", "문장삽입"]
+      "exam": [
+        "서술형",
+        "순서",
+        "문장삽입"
+      ]
     },
     {
       "text": "During the war, the Nazis had been stealing works of art and other cultural treasures from countries across Europe.",
@@ -130,19 +176,29 @@
         "steal A from B: B에게서 A를 훔치다",
         "across Europe: 유럽 전역의"
       ],
-      "exam": ["어법"]
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "They hid these treasures in places like castles, mines, and caves.",
       "meaning": "그들은 이 보물들을 성, 광산, 동굴과 같은 곳에 숨겼다.",
       "cloze": "They [[hid]] these treasures in places like [[castles]], [[mines]], and [[caves]].",
-      "notes": ["hide-hid-hidden (불규칙 동사)", "like = such as(~와 같은)", "mines(광산)는 다음 문단 알타우제 '소금 광산'으로 이어지는 복선"]
+      "notes": [
+        "hide-hid-hidden (불규칙 동사)",
+        "like = such as(~와 같은)",
+        "mines(광산)는 다음 문단 알타우제 '소금 광산'으로 이어지는 복선"
+      ]
     },
     {
       "text": "When the Monuments Men learned about this, they started looking for the stolen treasures.",
       "meaning": "모뉴먼츠 맨이 이것에 대해 알게 되었을 때, 그들은 도난당한 보물들을 찾기 시작했다.",
       "cloze": "When the Monuments Men learned about this, they started [[looking for]] the [[stolen]] treasures.",
-      "notes": ["start + -ing / to-v 둘 다 가능", "look for: ~을 찾다", "stolen treasures: 도난당한 보물(과거분사가 명사 수식)"]
+      "notes": [
+        "start + -ing / to-v 둘 다 가능",
+        "look for: ~을 찾다",
+        "stolen treasures: 도난당한 보물(과거분사가 명사 수식)"
+      ]
     },
     {
       "text": "Their search has since been called “the greatest treasure hunt in history.”",
@@ -153,14 +209,23 @@
         "call A B → A is called B (수동태로 바뀐 5형식)",
         "the greatest ~ in history: 최상급 + in 범위"
       ],
-      "exam": ["어법", "빈칸"]
+      "exam": [
+        "어법",
+        "빈칸"
+      ]
     },
     {
       "text": "When Germany began to lose the war, the stolen objects came under threat.",
       "meaning": "독일이 전쟁에서 지기 시작했을 때, 그 도난당한 물건들은 위협에 처했다.",
       "cloze": "When Germany began to [[lose]] the war, the stolen objects came [[under threat]].",
-      "notes": ["come under threat: 위협을 받게 되다, 위험에 처하다", "글의 긴장이 올라가는 지점 — 왜 위협? → 다음 문장(히틀러의 파괴 명령)이 이유"],
-      "exam": ["순서", "인과"]
+      "notes": [
+        "come under threat: 위협을 받게 되다, 위험에 처하다",
+        "글의 긴장이 올라가는 지점 — 왜 위협? → 다음 문장(히틀러의 파괴 명령)이 이유"
+      ],
+      "exam": [
+        "순서",
+        "인과"
+      ]
     },
     {
       "text": "Hitler ordered his forces to destroy everything that could be useful to the Allied armies before they retreated from an area.",
@@ -171,7 +236,10 @@
         "everything that ~: 선행사가 everything이면 관계대명사 that을 주로 씀",
         "retreat: 후퇴하다 ↔ advance(전진하다)"
       ],
-      "exam": ["어법", "서술형"]
+      "exam": [
+        "어법",
+        "서술형"
+      ]
     },
     {
       "text": "Some Nazi leaders believed that this included not just military and industrial equipment but everything of value—even the stolen works of art.",
@@ -183,128 +251,924 @@
         "of value = valuable (of + 추상명사 = 형용사)",
         "this = 히틀러의 명령에서 '파괴해야 할 것'"
       ],
-      "exam": ["어법", "서술형", "빈칸"]
+      "exam": [
+        "어법",
+        "서술형",
+        "빈칸"
+      ]
     }
   ],
   "keys": [
-    { "term": "risk everything", "meaning": "모든 것을 걸다", "example": "They risked everything to protect art." },
-    { "term": "priceless", "meaning": "대단히 귀중한 (≠ 값이 없는)", "example": "priceless works of art" },
-    { "term": "protect A from B", "meaning": "B로부터 A를 보호하다" },
-    { "term": "ruin", "meaning": "파괴, 붕괴; 망치다" },
-    { "term": "Allied nations / forces", "meaning": "연합국 / 연합군" },
-    { "term": "scholar", "meaning": "학자" },
-    { "term": "architect", "meaning": "건축가 (architecture 건축물·건축학)" },
-    { "term": "volunteer", "meaning": "자원하다; 자원봉사자" },
-    { "term": "heritage", "meaning": "유산" },
-    { "term": "be known as", "meaning": "~로 알려지다 (자격·이름)" },
-    { "term": "landmark", "meaning": "명소, 랜드마크" },
-    { "term": "persuade A to-v", "meaning": "A가 ~하도록 설득하다" },
-    { "term": "significant", "meaning": "중요한, 의미 있는" },
-    { "term": "restore", "meaning": "복원하다, 회복시키다" },
-    { "term": "expand", "meaning": "확장되다" },
-    { "term": "come under threat", "meaning": "위협에 처하다" },
-    { "term": "retreat", "meaning": "후퇴하다" },
-    { "term": "of value", "meaning": "가치 있는 (= valuable)" }
+    {
+      "term": "risk everything",
+      "meaning": "모든 것을 걸다",
+      "example": "They risked everything to protect art."
+    },
+    {
+      "term": "priceless",
+      "meaning": "대단히 귀중한 (≠ 값이 없는)",
+      "example": "priceless works of art"
+    },
+    {
+      "term": "protect A from B",
+      "meaning": "B로부터 A를 보호하다"
+    },
+    {
+      "term": "ruin",
+      "meaning": "파괴, 붕괴; 망치다"
+    },
+    {
+      "term": "Allied nations / forces",
+      "meaning": "연합국 / 연합군"
+    },
+    {
+      "term": "scholar",
+      "meaning": "학자"
+    },
+    {
+      "term": "architect",
+      "meaning": "건축가 (architecture 건축물·건축학)"
+    },
+    {
+      "term": "volunteer",
+      "meaning": "자원하다; 자원봉사자"
+    },
+    {
+      "term": "heritage",
+      "meaning": "유산"
+    },
+    {
+      "term": "be known as",
+      "meaning": "~로 알려지다 (자격·이름)"
+    },
+    {
+      "term": "landmark",
+      "meaning": "명소, 랜드마크"
+    },
+    {
+      "term": "persuade A to-v",
+      "meaning": "A가 ~하도록 설득하다"
+    },
+    {
+      "term": "significant",
+      "meaning": "중요한, 의미 있는"
+    },
+    {
+      "term": "restore",
+      "meaning": "복원하다, 회복시키다"
+    },
+    {
+      "term": "expand",
+      "meaning": "확장되다"
+    },
+    {
+      "term": "come under threat",
+      "meaning": "위협에 처하다"
+    },
+    {
+      "term": "retreat",
+      "meaning": "후퇴하다"
+    },
+    {
+      "term": "of value",
+      "meaning": "가치 있는 (= valuable)"
+    }
   ],
   "grammar": [
     {
       "point": "not A but B vs. not just(only) A but (also) B",
       "explain": "not A but B는 'A가 아니라 B'(A 부정), not just A but B는 'A뿐만 아니라 B도'(둘 다 긍정). 이 과 1쪽에 두 구문이 모두 나와서 구별 문제가 나오기 좋다.",
-      "examples": ["They were not trained soldiers but scholars. (군인이 아니라 학자)", "this included not just military equipment but everything of value. (장비뿐만 아니라 모든 것)"],
+      "examples": [
+        "They were not trained soldiers but scholars. (군인이 아니라 학자)",
+        "this included not just military equipment but everything of value. (장비뿐만 아니라 모든 것)"
+      ],
       "trap": "해석을 바꿔치기한 선지(군인이자 학자였다 / 장비만 포함했다)를 고르게 함"
     },
     {
       "point": "5형식: persuade / order + 목적어 + to-v",
       "explain": "목적어가 to부정사의 행동을 한다. 부정은 to 바로 앞에 not.",
-      "examples": ["persuaded the Allied forces not to bomb areas", "ordered his forces to destroy everything"],
+      "examples": [
+        "persuaded the Allied forces not to bomb areas",
+        "ordered his forces to destroy everything"
+      ],
       "trap": "not to bomb → to not bomb / bombing 으로 바꿔 어법 오류를 만든다"
     },
     {
       "point": "It is[was] not long before ~ (머지않아 ~하다)",
       "explain": "before 뒤에 주어+동사(절)가 온다. 서술형에서 '머지않아 그들의 역할이 확장되었다'를 영작시키는 단골.",
-      "examples": ["It wasn’t long before their role expanded."]
+      "examples": [
+        "It wasn’t long before their role expanded."
+      ]
     },
     {
       "point": "과거완료(진행) / 과거완료 수동",
       "explain": "과거의 기준 시점보다 더 먼저 일어난(계속된) 일. had been stealing(그 전부터 계속 훔쳐 오던 중), had already been destroyed(방문 전에 이미 파괴된).",
-      "examples": ["the Nazis had been stealing works of art", "areas that had already been destroyed"],
+      "examples": [
+        "the Nazis had been stealing works of art",
+        "areas that had already been destroyed"
+      ],
       "trap": "has been / was destroyed 로 바꿔 시제 오류를 묻는다"
     },
     {
       "point": "현재완료 수동 + since",
       "explain": "has since been called = 그때 이후로 지금까지 ~라고 불려 왔다.",
-      "examples": ["Their search has since been called “the greatest treasure hunt in history.”"]
+      "examples": [
+        "Their search has since been called “the greatest treasure hunt in history.”"
+      ]
     }
   ],
   "checks": [
-    { "type": "ox", "prompt": "모뉴먼츠 맨은 제2차 세계대전 중에 활동했다.", "answer": true, "explanation": "During World War II, there was a group of people … (1문장)" },
-    { "type": "ox", "prompt": "MFAA는 1945년에 결성되었다.", "answer": false, "explanation": "1943년에 결성되었다." },
-    { "type": "choice", "prompt": "MFAA를 만든 사람들은 대략 몇 명이었나?", "choices": ["약 14명", "약 345명", "약 1,943명", "약 5,000명"], "answer": 1, "explanation": "around 345 people from 14 different Allied nations" },
-    { "type": "choice", "prompt": "MFAA 사람들은 몇 개국에서 왔나?", "choices": ["4개국", "14개국", "34개국", "45개국"], "answer": 1, "explanation": "14 different Allied nations" },
-    { "type": "ox", "prompt": "모뉴먼츠 맨은 대부분 훈련받은 군인이었다.", "answer": false, "explanation": "not trained soldiers but scholars and experts — 군인이 아니라 학자·전문가." },
-    { "type": "choice", "prompt": "모뉴먼츠 맨의 직업으로 본문에 나오지 않은 것은?", "choices": ["교수", "역사학자", "건축가", "의사"], "answer": 3, "explanation": "professors, historians, and architects만 나온다." },
-    { "type": "ox", "prompt": "모뉴먼츠 맨에는 여성도 있었다.", "answer": true, "explanation": "These brave men and women volunteered … — 이름은 Men이지만 여성도 있었다." },
-    { "type": "ox", "prompt": "그들은 강제로 차출되어 이 일을 맡았다.", "answer": false, "explanation": "volunteered — 자원했다." },
-    { "type": "choice", "prompt": "MFAA가 처음 결성되었을 때의 주된 목표는?", "choices": ["도난당한 예술품 찾기", "문화적 명소의 파괴 막기", "나치 지도자 체포하기", "새 박물관 짓기"], "answer": 1, "explanation": "its main goal was to prevent the destruction of cultural landmarks" },
-    { "type": "ox", "prompt": "모뉴먼츠 맨은 연합군에게 박물관이 있는 지역을 폭격하지 말라고 설득했다.", "answer": true, "explanation": "persuaded the Allied forces not to bomb areas with museums, churches …" },
-    { "type": "ox", "prompt": "그들은 이미 파괴된 지역에는 가지 않았다.", "answer": false, "explanation": "visited areas that had already been destroyed to restore … — 복원하러 갔다." },
-    { "type": "choice", "prompt": "나치가 훔친 보물을 숨긴 장소로 본문에 나오지 않은 것은?", "choices": ["성", "광산", "동굴", "바다 밑"], "answer": 3, "explanation": "castles, mines, and caves" },
-    { "type": "choice", "prompt": "그들의 수색은 무엇이라고 불려 왔나?", "choices": ["the last battle of the war", "the greatest treasure hunt in history", "the race against the clock", "the art rescue mission"], "answer": 1, "explanation": "“the greatest treasure hunt in history”" },
-    { "type": "choice", "prompt": "도난당한 물건들이 위협에 처하게 된 직접적인 이유는?", "choices": ["연합군이 폭격을 시작해서", "히틀러가 후퇴 전에 쓸모 있는 것을 파괴하라고 명령해서", "광산이 무너져서", "모뉴먼츠 맨이 너무 늦게 와서"], "answer": 1, "explanation": "Hitler ordered his forces to destroy everything that could be useful to the Allied armies …" },
-    { "type": "ox", "prompt": "모든 나치 지도자가 예술품까지 파괴해야 한다고 믿었다.", "answer": false, "explanation": "Some Nazi leaders believed … — '일부' 지도자." },
-    { "type": "choice", "prompt": "'It wasn’t long before their role expanded.'의 의미로 가장 알맞은 것은?", "choices": ["그들의 역할이 확장되기까지 오래 걸렸다", "머지않아 그들의 역할이 확장되었다", "그들의 역할은 오래 전에 끝났다", "그들의 역할은 확장되지 않았다"], "answer": 1, "explanation": "It wasn’t long before ~ = 머지않아 ~했다" }
+    {
+      "type": "ox",
+      "prompt": "모뉴먼츠 맨은 제2차 세계대전 중에 활동했다.",
+      "answer": true,
+      "explanation": "During World War II, there was a group of people … (1문장)"
+    },
+    {
+      "type": "ox",
+      "prompt": "MFAA는 1945년에 결성되었다.",
+      "answer": false,
+      "explanation": "1943년에 결성되었다."
+    },
+    {
+      "type": "choice",
+      "prompt": "MFAA를 만든 사람들은 대략 몇 명이었나?",
+      "choices": [
+        "약 14명",
+        "약 345명",
+        "약 1,943명",
+        "약 5,000명"
+      ],
+      "answer": 1,
+      "explanation": "around 345 people from 14 different Allied nations"
+    },
+    {
+      "type": "choice",
+      "prompt": "MFAA 사람들은 몇 개국에서 왔나?",
+      "choices": [
+        "4개국",
+        "14개국",
+        "34개국",
+        "45개국"
+      ],
+      "answer": 1,
+      "explanation": "14 different Allied nations"
+    },
+    {
+      "type": "ox",
+      "prompt": "모뉴먼츠 맨은 대부분 훈련받은 군인이었다.",
+      "answer": false,
+      "explanation": "not trained soldiers but scholars and experts — 군인이 아니라 학자·전문가."
+    },
+    {
+      "type": "choice",
+      "prompt": "모뉴먼츠 맨의 직업으로 본문에 나오지 않은 것은?",
+      "choices": [
+        "교수",
+        "역사학자",
+        "건축가",
+        "의사"
+      ],
+      "answer": 3,
+      "explanation": "professors, historians, and architects만 나온다."
+    },
+    {
+      "type": "ox",
+      "prompt": "모뉴먼츠 맨에는 여성도 있었다.",
+      "answer": true,
+      "explanation": "These brave men and women volunteered … — 이름은 Men이지만 여성도 있었다."
+    },
+    {
+      "type": "ox",
+      "prompt": "그들은 강제로 차출되어 이 일을 맡았다.",
+      "answer": false,
+      "explanation": "volunteered — 자원했다."
+    },
+    {
+      "type": "choice",
+      "prompt": "MFAA가 처음 결성되었을 때의 주된 목표는?",
+      "choices": [
+        "도난당한 예술품 찾기",
+        "문화적 명소의 파괴 막기",
+        "나치 지도자 체포하기",
+        "새 박물관 짓기"
+      ],
+      "answer": 1,
+      "explanation": "its main goal was to prevent the destruction of cultural landmarks"
+    },
+    {
+      "type": "ox",
+      "prompt": "모뉴먼츠 맨은 연합군에게 박물관이 있는 지역을 폭격하지 말라고 설득했다.",
+      "answer": true,
+      "explanation": "persuaded the Allied forces not to bomb areas with museums, churches …"
+    },
+    {
+      "type": "ox",
+      "prompt": "그들은 이미 파괴된 지역에는 가지 않았다.",
+      "answer": false,
+      "explanation": "visited areas that had already been destroyed to restore … — 복원하러 갔다."
+    },
+    {
+      "type": "choice",
+      "prompt": "나치가 훔친 보물을 숨긴 장소로 본문에 나오지 않은 것은?",
+      "choices": [
+        "성",
+        "광산",
+        "동굴",
+        "바다 밑"
+      ],
+      "answer": 3,
+      "explanation": "castles, mines, and caves"
+    },
+    {
+      "type": "choice",
+      "prompt": "그들의 수색은 무엇이라고 불려 왔나?",
+      "choices": [
+        "the last battle of the war",
+        "the greatest treasure hunt in history",
+        "the race against the clock",
+        "the art rescue mission"
+      ],
+      "answer": 1,
+      "explanation": "“the greatest treasure hunt in history”"
+    },
+    {
+      "type": "choice",
+      "prompt": "도난당한 물건들이 위협에 처하게 된 직접적인 이유는?",
+      "choices": [
+        "연합군이 폭격을 시작해서",
+        "히틀러가 후퇴 전에 쓸모 있는 것을 파괴하라고 명령해서",
+        "광산이 무너져서",
+        "모뉴먼츠 맨이 너무 늦게 와서"
+      ],
+      "answer": 1,
+      "explanation": "Hitler ordered his forces to destroy everything that could be useful to the Allied armies …"
+    },
+    {
+      "type": "ox",
+      "prompt": "모든 나치 지도자가 예술품까지 파괴해야 한다고 믿었다.",
+      "answer": false,
+      "explanation": "Some Nazi leaders believed … — '일부' 지도자."
+    },
+    {
+      "type": "choice",
+      "prompt": "'It wasn’t long before their role expanded.'의 의미로 가장 알맞은 것은?",
+      "choices": [
+        "그들의 역할이 확장되기까지 오래 걸렸다",
+        "머지않아 그들의 역할이 확장되었다",
+        "그들의 역할은 오래 전에 끝났다",
+        "그들의 역할은 확장되지 않았다"
+      ],
+      "answer": 1,
+      "explanation": "It wasn’t long before ~ = 머지않아 ~했다"
+    }
   ],
   "explain": [
-    { "prompt": "모뉴먼츠 맨이 누구였는지 (언제, 몇 명이, 어떤 사람들이, 왜) 친구에게 설명하듯 써 봐.", "points": ["제2차 세계대전 중 1943년", "14개 연합국의 약 345명", "군인이 아닌 학자·전문가(교수·역사학자·건축가)", "자원해서", "유럽의 문화유산을 지키려고"] },
-    { "prompt": "MFAA의 임무가 어떻게 바뀌었는지 처음 목표와 나중 역할로 나눠서 설명해 봐.", "points": ["처음: 문화 명소 파괴 방지", "연합군을 설득해 문화 건물 지역 폭격 막기", "부서진 건축물·예술품 복원", "나중: 나치가 훔친 보물 찾기(역사상 가장 위대한 보물찾기)"] },
-    { "prompt": "독일이 지기 시작했을 때 도난당한 예술품이 왜 위험해졌는지 원인과 결과로 설명해 봐.", "points": ["히틀러가 후퇴 전 연합군에 쓸모 있는 모든 것을 파괴하라고 명령", "일부 나치 지도자는 그 대상에 예술품까지 포함된다고 믿음", "그래서 예술품이 파괴될 위협에 처함"] }
+    {
+      "prompt": "모뉴먼츠 맨이 누구였는지 (언제, 몇 명이, 어떤 사람들이, 왜) 친구에게 설명하듯 써 봐.",
+      "points": [
+        "제2차 세계대전 중 1943년",
+        "14개 연합국의 약 345명",
+        "군인이 아닌 학자·전문가(교수·역사학자·건축가)",
+        "자원해서",
+        "유럽의 문화유산을 지키려고"
+      ]
+    },
+    {
+      "prompt": "MFAA의 임무가 어떻게 바뀌었는지 처음 목표와 나중 역할로 나눠서 설명해 봐.",
+      "points": [
+        "처음: 문화 명소 파괴 방지",
+        "연합군을 설득해 문화 건물 지역 폭격 막기",
+        "부서진 건축물·예술품 복원",
+        "나중: 나치가 훔친 보물 찾기(역사상 가장 위대한 보물찾기)"
+      ]
+    },
+    {
+      "prompt": "독일이 지기 시작했을 때 도난당한 예술품이 왜 위험해졌는지 원인과 결과로 설명해 봐.",
+      "points": [
+        "히틀러가 후퇴 전 연합군에 쓸모 있는 모든 것을 파괴하라고 명령",
+        "일부 나치 지도자는 그 대상에 예술품까지 포함된다고 믿음",
+        "그래서 예술품이 파괴될 위협에 처함"
+      ]
+    }
   ],
   "practice1": [
-    { "type": "choice", "prompt": "priceless의 뜻으로 알맞은 것은?", "choices": ["값이 싼", "가치가 없는", "대단히 귀중한", "값을 모르는"], "answer": 2, "explanation": "priceless = 값을 매길 수 없을 만큼 귀중한" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? The Monuments Men tried to protect works of art ___ ruin.", "choices": ["to", "from", "with", "for"], "answer": 1, "explanation": "protect A from B" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? They were not trained soldiers ___ scholars.", "choices": ["and", "or", "but", "so"], "answer": 2, "explanation": "not A but B" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? These brave people became known ___ the “Monuments Men.”", "choices": ["for", "to", "as", "by"], "answer": 2, "explanation": "be(become) known as + 이름·자격" },
-    { "type": "choice", "prompt": "destroy의 명사형은?", "choices": ["destroyer", "destruction", "destroyment", "destroyal"], "answer": 1, "explanation": "destroy → destruction" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? They persuaded the Allied forces ___ areas with museums.", "choices": ["not bomb", "not to bomb", "to not bombing", "not bombing"], "answer": 1, "explanation": "persuade + 목적어 + to-v, 부정은 not to-v" },
-    { "type": "choice", "prompt": "restore의 뜻은?", "choices": ["저장하다", "복원하다", "파괴하다", "재배치하다"], "answer": 1, "explanation": "restore damaged architecture — 복원하다" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 것은? It wasn’t long ___ their role expanded.", "choices": ["after", "since", "before", "until"], "answer": 2, "explanation": "It wasn’t long before ~ : 머지않아 ~했다" },
-    { "type": "choice", "prompt": "hide의 과거형은?", "choices": ["hided", "hid", "hidden", "hode"], "answer": 1, "explanation": "hide - hid - hidden" },
-    { "type": "choice", "prompt": "retreat의 반대말은?", "choices": ["advance", "escape", "return", "defend"], "answer": 0, "explanation": "retreat(후퇴하다) ↔ advance(전진하다)" },
-    { "type": "choice", "prompt": "of value와 같은 뜻은?", "choices": ["valuable", "valueless", "valued", "evaluate"], "answer": 0, "explanation": "of + 추상명사 = 형용사: of value = valuable" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? Hitler ordered his forces ___ everything useful to the Allies.", "choices": ["destroy", "destroying", "to destroy", "destroyed"], "answer": 2, "explanation": "order + 목적어 + to-v" },
-    { "type": "choice", "prompt": "본문에서 MFAA가 결성된 해는?", "choices": ["1939", "1941", "1943", "1945"], "answer": 2, "explanation": "In 1943" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? The stolen objects came ___ threat.", "choices": ["over", "under", "into", "with"], "answer": 1, "explanation": "come under threat: 위협에 처하다" },
-    { "type": "choice", "prompt": "volunteered의 의미는?", "choices": ["명령받았다", "자원했다", "고용되었다", "거절했다"], "answer": 1, "explanation": "volunteer: 자원하다" }
+    {
+      "type": "choice",
+      "prompt": "priceless의 뜻으로 알맞은 것은?",
+      "choices": [
+        "값이 싼",
+        "가치가 없는",
+        "대단히 귀중한",
+        "값을 모르는"
+      ],
+      "answer": 2,
+      "explanation": "priceless = 값을 매길 수 없을 만큼 귀중한"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? The Monuments Men tried to protect works of art ___ ruin.",
+      "choices": [
+        "to",
+        "from",
+        "with",
+        "for"
+      ],
+      "answer": 1,
+      "explanation": "protect A from B"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? They were not trained soldiers ___ scholars.",
+      "choices": [
+        "and",
+        "or",
+        "but",
+        "so"
+      ],
+      "answer": 2,
+      "explanation": "not A but B"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? These brave people became known ___ the “Monuments Men.”",
+      "choices": [
+        "for",
+        "to",
+        "as",
+        "by"
+      ],
+      "answer": 2,
+      "explanation": "be(become) known as + 이름·자격"
+    },
+    {
+      "type": "choice",
+      "prompt": "destroy의 명사형은?",
+      "choices": [
+        "destroyer",
+        "destruction",
+        "destroyment",
+        "destroyal"
+      ],
+      "answer": 1,
+      "explanation": "destroy → destruction"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? They persuaded the Allied forces ___ areas with museums.",
+      "choices": [
+        "not bomb",
+        "not to bomb",
+        "to not bombing",
+        "not bombing"
+      ],
+      "answer": 1,
+      "explanation": "persuade + 목적어 + to-v, 부정은 not to-v"
+    },
+    {
+      "type": "choice",
+      "prompt": "restore의 뜻은?",
+      "choices": [
+        "저장하다",
+        "복원하다",
+        "파괴하다",
+        "재배치하다"
+      ],
+      "answer": 1,
+      "explanation": "restore damaged architecture — 복원하다"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 것은? It wasn’t long ___ their role expanded.",
+      "choices": [
+        "after",
+        "since",
+        "before",
+        "until"
+      ],
+      "answer": 2,
+      "explanation": "It wasn’t long before ~ : 머지않아 ~했다"
+    },
+    {
+      "type": "choice",
+      "prompt": "hide의 과거형은?",
+      "choices": [
+        "hided",
+        "hid",
+        "hidden",
+        "hode"
+      ],
+      "answer": 1,
+      "explanation": "hide - hid - hidden"
+    },
+    {
+      "type": "choice",
+      "prompt": "retreat의 반대말은?",
+      "choices": [
+        "advance",
+        "escape",
+        "return",
+        "defend"
+      ],
+      "answer": 0,
+      "explanation": "retreat(후퇴하다) ↔ advance(전진하다)"
+    },
+    {
+      "type": "choice",
+      "prompt": "of value와 같은 뜻은?",
+      "choices": [
+        "valuable",
+        "valueless",
+        "valued",
+        "evaluate"
+      ],
+      "answer": 0,
+      "explanation": "of + 추상명사 = 형용사: of value = valuable"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? Hitler ordered his forces ___ everything useful to the Allies.",
+      "choices": [
+        "destroy",
+        "destroying",
+        "to destroy",
+        "destroyed"
+      ],
+      "answer": 2,
+      "explanation": "order + 목적어 + to-v"
+    },
+    {
+      "type": "choice",
+      "prompt": "본문에서 MFAA가 결성된 해는?",
+      "choices": [
+        "1939",
+        "1941",
+        "1943",
+        "1945"
+      ],
+      "answer": 2,
+      "explanation": "In 1943"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? The stolen objects came ___ threat.",
+      "choices": [
+        "over",
+        "under",
+        "into",
+        "with"
+      ],
+      "answer": 1,
+      "explanation": "come under threat: 위협에 처하다"
+    },
+    {
+      "type": "choice",
+      "prompt": "volunteered의 의미는?",
+      "choices": [
+        "명령받았다",
+        "자원했다",
+        "고용되었다",
+        "거절했다"
+      ],
+      "answer": 1,
+      "explanation": "volunteer: 자원하다"
+    }
   ],
   "practice2": [
-    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① They were not trained soldiers but scholars.\n② They persuaded the Allied forces to not bombing areas.\n③ Their search has since been called “the greatest treasure hunt in history.”\n④ The Nazis had been stealing works of art.\n⑤ They visited areas that had already been destroyed.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "persuade + 목적어 + not to-v → not to bomb" },
-    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① other culturally significant buildings\n② other cultural significant buildings가 맞는 표현이다\n③ everything of value\n④ works of art from ruin\n⑤ around 345 people", "choices": ["①은 틀리다", "②의 설명이 틀리다", "③은 틀리다", "④는 틀리다", "⑤는 틀리다"], "answer": 1, "explanation": "형용사 significant를 꾸미는 건 부사 culturally. cultural significant는 틀린 표현." },
-    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] It wasn’t long before their role expanded.\n(①) When the MFAA was first formed, its main goal was to prevent the destruction of cultural landmarks. (②) The Monuments Men persuaded the Allied forces not to bomb areas with museums. (③) They also visited areas that had already been destroyed to restore damaged art. (④) During the war, the Nazis had been stealing works of art. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 3, "explanation": "파괴 방지(복원)까지 설명이 끝나고, 새 임무(도난품) 이야기가 시작되기 직전 ④가 전환점." },
-    { "type": "choice", "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] During the war, the Nazis had been stealing works of art from countries across Europe.\n(A) When the Monuments Men learned about this, they started looking for the stolen treasures.\n(B) They hid these treasures in places like castles, mines, and caves.\n(C) Their search has since been called “the greatest treasure hunt in history.”", "choices": ["(A)-(B)-(C)", "(B)-(A)-(C)", "(B)-(C)-(A)", "(C)-(A)-(B)", "(A)-(C)-(B)"], "answer": 1, "explanation": "훔쳤다 → (B) 숨겼다 → (A) 알고 찾기 시작 → (C) 그 수색이 ~로 불림" },
-    { "type": "choice", "prompt": "밑줄 친 this가 가리키는 것으로 알맞은 것은?\nSome Nazi leaders believed that this included not just military and industrial equipment but everything of value.", "choices": ["연합군의 폭격 계획", "히틀러가 파괴하라고 명령한 대상", "모뉴먼츠 맨의 수색", "광산의 위치", "문화유산의 목록"], "answer": 1, "explanation": "앞 문장: Hitler ordered his forces to destroy everything that could be useful … — 파괴 대상" },
-    { "type": "choice", "prompt": "윗글의 내용과 일치하지 않는 것은?", "choices": ["MFAA는 14개 연합국 사람들로 구성되었다.", "모뉴먼츠 맨은 다양한 분야의 전문가였다.", "MFAA의 처음 목표는 도난품을 되찾는 것이었다.", "나치는 훔친 보물을 성, 광산, 동굴에 숨겼다.", "히틀러는 후퇴 전 연합군에 유용한 것을 파괴하라고 명령했다."], "answer": 2, "explanation": "처음 목표는 '파괴 방지'. 도난품 찾기는 나중에 확장된 역할." },
-    { "type": "choice", "prompt": "윗글의 제목으로 가장 알맞은 것은?", "choices": ["How the Nazis Hid Their Treasures", "The Monuments Men: Protecting Art during the War", "Why Museums Were Bombed", "The History of the Allied Nations", "Famous Architects of Europe"], "answer": 1, "explanation": "전쟁 중 예술품(문화유산)을 지킨 모뉴먼츠 맨 이야기." },
-    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nWhen the MFAA was first formed, its main goal was to ________ the destruction of cultural landmarks.", "choices": ["encourage", "prevent", "record", "celebrate", "report"], "answer": 1, "explanation": "prevent the destruction — 파괴를 막다" },
-    { "type": "choice", "prompt": "밑줄 친 not just A but B와 의미가 같은 것은?\nthis included not just military equipment but everything of value", "choices": ["not A but B", "either A or B", "not only A but also B", "neither A nor B", "A rather than B"], "answer": 2, "explanation": "not just A but (also) B = not only A but also B" },
-    { "type": "choice", "prompt": "다음 중 밑줄 친 to의 쓰임이 나머지와 다른 것은?\n① came together to form the MFAA\n② risked everything to protect art\n③ visited areas to restore architecture\n④ its main goal was to prevent the destruction\n⑤ worked hard to save the treasures", "choices": ["①", "②", "③", "④", "⑤"], "answer": 3, "explanation": "④만 보어(~하는 것, 명사적 용법: 목표는 ~하는 것이었다). ①②③⑤는 모두 목적(~하기 위해, 부사적 용법)." },
-    { "type": "choice", "prompt": "윗글에서 알 수 있는 모뉴먼츠 맨의 태도로 가장 알맞은 것은?", "choices": ["indifferent(무관심한)", "devoted(헌신적인)", "greedy(탐욕스러운)", "hesitant(주저하는)", "frightened(겁먹은)"], "answer": 1, "explanation": "risked everything, volunteered — 헌신적" },
-    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'to bring something back to its original condition'", "choices": ["expand", "restore", "retreat", "persuade", "volunteer"], "answer": 1, "explanation": "restore: 원래 상태로 되돌리다" },
-    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'to move back or away from an enemy'", "choices": ["advance", "retreat", "rescue", "order", "hide"], "answer": 1, "explanation": "retreat: 적에게서 물러나다" },
-    { "type": "choice", "prompt": "밑줄 친 has since been called의 시제가 나타내는 의미는?", "choices": ["과거에 한 번 불렸다", "그 이후로 지금까지 계속 그렇게 불려 왔다", "앞으로 그렇게 불릴 것이다", "그렇게 불리던 것이 끝났다", "그렇게 부르려 했으나 불리지 않았다"], "answer": 1, "explanation": "현재완료 수동 + since: 그때부터 지금까지 계속" },
-    { "type": "choice", "prompt": "윗글의 흐름으로 보아 다음에 이어질 내용으로 가장 알맞은 것은?", "choices": ["모뉴먼츠 맨이 나치에 합류하는 내용", "훔친 예술품이 파괴되기 전에 찾으려는 이야기", "연합군이 박물관을 폭격한 이유", "MFAA가 해산된 과정", "히틀러의 어린 시절"], "answer": 1, "explanation": "예술품이 위협에 처한 상황에서 글이 끝남 → 구하러 가는 이야기(알타우제)로 이어짐" }
+    {
+      "type": "choice",
+      "prompt": "다음 중 어법상 틀린 것은?\n① They were not trained soldiers but scholars.\n② They persuaded the Allied forces to not bombing areas.\n③ Their search has since been called “the greatest treasure hunt in history.”\n④ The Nazis had been stealing works of art.\n⑤ They visited areas that had already been destroyed.",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 1,
+      "explanation": "persuade + 목적어 + not to-v → not to bomb"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 어법상 틀린 것은?\n① other culturally significant buildings\n② other cultural significant buildings가 맞는 표현이다\n③ everything of value\n④ works of art from ruin\n⑤ around 345 people",
+      "choices": [
+        "①은 틀리다",
+        "②의 설명이 틀리다",
+        "③은 틀리다",
+        "④는 틀리다",
+        "⑤는 틀리다"
+      ],
+      "answer": 1,
+      "explanation": "형용사 significant를 꾸미는 건 부사 culturally. cultural significant는 틀린 표현."
+    },
+    {
+      "type": "choice",
+      "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] It wasn’t long before their role expanded.\n(①) When the MFAA was first formed, its main goal was to prevent the destruction of cultural landmarks. (②) The Monuments Men persuaded the Allied forces not to bomb areas with museums. (③) They also visited areas that had already been destroyed to restore damaged art. (④) During the war, the Nazis had been stealing works of art. (⑤)",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 3,
+      "explanation": "파괴 방지(복원)까지 설명이 끝나고, 새 임무(도난품) 이야기가 시작되기 직전 ④가 전환점."
+    },
+    {
+      "type": "choice",
+      "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] During the war, the Nazis had been stealing works of art from countries across Europe.\n(A) When the Monuments Men learned about this, they started looking for the stolen treasures.\n(B) They hid these treasures in places like castles, mines, and caves.\n(C) Their search has since been called “the greatest treasure hunt in history.”",
+      "choices": [
+        "(A)-(B)-(C)",
+        "(B)-(A)-(C)",
+        "(B)-(C)-(A)",
+        "(C)-(A)-(B)",
+        "(A)-(C)-(B)"
+      ],
+      "answer": 1,
+      "explanation": "훔쳤다 → (B) 숨겼다 → (A) 알고 찾기 시작 → (C) 그 수색이 ~로 불림"
+    },
+    {
+      "type": "choice",
+      "prompt": "밑줄 친 this가 가리키는 것으로 알맞은 것은?\nSome Nazi leaders believed that this included not just military and industrial equipment but everything of value.",
+      "choices": [
+        "연합군의 폭격 계획",
+        "히틀러가 파괴하라고 명령한 대상",
+        "모뉴먼츠 맨의 수색",
+        "광산의 위치",
+        "문화유산의 목록"
+      ],
+      "answer": 1,
+      "explanation": "앞 문장: Hitler ordered his forces to destroy everything that could be useful … — 파괴 대상"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 내용과 일치하지 않는 것은?",
+      "choices": [
+        "MFAA는 14개 연합국 사람들로 구성되었다.",
+        "모뉴먼츠 맨은 다양한 분야의 전문가였다.",
+        "MFAA의 처음 목표는 도난품을 되찾는 것이었다.",
+        "나치는 훔친 보물을 성, 광산, 동굴에 숨겼다.",
+        "히틀러는 후퇴 전 연합군에 유용한 것을 파괴하라고 명령했다."
+      ],
+      "answer": 2,
+      "explanation": "처음 목표는 '파괴 방지'. 도난품 찾기는 나중에 확장된 역할."
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 제목으로 가장 알맞은 것은?",
+      "choices": [
+        "How the Nazis Hid Their Treasures",
+        "The Monuments Men: Protecting Art during the War",
+        "Why Museums Were Bombed",
+        "The History of the Allied Nations",
+        "Famous Architects of Europe"
+      ],
+      "answer": 1,
+      "explanation": "전쟁 중 예술품(문화유산)을 지킨 모뉴먼츠 맨 이야기."
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nWhen the MFAA was first formed, its main goal was to ________ the destruction of cultural landmarks.",
+      "choices": [
+        "encourage",
+        "prevent",
+        "record",
+        "celebrate",
+        "report"
+      ],
+      "answer": 1,
+      "explanation": "prevent the destruction — 파괴를 막다"
+    },
+    {
+      "type": "choice",
+      "prompt": "밑줄 친 not just A but B와 의미가 같은 것은?\nthis included not just military equipment but everything of value",
+      "choices": [
+        "not A but B",
+        "either A or B",
+        "not only A but also B",
+        "neither A nor B",
+        "A rather than B"
+      ],
+      "answer": 2,
+      "explanation": "not just A but (also) B = not only A but also B"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 밑줄 친 to의 쓰임이 나머지와 다른 것은?\n① came together to form the MFAA\n② risked everything to protect art\n③ visited areas to restore architecture\n④ its main goal was to prevent the destruction\n⑤ worked hard to save the treasures",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 3,
+      "explanation": "④만 보어(~하는 것, 명사적 용법: 목표는 ~하는 것이었다). ①②③⑤는 모두 목적(~하기 위해, 부사적 용법)."
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글에서 알 수 있는 모뉴먼츠 맨의 태도로 가장 알맞은 것은?",
+      "choices": [
+        "indifferent(무관심한)",
+        "devoted(헌신적인)",
+        "greedy(탐욕스러운)",
+        "hesitant(주저하는)",
+        "frightened(겁먹은)"
+      ],
+      "answer": 1,
+      "explanation": "risked everything, volunteered — 헌신적"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'to bring something back to its original condition'",
+      "choices": [
+        "expand",
+        "restore",
+        "retreat",
+        "persuade",
+        "volunteer"
+      ],
+      "answer": 1,
+      "explanation": "restore: 원래 상태로 되돌리다"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'to move back or away from an enemy'",
+      "choices": [
+        "advance",
+        "retreat",
+        "rescue",
+        "order",
+        "hide"
+      ],
+      "answer": 1,
+      "explanation": "retreat: 적에게서 물러나다"
+    },
+    {
+      "type": "choice",
+      "prompt": "밑줄 친 has since been called의 시제가 나타내는 의미는?",
+      "choices": [
+        "과거에 한 번 불렸다",
+        "그 이후로 지금까지 계속 그렇게 불려 왔다",
+        "앞으로 그렇게 불릴 것이다",
+        "그렇게 불리던 것이 끝났다",
+        "그렇게 부르려 했으나 불리지 않았다"
+      ],
+      "answer": 1,
+      "explanation": "현재완료 수동 + since: 그때부터 지금까지 계속"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 흐름으로 보아 다음에 이어질 내용으로 가장 알맞은 것은?",
+      "choices": [
+        "모뉴먼츠 맨이 나치에 합류하는 내용",
+        "훔친 예술품이 파괴되기 전에 찾으려는 이야기",
+        "연합군이 박물관을 폭격한 이유",
+        "MFAA가 해산된 과정",
+        "히틀러의 어린 시절"
+      ],
+      "answer": 1,
+      "explanation": "예술품이 위협에 처한 상황에서 글이 끝남 → 구하러 가는 이야기(알타우제)로 이어짐"
+    }
   ],
   "practice3": [
-    { "type": "choice", "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nIn 1943, around 345 people ⓐfrom 14 different Allied nations came together ⓑto form the MFAA program. They were not ⓒtraining soldiers but scholars. These brave men and women volunteered ⓓprotecting Europe’s cultural heritage and became ⓔknown as the “Monuments Men.”", "choices": ["1개", "2개", "3개", "4개", "5개"], "answer": 1, "explanation": "ⓒ training → trained (훈련받은 군인: 수동 의미 과거분사), ⓓ protecting → to protect (volunteer to-v). 2개." },
-    { "type": "choice", "prompt": "(A), (B), (C)의 각 네모 안에서 어법에 맞는 표현을 고르면?\nThey also visited areas that (A)[had / have] already been destroyed. During the war, the Nazis had been (B)[stealing / stolen] works of art. Hitler ordered his forces (C)[destroy / to destroy] everything useful.", "choices": ["had - stealing - to destroy", "have - stealing - destroy", "had - stolen - to destroy", "have - stolen - destroy", "had - stealing - destroy"], "answer": 0, "explanation": "(A) 방문(과거)보다 먼저 → 과거완료 had, (B) 나치가 '훔치는' 능동 진행 → stealing, (C) order + O + to-v" },
-    { "type": "choice", "prompt": "다음 글을 한 문장으로 요약할 때 빈칸 (A), (B)에 알맞은 말은?\n[요약] The Monuments Men, who were (A)____ rather than soldiers, first tried to protect cultural landmarks and later (B)____ the treasures stolen by the Nazis.", "choices": ["experts - searched for", "volunteers - destroyed", "scholars - hid", "soldiers - stole", "architects - sold"], "answer": 0, "explanation": "군인이 아니라 전문가(experts) / 도난품을 찾음(searched for)" },
-    { "type": "choice", "prompt": "윗글의 내용을 바탕으로 추론할 수 있는 것은?", "choices": ["모뉴먼츠 맨의 활동이 없었다면 더 많은 문화유산이 사라졌을 것이다.", "나치는 예술품의 가치를 몰랐다.", "연합군은 모뉴먼츠 맨의 요청을 모두 거절했다.", "MFAA는 전쟁 전부터 존재했다.", "모뉴먼츠 맨은 독일 출신만으로 구성되었다."], "answer": 0, "explanation": "폭격 방지·복원·도난품 수색 → 이들이 없었다면 더 많이 사라졌을 것. (3과 결론부의 Without this group … 과도 연결)" },
-    { "type": "choice", "prompt": "다음 중 글의 내용과 가장 거리가 먼 것은?", "choices": ["The MFAA’s role grew larger over time.", "The Nazis took cultural treasures from many countries.", "The Monuments Men only worked inside museums.", "Some Nazi leaders saw art as something to destroy.", "Scholars and experts joined the MFAA."], "answer": 2, "explanation": "폭격 지역 설득, 파괴 지역 방문, 도난품 수색 — 박물관 안에서만 일하지 않았다." },
-    { "type": "choice", "prompt": "글의 흐름으로 보아, 전체 흐름과 관계없는 문장은?\n① The MFAA was formed to protect Europe’s cultural heritage. ② Its members persuaded the Allied forces not to bomb cultural areas. ③ Many soldiers enjoyed visiting museums during their holidays. ④ Later, they searched for treasures stolen by the Nazis. ⑤ Their search is called the greatest treasure hunt in history.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "③ 군인들의 휴가 중 박물관 관람은 무관한 문장." },
-    { "type": "choice", "prompt": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nThe Monuments Men were not fighters with guns. Instead, they used their ______ to save priceless works of art.", "choices": ["weapons", "knowledge and expertise", "money", "political power", "military training"], "answer": 1, "explanation": "학자·전문가 → 지식과 전문성(knowledge and expertise)" },
-    { "type": "essay", "prompt": "[서술형] 다음 우리말과 같은 뜻이 되도록 주어진 단어를 바르게 배열하시오.\n'머지않아 그들의 역할은 확장되었다.' (before / long / it / their role / expanded / wasn’t)", "rubric": [{ "point": "It wasn’t long before 구문을 맞게 씀", "score": 2 }, { "point": "their role expanded를 before 뒤에 절로 씀", "score": 1 }], "model": "It wasn’t long before their role expanded." },
-    { "type": "essay", "prompt": "[서술형] 다음 문장에서 어법상 틀린 부분을 모두 찾아 바르게 고치시오.\nThe Monuments Men persuaded the Allied forces to not bombing areas with cultural significant buildings.", "rubric": [{ "point": "to not bombing → not to bomb", "score": 2 }, { "point": "cultural significant → culturally significant", "score": 2 }], "model": "The Monuments Men persuaded the Allied forces not to bomb areas with culturally significant buildings." },
-    { "type": "essay", "prompt": "[서술형] 주어진 조건에 맞게 다음 우리말을 영작하시오.\n'그들은 훈련받은 군인이 아니라 학자들이었다.'\n조건: not A but B 구문을 쓸 것, 8단어로 쓸 것", "rubric": [{ "point": "not A but B 구문 사용", "score": 2 }, { "point": "trained soldiers (과거분사) 정확", "score": 1 }, { "point": "단어 수·철자", "score": 1 }], "model": "They were not trained soldiers but scholars." },
-    { "type": "essay", "prompt": "[서술형] MFAA의 '처음 목표'와 '나중에 확장된 역할'을 각각 우리말로 쓰시오.", "rubric": [{ "point": "처음: 문화적 명소(건물·예술품)의 파괴를 막는 것", "score": 2 }, { "point": "나중: 나치가 훔친 문화재를 찾는 것", "score": 2 }], "model": "처음 목표는 문화적 명소의 파괴를 막는 것이었고, 나중에는 나치가 훔친 예술품과 문화재를 찾는 것으로 역할이 확장되었다." }
+    {
+      "type": "choice",
+      "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nIn 1943, around 345 people ⓐfrom 14 different Allied nations came together ⓑto form the MFAA program. They were not ⓒtraining soldiers but scholars. These brave men and women volunteered ⓓprotecting Europe’s cultural heritage and became ⓔknown as the “Monuments Men.”",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "4개",
+        "5개"
+      ],
+      "answer": 1,
+      "explanation": "ⓒ training → trained (훈련받은 군인: 수동 의미 과거분사), ⓓ protecting → to protect (volunteer to-v). 2개."
+    },
+    {
+      "type": "choice",
+      "prompt": "(A), (B), (C)의 각 네모 안에서 어법에 맞는 표현을 고르면?\nThey also visited areas that (A)[had / have] already been destroyed. During the war, the Nazis had been (B)[stealing / stolen] works of art. Hitler ordered his forces (C)[destroy / to destroy] everything useful.",
+      "choices": [
+        "had - stealing - to destroy",
+        "have - stealing - destroy",
+        "had - stolen - to destroy",
+        "have - stolen - destroy",
+        "had - stealing - destroy"
+      ],
+      "answer": 0,
+      "explanation": "(A) 방문(과거)보다 먼저 → 과거완료 had, (B) 나치가 '훔치는' 능동 진행 → stealing, (C) order + O + to-v"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 글을 한 문장으로 요약할 때 빈칸 (A), (B)에 알맞은 말은?\n[요약] The Monuments Men, who were (A)____ rather than soldiers, first tried to protect cultural landmarks and later (B)____ the treasures stolen by the Nazis.",
+      "choices": [
+        "experts - searched for",
+        "volunteers - destroyed",
+        "scholars - hid",
+        "soldiers - stole",
+        "architects - sold"
+      ],
+      "answer": 0,
+      "explanation": "군인이 아니라 전문가(experts) / 도난품을 찾음(searched for)"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 내용을 바탕으로 추론할 수 있는 것은?",
+      "choices": [
+        "모뉴먼츠 맨의 활동이 없었다면 더 많은 문화유산이 사라졌을 것이다.",
+        "나치는 예술품의 가치를 몰랐다.",
+        "연합군은 모뉴먼츠 맨의 요청을 모두 거절했다.",
+        "MFAA는 전쟁 전부터 존재했다.",
+        "모뉴먼츠 맨은 독일 출신만으로 구성되었다."
+      ],
+      "answer": 0,
+      "explanation": "폭격 방지·복원·도난품 수색 → 이들이 없었다면 더 많이 사라졌을 것. (3과 결론부의 Without this group … 과도 연결)"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 글의 내용과 가장 거리가 먼 것은?",
+      "choices": [
+        "The MFAA’s role grew larger over time.",
+        "The Nazis took cultural treasures from many countries.",
+        "The Monuments Men only worked inside museums.",
+        "Some Nazi leaders saw art as something to destroy.",
+        "Scholars and experts joined the MFAA."
+      ],
+      "answer": 2,
+      "explanation": "폭격 지역 설득, 파괴 지역 방문, 도난품 수색 — 박물관 안에서만 일하지 않았다."
+    },
+    {
+      "type": "choice",
+      "prompt": "글의 흐름으로 보아, 전체 흐름과 관계없는 문장은?\n① The MFAA was formed to protect Europe’s cultural heritage. ② Its members persuaded the Allied forces not to bomb cultural areas. ③ Many soldiers enjoyed visiting museums during their holidays. ④ Later, they searched for treasures stolen by the Nazis. ⑤ Their search is called the greatest treasure hunt in history.",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 2,
+      "explanation": "③ 군인들의 휴가 중 박물관 관람은 무관한 문장."
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nThe Monuments Men were not fighters with guns. Instead, they used their ______ to save priceless works of art.",
+      "choices": [
+        "weapons",
+        "knowledge and expertise",
+        "money",
+        "political power",
+        "military training"
+      ],
+      "answer": 1,
+      "explanation": "학자·전문가 → 지식과 전문성(knowledge and expertise)"
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 다음 우리말과 같은 뜻이 되도록 주어진 단어를 바르게 배열하시오.\n'머지않아 그들의 역할은 확장되었다.' (before / long / it / their role / expanded / wasn’t)",
+      "rubric": [
+        {
+          "point": "It wasn’t long before 구문을 맞게 씀",
+          "score": 2
+        },
+        {
+          "point": "their role expanded를 before 뒤에 절로 씀",
+          "score": 1
+        }
+      ],
+      "model": "It wasn’t long before their role expanded."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 다음 문장에서 어법상 틀린 부분을 모두 찾아 바르게 고치시오.\nThe Monuments Men persuaded the Allied forces to not bombing areas with cultural significant buildings.",
+      "rubric": [
+        {
+          "point": "to not bombing → not to bomb",
+          "score": 2
+        },
+        {
+          "point": "cultural significant → culturally significant",
+          "score": 2
+        }
+      ],
+      "model": "The Monuments Men persuaded the Allied forces not to bomb areas with culturally significant buildings."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 주어진 조건에 맞게 다음 우리말을 영작하시오.\n'그들은 훈련받은 군인이 아니라 학자들이었다.'\n조건: not A but B 구문을 쓸 것, 8단어로 쓸 것",
+      "rubric": [
+        {
+          "point": "not A but B 구문 사용",
+          "score": 2
+        },
+        {
+          "point": "trained soldiers (과거분사) 정확",
+          "score": 1
+        },
+        {
+          "point": "단어 수·철자",
+          "score": 1
+        }
+      ],
+      "model": "They were not trained soldiers but scholars."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] MFAA의 '처음 목표'와 '나중에 확장된 역할'을 각각 우리말로 쓰시오.",
+      "rubric": [
+        {
+          "point": "처음: 문화적 명소(건물·예술품)의 파괴를 막는 것",
+          "score": 2
+        },
+        {
+          "point": "나중: 나치가 훔친 문화재를 찾는 것",
+          "score": 2
+        }
+      ],
+      "model": "처음 목표는 문화적 명소의 파괴를 막는 것이었고, 나중에는 나치가 훔친 예술품과 문화재를 찾는 것으로 역할이 확장되었다."
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 중 어법상 옳은 문장의 개수는?\nⓐ They were not trained soldiers but scholars.\nⓑ The Monuments Men persuaded the Allied forces not bombing museums.\nⓒ It wasn’t long before their role expanded.\nⓓ The Nazis had been stolen works of art from countries across Europe.\nⓔ This included not just equipment but everything of value.",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "4개",
+        "5개"
+      ],
+      "answer": 2,
+      "explanation": "옳은 것 ⓐⓒⓔ (3개). ⓑ not to bomb, ⓓ had been stealing(나치가 훔치는 능동)"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 밑줄 친 'the greatest treasure hunt in history'가 의미하는 바로 가장 알맞은 것은?",
+      "choices": [
+        "나치가 예술품을 숨긴 사건",
+        "모뉴먼츠 맨이 도난당한 문화재를 찾아 나선 대규모 수색",
+        "연합군의 폭격 작전",
+        "고고학자들의 발굴 작업",
+        "히틀러의 파괴 명령"
+      ],
+      "answer": 1,
+      "explanation": "Their search = 도난당한 보물을 찾는 모뉴먼츠 맨의 수색"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?\nAt first, the MFAA focused on (A)____ damage to cultural landmarks, but its role soon (B)____ to include searching for stolen treasures.",
+      "choices": [
+        "preventing - expanded",
+        "causing - shrank",
+        "reporting - ended",
+        "ignoring - changed",
+        "repairing - stopped"
+      ],
+      "answer": 0,
+      "explanation": "파괴 방지(preventing) → 역할 확장(expanded)"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 중 글의 내용을 바르게 이해하지 못한 학생은?\n민지: MFAA 사람들은 군사 훈련을 받은 사람들이 아니었어.\n서준: 이들은 강제로 차출되지 않고 자원했어.\n하은: 처음부터 나치가 훔친 보물을 찾는 게 주된 임무였어.\n도윤: 나치는 훔친 보물을 성이나 광산 같은 곳에 숨겼어.\n유나: 일부 나치 지도자들은 예술품도 파괴 대상이라고 생각했어.",
+      "choices": [
+        "민지",
+        "서준",
+        "하은",
+        "도윤",
+        "유나"
+      ],
+      "answer": 2,
+      "explanation": "처음 주된 임무는 문화 명소의 파괴 방지"
+    },
+    {
+      "type": "essay",
+      "prompt": "[고난도 서술형] 다음 <조건>에 맞게 우리말을 영작하시오.\n'히틀러는 그의 군대에게 연합군에게 유용할 수 있는 모든 것을 파괴하라고 명령했다.'\n<조건> ① order를 5형식으로 쓸 것 ② 관계대명사 that을 쓸 것 ③ 과거시제",
+      "rubric": [
+        {
+          "point": "Hitler ordered his forces to destroy",
+          "score": 2
+        },
+        {
+          "point": "everything that could be useful to the Allied armies(forces)",
+          "score": 2
+        }
+      ],
+      "model": "Hitler ordered his forces to destroy everything that could be useful to the Allied armies."
+    },
+    {
+      "type": "essay",
+      "prompt": "[고난도 서술형] 본문의 두 구문 not A but B와 not just A but B의 의미 차이를 본문 문장을 예로 들어 우리말로 설명하시오.",
+      "rubric": [
+        {
+          "point": "not A but B: A가 아니라 B (They were not trained soldiers but scholars)",
+          "score": 2
+        },
+        {
+          "point": "not just A but B: A뿐만 아니라 B도 (not just equipment but everything of value)",
+          "score": 2
+        }
+      ],
+      "model": "not A but B는 'A가 아니라 B'로 A를 부정한다(군인이 아니라 학자였다). not just A but B는 'A뿐만 아니라 B도'로 둘 다 포함한다(군사·산업 장비뿐 아니라 가치 있는 모든 것)."
+    }
   ],
   "deep": {
     "patterns": [
@@ -328,13 +1192,101 @@
       "이 쪽의 핵심 동사 6개(risk, protect, form, persuade, restore, expand)는 품사 바꿔 쓰기까지 대비"
     ],
     "questions": [
-      { "type": "choice", "prompt": "다음 두 문장의 의미 차이를 바르게 설명한 것은?\n(a) They were not soldiers but scholars.\n(b) They were not just soldiers but scholars.", "choices": ["(a)는 군인이자 학자, (b)는 학자일 뿐", "(a)는 학자일 뿐 군인이 아님, (b)는 군인이면서 학자이기도 함", "둘 다 같은 뜻", "(a)(b) 모두 군인이 아님", "(a)(b) 모두 학자가 아님"], "answer": 1, "explanation": "not A but B = A 부정, not just A but B = A와 B 둘 다" },
-      { "type": "choice", "prompt": "다음 중 어법상 옳은 문장은?", "choices": ["Hitler ordered his forces destroy everything.", "They persuaded them not bombing the area.", "It wasn’t long before their role expanded.", "The objects came under threaten.", "Their search has since called the greatest treasure hunt."], "answer": 2, "explanation": "나머지: to destroy / not to bomb / under threat / has since been called" },
-      { "type": "choice", "prompt": "밑줄 친 had been stealing을 쓴 이유로 가장 알맞은 것은?\nDuring the war, the Nazis had been stealing works of art.", "choices": ["미래의 계획을 나타내려고", "과거의 기준 시점까지 계속되던 동작을 나타내려고", "현재까지 계속되는 동작을 나타내려고", "가정을 나타내려고", "수동의 의미를 나타내려고"], "answer": 1, "explanation": "과거완료진행: 모뉴먼츠 맨이 알게 된 과거 시점까지 계속 훔쳐 오던 중" },
-      { "type": "choice", "prompt": "다음 빈칸에 공통으로 들어갈 말은?\n· The Monuments Men tried to protect art ___ ruin.\n· The Nazis stole works of art ___ countries across Europe.", "choices": ["to", "for", "from", "with", "by"], "answer": 2, "explanation": "protect A from B / steal A from B" },
-      { "type": "choice", "prompt": "글쓴이가 모뉴먼츠 맨을 소개하며 강조하려는 점으로 가장 알맞은 것은?", "choices": ["그들이 전투에서 많은 공을 세웠다는 점", "군인이 아닌 사람들이 자원해 위험 속에서 문화유산을 지켰다는 점", "그들이 예술품을 팔아 부자가 되었다는 점", "나치가 예술을 사랑했다는 점", "연합군이 문화유산에 관심이 없었다는 점"], "answer": 1, "explanation": "not trained soldiers but scholars, volunteered, risked everything" },
-      { "type": "essay", "prompt": "[심화 서술형] 다음 문장을 '그 이후로 지금까지 계속'의 의미가 드러나도록 현재완료 수동태로 바꾸어 쓰시오.\nPeople called their search “the greatest treasure hunt in history.” (since 사용)", "rubric": [{ "point": "Their search를 주어로 한 수동태", "score": 2 }, { "point": "has since been called", "score": 2 }], "model": "Their search has since been called “the greatest treasure hunt in history.”" },
-      { "type": "essay", "prompt": "[심화 서술형] 다음 문장에서 of value를 한 단어로 바꾸어 문장을 다시 쓰고, 그렇게 바꿀 수 있는 이유를 쓰시오.\nthis included everything of value", "rubric": [{ "point": "everything valuable (형용사가 -thing 뒤)", "score": 2 }, { "point": "of + 추상명사 = 형용사", "score": 2 }], "model": "this included everything valuable. 'of + 추상명사'는 형용사와 같은 뜻이므로 of value = valuable이고, -thing으로 끝나는 대명사는 형용사가 뒤에서 꾸민다." }
+      {
+        "type": "choice",
+        "prompt": "다음 두 문장의 의미 차이를 바르게 설명한 것은?\n(a) They were not soldiers but scholars.\n(b) They were not just soldiers but scholars.",
+        "choices": [
+          "(a)는 군인이자 학자, (b)는 학자일 뿐",
+          "(a)는 학자일 뿐 군인이 아님, (b)는 군인이면서 학자이기도 함",
+          "둘 다 같은 뜻",
+          "(a)(b) 모두 군인이 아님",
+          "(a)(b) 모두 학자가 아님"
+        ],
+        "answer": 1,
+        "explanation": "not A but B = A 부정, not just A but B = A와 B 둘 다"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 중 어법상 옳은 문장은?",
+        "choices": [
+          "Hitler ordered his forces destroy everything.",
+          "They persuaded them not bombing the area.",
+          "It wasn’t long before their role expanded.",
+          "The objects came under threaten.",
+          "Their search has since called the greatest treasure hunt."
+        ],
+        "answer": 2,
+        "explanation": "나머지: to destroy / not to bomb / under threat / has since been called"
+      },
+      {
+        "type": "choice",
+        "prompt": "밑줄 친 had been stealing을 쓴 이유로 가장 알맞은 것은?\nDuring the war, the Nazis had been stealing works of art.",
+        "choices": [
+          "미래의 계획을 나타내려고",
+          "과거의 기준 시점까지 계속되던 동작을 나타내려고",
+          "현재까지 계속되는 동작을 나타내려고",
+          "가정을 나타내려고",
+          "수동의 의미를 나타내려고"
+        ],
+        "answer": 1,
+        "explanation": "과거완료진행: 모뉴먼츠 맨이 알게 된 과거 시점까지 계속 훔쳐 오던 중"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 빈칸에 공통으로 들어갈 말은?\n· The Monuments Men tried to protect art ___ ruin.\n· The Nazis stole works of art ___ countries across Europe.",
+        "choices": [
+          "to",
+          "for",
+          "from",
+          "with",
+          "by"
+        ],
+        "answer": 2,
+        "explanation": "protect A from B / steal A from B"
+      },
+      {
+        "type": "choice",
+        "prompt": "글쓴이가 모뉴먼츠 맨을 소개하며 강조하려는 점으로 가장 알맞은 것은?",
+        "choices": [
+          "그들이 전투에서 많은 공을 세웠다는 점",
+          "군인이 아닌 사람들이 자원해 위험 속에서 문화유산을 지켰다는 점",
+          "그들이 예술품을 팔아 부자가 되었다는 점",
+          "나치가 예술을 사랑했다는 점",
+          "연합군이 문화유산에 관심이 없었다는 점"
+        ],
+        "answer": 1,
+        "explanation": "not trained soldiers but scholars, volunteered, risked everything"
+      },
+      {
+        "type": "essay",
+        "prompt": "[심화 서술형] 다음 문장을 '그 이후로 지금까지 계속'의 의미가 드러나도록 현재완료 수동태로 바꾸어 쓰시오.\nPeople called their search “the greatest treasure hunt in history.” (since 사용)",
+        "rubric": [
+          {
+            "point": "Their search를 주어로 한 수동태",
+            "score": 2
+          },
+          {
+            "point": "has since been called",
+            "score": 2
+          }
+        ],
+        "model": "Their search has since been called “the greatest treasure hunt in history.”"
+      },
+      {
+        "type": "essay",
+        "prompt": "[심화 서술형] 다음 문장에서 of value를 한 단어로 바꾸어 문장을 다시 쓰고, 그렇게 바꿀 수 있는 이유를 쓰시오.\nthis included everything of value",
+        "rubric": [
+          {
+            "point": "everything valuable (형용사가 -thing 뒤)",
+            "score": 2
+          },
+          {
+            "point": "of + 추상명사 = 형용사",
+            "score": 2
+          }
+        ],
+        "model": "this included everything valuable. 'of + 추상명사'는 형용사와 같은 뜻이므로 of value = valuable이고, -thing으로 끝나는 대명사는 형용사가 뒤에서 꾸민다."
+      }
     ]
   }
 }

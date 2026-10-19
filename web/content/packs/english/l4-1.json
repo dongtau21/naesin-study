@@ -6,11 +6,26 @@
   "order": 41,
   "pages": "본문 1쪽 (Opening Up the Web to Everyone ~ Text Descriptions of Images)",
   "context": [
-    { "label": "도입(공감)", "text": "오른팔이 부러졌다고 상상해 보자 — 상자 옮기기, 자전거 타기, 왼손으로 마우스 쓰기가 다 어렵다." },
-    { "label": "전환", "text": "그런데 이건 일부 사람들이 인터넷에서 겪는 어려움에 비하면 사소하다. 특정 장애가 있으면 많은 웹사이트를 거의 쓸 수 없다." },
-    { "label": "핵심 개념", "text": "웹 접근성(web accessibility) = 장애인을 포함해 '모든 사람'이 웹사이트를 쓸 수 있게 하는 실천. → '무엇이 웹사이트를 접근 가능하게 만들까?'라는 질문으로 특징 5가지를 소개하기 시작." },
-    { "label": "특징 ① 대체 텍스트", "text": "시각 장애인은 글을 소리로 읽어 주는 스크린 리더를 쓰지만 이미지는 못 읽는다 → 이미지를 짧게 설명하는 대체 텍스트(alt text)를 넣으면 스크린 리더가 읽어 준다." },
-    { "label": "다음 내용", "text": "특징 ② 음성 콘텐츠를 위한 대본·자막 → ③ 보고 듣기 쉬운 콘텐츠 → ④ 키보드 탐색 → ⑤ 색 이외의 지표. 결론: 접근성은 모두에게 이롭다(제목 Good for All of Us)." }
+    {
+      "label": "도입(공감)",
+      "text": "오른팔이 부러졌다고 상상해 보자 — 상자 옮기기, 자전거 타기, 왼손으로 마우스 쓰기가 다 어렵다."
+    },
+    {
+      "label": "전환",
+      "text": "그런데 이건 일부 사람들이 인터넷에서 겪는 어려움에 비하면 사소하다. 특정 장애가 있으면 많은 웹사이트를 거의 쓸 수 없다."
+    },
+    {
+      "label": "핵심 개념",
+      "text": "웹 접근성(web accessibility) = 장애인을 포함해 '모든 사람'이 웹사이트를 쓸 수 있게 하는 실천. → '무엇이 웹사이트를 접근 가능하게 만들까?'라는 질문으로 특징 5가지를 소개하기 시작."
+    },
+    {
+      "label": "특징 ① 대체 텍스트",
+      "text": "시각 장애인은 글을 소리로 읽어 주는 스크린 리더를 쓰지만 이미지는 못 읽는다 → 이미지를 짧게 설명하는 대체 텍스트(alt text)를 넣으면 스크린 리더가 읽어 준다."
+    },
+    {
+      "label": "다음 내용",
+      "text": "특징 ② 음성 콘텐츠를 위한 대본·자막 → ③ 보고 듣기 쉬운 콘텐츠 → ④ 키보드 탐색 → ⑤ 색 이외의 지표. 결론: 접근성은 모두에게 이롭다(제목 Good for All of Us)."
+    }
   ],
   "lines": [
     {
@@ -18,41 +33,73 @@
       "text": "Opening Up the Web to Everyone",
       "meaning": "웹을 모두에게 열어 두기",
       "cloze": "[[Opening Up]] the Web to [[Everyone]]",
-      "notes": ["open up A to B: A를 B에게 개방하다", "글 전체 주제를 담은 제목 — 'Everyone'이 핵심(4과 제목 Good for All of Us와 연결)"]
+      "notes": [
+        "open up A to B: A를 B에게 개방하다",
+        "글 전체 주제를 담은 제목 — 'Everyone'이 핵심(4과 제목 Good for All of Us와 연결)"
+      ]
     },
     {
       "text": "Imagine you have fallen down and broken your right arm.",
       "meaning": "당신이 넘어져서 오른팔이 부러졌다고 상상해 보라.",
       "cloze": "[[Imagine]] you have [[fallen down]] and [[broken]] your right arm.",
-      "notes": ["Imagine (that) + 절: that 생략", "have fallen and (have) broken: 현재완료 병렬 — broken 앞 have 생략 (선생님 표시 ★)", "fall-fell-fallen / break-broke-broken"],
-      "exam": ["어법"]
+      "notes": [
+        "Imagine (that) + 절: that 생략",
+        "have fallen and (have) broken: 현재완료 병렬 — broken 앞 have 생략 (선생님 표시 ★)",
+        "fall-fell-fallen / break-broke-broken"
+      ],
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "There are some things that would be difficult to do with your injured arm.",
       "meaning": "당신의 다친 팔로 하기에 어려울 몇몇 일들이 있다.",
       "cloze": "There are some things that would be [[difficult]] [[to do]] with your [[injured]] arm.",
-      "notes": ["that would be difficult: 주격 관계대명사절이 things 수식", "difficult to do: to부정사 부사적 용법(~하기에)", "injured: 다친(과거분사 형용사)"]
+      "notes": [
+        "that would be difficult: 주격 관계대명사절이 things 수식",
+        "difficult to do: to부정사 부사적 용법(~하기에)",
+        "injured: 다친(과거분사 형용사)"
+      ]
     },
     {
       "text": "For example, you might not be able to carry heavy boxes or ride your bike.",
       "meaning": "예를 들어, 당신은 무거운 상자를 옮기거나 자전거를 타지 못할 수도 있다.",
       "cloze": "[[For example]], you might [[not be able to]] carry heavy boxes or ride your bike.",
-      "notes": ["might not be able to: ~하지 못할 수도 있다(조동사 두 개 연속 불가 → might + be able to)", "carry와 ride가 or로 병렬"],
-      "exam": ["순서"]
+      "notes": [
+        "might not be able to: ~하지 못할 수도 있다(조동사 두 개 연속 불가 → might + be able to)",
+        "carry와 ride가 or로 병렬"
+      ],
+      "exam": [
+        "순서"
+      ]
     },
     {
       "text": "What about accessing the Internet?",
       "meaning": "인터넷에 접속하는 것은 어떨까?",
       "cloze": "What about [[accessing]] the Internet?",
-      "notes": ["What about -ing?: ~하는 것은 어떤가? (전치사 about 뒤 동명사)", "access: 접속하다, 접근하다 — 4과 핵심 단어(accessible, accessibility로 확장)", "(A) 위치 — 글의 순서 문제에서 화제를 '인터넷'으로 옮기는 문장"],
-      "exam": ["순서", "어법"]
+      "notes": [
+        "What about -ing?: ~하는 것은 어떤가? (전치사 about 뒤 동명사)",
+        "access: 접속하다, 접근하다 — 4과 핵심 단어(accessible, accessibility로 확장)",
+        "(A) 위치 — 글의 순서 문제에서 화제를 '인터넷'으로 옮기는 문장"
+      ],
+      "exam": [
+        "순서",
+        "어법"
+      ]
     },
     {
       "text": "If you are right-handed, using a computer mouse or touchscreen with your left hand would be awkward and take a lot of time.",
       "meaning": "만약 당신이 오른손잡이라면, 당신의 왼손으로 컴퓨터 마우스나 터치스크린을 사용하는 것은 어색하고 많은 시간이 걸릴 것이다.",
       "cloze": "If you are [[right-handed]], [[using]] a computer mouse or touchscreen with your left hand would be [[awkward]] and [[take]] a lot of time.",
-      "notes": ["동명사구 주어(using ~ hand) → 단수 취급", "would be awkward and take: 조동사 would에 be와 take가 병렬", "awkward: 어색한, 서투른", "right-handed: 오른손잡이의"],
-      "exam": ["어법"]
+      "notes": [
+        "동명사구 주어(using ~ hand) → 단수 취급",
+        "would be awkward and take: 조동사 would에 be와 take가 병렬",
+        "awkward: 어색한, 서투른",
+        "right-handed: 오른손잡이의"
+      ],
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "However, this is a minor challenge compared to what some of us face on the Internet.",
@@ -66,243 +113,1125 @@
         "minor ↔ major / face: 직면하다",
         "However로 글의 방향 전환: 일시적 불편 → 장애인이 겪는 진짜 어려움"
       ],
-      "exam": ["빈칸", "서술형", "문장삽입"]
+      "exam": [
+        "빈칸",
+        "서술형",
+        "문장삽입"
+      ]
     },
     {
       "text": "For people with certain disabilities, many websites can be nearly impossible to use.",
       "meaning": "특정 장애가 있는 사람들에게는, 많은 웹사이트가 사용하기에 거의 불가능할 수 있다.",
       "cloze": "For people with certain [[disabilities]], many websites can be [[nearly]] [[impossible]] to use.",
-      "notes": ["nearly = almost(거의) — near(가까운)와 구별", "impossible to use: 사용하기에 불가능한(부사적 to부정사)", "disability: 장애"]
+      "notes": [
+        "nearly = almost(거의) — near(가까운)와 구별",
+        "impossible to use: 사용하기에 불가능한(부사적 to부정사)",
+        "disability: 장애"
+      ]
     },
     {
       "text": "This is the reason why web accessibility is important.",
       "meaning": "이것이 웹 접근성이 중요한 이유이다.",
       "cloze": "This is the [[reason]] [[why]] web [[accessibility]] is important.",
-      "notes": ["★ 선생님 표시: 문장삽입", "관계부사 why = for which, 선행사 the reason (선행사나 why 중 하나 생략 가능)", "accessibility(명) ← accessible(형) ← access(동·명)"],
-      "exam": ["어법", "문장삽입"]
+      "notes": [
+        "★ 선생님 표시: 문장삽입",
+        "관계부사 why = for which, 선행사 the reason (선행사나 why 중 하나 생략 가능)",
+        "accessibility(명) ← accessible(형) ← access(동·명)"
+      ],
+      "exam": [
+        "어법",
+        "문장삽입"
+      ]
     },
     {
       "text": "Web accessibility is the practice of making sure that websites can be used by everyone, including people with disabilities.",
       "meaning": "웹 접근성은 웹사이트가 장애가 있는 사람들을 포함하여 모두에 의해 반드시 사용될 수 있도록 하는 실천이다.",
       "cloze": "Web accessibility is the [[practice]] of [[making sure]] that websites [[can be used]] by [[everyone]], [[including]] people with disabilities.",
-      "notes": ["웹 접근성의 정의 — 서술형 정의 쓰기 최빈출", "the practice of -ing: ~하는 실천(동격 of + 동명사)", "make sure that: 반드시 ~하도록 하다", "can be used: 조동사 수동태", "including: ~을 포함하여"],
-      "exam": ["서술형", "빈칸", "주제"]
+      "notes": [
+        "웹 접근성의 정의 — 서술형 정의 쓰기 최빈출",
+        "the practice of -ing: ~하는 실천(동격 of + 동명사)",
+        "make sure that: 반드시 ~하도록 하다",
+        "can be used: 조동사 수동태",
+        "including: ~을 포함하여"
+      ],
+      "exam": [
+        "서술형",
+        "빈칸",
+        "주제"
+      ]
     },
     {
       "text": "So what exactly makes a website accessible?",
       "meaning": "그렇다면 무엇이 정확히 웹사이트를 접근 가능하게 만들까?",
       "cloze": "So what exactly [[makes]] a website [[accessible]]?",
-      "notes": ["★ 선생님 표시", "make + 목적어 + 형용사(accessible): 5형식 — accessibly(부사) X", "뒤에 나올 특징 5가지를 이끄는 질문(글의 구조)"],
-      "exam": ["어법"]
+      "notes": [
+        "★ 선생님 표시",
+        "make + 목적어 + 형용사(accessible): 5형식 — accessibly(부사) X",
+        "뒤에 나올 특징 5가지를 이끄는 질문(글의 구조)"
+      ],
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "Here are some common features of accessible websites.",
       "meaning": "여기 접근성 있는 웹사이트들의 몇 가지 공통된 특징이 있다.",
       "cloze": "Here [[are]] some common [[features]] of accessible websites.",
-      "notes": ["Here + be동사 + 주어: 도치 — 주어 features(복수) → are", "feature: 특징"],
-      "exam": ["어법"]
+      "notes": [
+        "Here + be동사 + 주어: 도치 — 주어 features(복수) → are",
+        "feature: 특징"
+      ],
+      "exam": [
+        "어법"
+      ]
     },
     {
       "heading": "Text Descriptions of Images",
       "text": "Along with text, most websites include other forms of information, such as images.",
       "meaning": "텍스트와 함께, 대부분의 웹사이트는 이미지와 같은 다른 형태의 정보를 포함한다.",
       "cloze": "[[Along with]] text, most websites [[include]] other forms of information, such as [[images]].",
-      "notes": ["소제목: 이미지에 대한 텍스트 설명", "along with: ~와 함께"],
-      "exam": ["순서"]
+      "notes": [
+        "소제목: 이미지에 대한 텍스트 설명",
+        "along with: ~와 함께"
+      ],
+      "exam": [
+        "순서"
+      ]
     },
     {
       "text": "Sometimes such visual information is important for understanding the text.",
       "meaning": "때때로 그러한 시각 정보는 텍스트를 이해하는 데 중요하다.",
       "cloze": "Sometimes such [[visual]] information is important for [[understanding]] the text.",
-      "notes": ["such + (형용사) + 명사: 그러한 ~", "for -ing: ~하는 데", "visual: 시각의"]
+      "notes": [
+        "such + (형용사) + 명사: 그러한 ~",
+        "for -ing: ~하는 데",
+        "visual: 시각의"
+      ]
     },
     {
       "text": "This is a problem for users with visual disabilities.",
       "meaning": "이것은 시각 장애가 있는 사용자들에게 문제가 된다.",
       "cloze": "This is a [[problem]] for users with [[visual disabilities]].",
-      "notes": ["★ 선생님 표시: 문장삽입 — This가 '이미지가 중요하다'는 앞 문장을 받음. 이미지 → 시각 장애인의 문제 → 스크린 리더 순서"],
-      "exam": ["문장삽입", "순서"]
+      "notes": [
+        "★ 선생님 표시: 문장삽입 — This가 '이미지가 중요하다'는 앞 문장을 받음. 이미지 → 시각 장애인의 문제 → 스크린 리더 순서"
+      ],
+      "exam": [
+        "문장삽입",
+        "순서"
+      ]
     },
     {
       "text": "When they go on a website, they often use programs called “screen readers,” which read online text aloud.",
       "meaning": "그들이 웹사이트에 접속할 때, 그들은 흔히 '스크린 리더'라고 불리는 프로그램을 사용하는데, 그것은 온라인 텍스트를 소리 내어 읽어 준다.",
       "cloze": "When they [[go on]] a website, they often use programs [[called]] “[[screen readers]],” [[which]] read online text [[aloud]].",
-      "notes": ["called: ~라고 불리는(과거분사 수식)", ", which: 계속적 용법 관계대명사(= and they) — that으로 바꿀 수 없다", "read aloud: 소리 내어 읽다 (aloud 소리 내어 / loudly 크게)"],
-      "exam": ["어법"]
+      "notes": [
+        "called: ~라고 불리는(과거분사 수식)",
+        ", which: 계속적 용법 관계대명사(= and they) — that으로 바꿀 수 없다",
+        "read aloud: 소리 내어 읽다 (aloud 소리 내어 / loudly 크게)"
+      ],
+      "exam": [
+        "어법"
+      ]
     },
     {
       "text": "However, these programs cannot “read” images.",
       "meaning": "그러나, 이러한 프로그램들은 이미지를 '읽을' 수 없다.",
       "cloze": "However, these programs [[cannot]] “read” [[images]].",
-      "notes": ["(B) 위치 — 문제 제기의 핵심: 스크린 리더는 이미지를 못 읽는다"],
-      "exam": ["순서"]
+      "notes": [
+        "(B) 위치 — 문제 제기의 핵심: 스크린 리더는 이미지를 못 읽는다"
+      ],
+      "exam": [
+        "순서"
+      ]
     },
     {
       "text": "Accessible websites solve this problem by providing alternative text, also known as “alt text.”",
       "meaning": "접근성 있는 웹사이트는 'alt text'라고도 알려진 대체 텍스트를 제공함으로써 이 문제를 해결한다.",
       "cloze": "Accessible websites [[solve]] this problem [[by]] [[providing]] [[alternative text]], also [[known as]] “alt text.”",
-      "notes": ["by -ing: ~함으로써", "alternative: 대체의, 대안의", "also known as: ~라고도 알려진 (= aka)"],
-      "exam": ["빈칸"]
+      "notes": [
+        "by -ing: ~함으로써",
+        "alternative: 대체의, 대안의",
+        "also known as: ~라고도 알려진 (= aka)"
+      ],
+      "exam": [
+        "빈칸"
+      ]
     },
     {
       "text": "Alt text is a brief description of non-textual information.",
       "meaning": "대체 텍스트는 비문자 정보에 대한 간단한 설명이다.",
       "cloze": "Alt text is a [[brief]] [[description]] of [[non-textual]] information.",
-      "notes": ["대체 텍스트의 정의 — 서술형 정의 쓰기", "brief: 간단한 / description: 설명 / non-textual: 글자가 아닌"],
-      "exam": ["서술형", "빈칸"]
+      "notes": [
+        "대체 텍스트의 정의 — 서술형 정의 쓰기",
+        "brief: 간단한 / description: 설명 / non-textual: 글자가 아닌"
+      ],
+      "exam": [
+        "서술형",
+        "빈칸"
+      ]
     },
     {
       "text": "For instance, if an image shows a group of students, its alt text would explain how many students are in the image and what they are doing.",
       "meaning": "예를 들어, 만약 어떤 이미지가 한 무리의 학생들을 보여 준다면, 그것의 대체 텍스트는 그 이미지에 얼마나 많은 학생들이 있고 그들이 무엇을 하고 있는지를 설명할 것이다.",
       "cloze": "[[For instance]], if an image shows a group of students, its alt text would [[explain]] [[how many]] students are in the image and [[what]] they are doing.",
-      "notes": ["★ 선생님 표시: For instance", "간접의문문 2개(how many students are / what they are doing)가 explain의 목적어로 병렬 — 어순(의문사+주어+동사) 어법 단골", "its = the image's"],
-      "exam": ["어법", "서술형"]
+      "notes": [
+        "★ 선생님 표시: For instance",
+        "간접의문문 2개(how many students are / what they are doing)가 explain의 목적어로 병렬 — 어순(의문사+주어+동사) 어법 단골",
+        "its = the image's"
+      ],
+      "exam": [
+        "어법",
+        "서술형"
+      ]
     },
     {
       "text": "Screen readers can detect this alt text and read it aloud.",
       "meaning": "스크린 리더는 이 대체 텍스트를 감지하고 그것을 소리 내어 읽어 줄 수 있다.",
       "cloze": "Screen readers can [[detect]] this alt text and read [[it]] [[aloud]].",
-      "notes": ["detect: 감지하다", "read it aloud: 동사 + 대명사 + 부사(aloud) 어순 — 이어동사처럼 대명사는 가운데"]
+      "notes": [
+        "detect: 감지하다",
+        "read it aloud: 동사 + 대명사 + 부사(aloud) 어순 — 이어동사처럼 대명사는 가운데"
+      ]
     },
     {
       "text": "This way, alt text ensures that people with visual disabilities can access more of the information on a website.",
       "meaning": "이런 방식으로, 대체 텍스트는 시각 장애가 있는 사람들이 웹사이트의 정보에 더 많이 접근할 수 있도록 보장한다.",
       "cloze": "[[This way]], alt text [[ensures]] that people with visual disabilities can [[access]] more of the information on a website.",
-      "notes": ["ensure that: ~을 보장하다, 확실히 하다", "access(동): ~에 접근하다 — 타동사이므로 access to X", "대체 텍스트의 효과(결론)"],
-      "exam": ["어법", "요약"]
+      "notes": [
+        "ensure that: ~을 보장하다, 확실히 하다",
+        "access(동): ~에 접근하다 — 타동사이므로 access to X",
+        "대체 텍스트의 효과(결론)"
+      ],
+      "exam": [
+        "어법",
+        "요약"
+      ]
     }
   ],
   "keys": [
-    { "term": "open up A to B", "meaning": "A를 B에게 개방하다" },
-    { "term": "injured", "meaning": "다친" },
-    { "term": "access", "meaning": "접속하다, 접근하다(타동사); 접근(명, access to)" },
-    { "term": "right-handed", "meaning": "오른손잡이의" },
-    { "term": "awkward", "meaning": "어색한, 서투른" },
-    { "term": "minor", "meaning": "사소한, 작은 (↔ major)" },
-    { "term": "challenge", "meaning": "어려움, 도전" },
-    { "term": "compared to", "meaning": "~에 비해" },
-    { "term": "face", "meaning": "직면하다" },
-    { "term": "disability", "meaning": "장애" },
-    { "term": "nearly", "meaning": "거의 (= almost)" },
-    { "term": "accessibility", "meaning": "접근성" },
-    { "term": "practice", "meaning": "실천, 관행" },
-    { "term": "make sure that", "meaning": "반드시 ~하도록 하다" },
-    { "term": "accessible", "meaning": "접근 가능한, 이용 가능한" },
-    { "term": "feature", "meaning": "특징" },
-    { "term": "along with", "meaning": "~와 함께" },
-    { "term": "visual", "meaning": "시각의" },
-    { "term": "screen reader", "meaning": "화면의 글을 소리로 읽어 주는 프로그램" },
-    { "term": "aloud", "meaning": "소리 내어" },
-    { "term": "alternative", "meaning": "대체의, 대안" },
-    { "term": "also known as", "meaning": "~라고도 알려진" },
-    { "term": "brief", "meaning": "간단한" },
-    { "term": "description", "meaning": "설명, 묘사" },
-    { "term": "non-textual", "meaning": "글자가 아닌" },
-    { "term": "detect", "meaning": "감지하다" },
-    { "term": "ensure", "meaning": "보장하다" }
+    {
+      "term": "open up A to B",
+      "meaning": "A를 B에게 개방하다"
+    },
+    {
+      "term": "injured",
+      "meaning": "다친"
+    },
+    {
+      "term": "access",
+      "meaning": "접속하다, 접근하다(타동사); 접근(명, access to)"
+    },
+    {
+      "term": "right-handed",
+      "meaning": "오른손잡이의"
+    },
+    {
+      "term": "awkward",
+      "meaning": "어색한, 서투른"
+    },
+    {
+      "term": "minor",
+      "meaning": "사소한, 작은 (↔ major)"
+    },
+    {
+      "term": "challenge",
+      "meaning": "어려움, 도전"
+    },
+    {
+      "term": "compared to",
+      "meaning": "~에 비해"
+    },
+    {
+      "term": "face",
+      "meaning": "직면하다"
+    },
+    {
+      "term": "disability",
+      "meaning": "장애"
+    },
+    {
+      "term": "nearly",
+      "meaning": "거의 (= almost)"
+    },
+    {
+      "term": "accessibility",
+      "meaning": "접근성"
+    },
+    {
+      "term": "practice",
+      "meaning": "실천, 관행"
+    },
+    {
+      "term": "make sure that",
+      "meaning": "반드시 ~하도록 하다"
+    },
+    {
+      "term": "accessible",
+      "meaning": "접근 가능한, 이용 가능한"
+    },
+    {
+      "term": "feature",
+      "meaning": "특징"
+    },
+    {
+      "term": "along with",
+      "meaning": "~와 함께"
+    },
+    {
+      "term": "visual",
+      "meaning": "시각의"
+    },
+    {
+      "term": "screen reader",
+      "meaning": "화면의 글을 소리로 읽어 주는 프로그램"
+    },
+    {
+      "term": "aloud",
+      "meaning": "소리 내어"
+    },
+    {
+      "term": "alternative",
+      "meaning": "대체의, 대안"
+    },
+    {
+      "term": "also known as",
+      "meaning": "~라고도 알려진"
+    },
+    {
+      "term": "brief",
+      "meaning": "간단한"
+    },
+    {
+      "term": "description",
+      "meaning": "설명, 묘사"
+    },
+    {
+      "term": "non-textual",
+      "meaning": "글자가 아닌"
+    },
+    {
+      "term": "detect",
+      "meaning": "감지하다"
+    },
+    {
+      "term": "ensure",
+      "meaning": "보장하다"
+    }
   ],
   "grammar": [
     {
       "point": "관계부사 why (= for which)",
       "explain": "선행사 the reason + why. 선행사와 관계부사 중 하나는 생략 가능. (선생님 정리: 시간 when=in/on/at which, 장소 where=in/on/at which, 이유 why=for which, 방법 how=in which, the way how는 같이 못 씀)",
-      "examples": ["This is the reason why web accessibility is important.", "= This is the reason for which web accessibility is important.", "= This is why web accessibility is important."],
+      "examples": [
+        "This is the reason why web accessibility is important.",
+        "= This is the reason for which web accessibility is important.",
+        "= This is why web accessibility is important."
+      ],
       "trap": "the reason which / the way how 를 맞다고 고르게 함"
     },
     {
       "point": "5형식 make + 목적어 + 형용사",
       "explain": "목적격 보어 자리에 형용사. 부사는 못 온다.",
-      "examples": ["what exactly makes a website accessible?"],
+      "examples": [
+        "what exactly makes a website accessible?"
+      ],
       "trap": "accessibly"
     },
     {
       "point": "관계대명사 what (= the thing(s) that)",
       "explain": "선행사를 포함. compared to what some of us face = 우리 중 몇몇이 직면하는 것에 비해.",
-      "examples": ["a minor challenge compared to what some of us face on the Internet"],
+      "examples": [
+        "a minor challenge compared to what some of us face on the Internet"
+      ],
       "trap": "that / which로 바꾼 선지 (앞에 선행사가 없으므로 what)"
     },
     {
       "point": "계속적 용법 , which",
       "explain": "콤마 + which는 앞 명사에 대한 보충 설명(= and they). 계속적 용법에는 that을 쓸 수 없다.",
-      "examples": ["programs called “screen readers,” which read online text aloud"],
+      "examples": [
+        "programs called “screen readers,” which read online text aloud"
+      ],
       "trap": ", that read online text aloud"
     },
     {
       "point": "간접의문문 병렬",
       "explain": "explain의 목적어로 how many students are ~ 와 what they are doing이 and로 병렬. 어순은 의문사 + 주어 + 동사.",
-      "examples": ["its alt text would explain how many students are in the image and what they are doing."],
+      "examples": [
+        "its alt text would explain how many students are in the image and what they are doing."
+      ],
       "trap": "how many students are there / what are they doing"
     },
     {
       "point": "동명사 주어 → 단수 동사",
       "explain": "using a computer mouse or touchscreen with your left hand가 하나의 주어.",
-      "examples": ["using a computer mouse … would be awkward and take a lot of time."]
+      "examples": [
+        "using a computer mouse … would be awkward and take a lot of time."
+      ]
     }
   ],
   "checks": [
-    { "type": "choice", "prompt": "글의 도입에서 독자에게 상상해 보라고 한 상황은?", "choices": ["눈이 안 보이는 상황", "오른팔이 부러진 상황", "인터넷이 끊긴 상황", "컴퓨터가 고장 난 상황"], "answer": 1, "explanation": "Imagine you have fallen down and broken your right arm." },
-    { "type": "choice", "prompt": "팔이 다쳤을 때 하기 어려운 일로 본문에 나온 것이 아닌 것은?", "choices": ["무거운 상자 옮기기", "자전거 타기", "왼손으로 마우스 쓰기", "계단 오르기"], "answer": 3, "explanation": "상자, 자전거, 왼손 마우스만 나온다." },
-    { "type": "ox", "prompt": "글쓴이는 팔이 다쳐 겪는 불편이 장애인이 인터넷에서 겪는 어려움보다 크다고 말한다.", "answer": false, "explanation": "a minor challenge compared to what some of us face — 그에 비하면 사소하다." },
-    { "type": "ox", "prompt": "특정 장애가 있는 사람에게 많은 웹사이트는 거의 사용할 수 없을 수 있다.", "answer": true, "explanation": "many websites can be nearly impossible to use" },
-    { "type": "choice", "prompt": "웹 접근성의 정의로 알맞은 것은?", "choices": ["웹사이트를 빠르게 만드는 기술", "장애인을 포함해 모두가 웹사이트를 쓸 수 있게 하는 실천", "장애인 전용 웹사이트를 만드는 것", "웹사이트에 접속하는 비용을 줄이는 것"], "answer": 1, "explanation": "the practice of making sure that websites can be used by everyone, including people with disabilities" },
-    { "type": "ox", "prompt": "웹 접근성은 장애인만을 위한 것이라고 정의된다.", "answer": false, "explanation": "by everyone, including people with disabilities — 모두." },
-    { "type": "choice", "prompt": "시각 정보(이미지)가 시각 장애인에게 문제가 되는 이유는?", "choices": ["이미지가 너무 커서", "스크린 리더가 이미지를 읽지 못해서", "이미지가 느리게 떠서", "이미지에 색이 많아서"], "answer": 1, "explanation": "these programs cannot “read” images" },
-    { "type": "choice", "prompt": "스크린 리더가 하는 일은?", "choices": ["화면을 확대한다", "온라인 텍스트를 소리 내어 읽어 준다", "이미지를 그려 준다", "자막을 만든다"], "answer": 1, "explanation": "which read online text aloud" },
-    { "type": "choice", "prompt": "대체 텍스트(alt text)의 정의는?", "choices": ["이미지를 대신하는 다른 이미지", "비문자 정보에 대한 간단한 설명", "웹사이트 전체 요약", "음성 파일의 대본"], "answer": 1, "explanation": "a brief description of non-textual information" },
-    { "type": "choice", "prompt": "학생 무리 이미지의 대체 텍스트가 설명할 내용으로 본문에 나온 것은?", "choices": ["학생들의 이름과 나이", "학생 수와 그들이 하는 일", "사진을 찍은 날짜", "학교 이름"], "answer": 1, "explanation": "how many students are in the image and what they are doing" },
-    { "type": "ox", "prompt": "스크린 리더는 대체 텍스트를 감지해서 소리 내어 읽을 수 있다.", "answer": true, "explanation": "Screen readers can detect this alt text and read it aloud." },
-    { "type": "choice", "prompt": "대체 텍스트의 효과는?", "choices": ["웹사이트가 빨라진다", "시각 장애인이 웹사이트 정보에 더 많이 접근할 수 있다", "이미지가 더 선명해진다", "광고가 줄어든다"], "answer": 1, "explanation": "ensures that people with visual disabilities can access more of the information" },
-    { "type": "choice", "prompt": "'So what exactly makes a website accessible?' 다음에 이어지는 글의 구성은?", "choices": ["웹 접근성의 역사", "접근성 있는 웹사이트의 공통 특징들", "장애의 종류", "웹사이트 만드는 법"], "answer": 1, "explanation": "Here are some common features of accessible websites." }
+    {
+      "type": "choice",
+      "prompt": "글의 도입에서 독자에게 상상해 보라고 한 상황은?",
+      "choices": [
+        "눈이 안 보이는 상황",
+        "오른팔이 부러진 상황",
+        "인터넷이 끊긴 상황",
+        "컴퓨터가 고장 난 상황"
+      ],
+      "answer": 1,
+      "explanation": "Imagine you have fallen down and broken your right arm."
+    },
+    {
+      "type": "choice",
+      "prompt": "팔이 다쳤을 때 하기 어려운 일로 본문에 나온 것이 아닌 것은?",
+      "choices": [
+        "무거운 상자 옮기기",
+        "자전거 타기",
+        "왼손으로 마우스 쓰기",
+        "계단 오르기"
+      ],
+      "answer": 3,
+      "explanation": "상자, 자전거, 왼손 마우스만 나온다."
+    },
+    {
+      "type": "ox",
+      "prompt": "글쓴이는 팔이 다쳐 겪는 불편이 장애인이 인터넷에서 겪는 어려움보다 크다고 말한다.",
+      "answer": false,
+      "explanation": "a minor challenge compared to what some of us face — 그에 비하면 사소하다."
+    },
+    {
+      "type": "ox",
+      "prompt": "특정 장애가 있는 사람에게 많은 웹사이트는 거의 사용할 수 없을 수 있다.",
+      "answer": true,
+      "explanation": "many websites can be nearly impossible to use"
+    },
+    {
+      "type": "choice",
+      "prompt": "웹 접근성의 정의로 알맞은 것은?",
+      "choices": [
+        "웹사이트를 빠르게 만드는 기술",
+        "장애인을 포함해 모두가 웹사이트를 쓸 수 있게 하는 실천",
+        "장애인 전용 웹사이트를 만드는 것",
+        "웹사이트에 접속하는 비용을 줄이는 것"
+      ],
+      "answer": 1,
+      "explanation": "the practice of making sure that websites can be used by everyone, including people with disabilities"
+    },
+    {
+      "type": "ox",
+      "prompt": "웹 접근성은 장애인만을 위한 것이라고 정의된다.",
+      "answer": false,
+      "explanation": "by everyone, including people with disabilities — 모두."
+    },
+    {
+      "type": "choice",
+      "prompt": "시각 정보(이미지)가 시각 장애인에게 문제가 되는 이유는?",
+      "choices": [
+        "이미지가 너무 커서",
+        "스크린 리더가 이미지를 읽지 못해서",
+        "이미지가 느리게 떠서",
+        "이미지에 색이 많아서"
+      ],
+      "answer": 1,
+      "explanation": "these programs cannot “read” images"
+    },
+    {
+      "type": "choice",
+      "prompt": "스크린 리더가 하는 일은?",
+      "choices": [
+        "화면을 확대한다",
+        "온라인 텍스트를 소리 내어 읽어 준다",
+        "이미지를 그려 준다",
+        "자막을 만든다"
+      ],
+      "answer": 1,
+      "explanation": "which read online text aloud"
+    },
+    {
+      "type": "choice",
+      "prompt": "대체 텍스트(alt text)의 정의는?",
+      "choices": [
+        "이미지를 대신하는 다른 이미지",
+        "비문자 정보에 대한 간단한 설명",
+        "웹사이트 전체 요약",
+        "음성 파일의 대본"
+      ],
+      "answer": 1,
+      "explanation": "a brief description of non-textual information"
+    },
+    {
+      "type": "choice",
+      "prompt": "학생 무리 이미지의 대체 텍스트가 설명할 내용으로 본문에 나온 것은?",
+      "choices": [
+        "학생들의 이름과 나이",
+        "학생 수와 그들이 하는 일",
+        "사진을 찍은 날짜",
+        "학교 이름"
+      ],
+      "answer": 1,
+      "explanation": "how many students are in the image and what they are doing"
+    },
+    {
+      "type": "ox",
+      "prompt": "스크린 리더는 대체 텍스트를 감지해서 소리 내어 읽을 수 있다.",
+      "answer": true,
+      "explanation": "Screen readers can detect this alt text and read it aloud."
+    },
+    {
+      "type": "choice",
+      "prompt": "대체 텍스트의 효과는?",
+      "choices": [
+        "웹사이트가 빨라진다",
+        "시각 장애인이 웹사이트 정보에 더 많이 접근할 수 있다",
+        "이미지가 더 선명해진다",
+        "광고가 줄어든다"
+      ],
+      "answer": 1,
+      "explanation": "ensures that people with visual disabilities can access more of the information"
+    },
+    {
+      "type": "choice",
+      "prompt": "'So what exactly makes a website accessible?' 다음에 이어지는 글의 구성은?",
+      "choices": [
+        "웹 접근성의 역사",
+        "접근성 있는 웹사이트의 공통 특징들",
+        "장애의 종류",
+        "웹사이트 만드는 법"
+      ],
+      "answer": 1,
+      "explanation": "Here are some common features of accessible websites."
+    }
   ],
   "explain": [
-    { "prompt": "글쓴이가 '팔이 부러진 상황'으로 글을 시작한 이유와, 이어서 말하려는 것을 설명해 봐.", "points": ["독자가 불편을 직접 상상하게 함(공감)", "그 불편도 장애인이 인터넷에서 겪는 어려움에 비하면 사소함", "그래서 웹 접근성이 중요하다는 주장으로 연결"] },
-    { "prompt": "웹 접근성이 무엇인지 정의를 정확히 말하고, 왜 중요한지 설명해 봐.", "points": ["장애인을 포함한 모든 사람이 웹사이트를 쓸 수 있게 하는 실천", "특정 장애가 있으면 많은 웹사이트를 거의 쓸 수 없음"] },
-    { "prompt": "대체 텍스트가 어떤 문제를 어떻게 해결하는지 '문제 → 해결 → 효과'로 설명해 봐.", "points": ["이미지가 글 이해에 중요할 때가 있음", "시각 장애인의 스크린 리더는 이미지를 못 읽음", "대체 텍스트 = 비문자 정보의 간단한 설명", "스크린 리더가 감지해 읽어 줌", "시각 장애인이 더 많은 정보에 접근"] }
+    {
+      "prompt": "글쓴이가 '팔이 부러진 상황'으로 글을 시작한 이유와, 이어서 말하려는 것을 설명해 봐.",
+      "points": [
+        "독자가 불편을 직접 상상하게 함(공감)",
+        "그 불편도 장애인이 인터넷에서 겪는 어려움에 비하면 사소함",
+        "그래서 웹 접근성이 중요하다는 주장으로 연결"
+      ]
+    },
+    {
+      "prompt": "웹 접근성이 무엇인지 정의를 정확히 말하고, 왜 중요한지 설명해 봐.",
+      "points": [
+        "장애인을 포함한 모든 사람이 웹사이트를 쓸 수 있게 하는 실천",
+        "특정 장애가 있으면 많은 웹사이트를 거의 쓸 수 없음"
+      ]
+    },
+    {
+      "prompt": "대체 텍스트가 어떤 문제를 어떻게 해결하는지 '문제 → 해결 → 효과'로 설명해 봐.",
+      "points": [
+        "이미지가 글 이해에 중요할 때가 있음",
+        "시각 장애인의 스크린 리더는 이미지를 못 읽음",
+        "대체 텍스트 = 비문자 정보의 간단한 설명",
+        "스크린 리더가 감지해 읽어 줌",
+        "시각 장애인이 더 많은 정보에 접근"
+      ]
+    }
   ],
   "practice1": [
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? This is the reason ___ web accessibility is important.", "choices": ["which", "why", "how", "what"], "answer": 1, "explanation": "the reason why" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? What exactly makes a website ___?", "choices": ["access", "accessibly", "accessible", "accessing"], "answer": 2, "explanation": "make + O + 형용사" },
-    { "type": "choice", "prompt": "minor의 반대말은?", "choices": ["major", "minority", "mine", "mirror"], "answer": 0, "explanation": "minor ↔ major" },
-    { "type": "choice", "prompt": "nearly의 뜻은?", "choices": ["가까이", "거의", "새로", "결코 ~않다"], "answer": 1, "explanation": "nearly = almost" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? programs called “screen readers,” ___ read online text aloud", "choices": ["that", "which", "what", "who"], "answer": 1, "explanation": "계속적 용법은 , which" },
-    { "type": "choice", "prompt": "aloud의 뜻은?", "choices": ["허락된", "소리 내어", "혼자서", "크게(음량)"], "answer": 1, "explanation": "read aloud: 소리 내어 읽다" },
-    { "type": "choice", "prompt": "alternative의 뜻은?", "choices": ["대체의, 대안의", "번갈아 하는만", "또 다른 나라의", "가끔의"], "answer": 0, "explanation": "alternative text = 대체 텍스트" },
-    { "type": "choice", "prompt": "brief의 뜻은?", "choices": ["간단한", "밝은", "용감한", "넓은"], "answer": 0, "explanation": "a brief description" },
-    { "type": "choice", "prompt": "detect의 뜻은?", "choices": ["삭제하다", "감지하다", "보호하다", "설계하다"], "answer": 1, "explanation": "detect: 감지하다" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? Accessible websites solve this problem ___ providing alt text.", "choices": ["by", "with", "for", "in"], "answer": 0, "explanation": "by -ing: ~함으로써" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? What about ___ the Internet?", "choices": ["access", "accessing", "to access", "accessed"], "answer": 1, "explanation": "What about -ing" },
-    { "type": "choice", "prompt": "ensure의 뜻은?", "choices": ["보장하다", "보험에 들다", "거절하다", "확대하다"], "answer": 0, "explanation": "ensure that: ~을 보장하다" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? this is a minor challenge compared ___ what some of us face", "choices": ["to", "of", "by", "at"], "answer": 0, "explanation": "compared to" },
-    { "type": "choice", "prompt": "awkward의 뜻은?", "choices": ["어색한, 서투른", "놀라운", "깨어 있는", "끔찍한"], "answer": 0, "explanation": "awkward" },
-    { "type": "choice", "prompt": "빈칸에 알맞은 말은? Web accessibility is the practice ___ making sure that websites can be used by everyone.", "choices": ["of", "to", "for", "with"], "answer": 0, "explanation": "the practice of -ing" }
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? This is the reason ___ web accessibility is important.",
+      "choices": [
+        "which",
+        "why",
+        "how",
+        "what"
+      ],
+      "answer": 1,
+      "explanation": "the reason why"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? What exactly makes a website ___?",
+      "choices": [
+        "access",
+        "accessibly",
+        "accessible",
+        "accessing"
+      ],
+      "answer": 2,
+      "explanation": "make + O + 형용사"
+    },
+    {
+      "type": "choice",
+      "prompt": "minor의 반대말은?",
+      "choices": [
+        "major",
+        "minority",
+        "mine",
+        "mirror"
+      ],
+      "answer": 0,
+      "explanation": "minor ↔ major"
+    },
+    {
+      "type": "choice",
+      "prompt": "nearly의 뜻은?",
+      "choices": [
+        "가까이",
+        "거의",
+        "새로",
+        "결코 ~않다"
+      ],
+      "answer": 1,
+      "explanation": "nearly = almost"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? programs called “screen readers,” ___ read online text aloud",
+      "choices": [
+        "that",
+        "which",
+        "what",
+        "who"
+      ],
+      "answer": 1,
+      "explanation": "계속적 용법은 , which"
+    },
+    {
+      "type": "choice",
+      "prompt": "aloud의 뜻은?",
+      "choices": [
+        "허락된",
+        "소리 내어",
+        "혼자서",
+        "크게(음량)"
+      ],
+      "answer": 1,
+      "explanation": "read aloud: 소리 내어 읽다"
+    },
+    {
+      "type": "choice",
+      "prompt": "alternative의 뜻은?",
+      "choices": [
+        "대체의, 대안의",
+        "번갈아 하는만",
+        "또 다른 나라의",
+        "가끔의"
+      ],
+      "answer": 0,
+      "explanation": "alternative text = 대체 텍스트"
+    },
+    {
+      "type": "choice",
+      "prompt": "brief의 뜻은?",
+      "choices": [
+        "간단한",
+        "밝은",
+        "용감한",
+        "넓은"
+      ],
+      "answer": 0,
+      "explanation": "a brief description"
+    },
+    {
+      "type": "choice",
+      "prompt": "detect의 뜻은?",
+      "choices": [
+        "삭제하다",
+        "감지하다",
+        "보호하다",
+        "설계하다"
+      ],
+      "answer": 1,
+      "explanation": "detect: 감지하다"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? Accessible websites solve this problem ___ providing alt text.",
+      "choices": [
+        "by",
+        "with",
+        "for",
+        "in"
+      ],
+      "answer": 0,
+      "explanation": "by -ing: ~함으로써"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? What about ___ the Internet?",
+      "choices": [
+        "access",
+        "accessing",
+        "to access",
+        "accessed"
+      ],
+      "answer": 1,
+      "explanation": "What about -ing"
+    },
+    {
+      "type": "choice",
+      "prompt": "ensure의 뜻은?",
+      "choices": [
+        "보장하다",
+        "보험에 들다",
+        "거절하다",
+        "확대하다"
+      ],
+      "answer": 0,
+      "explanation": "ensure that: ~을 보장하다"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? this is a minor challenge compared ___ what some of us face",
+      "choices": [
+        "to",
+        "of",
+        "by",
+        "at"
+      ],
+      "answer": 0,
+      "explanation": "compared to"
+    },
+    {
+      "type": "choice",
+      "prompt": "awkward의 뜻은?",
+      "choices": [
+        "어색한, 서투른",
+        "놀라운",
+        "깨어 있는",
+        "끔찍한"
+      ],
+      "answer": 0,
+      "explanation": "awkward"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 알맞은 말은? Web accessibility is the practice ___ making sure that websites can be used by everyone.",
+      "choices": [
+        "of",
+        "to",
+        "for",
+        "with"
+      ],
+      "answer": 0,
+      "explanation": "the practice of -ing"
+    }
   ],
   "practice2": [
-    { "type": "choice", "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] Imagine you have fallen down and broken your right arm. There are some things that would be difficult to do. For example, you might not be able to carry heavy boxes or ride your bike.\n(A) What about accessing the Internet? If you are right-handed, using a mouse with your left hand would be awkward.\n(B) However, this is a minor challenge compared to what some of us face on the Internet.\n(C) Web accessibility is the practice of making sure that websites can be used by everyone.", "choices": ["(A)-(B)-(C)", "(A)-(C)-(B)", "(B)-(A)-(C)", "(B)-(C)-(A)", "(C)-(A)-(B)"], "answer": 0, "explanation": "인터넷은?(A) → 그러나 사소함(B) → 웹 접근성 정의(C) (선생님 표시 글의 순서 그대로)" },
-    { "type": "choice", "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] Along with text, most websites include other forms of information, such as images. Sometimes such visual information is important for understanding the text.\n(A) However, these programs cannot “read” images.\n(B) This is a problem for users with visual disabilities. When they go on a website, they often use “screen readers,” which read online text aloud.\n(C) For instance, if an image shows a group of students, its alt text would explain how many students are in the image.", "choices": ["(A)-(B)-(C)", "(B)-(A)-(C)", "(B)-(C)-(A)", "(C)-(A)-(B)", "(C)-(B)-(A)"], "answer": 1, "explanation": "문제(B) → 스크린 리더의 한계(A) → (대체 텍스트 소개 후) 예시(C)" },
-    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] This is the reason why web accessibility is important.\nHowever, this is a minor challenge compared to what some of us face on the Internet. (①) For people with certain disabilities, many websites can be nearly impossible to use. (②) Web accessibility is the practice of making sure that websites can be used by everyone. (③) So what exactly makes a website accessible? (④) Here are some common features of accessible websites. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "'거의 쓸 수 없다' → '이것이 웹 접근성이 중요한 이유' → 정의" },
-    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① This is the reason why web accessibility is important.\n② What exactly makes a website accessibly?\n③ Using a mouse with your left hand would be awkward.\n④ Here are some common features of accessible websites.\n⑤ Screen readers can detect this alt text and read it aloud.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "make + O + 형용사 → accessible" },
-    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nHowever, this is a ______ challenge compared to what some of us face on the Internet. For people with certain disabilities, many websites can be nearly impossible to use.", "choices": ["serious", "minor", "dangerous", "common", "new"], "answer": 1, "explanation": "뒤에 장애인의 '거의 불가능'과 대비 → 사소한(minor) (선생님 표시 빈칸)" },
-    { "type": "choice", "prompt": "윗글의 웹 접근성 정의에서 빈칸에 알맞은 말은?\nWeb accessibility is the practice of making sure that websites can be used by ______, including people with disabilities.", "choices": ["experts", "everyone", "children", "the elderly only", "programmers"], "answer": 1, "explanation": "everyone" },
-    { "type": "choice", "prompt": "다음 중 관계사의 쓰임이 바른 것은?", "choices": ["This is the reason which web accessibility is important.", "This is the way how alt text works.", "This is the reason for which web accessibility is important.", "programs called screen readers, that read text aloud", "compared to that some of us face"], "answer": 2, "explanation": "the reason for which = the reason why" },
-    { "type": "choice", "prompt": "밑줄 친 This가 가리키는 것은?\nSometimes such visual information is important for understanding the text. This is a problem for users with visual disabilities.", "choices": ["텍스트가 너무 긴 것", "시각 정보가 글 이해에 중요하다는 것", "스크린 리더가 비싼 것", "웹사이트가 느린 것", "이미지가 없는 것"], "answer": 1, "explanation": "이미지가 중요한데 시각 장애인은 볼 수 없어서 문제" },
-    { "type": "choice", "prompt": "윗글의 내용과 일치하지 않는 것은?", "choices": ["대부분의 웹사이트는 텍스트 외에 이미지도 포함한다.", "스크린 리더는 온라인 텍스트를 소리 내어 읽는다.", "스크린 리더는 이미지를 직접 읽을 수 있다.", "대체 텍스트는 비문자 정보의 간단한 설명이다.", "대체 텍스트 덕분에 시각 장애인이 더 많은 정보에 접근한다."], "answer": 2, "explanation": "cannot “read” images" },
-    { "type": "choice", "prompt": "윗글의 제목으로 가장 알맞은 것은?", "choices": ["How to Fix a Broken Arm", "Opening Up the Web to Everyone", "The History of the Internet", "Why Images Are Better than Text", "Screen Readers Are Expensive"], "answer": 1, "explanation": "본문 제목 그대로 — 웹을 모두에게" },
-    { "type": "choice", "prompt": "다음 중 밑줄 친 what의 쓰임이 나머지와 다른 것은?\n① compared to what some of us face\n② explain what they are doing\n③ What about accessing the Internet?\n④ So what exactly makes a website accessible?\n⑤ I can’t believe what I saw.", "choices": ["①만 관계대명사", "①과 ⑤가 관계대명사, 나머지는 의문사", "②만 관계대명사", "모두 의문사", "모두 관계대명사"], "answer": 1, "explanation": "①⑤ = ~하는 것(관계대명사), ②③④ = 무엇(의문사)" },
-    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'a short explanation of what something is like'", "choices": ["feature", "description", "practice", "challenge", "disability"], "answer": 1, "explanation": "description" },
-    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'easy to reach, use, or understand'", "choices": ["awkward", "accessible", "visual", "minor", "brief"], "answer": 1, "explanation": "accessible" },
-    { "type": "choice", "prompt": "글쓴이가 도입부에서 쓴 글쓰기 방식으로 알맞은 것은?", "choices": ["통계를 제시한다", "독자에게 상황을 상상하게 한다", "전문가의 말을 인용한다", "역사적 사건을 소개한다", "반대 의견을 반박한다"], "answer": 1, "explanation": "Imagine ~" },
-    { "type": "choice", "prompt": "(A)~(C)의 네모 안에서 알맞은 것은?\nAccessible websites solve this problem by (A)[provide / providing] alternative text, also (B)[knowing / known] as “alt text.” Screen readers can detect this alt text and read (C)[it aloud / aloud it].", "choices": ["provide - knowing - it aloud", "providing - known - it aloud", "providing - knowing - aloud it", "provide - known - aloud it", "providing - known - aloud it"], "answer": 1, "explanation": "by -ing / known as / read it aloud" }
+    {
+      "type": "choice",
+      "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] Imagine you have fallen down and broken your right arm. There are some things that would be difficult to do. For example, you might not be able to carry heavy boxes or ride your bike.\n(A) What about accessing the Internet? If you are right-handed, using a mouse with your left hand would be awkward.\n(B) However, this is a minor challenge compared to what some of us face on the Internet.\n(C) Web accessibility is the practice of making sure that websites can be used by everyone.",
+      "choices": [
+        "(A)-(B)-(C)",
+        "(A)-(C)-(B)",
+        "(B)-(A)-(C)",
+        "(B)-(C)-(A)",
+        "(C)-(A)-(B)"
+      ],
+      "answer": 0,
+      "explanation": "인터넷은?(A) → 그러나 사소함(B) → 웹 접근성 정의(C) (선생님 표시 글의 순서 그대로)"
+    },
+    {
+      "type": "choice",
+      "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] Along with text, most websites include other forms of information, such as images. Sometimes such visual information is important for understanding the text.\n(A) However, these programs cannot “read” images.\n(B) This is a problem for users with visual disabilities. When they go on a website, they often use “screen readers,” which read online text aloud.\n(C) For instance, if an image shows a group of students, its alt text would explain how many students are in the image.",
+      "choices": [
+        "(A)-(B)-(C)",
+        "(B)-(A)-(C)",
+        "(B)-(C)-(A)",
+        "(C)-(A)-(B)",
+        "(C)-(B)-(A)"
+      ],
+      "answer": 1,
+      "explanation": "문제(B) → 스크린 리더의 한계(A) → (대체 텍스트 소개 후) 예시(C)"
+    },
+    {
+      "type": "choice",
+      "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] This is the reason why web accessibility is important.\nHowever, this is a minor challenge compared to what some of us face on the Internet. (①) For people with certain disabilities, many websites can be nearly impossible to use. (②) Web accessibility is the practice of making sure that websites can be used by everyone. (③) So what exactly makes a website accessible? (④) Here are some common features of accessible websites. (⑤)",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 1,
+      "explanation": "'거의 쓸 수 없다' → '이것이 웹 접근성이 중요한 이유' → 정의"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 어법상 틀린 것은?\n① This is the reason why web accessibility is important.\n② What exactly makes a website accessibly?\n③ Using a mouse with your left hand would be awkward.\n④ Here are some common features of accessible websites.\n⑤ Screen readers can detect this alt text and read it aloud.",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 1,
+      "explanation": "make + O + 형용사 → accessible"
+    },
+    {
+      "type": "choice",
+      "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nHowever, this is a ______ challenge compared to what some of us face on the Internet. For people with certain disabilities, many websites can be nearly impossible to use.",
+      "choices": [
+        "serious",
+        "minor",
+        "dangerous",
+        "common",
+        "new"
+      ],
+      "answer": 1,
+      "explanation": "뒤에 장애인의 '거의 불가능'과 대비 → 사소한(minor) (선생님 표시 빈칸)"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 웹 접근성 정의에서 빈칸에 알맞은 말은?\nWeb accessibility is the practice of making sure that websites can be used by ______, including people with disabilities.",
+      "choices": [
+        "experts",
+        "everyone",
+        "children",
+        "the elderly only",
+        "programmers"
+      ],
+      "answer": 1,
+      "explanation": "everyone"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 관계사의 쓰임이 바른 것은?",
+      "choices": [
+        "This is the reason which web accessibility is important.",
+        "This is the way how alt text works.",
+        "This is the reason for which web accessibility is important.",
+        "programs called screen readers, that read text aloud",
+        "compared to that some of us face"
+      ],
+      "answer": 2,
+      "explanation": "the reason for which = the reason why"
+    },
+    {
+      "type": "choice",
+      "prompt": "밑줄 친 This가 가리키는 것은?\nSometimes such visual information is important for understanding the text. This is a problem for users with visual disabilities.",
+      "choices": [
+        "텍스트가 너무 긴 것",
+        "시각 정보가 글 이해에 중요하다는 것",
+        "스크린 리더가 비싼 것",
+        "웹사이트가 느린 것",
+        "이미지가 없는 것"
+      ],
+      "answer": 1,
+      "explanation": "이미지가 중요한데 시각 장애인은 볼 수 없어서 문제"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 내용과 일치하지 않는 것은?",
+      "choices": [
+        "대부분의 웹사이트는 텍스트 외에 이미지도 포함한다.",
+        "스크린 리더는 온라인 텍스트를 소리 내어 읽는다.",
+        "스크린 리더는 이미지를 직접 읽을 수 있다.",
+        "대체 텍스트는 비문자 정보의 간단한 설명이다.",
+        "대체 텍스트 덕분에 시각 장애인이 더 많은 정보에 접근한다."
+      ],
+      "answer": 2,
+      "explanation": "cannot “read” images"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글의 제목으로 가장 알맞은 것은?",
+      "choices": [
+        "How to Fix a Broken Arm",
+        "Opening Up the Web to Everyone",
+        "The History of the Internet",
+        "Why Images Are Better than Text",
+        "Screen Readers Are Expensive"
+      ],
+      "answer": 1,
+      "explanation": "본문 제목 그대로 — 웹을 모두에게"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 밑줄 친 what의 쓰임이 나머지와 다른 것은?\n① compared to what some of us face\n② explain what they are doing\n③ What about accessing the Internet?\n④ So what exactly makes a website accessible?\n⑤ I can’t believe what I saw.",
+      "choices": [
+        "①만 관계대명사",
+        "①과 ⑤가 관계대명사, 나머지는 의문사",
+        "②만 관계대명사",
+        "모두 의문사",
+        "모두 관계대명사"
+      ],
+      "answer": 1,
+      "explanation": "①⑤ = ~하는 것(관계대명사), ②③④ = 무엇(의문사)"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'a short explanation of what something is like'",
+      "choices": [
+        "feature",
+        "description",
+        "practice",
+        "challenge",
+        "disability"
+      ],
+      "answer": 1,
+      "explanation": "description"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'easy to reach, use, or understand'",
+      "choices": [
+        "awkward",
+        "accessible",
+        "visual",
+        "minor",
+        "brief"
+      ],
+      "answer": 1,
+      "explanation": "accessible"
+    },
+    {
+      "type": "choice",
+      "prompt": "글쓴이가 도입부에서 쓴 글쓰기 방식으로 알맞은 것은?",
+      "choices": [
+        "통계를 제시한다",
+        "독자에게 상황을 상상하게 한다",
+        "전문가의 말을 인용한다",
+        "역사적 사건을 소개한다",
+        "반대 의견을 반박한다"
+      ],
+      "answer": 1,
+      "explanation": "Imagine ~"
+    },
+    {
+      "type": "choice",
+      "prompt": "(A)~(C)의 네모 안에서 알맞은 것은?\nAccessible websites solve this problem by (A)[provide / providing] alternative text, also (B)[knowing / known] as “alt text.” Screen readers can detect this alt text and read (C)[it aloud / aloud it].",
+      "choices": [
+        "provide - knowing - it aloud",
+        "providing - known - it aloud",
+        "providing - knowing - aloud it",
+        "provide - known - aloud it",
+        "providing - known - aloud it"
+      ],
+      "answer": 1,
+      "explanation": "by -ing / known as / read it aloud"
+    }
   ],
   "practice3": [
-    { "type": "choice", "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nIf you are right-handed, ⓐusing a computer mouse with your left hand ⓑwould be awkward. However, this is a minor challenge compared to ⓒthat some of us face. This is the reason ⓓwhich web accessibility is important. So what exactly makes a website ⓔaccessible?", "choices": ["1개", "2개", "3개", "4개", "5개"], "answer": 1, "explanation": "ⓒ that → what, ⓓ which → why(for which). 2개." },
-    { "type": "choice", "prompt": "윗글을 요약할 때 (A), (B)에 알맞은 말은?\n[요약] Web accessibility makes websites usable by (A)____, and alt text helps people with visual disabilities by (B)____ images.", "choices": ["everyone - describing", "experts - deleting", "children - drawing", "everyone - enlarging", "the blind only - coloring"], "answer": 0, "explanation": "모두(everyone) / 이미지를 설명(describing)" },
-    { "type": "choice", "prompt": "윗글 다음에 이어질 내용으로 가장 알맞은 것은?", "choices": ["팔이 부러졌을 때 치료법", "접근성 있는 웹사이트의 또 다른 특징(음성 콘텐츠 관련)", "스크린 리더의 가격 비교", "이미지 압축 기술", "인터넷의 역사"], "answer": 1, "explanation": "Here are some common features … 의 두 번째 특징: Transcripts and Captions" },
-    { "type": "choice", "prompt": "다음 중 '대체 텍스트'의 예로 가장 알맞은 것은?", "choices": ["사진: 운동장에서 축구를 하는 학생 다섯 명", "사진 파일 이름: IMG_2041.jpg", "사진을 클릭하세요", "사진 크기: 1920x1080", "사진 업로드 날짜"], "answer": 0, "explanation": "학생 수 + 하는 일을 설명" },
-    { "type": "choice", "prompt": "글의 흐름으로 보아 관계없는 문장은?\n① Most websites include images. ② Sometimes images are important for understanding the text. ③ High-quality images make websites look more professional. ④ Users with visual disabilities use screen readers. ⑤ However, screen readers cannot read images.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "③ 이미지 품질과 전문성 — 시각 장애인의 접근 문제와 무관" },
-    { "type": "choice", "prompt": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nWithout alt text, people who use screen readers would ______ the information that images carry.", "choices": ["understand better", "miss", "create", "share", "enjoy more"], "answer": 1, "explanation": "대체 텍스트가 없으면 이미지 정보를 놓친다(miss)" },
-    { "type": "choice", "prompt": "Imagine you have fallen down and broken your right arm.에서 생략된 것을 바르게 넣은 것은?", "choices": ["Imagine that you have fallen down and have broken your right arm.", "Imagine which you fell down and break your right arm.", "Imagine you having fallen down and broken.", "Imagine that you fallen down and broken.", "Imagine what you have fallen down."], "answer": 0, "explanation": "that 생략 + 두 번째 have 생략" },
-    { "type": "essay", "prompt": "[서술형] 다음 우리말과 같은 뜻이 되도록 주어진 단어를 배열하시오.\n'그러나 이것은 우리 중 몇몇이 인터넷에서 직면하는 것에 비해 사소한 어려움이다.'\n(compared / face / what / some of us / a minor challenge / to / is / this / on the Internet)", "rubric": [{ "point": "this is a minor challenge", "score": 1 }, { "point": "compared to what some of us face", "score": 2 }, { "point": "on the Internet 위치", "score": 1 }], "model": "However, this is a minor challenge compared to what some of us face on the Internet." },
-    { "type": "essay", "prompt": "[서술형] 다음 문장을 관계부사를 쓰지 않고, 전치사 + 관계대명사를 사용하여 다시 쓰시오.\nThis is the reason why web accessibility is important.", "rubric": [{ "point": "the reason for which", "score": 3 }], "model": "This is the reason for which web accessibility is important." },
-    { "type": "essay", "prompt": "[서술형] '웹 접근성'의 정의를 본문을 참고하여 영어로 쓰시오. (조건: the practice of와 including을 사용할 것)", "rubric": [{ "point": "the practice of making sure that", "score": 2 }, { "point": "websites can be used by everyone", "score": 1 }, { "point": "including people with disabilities", "score": 1 }], "model": "Web accessibility is the practice of making sure that websites can be used by everyone, including people with disabilities." }
+    {
+      "type": "choice",
+      "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nIf you are right-handed, ⓐusing a computer mouse with your left hand ⓑwould be awkward. However, this is a minor challenge compared to ⓒthat some of us face. This is the reason ⓓwhich web accessibility is important. So what exactly makes a website ⓔaccessible?",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "4개",
+        "5개"
+      ],
+      "answer": 1,
+      "explanation": "ⓒ that → what, ⓓ which → why(for which). 2개."
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글을 요약할 때 (A), (B)에 알맞은 말은?\n[요약] Web accessibility makes websites usable by (A)____, and alt text helps people with visual disabilities by (B)____ images.",
+      "choices": [
+        "everyone - describing",
+        "experts - deleting",
+        "children - drawing",
+        "everyone - enlarging",
+        "the blind only - coloring"
+      ],
+      "answer": 0,
+      "explanation": "모두(everyone) / 이미지를 설명(describing)"
+    },
+    {
+      "type": "choice",
+      "prompt": "윗글 다음에 이어질 내용으로 가장 알맞은 것은?",
+      "choices": [
+        "팔이 부러졌을 때 치료법",
+        "접근성 있는 웹사이트의 또 다른 특징(음성 콘텐츠 관련)",
+        "스크린 리더의 가격 비교",
+        "이미지 압축 기술",
+        "인터넷의 역사"
+      ],
+      "answer": 1,
+      "explanation": "Here are some common features … 의 두 번째 특징: Transcripts and Captions"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 중 '대체 텍스트'의 예로 가장 알맞은 것은?",
+      "choices": [
+        "사진: 운동장에서 축구를 하는 학생 다섯 명",
+        "사진 파일 이름: IMG_2041.jpg",
+        "사진을 클릭하세요",
+        "사진 크기: 1920x1080",
+        "사진 업로드 날짜"
+      ],
+      "answer": 0,
+      "explanation": "학생 수 + 하는 일을 설명"
+    },
+    {
+      "type": "choice",
+      "prompt": "글의 흐름으로 보아 관계없는 문장은?\n① Most websites include images. ② Sometimes images are important for understanding the text. ③ High-quality images make websites look more professional. ④ Users with visual disabilities use screen readers. ⑤ However, screen readers cannot read images.",
+      "choices": [
+        "①",
+        "②",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "answer": 2,
+      "explanation": "③ 이미지 품질과 전문성 — 시각 장애인의 접근 문제와 무관"
+    },
+    {
+      "type": "choice",
+      "prompt": "다음 빈칸에 들어갈 말로 가장 알맞은 것은?\nWithout alt text, people who use screen readers would ______ the information that images carry.",
+      "choices": [
+        "understand better",
+        "miss",
+        "create",
+        "share",
+        "enjoy more"
+      ],
+      "answer": 1,
+      "explanation": "대체 텍스트가 없으면 이미지 정보를 놓친다(miss)"
+    },
+    {
+      "type": "choice",
+      "prompt": "Imagine you have fallen down and broken your right arm.에서 생략된 것을 바르게 넣은 것은?",
+      "choices": [
+        "Imagine that you have fallen down and have broken your right arm.",
+        "Imagine which you fell down and break your right arm.",
+        "Imagine you having fallen down and broken.",
+        "Imagine that you fallen down and broken.",
+        "Imagine what you have fallen down."
+      ],
+      "answer": 0,
+      "explanation": "that 생략 + 두 번째 have 생략"
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 다음 우리말과 같은 뜻이 되도록 주어진 단어를 배열하시오.\n'그러나 이것은 우리 중 몇몇이 인터넷에서 직면하는 것에 비해 사소한 어려움이다.'\n(compared / face / what / some of us / a minor challenge / to / is / this / on the Internet)",
+      "rubric": [
+        {
+          "point": "this is a minor challenge",
+          "score": 1
+        },
+        {
+          "point": "compared to what some of us face",
+          "score": 2
+        },
+        {
+          "point": "on the Internet 위치",
+          "score": 1
+        }
+      ],
+      "model": "However, this is a minor challenge compared to what some of us face on the Internet."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] 다음 문장을 관계부사를 쓰지 않고, 전치사 + 관계대명사를 사용하여 다시 쓰시오.\nThis is the reason why web accessibility is important.",
+      "rubric": [
+        {
+          "point": "the reason for which",
+          "score": 3
+        }
+      ],
+      "model": "This is the reason for which web accessibility is important."
+    },
+    {
+      "type": "essay",
+      "prompt": "[서술형] '웹 접근성'의 정의를 본문을 참고하여 영어로 쓰시오. (조건: the practice of와 including을 사용할 것)",
+      "rubric": [
+        {
+          "point": "the practice of making sure that",
+          "score": 2
+        },
+        {
+          "point": "websites can be used by everyone",
+          "score": 1
+        },
+        {
+          "point": "including people with disabilities",
+          "score": 1
+        }
+      ],
+      "model": "Web accessibility is the practice of making sure that websites can be used by everyone, including people with disabilities."
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 중 어법상 옳은 문장의 개수는?\nⓐ This is the reason why web accessibility is important.\nⓑ This is the way how alt text works.\nⓒ What exactly makes a website accessibly?\nⓓ Using a mouse with your left hand would be awkward.\nⓔ programs called “screen readers,” that read online text aloud",
+      "choices": [
+        "1개",
+        "2개",
+        "3개",
+        "4개",
+        "5개"
+      ],
+      "answer": 1,
+      "explanation": "옳은 것 ⓐⓓ. ⓑ the way how 불가, ⓒ accessible, ⓔ , which"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 빈칸 (A), (B)에 들어갈 말로 가장 적절한 것은?\nWhile a broken arm causes only a (A)____ problem, some people with disabilities find many websites nearly (B)____ to use.",
+      "choices": [
+        "minor - impossible",
+        "major - easy",
+        "minor - simple",
+        "serious - possible",
+        "small - comfortable"
+      ],
+      "answer": 0,
+      "explanation": "minor challenge / nearly impossible"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 대체 텍스트로 가장 부적절한 것은? (이미지: 도서관에서 책을 읽는 학생 세 명)",
+      "choices": [
+        "Three students reading books in a library",
+        "A photo",
+        "Three students sitting at a library table and reading",
+        "Students reading books together in a school library",
+        "Three teenagers reading in a library"
+      ],
+      "answer": 1,
+      "explanation": "'A photo'는 학생 수와 하는 일을 설명하지 않는다"
+    },
+    {
+      "type": "choice",
+      "prompt": "[고난도] 다음 중 글쓴이가 '팔 부상' 예를 든 것과 같은 글쓰기 전략이 쓰인 것은?",
+      "choices": [
+        "통계를 제시한 뒤 결론을 내린다",
+        "독자가 직접 겪는 상황을 상상하게 해 공감을 이끈다",
+        "전문가 인용으로 시작한다",
+        "반대 의견을 먼저 소개한다",
+        "역사적 사건을 연대순으로 나열한다"
+      ],
+      "answer": 1,
+      "explanation": "Imagine ~"
+    },
+    {
+      "type": "essay",
+      "prompt": "[고난도 서술형] 다음 문장을 관계부사를 쓰지 않고 두 가지 방식으로 다시 쓰시오.\nThis is the reason why web accessibility is important.",
+      "rubric": [
+        {
+          "point": "This is the reason for which web accessibility is important.",
+          "score": 2
+        },
+        {
+          "point": "This is why web accessibility is important. (또는 the reason을 쓰고 why 생략)",
+          "score": 2
+        }
+      ],
+      "model": "This is the reason for which web accessibility is important. / This is why web accessibility is important."
+    },
+    {
+      "type": "essay",
+      "prompt": "[고난도 서술형] 다음 <조건>에 맞게 우리말을 영작하시오.\n'대체 텍스트는 그 이미지에 몇 명의 학생이 있고 그들이 무엇을 하고 있는지를 설명할 것이다.'\n<조건> 간접의문문 2개를 and로 연결할 것",
+      "rubric": [
+        {
+          "point": "how many students are in the image",
+          "score": 2
+        },
+        {
+          "point": "and what they are doing",
+          "score": 2
+        }
+      ],
+      "model": "Its alt text would explain how many students are in the image and what they are doing."
+    }
   ],
   "deep": {
     "patterns": [
@@ -325,12 +1254,88 @@
       "관계부사 표(when·where·why·how = 전치사+which, the way how 불가)는 통째로 외우기"
     ],
     "questions": [
-      { "type": "choice", "prompt": "다음 중 관계부사의 쓰임이 틀린 것은?", "choices": ["This is the place where alt text appears.", "I remember the day when I broke my arm.", "This is the reason why web accessibility matters.", "This is the way how screen readers work.", "This is how screen readers work."], "answer": 3, "explanation": "the way와 how는 함께 쓰지 않는다" },
-      { "type": "choice", "prompt": "access를 알맞은 형태로 바꿀 때 짝이 틀린 것은?", "choices": ["What about ___ the Internet? → accessing", "web ___ is important → accessibility", "makes a website ___ → accessible", "people can ___ more information → access", "have ___ to the mines → accessible"], "answer": 4, "explanation": "have access to (명사 access)" },
-      { "type": "choice", "prompt": "글쓴이가 '팔 부상' 예시를 든 목적과 가장 가까운 것은?", "choices": ["부상의 위험성을 경고하려고", "장애인의 어려움이 더 크다는 것을 대비로 보여 주려고", "오른손잡이의 장점을 말하려고", "마우스 사용법을 알려 주려고", "자전거 안전을 강조하려고"], "answer": 1, "explanation": "a minor challenge compared to … — 대비" },
-      { "type": "choice", "prompt": "다음 빈칸에 공통으로 알맞은 말은?\n· Alt text is a ___ description of non-textual information.\n· Please keep your answer short and ___.", "choices": ["brief", "visual", "minor", "awkward", "certain"], "answer": 0, "explanation": "brief: 간단한" },
-      { "type": "essay", "prompt": "[심화 서술형] 다음 두 문장을 계속적 용법의 관계대명사를 사용하여 한 문장으로 쓰시오.\nThey often use programs called “screen readers.” These programs read online text aloud.", "rubric": [{ "point": ", which read online text aloud", "score": 3 }, { "point": "콤마 사용", "score": 1 }], "model": "They often use programs called “screen readers,” which read online text aloud." },
-      { "type": "essay", "prompt": "[심화 서술형] 대체 텍스트가 왜 필요한지 '스크린 리더'라는 말을 넣어 우리말 2문장으로 쓰시오.", "rubric": [{ "point": "시각 장애인은 글을 읽어 주는 스크린 리더를 쓰지만 이미지는 못 읽는다", "score": 2 }, { "point": "대체 텍스트를 넣으면 스크린 리더가 읽어 주어 이미지 정보에 접근할 수 있다", "score": 2 }], "model": "시각 장애인은 글을 소리로 읽어 주는 스크린 리더를 쓰는데, 스크린 리더는 이미지를 읽지 못한다. 이미지를 설명하는 대체 텍스트가 있으면 스크린 리더가 그것을 읽어 주어 이미지에 담긴 정보에도 접근할 수 있다." }
+      {
+        "type": "choice",
+        "prompt": "다음 중 관계부사의 쓰임이 틀린 것은?",
+        "choices": [
+          "This is the place where alt text appears.",
+          "I remember the day when I broke my arm.",
+          "This is the reason why web accessibility matters.",
+          "This is the way how screen readers work.",
+          "This is how screen readers work."
+        ],
+        "answer": 3,
+        "explanation": "the way와 how는 함께 쓰지 않는다"
+      },
+      {
+        "type": "choice",
+        "prompt": "access를 알맞은 형태로 바꿀 때 짝이 틀린 것은?",
+        "choices": [
+          "What about ___ the Internet? → accessing",
+          "web ___ is important → accessibility",
+          "makes a website ___ → accessible",
+          "people can ___ more information → access",
+          "have ___ to the mines → accessible"
+        ],
+        "answer": 4,
+        "explanation": "have access to (명사 access)"
+      },
+      {
+        "type": "choice",
+        "prompt": "글쓴이가 '팔 부상' 예시를 든 목적과 가장 가까운 것은?",
+        "choices": [
+          "부상의 위험성을 경고하려고",
+          "장애인의 어려움이 더 크다는 것을 대비로 보여 주려고",
+          "오른손잡이의 장점을 말하려고",
+          "마우스 사용법을 알려 주려고",
+          "자전거 안전을 강조하려고"
+        ],
+        "answer": 1,
+        "explanation": "a minor challenge compared to … — 대비"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 빈칸에 공통으로 알맞은 말은?\n· Alt text is a ___ description of non-textual information.\n· Please keep your answer short and ___.",
+        "choices": [
+          "brief",
+          "visual",
+          "minor",
+          "awkward",
+          "certain"
+        ],
+        "answer": 0,
+        "explanation": "brief: 간단한"
+      },
+      {
+        "type": "essay",
+        "prompt": "[심화 서술형] 다음 두 문장을 계속적 용법의 관계대명사를 사용하여 한 문장으로 쓰시오.\nThey often use programs called “screen readers.” These programs read online text aloud.",
+        "rubric": [
+          {
+            "point": ", which read online text aloud",
+            "score": 3
+          },
+          {
+            "point": "콤마 사용",
+            "score": 1
+          }
+        ],
+        "model": "They often use programs called “screen readers,” which read online text aloud."
+      },
+      {
+        "type": "essay",
+        "prompt": "[심화 서술형] 대체 텍스트가 왜 필요한지 '스크린 리더'라는 말을 넣어 우리말 2문장으로 쓰시오.",
+        "rubric": [
+          {
+            "point": "시각 장애인은 글을 읽어 주는 스크린 리더를 쓰지만 이미지는 못 읽는다",
+            "score": 2
+          },
+          {
+            "point": "대체 텍스트를 넣으면 스크린 리더가 읽어 주어 이미지 정보에 접근할 수 있다",
+            "score": 2
+          }
+        ],
+        "model": "시각 장애인은 글을 소리로 읽어 주는 스크린 리더를 쓰는데, 스크린 리더는 이미지를 읽지 못한다. 이미지를 설명하는 대체 텍스트가 있으면 스크린 리더가 그것을 읽어 주어 이미지에 담긴 정보에도 접근할 수 있다."
+      }
     ]
   }
 }
