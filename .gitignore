@@ -12,3 +12,6 @@ out/
 web/test-results/
 web/playwright-report/
 web/tests/e2e/__screens__/
+
+# 사용자가 넘겨준 교재 원본 (저작권·용량): 커밋하지 않음
+materials-in/

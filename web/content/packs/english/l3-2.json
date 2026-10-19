@@ -1,0 +1,384 @@
+{
+  "id": "english-l3-2",
+  "subject": "english",
+  "book": "공통영어2 능률(오) Lesson 3 Our Heritage, Our Treasure",
+  "title": "3과 ② 알타우제 소금 광산, 시간과의 싸움",
+  "order": 32,
+  "pages": "본문 2쪽 (A Race against the Clock at Altaussee)",
+  "context": [
+    { "label": "앞 내용", "text": "독일이 지기 시작하자 히틀러는 후퇴 전에 쓸모 있는 건 다 파괴하라고 명령했고, 일부 나치 지도자는 훔친 예술품까지 없애려 했다." },
+    { "label": "장소", "text": "오스트리아 알타우제의 소금 광산 — 나치가 훔친 물건 중 가장 큰 더미 하나가 숨겨진 곳." },
+    { "label": "위기", "text": "그 지역 책임자였던 나치 지도자가 광산 안에 큰 폭발물을 터뜨려 다 없애려 함 → 대참사가 될 뻔." },
+    { "label": "반전", "text": "생계(광산)를 지키려던 현지 광부들이 큰 폭발물을 몰래 빼고 입구에만 작은 폭발물을 설치 → 입구만 막히고 안쪽 예술품은 무사. 나치 지도자는 다 파괴된 줄 앎." },
+    { "label": "두 번째 위기", "text": "옮기는 데 1년이 걸릴 양인데, 전쟁이 끝나며 그 지역 관할이 바뀌어 접근할 수 있는 기간은 겨우 2달. 포장 재료·트럭·식량까지 부족." },
+    { "label": "결과", "text": "하루 20시간까지 일하고 외투·방독면까지 포장재로 써서 수천 점을 구해 냄 — 반 에이크 '어린 양에 대한 경배', 페르메이르 '천문학자', 미켈란젤로 '브뤼헤의 성모'." },
+    { "label": "다음 내용", "text": "전쟁이 끝난 뒤에도 이어진 모뉴먼츠 맨의 활동과 그 영향(500만 점 이상 반환)." }
+  ],
+  "lines": [
+    {
+      "heading": "A Race against the Clock at Altaussee",
+      "text": "A Race against the Clock at Altaussee",
+      "meaning": "알타우제에서의 시간과의 싸움(시간을 다투는 경주)",
+      "cloze": "A [[Race]] against the [[Clock]] at Altaussee",
+      "notes": ["a race against the clock: 시간과의 싸움, 촉박한 시간 안에 해내야 하는 일 — 소제목 의미 묻는 문제", "(제공된 본문 파일에는 'of Altaussee'로 되어 있음. 학교 프린트는 'at'. 시험지 표기를 따를 것)"],
+      "exam": ["제목·소제목"]
+    },
+    {
+      "text": "One of the largest collections of stolen items was hidden in the salt mines of Altaussee, Austria.",
+      "meaning": "도난당한 물품들의 가장 큰 더미 중 하나가 오스트리아 알타우제의 소금 광산에 숨겨져 있었다.",
+      "cloze": "[[One]] of the [[largest]] collections of stolen items [[was]] hidden in the [[salt mines]] of Altaussee, Austria.",
+      "notes": [
+        "one of the + 최상급 + 복수명사 + 단수동사: 주어는 One이므로 동사는 was (were X) — 어법 최빈출",
+        "collections(복수) 자리에 collection으로 틀리게 내기도 함",
+        "was hidden: 수동태(숨겨져 있었다)",
+        "salt mine: 소금 광산 / Altaussee, Austria: 장소 내용 일치"
+      ],
+      "exam": ["어법", "내용 일치"]
+    },
+    {
+      "text": "Upon discovering its location, some of the Monuments Men rushed to the mines.",
+      "meaning": "그것의 위치를 알아내자마자, 모뉴먼츠 맨 중 일부가 광산으로 서둘러 갔다.",
+      "cloze": "[[Upon]] [[discovering]] its location, some of the Monuments Men [[rushed]] to the mines.",
+      "notes": [
+        "Upon(On) -ing: ~하자마자 = As soon as they discovered — 서술형 바꿔 쓰기 단골",
+        "전치사 Upon 뒤에는 동명사(discovering), discover X",
+        "its = 도난품 더미(collection)의",
+        "rush: 서둘러 가다"
+      ],
+      "exam": ["서술형", "어법"]
+    },
+    {
+      "text": "They hoped to recover everything before it was too late.",
+      "meaning": "그들은 너무 늦기 전에 모든 것을 되찾기를 바랐다.",
+      "cloze": "They [[hoped]] to [[recover]] everything before it was [[too late]].",
+      "notes": ["hope to-v: ~하기를 바라다 (hope + -ing X)", "recover: 되찾다, 회복하다", "before it was too late: 너무 늦기 전에 — 소제목 race against the clock과 같은 긴박감"]
+    },
+    {
+      "text": "Meanwhile, the Nazi leader who was in charge of the area tried to destroy everything by setting off large explosives inside the mines.",
+      "meaning": "한편, 그 지역을 책임지고 있던 나치 지도자는 광산 안에서 대형 폭발물을 터뜨림으로써 모든 것을 파괴하려고 했다.",
+      "cloze": "[[Meanwhile]], the Nazi leader who was [[in charge of]] the area tried to destroy everything [[by]] [[setting off]] large [[explosives]] inside the mines.",
+      "notes": [
+        "Meanwhile: 한편(그동안) — 장면 전환 연결사, 빈칸·순서 문제",
+        "be in charge of: ~을 책임지다, 담당하다",
+        "try to-v: ~하려고 애쓰다(시도) vs try -ing: 시험 삼아 해 보다",
+        "by -ing: ~함으로써",
+        "set off: (폭발물을) 터뜨리다 / explosive(명): 폭발물"
+      ],
+      "exam": ["빈칸", "어법", "순서"]
+    },
+    {
+      "text": "This could have been disastrous.",
+      "meaning": "이것은 처참한 결과를 낳을 수도 있었다(하지만 그렇게 되지 않았다).",
+      "cloze": "This [[could have been]] [[disastrous]].",
+      "notes": [
+        "could have p.p.: ~했을 수도 있었다(실제로는 아니었음) — must have p.p.(~했음에 틀림없다), should have p.p.(~했어야 했다)와 구별 문제",
+        "disastrous(형) ← disaster(명): 처참한, 재앙의"
+      ],
+      "exam": ["어법", "서술형"]
+    },
+    {
+      "text": "Luckily, some local miners found the explosives in the mines and came up with a plan to protect their livelihood.",
+      "meaning": "다행히도, 몇몇 현지 광부들이 광산에서 그 폭발물들을 발견했고 그들의 생계를 지키기 위한 계획을 생각해 냈다.",
+      "cloze": "Luckily, some [[local]] [[miners]] found the explosives in the mines and [[came up with]] a plan to protect their [[livelihood]].",
+      "notes": [
+        "came up with: ~을 생각해 내다 (= thought of)",
+        "a plan to protect: to부정사의 형용사적 용법(지킬 계획)",
+        "livelihood: 생계 — 광부들이 계획을 세운 '동기'는 예술 보호가 아니라 생계(광산) 보호! 내용 일치 함정",
+        "local: 현지의, 그 지역의"
+      ],
+      "exam": ["내용 일치", "어휘"]
+    },
+    {
+      "text": "They secretly removed the large explosives and put smaller ones at the entrances.",
+      "meaning": "그들은 몰래 대형 폭발물들을 제거하고 입구에 더 작은 것들을 설치했다.",
+      "cloze": "They [[secretly]] [[removed]] the large explosives and put [[smaller ones]] at the [[entrances]].",
+      "notes": ["They = local miners (나치 지도자 X)", "ones = explosives (반복 피하는 대명사)", "remove: 제거하다"],
+      "exam": ["지칭"]
+    },
+    {
+      "text": "Once they went off, the Nazi leader believed that everything was destroyed.",
+      "meaning": "그것들이 터지자, 나치 지도자는 모든 것이 파괴되었다고 믿었다.",
+      "cloze": "[[Once]] they [[went off]], the Nazi leader [[believed]] that everything was destroyed.",
+      "notes": ["Once(접): 일단 ~하면, ~하자마자", "go off: (폭발물이) 터지다 ↔ set off: 터뜨리다(타동)", "they = the smaller explosives"],
+      "exam": ["지칭", "어휘"]
+    },
+    {
+      "text": "However, while the small explosions sealed off the entrances, they left the rest of the mines and the works of art unharmed.",
+      "meaning": "그러나, 작은 폭발들이 입구를 봉쇄한 반면, 그것들은 광산의 나머지 부분과 예술 작품들은 손상되지 않은 상태로 두었다.",
+      "cloze": "However, [[while]] the small explosions [[sealed off]] the entrances, they [[left]] the rest of the mines and the works of art [[unharmed]].",
+      "notes": [
+        "while: ~하는 반면(대조) — '~하는 동안'이 아님에 주의",
+        "seal off: 봉쇄하다, 막다",
+        "leave + 목적어 + 형용사/과거분사: ~을 …한 상태로 두다 (5형식) — unharmed 자리에 unharming / harmlessly X",
+        "However: 나치의 믿음과 실제가 다름을 보여 주는 반전"
+      ],
+      "exam": ["어법", "서술형", "빈칸"]
+    },
+    {
+      "text": "When the Monuments Men arrived and squeezed their way into the mines, they must have been amazed to see what was inside.",
+      "meaning": "모뉴먼츠 맨이 도착해서 광산 안으로 비집고 들어갔을 때, 그들은 안에 있는 것을 보고 놀랐음에 틀림없다.",
+      "cloze": "When the Monuments Men arrived and [[squeezed]] their way into the mines, they [[must have been]] [[amazed]] to see [[what]] was inside.",
+      "notes": [
+        "squeeze one's way into: ~ 안으로 비집고 들어가다 (입구가 막혀서)",
+        "must have p.p.: ~했음에 틀림없다(과거에 대한 강한 추측)",
+        "be amazed to see: ~을 보고 놀라다 — 감정 원인의 to부정사, 사람이 놀라므로 amazed (amazing X)",
+        "what was inside: 관계대명사 what(~하는 것) = the thing(s) that"
+      ],
+      "exam": ["어법", "서술형"]
+    },
+    {
+      "text": "There were thousands of priceless objects, including paintings, statues, books, furniture, and more.",
+      "meaning": "그림, 조각상, 책, 가구 등을 포함한 수천 점의 대단히 귀중한 물건들이 있었다.",
+      "cloze": "There were [[thousands of]] priceless objects, [[including]] paintings, [[statues]], books, [[furniture]], and more.",
+      "notes": ["thousands of: 수천의 (thousand of X)", "including: ~을 포함하여", "furniture: 셀 수 없는 명사(furnitures X)"]
+    },
+    {
+      "text": "The Monuments Men thought it would take about one year to transport everything they found to a safe location.",
+      "meaning": "모뉴먼츠 맨은 그들이 찾은 모든 것을 안전한 장소로 옮기는 데 약 1년이 걸릴 것이라고 생각했다.",
+      "cloze": "The Monuments Men thought it would [[take]] about [[one year]] to [[transport]] everything they found to a [[safe]] location.",
+      "notes": [
+        "It takes + 시간 + to-v: ~하는 데 (시간이) 걸리다",
+        "everything (that) they found: 목적격 관계대명사 생략",
+        "transport A to B: A를 B로 옮기다",
+        "1년 vs 2달 — 숫자 내용 일치 단골"
+      ],
+      "exam": ["서술형", "내용 일치"]
+    },
+    {
+      "text": "However, because control of the area was going to change at the end of the war, they would have access to the mines for just two months.",
+      "meaning": "그러나, 전쟁이 끝날 때 그 지역의 관할권이 바뀔 예정이었기 때문에, 그들은 겨우 두 달 동안만 광산에 접근할 수 있었다.",
+      "cloze": "However, [[because]] [[control]] of the area was going to change at the end of the war, they would have [[access to]] the mines for just [[two months]].",
+      "notes": [
+        "because + 절 vs because of + 명사(구) — 어법 단골",
+        "control of the area: 그 지역의 통제(관할)권",
+        "have access to: ~에 접근할 수 있다 (access 뒤 전치사 to)",
+        "just two months: 겨우 두 달 — 시간 압박의 핵심 이유"
+      ],
+      "exam": ["어법", "인과", "내용 일치"]
+    },
+    {
+      "text": "With insufficient packing supplies and only a few trucks, the transporting mission seemed impossible.",
+      "meaning": "불충분한 포장 재료와 몇 대 안 되는 트럭으로, 운송 임무는 불가능해 보였다.",
+      "cloze": "With [[insufficient]] packing supplies and only [[a few]] trucks, the transporting mission [[seemed]] [[impossible]].",
+      "notes": [
+        "insufficient = not enough (↔ sufficient)",
+        "only a few + 복수명사: 몇 안 되는 (a few는 셀 수 있는 명사)",
+        "seem + 형용사: ~해 보이다 (impossibly X)"
+      ],
+      "exam": ["어휘", "어법"]
+    },
+    {
+      "text": "Not only that, but food was in short supply.",
+      "meaning": "그뿐만 아니라, 식량이 부족했다.",
+      "cloze": "[[Not only that]], but food was [[in short supply]].",
+      "notes": ["Not only that, but ~: 그뿐만 아니라 ~ (어려움을 추가)", "in short supply: 공급이 부족한"],
+      "exam": ["빈칸", "순서"]
+    },
+    {
+      "text": "Even without eating proper meals, they worked up to twenty hours a day.",
+      "meaning": "제대로 된 식사도 하지 못한 채, 그들은 하루에 최대 20시간까지 일했다.",
+      "cloze": "Even [[without]] eating [[proper]] meals, they worked [[up to]] [[twenty hours]] a day.",
+      "notes": ["without -ing: ~하지 않은 채 (전치사 뒤 동명사)", "up to: 최대 ~까지", "20시간 — 숫자 내용 일치"],
+      "exam": ["내용 일치"]
+    },
+    {
+      "text": "They used coats and gas masks as packing materials and did everything they could to accomplish this vital mission in time.",
+      "meaning": "그들은 외투와 방독면을 포장 재료로 사용했고, 이 매우 중요한 임무를 제때 완수하기 위해 할 수 있는 모든 것을 했다.",
+      "cloze": "They used [[coats]] and [[gas masks]] as [[packing materials]] and did everything they could to [[accomplish]] this [[vital]] mission [[in time]].",
+      "notes": [
+        "use A as B: A를 B로 사용하다",
+        "everything they could (do): 할 수 있는 모든 것 — 반복되는 do 생략",
+        "accomplish: 완수하다 / vital: 매우 중요한, 필수적인",
+        "in time: 제때에, 늦지 않게 (on time: 정각에 — 구별)"
+      ],
+      "exam": ["어휘", "내용 일치"]
+    },
+    {
+      "text": "In the end, the Monuments Men succeeded in rescuing thousands of stolen works of art, including important pieces such as Jan van Eyck’s Adoration of the Mystic Lamb, Johannes Vermeer’s The Astronomer, and Michelangelo’s Madonna of Bruges.",
+      "meaning": "결국, 모뉴먼츠 맨은 얀 반 에이크의 '신비한 어린 양에 대한 경배', 요하네스 페르메이르의 '천문학자', 미켈란젤로의 '브뤼헤의 성모'와 같은 중요한 작품들을 포함하여 수천 점의 도난당한 예술 작품들을 구하는 데 성공했다.",
+      "cloze": "In the end, the Monuments Men [[succeeded in]] [[rescuing]] thousands of stolen works of art, including important pieces such as Jan van Eyck’s [[Adoration of the Mystic Lamb]], Johannes Vermeer’s [[The Astronomer]], and Michelangelo’s [[Madonna of Bruges]].",
+      "notes": [
+        "succeed in -ing: ~하는 데 성공하다 (succeed to rescue X)",
+        "작품-화가 짝: Adoration of the Mystic Lamb - 얀 반 에이크 / The Astronomer - 페르메이르 / Madonna of Bruges - 미켈란젤로 — 짝 바꾸기 함정",
+        "In the end: 결국"
+      ],
+      "exam": ["어법", "내용 일치"]
+    }
+  ],
+  "keys": [
+    { "term": "a race against the clock", "meaning": "시간과의 싸움" },
+    { "term": "salt mine", "meaning": "소금 광산" },
+    { "term": "Upon -ing", "meaning": "~하자마자 (= As soon as)" },
+    { "term": "rush", "meaning": "서둘러 가다" },
+    { "term": "recover", "meaning": "되찾다, 회복하다" },
+    { "term": "meanwhile", "meaning": "한편, 그동안" },
+    { "term": "be in charge of", "meaning": "~을 책임지다" },
+    { "term": "set off", "meaning": "(폭발물을) 터뜨리다" },
+    { "term": "go off", "meaning": "(폭발물이) 터지다" },
+    { "term": "explosive", "meaning": "폭발물; 폭발성의" },
+    { "term": "disastrous", "meaning": "처참한, 재앙의 (disaster 재앙)" },
+    { "term": "come up with", "meaning": "~을 생각해 내다" },
+    { "term": "livelihood", "meaning": "생계" },
+    { "term": "seal off", "meaning": "봉쇄하다" },
+    { "term": "unharmed", "meaning": "손상되지 않은, 무사한" },
+    { "term": "squeeze one's way into", "meaning": "~ 안으로 비집고 들어가다" },
+    { "term": "statue", "meaning": "조각상" },
+    { "term": "transport", "meaning": "옮기다, 수송하다" },
+    { "term": "have access to", "meaning": "~에 접근할 수 있다" },
+    { "term": "insufficient", "meaning": "불충분한" },
+    { "term": "in short supply", "meaning": "부족한" },
+    { "term": "up to", "meaning": "최대 ~까지" },
+    { "term": "accomplish", "meaning": "완수하다" },
+    { "term": "vital", "meaning": "매우 중요한" },
+    { "term": "in time", "meaning": "제때에 (on time 정각에)" },
+    { "term": "succeed in -ing", "meaning": "~하는 데 성공하다" }
+  ],
+  "grammar": [
+    {
+      "point": "조동사 + have p.p. (과거에 대한 추측·후회)",
+      "explain": "could have p.p. = ~했을 수도 있었다(안 했음), must have p.p. = ~했음에 틀림없다, should have p.p. = ~했어야 했다(안 했음), cannot have p.p. = ~했을 리가 없다.",
+      "examples": ["This could have been disastrous. (재앙이 될 수도 있었다 — 실제론 아님)", "they must have been amazed to see what was inside. (놀랐음에 틀림없다)"],
+      "trap": "두 문장의 조동사를 바꿔 넣고 의미가 맞는지 묻는다"
+    },
+    {
+      "point": "one of the + 최상급 + 복수명사 + 단수동사",
+      "explain": "주어의 핵은 One. 동사는 단수.",
+      "examples": ["One of the largest collections of stolen items was hidden …"],
+      "trap": "were / collection(단수)으로 바꾼 선지"
+    },
+    {
+      "point": "Upon(On) -ing = As soon as + 주어 + 동사",
+      "explain": "전치사 Upon 뒤에는 동명사.",
+      "examples": ["Upon discovering its location, … = As soon as they discovered its location, …"]
+    },
+    {
+      "point": "5형식 leave + O + 형용사(과거분사)",
+      "explain": "목적어를 어떤 상태로 남겨 두다. 목적보어 자리에 부사는 못 온다.",
+      "examples": ["they left the rest of the mines and the works of art unharmed"],
+      "trap": "unharmed → unharmful / harmlessly"
+    },
+    {
+      "point": "접속사 while의 두 뜻",
+      "explain": "① ~하는 동안 ② ~하는 반면(대조). 이 쪽의 while은 ② 대조.",
+      "examples": ["while the small explosions sealed off the entrances, they left the rest … unharmed"]
+    },
+    {
+      "point": "because vs because of",
+      "explain": "because + 절(주어+동사), because of + 명사(구).",
+      "examples": ["because control of the area was going to change"],
+      "trap": "because of control of the area was going to change (X)"
+    },
+    {
+      "point": "It takes + 시간 + to-v",
+      "explain": "~하는 데 (시간이) 걸리다.",
+      "examples": ["it would take about one year to transport everything they found"]
+    },
+    {
+      "point": "succeed in -ing",
+      "explain": "전치사 in 뒤 동명사.",
+      "examples": ["succeeded in rescuing thousands of stolen works of art"],
+      "trap": "succeeded to rescue / in rescue"
+    }
+  ],
+  "checks": [
+    { "type": "choice", "prompt": "훔친 물건의 가장 큰 더미 중 하나가 숨겨진 곳은?", "choices": ["독일의 성", "오스트리아 알타우제의 소금 광산", "프랑스의 동굴", "벨기에의 교회"], "answer": 1, "explanation": "the salt mines of Altaussee, Austria" },
+    { "type": "ox", "prompt": "모뉴먼츠 맨은 위치를 알아내자마자 광산으로 서둘러 갔다.", "answer": true, "explanation": "Upon discovering its location, some of the Monuments Men rushed to the mines." },
+    { "type": "ox", "prompt": "모뉴먼츠 맨 전원이 알타우제로 갔다.", "answer": false, "explanation": "some of the Monuments Men — 일부만." },
+    { "type": "choice", "prompt": "나치 지도자가 광산의 모든 것을 없애려고 한 방법은?", "choices": ["불을 질러서", "물을 채워서", "광산 안에서 대형 폭발물을 터뜨려서", "트럭으로 옮겨서"], "answer": 2, "explanation": "by setting off large explosives inside the mines" },
+    { "type": "choice", "prompt": "현지 광부들이 계획을 세운 가장 직접적인 이유는?", "choices": ["예술품을 팔려고", "모뉴먼츠 맨의 부탁을 받아서", "자신들의 생계(광산)를 지키려고", "나치의 명령을 따르려고"], "answer": 2, "explanation": "came up with a plan to protect their livelihood" },
+    { "type": "ox", "prompt": "광부들은 큰 폭발물을 치우고 입구에 작은 폭발물을 두었다.", "answer": true, "explanation": "secretly removed the large explosives and put smaller ones at the entrances" },
+    { "type": "ox", "prompt": "작은 폭발로 광산 안의 예술품 일부가 크게 손상되었다.", "answer": false, "explanation": "left the rest of the mines and the works of art unharmed" },
+    { "type": "ox", "prompt": "폭발 후 나치 지도자는 모든 것이 파괴되었다고 믿었다.", "answer": true, "explanation": "the Nazi leader believed that everything was destroyed" },
+    { "type": "choice", "prompt": "모뉴먼츠 맨이 광산에 들어가기 어려웠던 이유는?", "choices": ["광부들이 막아서", "입구가 작은 폭발로 막혀 있어서", "나치 군대가 지키고 있어서", "물이 차 있어서"], "answer": 1, "explanation": "small explosions sealed off the entrances → squeezed their way into the mines" },
+    { "type": "choice", "prompt": "광산 안에서 발견된 것으로 본문에 나오지 않은 것은?", "choices": ["그림", "조각상", "책", "보석 왕관"], "answer": 3, "explanation": "paintings, statues, books, furniture, and more" },
+    { "type": "choice", "prompt": "모뉴먼츠 맨이 예상한, 모든 것을 옮기는 데 걸리는 시간은?", "choices": ["약 2주", "약 2달", "약 1년", "약 20시간"], "answer": 2, "explanation": "about one year" },
+    { "type": "choice", "prompt": "실제로 광산에 접근할 수 있었던 기간은?", "choices": ["약 1년", "겨우 두 달", "20일", "전쟁이 끝날 때까지 계속"], "answer": 1, "explanation": "they would have access to the mines for just two months" },
+    { "type": "choice", "prompt": "접근 기간이 짧았던 이유는?", "choices": ["광산이 무너질 위험 때문에", "전쟁이 끝나며 그 지역 관할이 바뀔 예정이라서", "나치가 돌아올 것이라서", "광부들이 반대해서"], "answer": 1, "explanation": "because control of the area was going to change at the end of the war" },
+    { "type": "choice", "prompt": "운송 임무를 어렵게 만든 조건이 아닌 것은?", "choices": ["포장 재료 부족", "트럭 부족", "식량 부족", "광부들의 방해"], "answer": 3, "explanation": "insufficient packing supplies, only a few trucks, food in short supply" },
+    { "type": "choice", "prompt": "모뉴먼츠 맨이 포장 재료로 사용한 것은?", "choices": ["신문지와 담요", "외투와 방독면", "짚과 상자", "커튼과 깃발"], "answer": 1, "explanation": "coats and gas masks as packing materials" },
+    { "type": "choice", "prompt": "작품과 화가의 짝이 바른 것은?", "choices": ["The Astronomer - 미켈란젤로", "Madonna of Bruges - 페르메이르", "Adoration of the Mystic Lamb - 얀 반 에이크", "The Astronomer - 얀 반 에이크"], "answer": 2, "explanation": "반 에이크: Adoration of the Mystic Lamb / 페르메이르: The Astronomer / 미켈란젤로: Madonna of Bruges" },
+    { "type": "ox", "prompt": "그들은 제대로 먹지 못하면서도 하루 최대 20시간까지 일했다.", "answer": true, "explanation": "Even without eating proper meals, they worked up to twenty hours a day." }
+  ],
+  "explain": [
+    { "prompt": "알타우제 광산의 예술품이 어떻게 살아남았는지 '위기 → 광부들의 행동 → 결과' 순서로 설명해 봐.", "points": ["나치 지도자가 대형 폭발물로 다 파괴하려 함", "광부들이 생계를 지키려고 계획", "큰 폭발물은 몰래 빼고 입구에 작은 것 설치", "입구만 막히고 안쪽 예술품은 무사", "나치 지도자는 다 파괴된 줄 믿음"] },
+    { "prompt": "운송 임무가 왜 '불가능해 보였는지' 이유를 다 써 봐.", "points": ["옮기는 데 약 1년 필요", "관할이 바뀌어 접근 기간 겨우 2달", "포장 재료 부족", "트럭이 몇 대뿐", "식량 부족"] },
+    { "prompt": "모뉴먼츠 맨이 결국 무엇을 해냈는지, 어떻게 해냈는지 구체적으로 설명해 봐.", "points": ["하루 최대 20시간 일함", "외투·방독면을 포장재로 씀", "수천 점의 예술품 구출", "대표 작품 3점과 화가"] }
+  ],
+  "practice1": [
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? One of the largest collections of stolen items ___ hidden in the salt mines.", "choices": ["were", "was", "are", "be"], "answer": 1, "explanation": "주어 One → 단수 was" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? ___ discovering its location, they rushed to the mines.", "choices": ["Upon", "Since", "While", "Until"], "answer": 0, "explanation": "Upon -ing: ~하자마자" },
+    { "type": "choice", "prompt": "be in charge of의 뜻은?", "choices": ["~에게 돈을 내다", "~을 책임지다", "~을 비난하다", "~에 들어가다"], "answer": 1, "explanation": "책임지다, 담당하다" },
+    { "type": "choice", "prompt": "set off large explosives의 set off와 같은 뜻은?", "choices": ["터뜨리다", "출발하다", "꺼 두다", "숨기다"], "answer": 0, "explanation": "폭발물을 터뜨리다" },
+    { "type": "choice", "prompt": "came up with a plan의 의미는?", "choices": ["계획을 거절했다", "계획을 생각해 냈다", "계획을 따랐다", "계획을 숨겼다"], "answer": 1, "explanation": "come up with: 생각해 내다" },
+    { "type": "choice", "prompt": "livelihood의 뜻은?", "choices": ["생계", "생활 방식", "생명력", "이웃"], "answer": 0, "explanation": "생계" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? The explosions left the works of art ___.", "choices": ["unharm", "unharmed", "unharmedly", "unharming"], "answer": 1, "explanation": "leave + O + 형용사(과거분사)" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? They must have been ___ to see what was inside.", "choices": ["amaze", "amazing", "amazed", "amazement"], "answer": 2, "explanation": "사람이 놀람 → amazed" },
+    { "type": "choice", "prompt": "insufficient의 반대말은?", "choices": ["deficient", "sufficient", "efficient", "proficient"], "answer": 1, "explanation": "insufficient ↔ sufficient" },
+    { "type": "choice", "prompt": "in short supply의 의미는?", "choices": ["싸게 팔리는", "부족한", "넉넉한", "빨리 배달되는"], "answer": 1, "explanation": "공급이 부족한" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? They succeeded in ___ thousands of works of art.", "choices": ["rescue", "to rescue", "rescuing", "rescued"], "answer": 2, "explanation": "succeed in -ing" },
+    { "type": "choice", "prompt": "vital의 뜻은?", "choices": ["사소한", "매우 중요한", "위험한", "느린"], "answer": 1, "explanation": "vital = very important" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? It would ___ about one year to transport everything.", "choices": ["take", "spend", "cost", "make"], "answer": 0, "explanation": "It takes + 시간 + to-v" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? They would have access ___ the mines for just two months.", "choices": ["for", "to", "at", "with"], "answer": 1, "explanation": "have access to" },
+    { "type": "choice", "prompt": "in time과 on time의 뜻으로 바르게 짝지은 것은?", "choices": ["제때에 - 정각에", "정각에 - 제때에", "때때로 - 항상", "곧 - 나중에"], "answer": 0, "explanation": "in time 제때(늦지 않게), on time 정각에" }
+  ],
+  "practice2": [
+    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① One of the largest collections of stolen items was hidden in the mines.\n② Upon discover its location, they rushed to the mines.\n③ This could have been disastrous.\n④ They left the works of art unharmed.\n⑤ They succeeded in rescuing thousands of works of art.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "Upon 뒤 동명사: discovering" },
+    { "type": "choice", "prompt": "밑줄 친 This could have been disastrous.의 의미로 알맞은 것은?", "choices": ["이것은 확실히 재앙이었다.", "이것은 재앙이 될 수도 있었지만 실제로는 그렇지 않았다.", "이것은 재앙이 되었어야 했다.", "이것은 재앙이었을 리가 없다.", "이것은 앞으로 재앙이 될 것이다."], "answer": 1, "explanation": "could have p.p.: ~했을 수도 있었다(실제론 아님)" },
+    { "type": "choice", "prompt": "주어진 글 다음에 이어질 순서로 알맞은 것은?\n[주어진 글] Meanwhile, the Nazi leader tried to destroy everything by setting off large explosives inside the mines.\n(A) Once they went off, the Nazi leader believed that everything was destroyed.\n(B) Luckily, some local miners found the explosives and came up with a plan.\n(C) They secretly removed the large explosives and put smaller ones at the entrances.", "choices": ["(A)-(B)-(C)", "(B)-(A)-(C)", "(B)-(C)-(A)", "(C)-(A)-(B)", "(C)-(B)-(A)"], "answer": 2, "explanation": "광부들이 발견·계획(B) → 큰 것 빼고 작은 것 설치(C) → 터지자 다 파괴된 줄 앎(A)" },
+    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] Not only that, but food was in short supply.\nThe Monuments Men thought it would take about one year to transport everything. (①) However, they would have access to the mines for just two months. (②) With insufficient packing supplies and only a few trucks, the mission seemed impossible. (③) Even without eating proper meals, they worked up to twenty hours a day. (④) They used coats and gas masks as packing materials. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "어려움 나열(포장재·트럭) 뒤 '그뿐만 아니라 식량도' → 다음 문장 '제대로 먹지 못한 채'로 자연스럽게 연결" },
+    { "type": "choice", "prompt": "밑줄 친 They가 가리키는 대상이 나머지와 다른 것은?\n① They hoped to recover everything before it was too late.\n② They secretly removed the large explosives.\n③ They used coats and gas masks as packing materials.\n④ They worked up to twenty hours a day.\n⑤ They must have been amazed to see what was inside.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "②만 현지 광부들, 나머지는 모뉴먼츠 맨" },
+    { "type": "choice", "prompt": "윗글의 내용과 일치하는 것은?", "choices": ["나치 지도자는 광산의 예술품이 무사하다는 것을 알았다.", "광부들은 모뉴먼츠 맨의 지시로 폭발물을 옮겼다.", "모뉴먼츠 맨은 광산에 1년 동안 접근할 수 있었다.", "작은 폭발은 광산의 입구를 막았다.", "모뉴먼츠 맨은 트럭이 충분했다."], "answer": 3, "explanation": "small explosions sealed off the entrances" },
+    { "type": "choice", "prompt": "윗글의 소제목 'A Race against the Clock'이 의미하는 상황으로 가장 알맞은 것은?", "choices": ["시계를 훔친 도둑을 쫓는 상황", "짧은 시간 안에 많은 예술품을 옮겨야 하는 상황", "경주 대회에 참가한 상황", "시간이 남아 여유로운 상황", "시계탑을 지키는 상황"], "answer": 1, "explanation": "1년 걸릴 일을 2달 안에 해야 함" },
+    { "type": "choice", "prompt": "빈칸 (A), (B)에 들어갈 말로 알맞은 것은?\nThe Nazi leader tried to destroy the art, (A)____ the local miners secretly protected it. As a result, the works of art were (B)____.", "choices": ["but - unharmed", "because - destroyed", "so - stolen", "and - damaged", "or - sold"], "answer": 0, "explanation": "대조(but) / 무사함(unharmed)" },
+    { "type": "choice", "prompt": "다음 중 밑줄 친 while의 의미가 본문 문장과 같은 것은?\n[본문] while the small explosions sealed off the entrances, they left the rest of the mines unharmed.", "choices": ["I fell asleep while I was reading.", "While I like coffee, my sister likes tea.", "Wait here while I get the car.", "He called me while I was eating.", "While walking, she found a coin."], "answer": 1, "explanation": "본문 while = 대조(~하는 반면). ②만 대조, 나머지는 '~하는 동안'" },
+    { "type": "choice", "prompt": "Upon discovering its location을 같은 뜻으로 바꿔 쓴 것은?", "choices": ["Before they discovered its location", "As soon as they discovered its location", "Although they discovered its location", "Unless they discovered its location", "Until they discovered its location"], "answer": 1, "explanation": "Upon -ing = As soon as" },
+    { "type": "choice", "prompt": "윗글에서 광부들의 행동에 대한 설명으로 가장 알맞은 것은?", "choices": ["예술을 사랑해서 목숨을 걸었다", "생계를 지키려 한 행동이 결과적으로 예술품도 구했다", "나치의 명령을 그대로 따랐다", "모뉴먼츠 맨과 미리 약속했다", "폭발물로 광산을 완전히 무너뜨렸다"], "answer": 1, "explanation": "to protect their livelihood → 결과적으로 예술품도 무사" },
+    { "type": "choice", "prompt": "다음 중 어법상 옳은 것은?", "choices": ["because of control of the area was going to change", "they left the works of art harmlessly", "it would take about one year to transport everything", "they succeeded to rescue thousands of works", "there were thousand of priceless objects"], "answer": 2, "explanation": "나머지: because / unharmed / succeeded in rescuing / thousands of" },
+    { "type": "choice", "prompt": "글에서 모뉴먼츠 맨의 심경 변화로 가장 알맞은 것은?", "choices": ["relieved → anxious", "urgent(다급한) → amazed(놀란)", "bored → excited", "angry → calm", "proud → ashamed"], "answer": 1, "explanation": "너무 늦기 전에 서둘러 감(다급) → 안을 보고 놀람(amazed)" },
+    { "type": "choice", "prompt": "다음 중 연결어의 쓰임이 바르게 짝지어진 것은?\n· (A)____, the Nazi leader tried to destroy everything. (장면 전환)\n· (B)____, some local miners found the explosives. (다행히)\n· (C)____, while the small explosions sealed off the entrances, they left the art unharmed. (반전)", "choices": ["Meanwhile - Luckily - However", "However - Meanwhile - Luckily", "Luckily - However - Meanwhile", "Therefore - Luckily - In addition", "Meanwhile - However - Therefore"], "answer": 0, "explanation": "본문 순서 그대로: Meanwhile / Luckily / However" },
+    { "type": "choice", "prompt": "모뉴먼츠 맨이 구한 작품으로 본문에 언급되지 않은 것은?", "choices": ["Adoration of the Mystic Lamb", "The Astronomer", "Madonna of Bruges", "Mona Lisa"], "answer": 3, "explanation": "모나리자는 본문에 없음" }
+  ],
+  "practice3": [
+    { "type": "choice", "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것을 모두 고른 것은?\nOne of the largest collections ⓐwere hidden in the salt mines. ⓑUpon discovering its location, they rushed there. The Nazi leader ⓒwho was in charge of the area tried to destroy everything by ⓓset off explosives. They left the art ⓔunharmed.", "choices": ["ⓐ, ⓓ", "ⓑ, ⓒ", "ⓐ, ⓔ", "ⓒ, ⓓ", "ⓑ, ⓔ"], "answer": 0, "explanation": "ⓐ were → was, ⓓ set → setting (by -ing)" },
+    { "type": "choice", "prompt": "다음 글을 요약할 때 빈칸 (A), (B)에 알맞은 말은?\n[요약] Thanks to the (A)____ of local miners, the works of art in the mines survived, and the Monuments Men, despite a lack of (B)____, transported them in only two months.", "choices": ["clever plan - time and supplies", "weapons - courage", "wealth - knowledge", "orders - permission", "mistake - interest"], "answer": 0, "explanation": "광부들의 영리한 계획 / 시간·재료 부족에도" },
+    { "type": "choice", "prompt": "윗글의 내용으로 추론할 수 없는 것은?", "choices": ["광산 입구가 막혀 있어서 들어가기 쉽지 않았을 것이다.", "광부들이 아니었다면 예술품은 파괴되었을 수도 있다.", "모뉴먼츠 맨은 시간이 부족하다는 것을 알고 있었다.", "나치 지도자는 광부들의 계획을 미리 알고 있었다.", "모뉴먼츠 맨은 매우 고된 환경에서 일했다."], "answer": 3, "explanation": "나치 지도자는 다 파괴된 줄 믿었다 → 계획을 몰랐다" },
+    { "type": "choice", "prompt": "밑줄 친 must have been amazed와 바꿔 쓸 수 있는 것은?", "choices": ["It is certain that they were amazed", "It is possible that they will be amazed", "They should have been amazed but weren't", "It is impossible that they were amazed", "They wanted to be amazed"], "answer": 0, "explanation": "must have p.p. = ~했음이 확실하다" },
+    { "type": "choice", "prompt": "글의 흐름으로 보아 관계없는 문장은?\nThe Monuments Men had only two months. ① They lacked packing supplies and trucks. ② Food was also in short supply. ③ Salt has been used to preserve food for thousands of years. ④ Still, they worked up to twenty hours a day. ⑤ In the end, they rescued thousands of works of art.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "③ 소금의 음식 보존 — 무관한 문장" },
+    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nThe miners’ plan was so clever that the Nazi leader ______.", "choices": ["helped them move the art", "thought his order had been carried out", "punished the miners", "asked the Allies for help", "decided to keep the art"], "answer": 1, "explanation": "다 파괴된 줄 믿음 = 명령이 수행됐다고 생각" },
+    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어가 본문에 없는 것은?", "choices": ["the way someone earns money to live", "not enough", "extremely important", "to make something explode", "a building where paintings are sold"], "answer": 4, "explanation": "livelihood / insufficient / vital / set off — 마지막은 본문에 없음" },
+    { "type": "essay", "prompt": "[서술형] 다음 문장을 Upon을 사용하여 같은 뜻으로 바꾸어 쓰시오.\nAs soon as they discovered its location, some of the Monuments Men rushed to the mines.", "rubric": [{ "point": "Upon discovering its location", "score": 2 }, { "point": "주절 그대로 정확히", "score": 1 }], "model": "Upon discovering its location, some of the Monuments Men rushed to the mines." },
+    { "type": "essay", "prompt": "[서술형] 다음 문장에서 어법상 틀린 부분을 모두 찾아 고치시오.\nThe small explosions sealed off the entrances, but they left the rest of the mines and the works of art unharmedly, and the Monuments Men succeeded to rescue them.", "rubric": [{ "point": "unharmedly → unharmed", "score": 2 }, { "point": "succeeded to rescue → succeeded in rescuing", "score": 2 }], "model": "… they left the rest of the mines and the works of art unharmed, and the Monuments Men succeeded in rescuing them." },
+    { "type": "essay", "prompt": "[서술형] 모뉴먼츠 맨의 운송 임무가 '불가능해 보였던' 이유를 본문을 근거로 세 가지 우리말로 쓰시오.", "rubric": [{ "point": "접근 기간이 두 달뿐(관할 변경)", "score": 1 }, { "point": "포장 재료 부족", "score": 1 }, { "point": "트럭이 몇 대뿐 / 식량 부족", "score": 1 }], "model": "① 전쟁이 끝나면 관할이 바뀌어 광산에 두 달만 접근할 수 있었다. ② 포장 재료가 불충분했다. ③ 트럭이 몇 대밖에 없었고 식량도 부족했다." }
+  ],
+  "deep": {
+    "patterns": [
+      "조동사 have p.p. 3종 세트(could/must/should)를 한 문제에 넣고 의미 고르기",
+      "one of the 최상급 + 복수명사 + 단수동사 (was)",
+      "Upon -ing ↔ As soon as 바꿔 쓰기 서술형",
+      "지칭 They: 모뉴먼츠 맨 vs 현지 광부 — 이 쪽에서 주어가 3번 바뀐다",
+      "글의 순서: 폭발 시도 → 광부 발견 → 바꿔치기 → 폭발 → 착각",
+      "숫자: 1년 vs 2달, 최대 20시간, 수천 점",
+      "작품-화가 짝 바꾸기"
+    ],
+    "traps": [
+      "광부들의 동기는 '예술 사랑'이 아니라 '생계(livelihood) 보호'",
+      "작은 폭발 = 입구만 막음, 예술품은 무사(unharmed)",
+      "while은 '~하는 동안'이 아니라 '~하는 반면'",
+      "set off(터뜨리다, 타동사) vs go off(터지다, 자동사)",
+      "in time(제때) vs on time(정각)",
+      "some of the Monuments Men — 전원 아님"
+    ],
+    "tips": [
+      "이 쪽은 '위기 → 반전 → 또 위기 → 성공' 구조. 순서·삽입 문제는 연결어(Meanwhile / Luckily / However / Not only that, but / In the end)로 푼다",
+      "서술형 어법 고치기는 동사 형태 4개만 확인: was(단수), setting(by -ing), unharmed(5형식 보어), rescuing(succeed in)"
+    ],
+    "questions": [
+      { "type": "choice", "prompt": "다음 중 조동사 + have p.p.의 의미가 바르게 연결되지 않은 것은?", "choices": ["could have been disastrous: 재앙이 될 수도 있었다", "must have been amazed: 놀랐음에 틀림없다", "should have arrived: 도착했어야 했다", "cannot have known: 알았을 리가 없다", "might have seen: 반드시 봤다"], "answer": 4, "explanation": "might have p.p.: ~했을지도 모른다(약한 추측)" },
+      { "type": "choice", "prompt": "다음 빈칸에 공통으로 들어갈 말은?\n· The bomb went ___ at the entrance.\n· The leader tried to set ___ explosives.", "choices": ["up", "off", "on", "out", "away"], "answer": 1, "explanation": "go off / set off" },
+      { "type": "choice", "prompt": "광부들의 행동이 '아이러니'한 이유로 가장 알맞은 것은?", "choices": ["예술품을 지키려다 생계를 잃었다", "자기 생계를 지키려던 행동이 인류의 보물까지 지켰다", "나치를 도우려다 연합군을 도왔다", "광산을 무너뜨려 예술품을 지켰다", "예술품을 팔아 생계를 유지했다"], "answer": 1, "explanation": "동기(생계) ≠ 결과(문화유산 보존)" },
+      { "type": "choice", "prompt": "다음 중 의미가 나머지와 다른 하나는?", "choices": ["in short supply", "insufficient", "not enough", "lacking", "abundant"], "answer": 4, "explanation": "abundant = 풍부한" },
+      { "type": "essay", "prompt": "[심화 서술형] 다음 우리말을 조건에 맞게 영작하시오.\n'이것은 처참한 결과를 낳을 수도 있었다.'\n조건: disaster를 알맞은 형태로 바꿔 쓸 것, 조동사 + have p.p. 사용, 5단어", "rubric": [{ "point": "could have been", "score": 2 }, { "point": "disastrous (형용사)", "score": 2 }], "model": "This could have been disastrous." },
+      { "type": "essay", "prompt": "[심화 서술형] 다음 두 문장을 관계대명사 what을 사용하여 한 문장으로 쓰시오.\nThey must have been amazed to see the things. The things were inside.", "rubric": [{ "point": "what was inside", "score": 2 }, { "point": "must have been amazed to see", "score": 1 }], "model": "They must have been amazed to see what was inside." }
+    ]
+  }
+}

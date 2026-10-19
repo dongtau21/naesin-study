@@ -1,0 +1,272 @@
+{
+  "id": "english-l4-2",
+  "subject": "english",
+  "book": "공통영어2 능률(오) Lesson 4 Good for All of Us",
+  "title": "4과 ② 대본·자막 + 보고 듣기 쉬운 콘텐츠",
+  "order": 42,
+  "pages": "본문 2쪽 (Transcripts and Captions for Multimedia Content ~ Content That Is Easy to See and Hear)",
+  "context": [
+    { "label": "앞 내용", "text": "특징 ① 대체 텍스트: 스크린 리더가 못 읽는 이미지를 글로 설명해 준다." },
+    { "label": "특징 ② 대본·자막", "text": "음성을 들을 수 없는 경우(청각 장애, 또는 조용한 도서관처럼 소리를 못 켜는 장소)를 위해 음성 정보를 글로 제공한다. 대본 = 음성 전체의 글 버전, 자막 = 영상이 재생될 때 화면에 나오는 글. 자막엔 말뿐 아니라 음악·다른 소리 설명까지 들어간다." },
+    { "label": "특징 ③ 보고 듣기 쉬운 콘텐츠", "text": "시각 장애가 전혀 못 보는 것만 뜻하진 않는다(노인처럼 시력이 나쁜 사람). → 글자색과 대비되는 배경색으로 잘 보이게. 음성은 배경음 음량을 조절하거나 끌 수 있게 → 청각 장애가 있든 없든 모두가 경험을 더 통제할 수 있다." },
+    { "label": "흐름의 포인트", "text": "장애인뿐 아니라 '장애가 없는 사람'(도서관에 있는 사람, 청각에 문제없는 사용자)도 혜택을 받는다는 예가 계속 나온다 → 결론 'Good for All of Us'의 복선." },
+    { "label": "다음 내용", "text": "특징 ④ 키보드만으로 탐색 → ⑤ 색 이외의 지표 → 결론." }
+  ],
+  "lines": [
+    {
+      "heading": "Transcripts and Captions for Multimedia Content",
+      "text": "In some cases, audio content cannot be accessed or understood.",
+      "meaning": "일부 경우에, 음성 콘텐츠는 접근되거나 이해될 수 없다.",
+      "cloze": "In some cases, [[audio]] content [[cannot be accessed]] or [[understood]].",
+      "notes": ["소제목: 멀티미디어 콘텐츠를 위한 대본과 자막", "cannot be accessed or (be) understood: 조동사 수동태 병렬", "audio content: 음성 콘텐츠"]
+    },
+    {
+      "text": "Some people may have hearing disabilities, while others might be in places where they can’t listen to audio, such as a quiet library.",
+      "meaning": "어떤 사람들은 청각 장애를 가지고 있을 수도 있는 반면, 다른 사람들은 조용한 도서관과 같이 그들이 음성을 들을 수 없는 장소에 있을지도 모른다.",
+      "cloze": "[[Some]] people may have [[hearing]] disabilities, [[while]] [[others]] might be in places [[where]] they can’t listen to audio, such as a [[quiet library]].",
+      "notes": [
+        "★ 선생님 표시: quiet library(빈칸)",
+        "Some ~, (while) others ~: 어떤 사람들은 ~, 다른 사람들은 ~ (others 자리에 the others/another X)",
+        "while: ~하는 반면(대조)",
+        "places where ~: 관계부사 where (= in which), 선행사 places",
+        "장애가 없는 사람도 음성에 접근 못 할 수 있다는 예 — 결론 'Good for All of Us'의 근거"
+      ],
+      "exam": ["빈칸", "어법", "내용 일치"]
+    },
+    {
+      "text": "Therefore, accessible websites often offer other ways to access information that is presented in audio form.",
+      "meaning": "그러므로, 접근성 있는 웹사이트들은 흔히 음성 형태로 제시되는 정보에 접근할 수 있는 다른 방법들을 제공한다.",
+      "cloze": "[[Therefore]], accessible websites often [[offer]] other [[ways]] [[to access]] information that [[is presented]] in audio [[form]].",
+      "notes": ["★ Therefore: 앞(문제) → 뒤(해결) 연결사 빈칸 단골", "other ways to access: to부정사 형용사적 용법(접근할 방법)", "that is presented: 주격 관계대명사 + 수동태 — 선행사 information(단수, 불가산) → is"],
+      "exam": ["빈칸", "어법"]
+    },
+    {
+      "text": "For example, they may provide transcripts or captions that can help users access this information.",
+      "meaning": "예를 들어, 그것들은 사용자들이 이 정보에 접근하는 것을 도울 수 있는 대본이나 자막을 제공할 수도 있다.",
+      "cloze": "For example, they may provide [[transcripts]] or [[captions]] that can [[help]] users [[access]] this information.",
+      "notes": ["★ For example", "they = accessible websites (선생님 표시)", "help + 목적어 + (to) 동사원형: access / to access 둘 다 가능 — accessing X", "transcript: 대본 / caption: 자막"],
+      "exam": ["어법", "지칭"]
+    },
+    {
+      "text": "Transcripts are text versions of the entire audio content, while captions are text versions of the audio that appear in a video as it plays.",
+      "meaning": "대본은 전체 음성 콘텐츠의 텍스트 버전인 반면, 자막은 영상이 재생될 때 영상 안에 나타나는 음성의 텍스트 버전이다.",
+      "cloze": "Transcripts are text versions of the [[entire]] audio content, [[while]] captions are text versions of the audio that [[appear]] in a video [[as]] it [[plays]].",
+      "notes": [
+        "대본 vs 자막 차이 — 서술형·내용 일치 최빈출: 대본 = 음성 '전체'의 글, 자막 = 영상 '재생 중' 화면에 뜨는 글",
+        "while: 대조",
+        "that appear: 선행사 text versions(복수) → appear",
+        "as it plays: ~할 때(as = when), it = a video"
+      ],
+      "exam": ["서술형", "내용 일치", "어법"]
+    },
+    {
+      "text": "Captions include not only the text version of the spoken words but also descriptions of the music and other sounds in the video.",
+      "meaning": "자막은 말해진 단어들의 텍스트 버전뿐만 아니라 영상 속 음악과 다른 소리들에 대한 설명도 포함한다.",
+      "cloze": "Captions include [[not only]] the text version of the [[spoken]] words [[but also]] [[descriptions]] of the [[music]] and other [[sounds]] in the video.",
+      "notes": ["★ 선생님 표시: descriptions of the music and other sounds(빈칸)", "not only A but also B: A뿐만 아니라 B도 (= B as well as A)", "spoken words: 과거분사 수식(말해진 말)", "자막에 '음악·소리 설명'까지 들어간다는 점이 내용 일치 함정"],
+      "exam": ["빈칸", "어법", "서술형"]
+    },
+    {
+      "heading": "Content That Is Easy to See and Hear",
+      "text": "Having a visual disability doesn’t necessarily mean a person can’t see at all.",
+      "meaning": "시각 장애를 지니고 있는 것이 반드시 한 사람이 전혀 보지 못한다는 것을 의미하지는 않는다.",
+      "cloze": "[[Having]] a visual disability [[doesn’t]] [[necessarily]] mean a person can’t see [[at all]].",
+      "notes": ["★ 선생님 표시: 서술형", "동명사 주어(Having ~) → 단수 동사 doesn’t", "not necessarily: 반드시 ~한 것은 아니다 (부분 부정)", "not ~ at all: 전혀 ~않다", "mean (that) + 절"],
+      "exam": ["서술형", "어법"]
+    },
+    {
+      "text": "Some people, including many elderly people, simply have poor eyesight.",
+      "meaning": "많은 노인들을 포함하여 일부 사람들은 단지 시력이 나쁠 뿐이다.",
+      "cloze": "Some people, [[including]] many [[elderly]] people, simply have [[poor eyesight]].",
+      "notes": ["elderly: 나이가 지긋한", "poor eyesight: 나쁜 시력", "including ~ people이 삽입구 — 주어 Some people, 동사 have"]
+    },
+    {
+      "text": "This makes it difficult for them to read.",
+      "meaning": "이것은 그들이 읽는 것을 어렵게 만든다.",
+      "cloze": "This makes [[it]] [[difficult]] [[for them]] [[to read]].",
+      "notes": ["★ 선생님 표시: 서술형 — 가목적어 it", "make + it(가목적어) + 형용사 + (for 의미상 주어) + to-v(진목적어) — 선생님 정리: make, find, consider, think, believe + it + 형용사 + to-v", "it 생략 / that으로 바꾼 오류 단골", "them = people with poor eyesight"],
+      "exam": ["서술형", "어법"]
+    },
+    {
+      "text": "For this reason, accessible websites have a background color that contrasts with the color of their text.",
+      "meaning": "이러한 이유로, 접근성 있는 웹사이트는 그것들의 텍스트 색과 대조를 이루는 배경색을 지니고 있다.",
+      "cloze": "For this [[reason]], accessible websites have a [[background color]] that [[contrasts with]] the color of their [[text]].",
+      "notes": ["contrast with: ~와 대조를 이루다", "that = which (주격 관계대명사), 선행사 a background color(단수) → contrasts", "For this reason: 앞(시력이 나빠 읽기 어려움) → 뒤(대비되는 배경색)"],
+      "exam": ["어법", "인과"]
+    },
+    {
+      "text": "This makes the text clear enough for most people to see.",
+      "meaning": "이것은 대부분의 사람들이 보기에 텍스트를 충분히 명확하게 만들어 준다.",
+      "cloze": "This makes the text [[clear]] [[enough]] for most people [[to see]].",
+      "notes": ["★ 선생님 표시: 서술형", "형용사 + enough + (for 의미상 주어) + to-v: ~하기에 충분히 …한 — enough clear X (enough는 형용사 뒤)", "make + 목적어 + 형용사(clear) 5형식"],
+      "exam": ["서술형", "어법"]
+    },
+    {
+      "text": "As for audio content, accessible websites allow users to adjust the volume of background sound or to turn it off altogether.",
+      "meaning": "음성 콘텐츠에 관해 말하자면, 접근성 있는 웹사이트는 사용자들이 배경음의 음량을 조절하거나 그것을 완전히 끌 수 있도록 해 준다.",
+      "cloze": "[[As for]] audio content, accessible websites [[allow]] users [[to adjust]] the [[volume]] of background sound or to [[turn it off]] [[altogether]].",
+      "notes": ["As for ~: ~에 관해 말하자면", "allow + 목적어 + to-v: ~가 …하도록 허락하다(해 주다) — to adjust와 to turn이 or로 병렬", "★ turn it off: 이어동사 + 대명사는 가운데 (turn off it X)", "altogether: 완전히"],
+      "exam": ["어법", "서술형"]
+    },
+    {
+      "text": "This gives users both with and without hearing difficulties more control over their experience while they are using the sites.",
+      "meaning": "이것은 청각에 어려움이 있는 사용자와 없는 사용자 모두에게 그들이 사이트를 사용하는 동안 그들의 경험에 대한 더 많은 통제권을 준다.",
+      "cloze": "This gives users [[both]] with [[and]] without hearing difficulties more [[control]] over their [[experience]] while they are using the sites.",
+      "notes": ["4형식 give + 간접목적어(users both with and without ~) + 직접목적어(more control) — 선생님 표시 IO / DO", "both A and B: A와 B 둘 다 — 청각 장애가 '없는' 사람도 혜택(결론 복선)", "control over ~: ~에 대한 통제", "while: ~하는 동안 (여기선 시간)"],
+      "exam": ["어법", "내용 일치"]
+    }
+  ],
+  "keys": [
+    { "term": "audio content", "meaning": "음성 콘텐츠" },
+    { "term": "hearing disability", "meaning": "청각 장애" },
+    { "term": "Some ~, others ~", "meaning": "어떤 사람들은 ~, 다른 사람들은 ~" },
+    { "term": "therefore", "meaning": "그러므로" },
+    { "term": "offer", "meaning": "제공하다" },
+    { "term": "present", "meaning": "제시하다 (be presented in ~ form: ~ 형태로 제시되다)" },
+    { "term": "transcript", "meaning": "대본 (음성 전체의 글)" },
+    { "term": "caption", "meaning": "자막 (영상 재생 중 화면의 글)" },
+    { "term": "entire", "meaning": "전체의" },
+    { "term": "not only A but also B", "meaning": "A뿐만 아니라 B도" },
+    { "term": "not necessarily", "meaning": "반드시 ~한 것은 아닌" },
+    { "term": "not ~ at all", "meaning": "전혀 ~않다" },
+    { "term": "elderly", "meaning": "나이가 지긋한" },
+    { "term": "eyesight", "meaning": "시력" },
+    { "term": "contrast with", "meaning": "~와 대조를 이루다" },
+    { "term": "형용사 + enough to-v", "meaning": "~하기에 충분히 …한" },
+    { "term": "as for", "meaning": "~에 관해 말하자면" },
+    { "term": "adjust", "meaning": "조절하다" },
+    { "term": "volume", "meaning": "음량" },
+    { "term": "turn A off", "meaning": "A를 끄다" },
+    { "term": "altogether", "meaning": "완전히" },
+    { "term": "control over", "meaning": "~에 대한 통제" }
+  ],
+  "grammar": [
+    {
+      "point": "가목적어 it + 형용사 + (for 의미상 주어) + to-v",
+      "explain": "make, find, consider, think, believe + it + 형용사 + to-v. 진짜 목적어(to-v)가 길어서 뒤로 보내고 그 자리에 it을 둔다. it은 생략할 수 없다.",
+      "examples": ["This makes it difficult for them to read."],
+      "trap": "This makes difficult for them to read. / makes that difficult"
+    },
+    {
+      "point": "형용사 + enough + (for 의미상 주어) + to-v",
+      "explain": "enough는 형용사·부사 뒤, 명사 앞(enough time).",
+      "examples": ["This makes the text clear enough for most people to see."],
+      "trap": "enough clear"
+    },
+    {
+      "point": "not only A but also B (= B as well as A)",
+      "explain": "A와 B는 같은 형태로. 주어로 쓰이면 동사는 B에 맞춘다.",
+      "examples": ["Captions include not only the text version of the spoken words but also descriptions of the music and other sounds."]
+    },
+    {
+      "point": "부분 부정 not necessarily",
+      "explain": "반드시 ~인 것은 아니다. 전체 부정(전혀 ~ 아니다)과 구별.",
+      "examples": ["Having a visual disability doesn’t necessarily mean a person can’t see at all."],
+      "trap": "'시각 장애인은 전혀 볼 수 없다'로 해석한 선지"
+    },
+    {
+      "point": "allow + O + to-v (병렬)",
+      "explain": "to adjust와 to turn (it off)이 or로 병렬.",
+      "examples": ["allow users to adjust the volume … or to turn it off altogether"],
+      "trap": "allow users adjusting / turn off it"
+    },
+    {
+      "point": "4형식 give + IO + DO",
+      "explain": "간접목적어(~에게)가 길어도 순서는 IO → DO. 3형식은 give DO to IO.",
+      "examples": ["This gives users both with and without hearing difficulties more control …", "= This gives more control … to users both with and without hearing difficulties."]
+    }
+  ],
+  "checks": [
+    { "type": "choice", "prompt": "음성 콘텐츠에 접근하지 못하는 경우로 본문에 나온 것 두 가지는?", "choices": ["청각 장애 / 조용한 도서관 같은 장소", "시각 장애 / 시끄러운 거리", "인터넷이 느릴 때 / 기기가 고장 났을 때", "외국어일 때 / 음질이 나쁠 때"], "answer": 0, "explanation": "hearing disabilities, … places where they can’t listen to audio, such as a quiet library" },
+    { "type": "ox", "prompt": "장애가 없는 사람도 음성 콘텐츠를 들을 수 없는 상황이 있다.", "answer": true, "explanation": "others might be in places where they can’t listen to audio" },
+    { "type": "choice", "prompt": "대본(transcript)의 설명으로 알맞은 것은?", "choices": ["영상 재생 중 화면에 나오는 글", "음성 콘텐츠 전체의 텍스트 버전", "이미지에 대한 간단한 설명", "배경음의 음량 조절 기능"], "answer": 1, "explanation": "text versions of the entire audio content" },
+    { "type": "choice", "prompt": "자막(caption)의 설명으로 알맞은 것은?", "choices": ["음성 전체를 미리 정리한 글", "영상이 재생될 때 영상 안에 나타나는 음성의 텍스트 버전", "웹사이트의 메뉴 이름", "글자를 크게 해 주는 기능"], "answer": 1, "explanation": "text versions of the audio that appear in a video as it plays" },
+    { "type": "ox", "prompt": "자막에는 말한 내용만 들어가고 음악·소리 설명은 들어가지 않는다.", "answer": false, "explanation": "not only … spoken words but also descriptions of the music and other sounds" },
+    { "type": "ox", "prompt": "시각 장애가 있다는 것은 반드시 전혀 볼 수 없다는 뜻이다.", "answer": false, "explanation": "doesn’t necessarily mean a person can’t see at all" },
+    { "type": "choice", "prompt": "시력이 나쁜 사람의 예로 본문에 언급된 사람들은?", "choices": ["어린이", "많은 노인들", "운동선수", "학생들"], "answer": 1, "explanation": "including many elderly people" },
+    { "type": "choice", "prompt": "시력이 나쁜 사람을 위해 접근성 있는 웹사이트가 하는 일은?", "choices": ["글자를 모두 없앤다", "글자색과 대조되는 배경색을 쓴다", "이미지를 더 많이 쓴다", "음악을 튼다"], "answer": 1, "explanation": "a background color that contrasts with the color of their text" },
+    { "type": "choice", "prompt": "음성 콘텐츠에 대해 접근성 있는 웹사이트가 허용하는 것은?", "choices": ["배경음 음량 조절이나 완전히 끄기", "음성 파일 다운로드", "음성 속도 2배", "다른 언어로 자동 번역"], "answer": 0, "explanation": "adjust the volume of background sound or to turn it off altogether" },
+    { "type": "ox", "prompt": "배경음 조절 기능은 청각 장애가 있는 사용자에게만 도움이 된다.", "answer": false, "explanation": "users both with and without hearing difficulties" },
+    { "type": "choice", "prompt": "'This makes it difficult for them to read.'에서 This가 가리키는 것은?", "choices": ["배경색", "나쁜 시력", "자막", "웹사이트"], "answer": 1, "explanation": "앞 문장: simply have poor eyesight" },
+    { "type": "choice", "prompt": "Therefore 앞뒤의 관계는?", "choices": ["원인(음성에 접근 못 하는 사람들) → 결과(다른 접근 방법 제공)", "예시 → 주장", "주장 → 반론", "결과 → 원인"], "answer": 0, "explanation": "Therefore = 그러므로" }
+  ],
+  "explain": [
+    { "prompt": "대본과 자막이 각각 무엇인지, 어떻게 다른지 설명해 봐.", "points": ["대본: 음성 콘텐츠 전체의 텍스트 버전", "자막: 영상이 재생될 때 영상 안에 나타나는 음성의 텍스트 버전", "자막엔 말뿐 아니라 음악·다른 소리 설명도 포함"] },
+    { "prompt": "음성 콘텐츠에 접근하지 못하는 두 종류의 사람을 들고, 웹사이트가 어떻게 돕는지 설명해 봐.", "points": ["청각 장애가 있는 사람", "조용한 도서관처럼 소리를 못 켜는 장소에 있는 사람", "음성 정보에 접근할 다른 방법(대본·자막) 제공"] },
+    { "prompt": "'보고 듣기 쉬운 콘텐츠'의 두 가지 방법과, 그것이 장애가 없는 사람에게도 좋은 이유를 설명해 봐.", "points": ["시각 장애 ≠ 전혀 못 봄(노인 등 시력 나쁨)", "글자색과 대비되는 배경색 → 대부분이 보기 충분히 명확", "배경음 음량 조절·끄기", "청각 장애가 있든 없든 모두 경험을 더 통제"] }
+  ],
+  "practice1": [
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? Some people may have hearing disabilities, while ___ might be in a quiet library.", "choices": ["the other", "others", "another", "other"], "answer": 1, "explanation": "Some ~, others ~" },
+    { "type": "choice", "prompt": "transcript의 뜻은?", "choices": ["대본", "자막", "번역", "녹음"], "answer": 0, "explanation": "transcript = 음성 전체의 글 버전" },
+    { "type": "choice", "prompt": "caption의 뜻은?", "choices": ["제목", "자막", "선장", "포착"], "answer": 1, "explanation": "caption = 자막" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? This makes ___ difficult for them to read.", "choices": ["that", "it", "this", "what"], "answer": 1, "explanation": "가목적어 it" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? This makes the text clear ___ for most people to see.", "choices": ["enough", "too", "so", "very"], "answer": 0, "explanation": "형용사 + enough + to-v" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? accessible websites allow users ___ the volume", "choices": ["adjust", "adjusting", "to adjust", "adjusted"], "answer": 2, "explanation": "allow + O + to-v" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 어순은? to turn ___ altogether", "choices": ["off it", "it off", "it of", "of it"], "answer": 1, "explanation": "이어동사 + 대명사: turn it off" },
+    { "type": "choice", "prompt": "elderly의 뜻은?", "choices": ["나이가 지긋한", "더 이른", "우아한", "전기의"], "answer": 0, "explanation": "elderly people: 노인들" },
+    { "type": "choice", "prompt": "contrast with의 뜻은?", "choices": ["~와 계약하다", "~와 대조를 이루다", "~와 연락하다", "~에 기여하다"], "answer": 1, "explanation": "contrast with" },
+    { "type": "choice", "prompt": "as for의 뜻은?", "choices": ["~에 관해 말하자면", "~ 때문에", "~처럼", "~를 위해"], "answer": 0, "explanation": "As for audio content" },
+    { "type": "choice", "prompt": "altogether의 뜻은?", "choices": ["함께", "완전히", "가끔", "대체로"], "answer": 1, "explanation": "turn it off altogether: 완전히 끄다" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? Captions include not only the spoken words ___ descriptions of the music.", "choices": ["and also", "but also", "or also", "so also"], "answer": 1, "explanation": "not only A but also B" },
+    { "type": "choice", "prompt": "entire의 뜻은?", "choices": ["입구의", "전체의", "흥미로운", "정확한"], "answer": 1, "explanation": "the entire audio content" },
+    { "type": "choice", "prompt": "빈칸에 알맞은 말은? ___ a visual disability doesn’t necessarily mean a person can’t see.", "choices": ["Have", "Having", "Has", "Had"], "answer": 1, "explanation": "동명사 주어" },
+    { "type": "choice", "prompt": "eyesight의 뜻은?", "choices": ["시력", "통찰력", "경치", "관광"], "answer": 0, "explanation": "poor eyesight: 나쁜 시력" }
+  ],
+  "practice2": [
+    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nSome people may have hearing disabilities, while others might be in places where they can’t listen to audio, such as ______.", "choices": ["a noisy stadium", "a quiet library", "a music concert", "a busy street", "a classroom party"], "answer": 1, "explanation": "소리를 켤 수 없는 곳 = 조용한 도서관 (선생님 ★ 빈칸)" },
+    { "type": "choice", "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nCaptions include not only the text version of the spoken words but also ______ in the video.", "choices": ["the names of the actors", "descriptions of the music and other sounds", "advertisements", "the date of the video", "links to other websites"], "answer": 1, "explanation": "선생님 ★ 빈칸" },
+    { "type": "choice", "prompt": "다음 중 어법상 틀린 것은?\n① This makes it difficult for them to read.\n② This makes the text enough clear for most people to see.\n③ Having a visual disability doesn’t necessarily mean a person can’t see at all.\n④ accessible websites allow users to adjust the volume or to turn it off.\n⑤ they may provide transcripts that can help users access this information.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "clear enough" },
+    { "type": "choice", "prompt": "Having a visual disability doesn’t necessarily mean a person can’t see at all.의 의미로 알맞은 것은?", "choices": ["시각 장애인은 전혀 볼 수 없다.", "시각 장애가 있다고 해서 반드시 전혀 못 보는 것은 아니다.", "시각 장애가 있는 사람은 반드시 볼 수 있다.", "시각 장애는 전혀 의미가 없다.", "누구나 시각 장애를 가질 수 있다."], "answer": 1, "explanation": "부분 부정 not necessarily" },
+    { "type": "choice", "prompt": "윗글에서 대본과 자막의 차이를 바르게 설명한 것은?", "choices": ["대본은 영상에만, 자막은 음성에만 쓴다", "대본은 음성 전체의 글, 자막은 영상 재생 중 화면에 나오는 글", "대본은 소리 설명을 포함하고 자막은 포함하지 않는다", "대본과 자막은 같은 것이다", "자막은 장애인만 볼 수 있다"], "answer": 1, "explanation": "본문 5번째 문장" },
+    { "type": "choice", "prompt": "윗글의 내용과 일치하지 않는 것은?", "choices": ["청각 장애가 없어도 음성을 듣지 못하는 상황이 있다.", "자막은 음악과 소리에 대한 설명도 포함한다.", "많은 노인들은 시력이 나쁘다.", "접근성 있는 웹사이트는 배경색과 글자색을 같게 한다.", "사용자는 배경음을 끌 수 있다."], "answer": 3, "explanation": "대조(contrast)되는 배경색" },
+    { "type": "choice", "prompt": "밑줄 친 they가 가리키는 것은?\nFor example, they may provide transcripts or captions.", "choices": ["people with hearing disabilities", "accessible websites", "quiet libraries", "captions", "other ways"], "answer": 1, "explanation": "선생님 표시: they = accessible websites" },
+    { "type": "choice", "prompt": "글의 흐름상 주어진 문장이 들어가기에 가장 알맞은 곳은?\n[주어진 문장] This makes it difficult for them to read.\nHaving a visual disability doesn’t necessarily mean a person can’t see at all. (①) Some people, including many elderly people, simply have poor eyesight. (②) For this reason, accessible websites have a background color that contrasts with the color of their text. (③) This makes the text clear enough for most people to see. (④) As for audio content, accessible websites allow users to adjust the volume. (⑤)", "choices": ["①", "②", "③", "④", "⑤"], "answer": 1, "explanation": "시력이 나쁨 → 읽기 어려움 → For this reason 대비 배경색" },
+    { "type": "choice", "prompt": "(A), (B)에 들어갈 연결사로 알맞은 것은?\nSome people can’t listen to audio. (A)____, accessible websites offer other ways to access information. (B)____, they may provide transcripts or captions.", "choices": ["Therefore - For example", "However - In addition", "For example - Therefore", "In contrast - As a result", "Instead - However"], "answer": 0, "explanation": "본문 그대로: Therefore / For example" },
+    { "type": "choice", "prompt": "다음 중 4형식 문장은?", "choices": ["This makes it difficult for them to read.", "This gives users more control over their experience.", "Accessible websites allow users to adjust the volume.", "Captions include descriptions of the music.", "This makes the text clear enough."], "answer": 1, "explanation": "give + IO(users) + DO(more control)" },
+    { "type": "choice", "prompt": "'This gives users both with and without hearing difficulties more control'을 3형식으로 바꾼 것은?", "choices": ["This gives more control to users both with and without hearing difficulties.", "This gives more control for users both with and without hearing difficulties.", "This gives users to more control.", "This gives more control of users.", "This gives users with more control."], "answer": 0, "explanation": "give DO to IO" },
+    { "type": "choice", "prompt": "다음 중 가목적어 it이 쓰인 문장은?", "choices": ["Turn it off altogether.", "This makes it difficult for them to read.", "It is a problem for users.", "Screen readers read it aloud.", "It plays in a video."], "answer": 1, "explanation": "make it + 형용사 + to-v" },
+    { "type": "choice", "prompt": "윗글의 두 소제목에 공통으로 담긴 생각으로 가장 알맞은 것은?", "choices": ["웹사이트는 화려해야 한다", "같은 정보를 다른 방식으로도 접근할 수 있게 해야 한다", "음성 콘텐츠를 없애야 한다", "장애인 전용 웹사이트가 필요하다", "노인은 인터넷을 쓰지 않는다"], "answer": 1, "explanation": "음성→글, 대비 색·음량 조절 — 다른 접근 방법" },
+    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'words shown on a screen to tell what is being said in a video'", "choices": ["transcript", "caption", "volume", "background", "feature"], "answer": 1, "explanation": "caption" },
+    { "type": "choice", "prompt": "다음 영영 뜻풀이에 해당하는 단어는? 'a written copy of everything that is said'", "choices": ["transcript", "caption", "description", "alt text", "eyesight"], "answer": 0, "explanation": "transcript" }
+  ],
+  "practice3": [
+    { "type": "choice", "prompt": "다음 글의 밑줄 친 부분 중 어법상 틀린 것의 개수는?\nSome people may have hearing disabilities, while ⓐothers might be in places ⓑwhich they can’t listen to audio. Therefore, accessible websites offer other ways ⓒto access information that ⓓare presented in audio form. They may provide captions that can help users ⓔaccess this information.", "choices": ["1개", "2개", "3개", "4개", "5개"], "answer": 1, "explanation": "ⓑ which → where(in which), ⓓ are → is (선행사 information). 2개." },
+    { "type": "choice", "prompt": "윗글을 요약할 때 (A), (B)에 알맞은 말은?\n[요약] Accessible websites provide text versions of (A)____ content and make text and sound easier to (B)____, which helps users with and without disabilities.", "choices": ["audio - see and hear", "visual - buy", "written - delete", "audio - translate", "video - share"], "answer": 0, "explanation": "음성 콘텐츠의 글 버전 / 보고 듣기 쉽게" },
+    { "type": "choice", "prompt": "윗글로 보아, 다음 중 '접근성 있는 웹사이트'의 예로 가장 알맞은 것은?", "choices": ["흰 배경에 연한 회색 글씨를 쓴 사이트", "영상에 자막과 [박수 소리] 같은 소리 설명을 넣은 사이트", "배경음악을 끌 수 없는 사이트", "음성 설명만 있고 글이 없는 사이트", "작은 글씨만 쓰는 사이트"], "answer": 1, "explanation": "자막 + 소리 설명" },
+    { "type": "choice", "prompt": "윗글을 읽고 추론할 수 있는 것은?", "choices": ["접근성 기능은 장애인이 아닌 사람에게는 쓸모없다.", "도서관에서 영상을 보는 학생도 자막의 도움을 받을 수 있다.", "노인은 모두 시각 장애인이다.", "자막은 음성보다 항상 정확하다.", "배경음은 반드시 꺼야 한다."], "answer": 1, "explanation": "quiet library 예시" },
+    { "type": "choice", "prompt": "글의 흐름으로 보아 관계없는 문장은?\n① Some people have poor eyesight. ② Accessible websites use a background color that contrasts with the text. ③ Bright colors make websites look more fun to young users. ④ This makes the text clear enough to see. ⑤ Users can also adjust the volume of background sound.", "choices": ["①", "②", "③", "④", "⑤"], "answer": 2, "explanation": "③ 재미있어 보이는 색 — 가독성(접근성)과 무관" },
+    { "type": "choice", "prompt": "다음 빈칸에 알맞은 말은?\nThe accessibility features in this passage help not only people with disabilities but also ______.", "choices": ["only programmers", "people without disabilities in certain situations", "website owners only", "nobody else", "animals"], "answer": 1, "explanation": "도서관 이용자, 청각 장애 없는 사용자" },
+    { "type": "choice", "prompt": "주어진 단어를 배열하여 '이것은 대부분의 사람들이 보기에 텍스트를 충분히 명확하게 만든다'를 영작할 때 다섯 번째 오는 단어는?\n(enough / makes / see / the text / for / clear / most people / this / to)", "choices": ["clear", "enough", "for", "the text", "most people"], "answer": 1, "explanation": "This(1) makes(2) the text(3) clear(4) enough(5) for most people to see." },
+    { "type": "essay", "prompt": "[서술형] 다음 우리말을 가목적어 it을 사용하여 영작하시오. (6단어)\n'이것은 그들이 읽는 것을 어렵게 만든다.'", "rubric": [{ "point": "makes it difficult", "score": 2 }, { "point": "for them to read", "score": 2 }], "model": "This makes it difficult for them to read." },
+    { "type": "essay", "prompt": "[서술형] 다음 문장에서 어법상 틀린 부분을 모두 찾아 고치시오.\nAccessible websites allow users adjusting the volume of background sound or to turn off it altogether.", "rubric": [{ "point": "adjusting → to adjust", "score": 2 }, { "point": "turn off it → turn it off", "score": 2 }], "model": "Accessible websites allow users to adjust the volume of background sound or to turn it off altogether." },
+    { "type": "essay", "prompt": "[서술형] 대본(transcript)과 자막(caption)의 차이를 본문에 근거해 우리말로 쓰고, 자막에 추가로 들어가는 내용을 쓰시오.", "rubric": [{ "point": "대본: 음성 전체의 텍스트 버전", "score": 1 }, { "point": "자막: 영상이 재생될 때 영상 안에 나타나는 음성의 텍스트 버전", "score": 2 }, { "point": "자막 추가 내용: 음악과 다른 소리에 대한 설명", "score": 1 }], "model": "대본은 음성 콘텐츠 전체를 글로 옮긴 것이고, 자막은 영상이 재생될 때 영상 안에 나타나는 음성의 글이다. 자막에는 말한 내용뿐 아니라 음악과 다른 소리에 대한 설명도 들어간다." }
+  ],
+  "deep": {
+    "patterns": [
+      "선생님 ★: quiet library(빈칸), descriptions of the music and other sounds(빈칸), Having a visual disability ~(서술형), makes it difficult for them to read(서술형·가목적어), clear enough ~ to see(서술형), turn it off",
+      "대본 vs 자막 정의 비교 — 서술형·내용 일치",
+      "구문 3종: 가목적어 it / 형용사 + enough to-v / not only A but also B",
+      "부분 부정 not necessarily",
+      "Some ~, others ~ / allow + O + to-v 병렬 / 4형식 → 3형식 전환"
+    ],
+    "traps": [
+      "자막 = 말 + 음악·소리 설명 (말만 X)",
+      "시각 장애 ≠ 전혀 못 봄",
+      "배경음 조절은 청각 장애가 '있든 없든' 모두에게 도움",
+      "배경색은 글자색과 '대조(contrast)' — 같은 색 X",
+      "information(불가산)을 받는 관계사절 동사 is (are X)"
+    ],
+    "tips": [
+      "4과 구조를 표로: 특징① 대체 텍스트(시각) ② 대본·자막(청각·상황) ③ 대비 색·음량(저시력·청각) ④ 키보드(손) ⑤ 색 이외 지표(색맹) → 결론: 모두에게 이롭다",
+      "서술형 구문은 선생님 정리 그대로: make/find/consider/think/believe + it + 형용사 + to-v"
+    ],
+    "questions": [
+      { "type": "choice", "prompt": "다음 중 가목적어 it 구문으로 바르게 쓴 것은?", "choices": ["I found difficult to read the text.", "I found it difficult to read the text.", "I found it difficult read the text.", "I found that difficult to read the text.", "I found it difficultly to read the text."], "answer": 1, "explanation": "find + it + 형용사 + to-v" },
+      { "type": "choice", "prompt": "Captions include not only the spoken words but also descriptions of sounds.와 같은 뜻은?", "choices": ["Captions include descriptions of sounds as well as the spoken words.", "Captions include either the spoken words or descriptions of sounds.", "Captions include neither the spoken words nor descriptions of sounds.", "Captions include only descriptions of sounds.", "Captions include the spoken words rather than descriptions."], "answer": 0, "explanation": "B as well as A" },
+      { "type": "choice", "prompt": "다음 상황에서 가장 도움이 되는 접근성 기능은?\n'수업 시간에 영상 숙제를 해야 하는데 이어폰을 안 가져왔다.'", "choices": ["대체 텍스트", "자막", "키보드 탐색", "색 이외의 지표", "배경색 대비"], "answer": 1, "explanation": "소리를 켤 수 없는 장소 → 자막" },
+      { "type": "choice", "prompt": "다음 중 enough의 위치가 바른 것은?", "choices": ["enough clear to see", "clear enough to see", "clear to see enough", "enough to clear see", "to see clear enough"], "answer": 1, "explanation": "형용사 + enough" },
+      { "type": "essay", "prompt": "[심화 서술형] 다음 문장을 '부분 부정'의 의미가 드러나게 우리말로 해석하고, not necessarily를 never로 바꾸면 의미가 어떻게 달라지는지 쓰시오.\nHaving a visual disability doesn’t necessarily mean a person can’t see at all.", "rubric": [{ "point": "해석: 시각 장애가 있다는 것이 반드시 전혀 못 본다는 뜻은 아니다", "score": 2 }, { "point": "never: 시각 장애가 결코 ~를 뜻하지 않는다(전체 부정)로 바뀜", "score": 2 }], "model": "시각 장애가 있다는 것이 반드시 그 사람이 전혀 볼 수 없다는 뜻은 아니다. never로 바꾸면 '결코 그런 뜻이 아니다'라는 전체 부정이 되어, 전혀 못 보는 시각 장애인도 있다는 사실과 맞지 않게 된다." },
+      { "type": "essay", "prompt": "[심화 서술형] 이 부분의 두 특징(대본·자막 / 보고 듣기 쉬운 콘텐츠)이 '장애가 없는 사람'에게도 도움이 되는 예를 본문에서 하나씩 찾아 우리말로 쓰시오.", "rubric": [{ "point": "조용한 도서관처럼 소리를 들을 수 없는 곳에 있는 사람이 대본·자막으로 정보 접근", "score": 2 }, { "point": "청각에 어려움이 없는 사용자도 배경음 조절로 경험을 더 통제", "score": 2 }], "model": "조용한 도서관처럼 소리를 켤 수 없는 곳에 있는 사람도 대본이나 자막으로 정보를 얻을 수 있다. 또 배경음 음량을 조절하거나 끄는 기능은 청각에 어려움이 없는 사용자에게도 사이트 경험을 더 통제할 수 있게 해 준다." }
+    ]
+  }
+}
