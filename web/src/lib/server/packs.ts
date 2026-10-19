@@ -7,8 +7,9 @@ import enL33 from "../../../content/packs/english/l3-3.json";
 import enL41 from "../../../content/packs/english/l4-1.json";
 import enL42 from "../../../content/packs/english/l4-2.json";
 import enL43 from "../../../content/packs/english/l4-3.json";
+import kh21 from "../../../content/packs/korean_history/2-1.json";
 
-const ALL = [enL31, enL32, enL33, enL41, enL42, enL43] as unknown as Pack[];
+const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21] as unknown as Pack[];
 
 export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number };
 
