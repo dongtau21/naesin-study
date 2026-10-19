@@ -33,8 +33,18 @@ export const STAGE_NAMES = ["개념 설명", "이해 확인", "암기", "서술�
  * Textbook lines (with page) are grouped PAGES_PER_PART pages per part; the summary lines without a page
  * become one last "핵심 정리" part. A pack with no page numbers stays one part.
  */
-export function conceptParts(lines: { page?: number }[]): { from: number; to: number; label: string }[] {
+export function conceptParts(lines: { page?: number; section?: string }[]): { from: number; to: number; label: string }[] {
   const parts: { from: number; to: number; label: string }[] = [];
+  // 소단원이 적힌 팩(과학 등)은 소단원마다 한 돌
+  if (lines.some((l) => l.section)) {
+    for (let i = 0; i < lines.length; ) {
+      let j = i + 1;
+      while (j < lines.length && (lines[j].section ?? lines[i].section) === lines[i].section) j++;
+      parts.push({ from: i, to: j, label: lines[i].section ?? "핵심 정리" });
+      i = j;
+    }
+    return parts;
+  }
   let i = 0;
   while (i < lines.length && lines[i].page != null) {
     const first = lines[i].page!;
@@ -151,12 +161,15 @@ export function reasonLine(q: PackQuestion, lines: Pack["lines"]) {
  * 소단원 평가 for concept part k: the 이해 확인 questions about those pages, then 빈칸 객관식 made from the
  * part's own sentences (other blanks of the pack are the wrong choices). Same pack → same questions every time.
  */
-export function partQuestions(pack: Pick<Pack, "lines" | "checks" | "practice1">, part: number): PackQuestion[] {
+export function partQuestions(pack: Pick<Pack, "lines" | "checks" | "practice1" | "practice2">, part: number): PackQuestion[] {
   const parts = conceptParts(pack.lines);
   const p = parts[part];
   if (!p) return [];
-  // 문제집 문제 먼저 (이해 확인 + 실전 1단계 중 이 쪽에 해당하는 것), 최대 8개
-  const mine = [...pack.checks, ...pack.practice1].filter((q) => q.type !== "essay" && partOf(q, parts, pack.lines) === part).slice(0, 8);
+  // 문제집 문제 먼저 (이해 확인·실전 1·2단계 중 이 쪽 것) — 5지선다를 OX보다 앞에, 최대 10개
+  const mine = [...pack.checks, ...pack.practice1, ...pack.practice2]
+    .filter((q) => q.type !== "essay" && partOf(q, parts, pack.lines) === part)
+    .sort((a, b) => Number(a.type === "ox") - Number(b.type === "ox"))
+    .slice(0, 10);
   const pool = [...new Set(pack.lines.flatMap((l) => blanksOf(l.cloze)))];
   const own = pack.lines.slice(p.from, p.to).filter((l) => blanksOf(l.cloze).length);
   const want = Math.max(4, 8 - mine.length);

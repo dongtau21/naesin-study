@@ -23,6 +23,8 @@ export type PackLine = {
   /** where schools like to ask it: 빈칸 · 서술형 · 문장삽입 · 순서 · 어법 · 요약 */
   exam?: string[];
   page?: number;
+  /** 소단원 (교과서 쪽이 없는 과목): 개념 돌은 이걸로 끊는다 */
+  section?: string;
   heading?: string;
 };
 
