@@ -1,16 +1,18 @@
 // The order a pack is studied in (docs/curriculum-v2.md) and how those steps group into 돌 on the home path.
 // Shared by the session (runs the steps) and the home path (one stone per stage, done = reached its end).
-import type { Pack } from "@/lib/packs";
+import type { Pack, PackQuestion } from "@/lib/packs";
 
-export type QuizKey = "checks" | "practice1" | "practice2" | "practice3" | "deep" | "wrongs";
+/** `part2` = the 소단원 평가 right after 개념 part 2. */
+export type QuizKey = "checks" | "practice1" | "practice2" | "practice3" | "deep" | "wrongs" | `part${number}`;
 export type DrillKind = "type" | "order" | "scramble" | "restore" | "memorize" | "vocab";
 export type StepDef =
   | { kind: "intro" }
   | { kind: "context" }
   | { kind: "lines"; from: number; to: number; part: number; parts: number; label: string; n: number; total: number }
+  | { kind: "partQuiz"; part: number; parts: number; label: string }
   | { kind: "keys" }
   | { kind: "mine" }
-  | { kind: "quiz"; key: Exclude<QuizKey, "wrongs"> }
+  | { kind: "quiz"; key: "checks" | "practice1" | "practice2" | "practice3" | "deep" }
   | { kind: "cloze" }
   | { kind: "drill"; drill: DrillKind }
   | { kind: "explain"; index: number }
@@ -38,8 +40,15 @@ export function conceptParts(lines: { page?: number }[]): { from: number; to: nu
     const first = lines[i].page!;
     let j = i;
     while (j < lines.length && lines[j].page != null && lines[j].page! < first + PAGES_PER_PART) j++;
+    // a stray page or two lines is not worth its own stone → joins the one before
+    const prev = parts[parts.length - 1];
+    const start = j - i < 3 && prev ? prev.from : i;
+    if (start !== i) parts.pop();
+    const head = lines[start].page!;
     const last = lines[j - 1].page!;
-    parts.push({ from: i, to: j, label: first === last ? `${first}쪽` : `${first}~${last}쪽` });
+    // a far-off stray (단원 마무리 쪽) keeps the stone's own page range as its name
+    const label = start !== i && last - head > PAGES_PER_PART ? prev.label : head === last ? `${head}쪽` : `${head}~${last}쪽`;
+    parts.push({ from: start, to: j, label });
     i = j;
   }
   if (i < lines.length) parts.push({ from: i, to: lines.length, label: parts.length ? "핵심 정리" : "" });
@@ -54,6 +63,7 @@ function stageOf(s: StepDef, parts: number): number {
     case "context":
       return 0;
     case "lines":
+    case "partQuiz":
       return s.part;
     case "keys":
     case "mine":
@@ -80,6 +90,8 @@ export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain">, min
   parts.forEach((p, part) => {
     const total = Math.ceil((p.to - p.from) / LINES_PER_STEP);
     for (let i = p.from, n = 1; i < p.to; i += LINES_PER_STEP, n++) s.push({ kind: "lines", from: i, to: Math.min(p.to, i + LINES_PER_STEP), part, parts: parts.length, label: p.label, n, total });
+    // 몇 쪽 배우고 바로 그 쪽만 문제로 (자습서의 소단원 평가) — 감이 식기 전에
+    if (parts.length > 1) s.push({ kind: "partQuiz", part, parts: parts.length, label: p.label });
   });
   s.push({ kind: "keys" });
   if (mine) s.push({ kind: "mine" });
@@ -90,6 +102,68 @@ export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain">, min
   pack.explain.forEach((_, index) => s.push({ kind: "explain", index }));
   s.push({ kind: "quiz", key: "practice1" }, { kind: "quiz", key: "practice2" }, { kind: "quiz", key: "practice3" }, { kind: "reread" }, { kind: "deepCards" }, { kind: "quiz", key: "deep" }, { kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
   return s;
+}
+
+const blanksOf = (cloze: string) => [...cloze.matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1]);
+const words = (t: string) => t.replace(/\[\[|\]\]/g, "").split(/[^0-9A-Za-z가-힣]+/).filter((w) => w.length >= 3);
+function hash(t: string) {
+  let h = 7;
+  for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+/** Which concept part a question is about: the part whose blanks/words it shares most (too little → -1). */
+function partOf(q: PackQuestion, parts: { from: number; to: number }[], lines: Pack["lines"]): number {
+  const text = q.prompt + ("choices" in q ? q.choices.join(" ") : "") + ("explanation" in q ? q.explanation : "");
+  const own = new Set(words(q.prompt));
+  let best = -1,
+    top = 0;
+  parts.forEach((p, k) => {
+    const part = lines.slice(p.from, p.to);
+    let score = 0;
+    for (const t of new Set(part.flatMap((l) => blanksOf(l.cloze)))) if (t.length >= 2 && text.includes(t)) score += 2;
+    for (const w of new Set(part.flatMap((l) => words(l.text)))) if (own.has(w)) score += 1;
+    if (score > top) [best, top] = [k, score];
+  });
+  return top >= 3 ? best : -1;
+}
+
+/**
+ * 소단원 평가 for concept part k: the 이해 확인 questions about those pages, then 빈칸 객관식 made from the
+ * part's own sentences (other blanks of the pack are the wrong choices). Same pack → same questions every time.
+ */
+export function partQuestions(pack: Pick<Pack, "lines" | "checks" | "practice1">, part: number): PackQuestion[] {
+  const parts = conceptParts(pack.lines);
+  const p = parts[part];
+  if (!p) return [];
+  // 문제집 문제 먼저 (이해 확인 + 실전 1단계 중 이 쪽에 해당하는 것), 최대 8개
+  const mine = [...pack.checks, ...pack.practice1].filter((q) => q.type !== "essay" && partOf(q, parts, pack.lines) === part).slice(0, 8);
+  const pool = [...new Set(pack.lines.flatMap((l) => blanksOf(l.cloze)))];
+  const own = pack.lines.slice(p.from, p.to).filter((l) => blanksOf(l.cloze).length);
+  const want = Math.max(4, 8 - mine.length);
+  const every = Math.max(1, Math.ceil(own.length / want));
+  const made = own
+    .filter((_, i) => i % every === 0)
+    .slice(0, want)
+    .flatMap((l): PackQuestion[] => {
+      const bs = blanksOf(l.cloze);
+      const h = hash(l.text);
+      const answer = bs[h % bs.length];
+      const num = /^\d/.test(answer);
+      const wrong = pool.filter((b) => !bs.includes(b) && /^\d/.test(b) === num);
+      if (wrong.length < 3) return [];
+      const choices: string[] = [];
+      for (let k = 0; choices.length < 3; k++) {
+        const w = wrong[(h + k * 7919) % wrong.length];
+        if (!choices.includes(w)) choices.push(w);
+      }
+      const at = h % 4;
+      choices.splice(at, 0, answer);
+      let used = false;
+      const blanked = l.cloze.replace(/\[\[(.+?)\]\]/g, (_, w: string) => (w === answer && !used ? ((used = true), "(        )") : w));
+      return [{ type: "blank", prompt: `빈칸에 들어갈 말은?${l.page ? ` (${l.page}쪽)` : ""}\n${blanked}`, choices, answer: at, explanation: l.text }];
+    });
+  return [...mine, ...made];
 }
 
 /** Each stage's step range [from, to). Steps come out of packSteps already grouped by stage. */

@@ -14,18 +14,19 @@ import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } f
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
-import { packKey, packStages, packSteps, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
+import { packKey, packStages, packSteps, partQuestions, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
 type Result = { key: QuizKey; i: number; ok: boolean; given: string };
 type Saved = { step: number; max?: number; stages?: string[]; t?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
 
-const QUIZ_LABEL: Record<Exclude<QuizKey, "wrongs">, string> = {
+const QUIZ_LABEL: Record<string, string> = {
   checks: "3 · 이해 확인",
   practice1: "7 · 실전 1단계 (기본)",
   practice2: "8 · 실전 2단계 (내신형)",
   practice3: "9 · 실전 3단계 (심화·서술형)",
   deep: "11 · 내신 심화 문제",
 };
+const partLabel = (key: string) => (key.startsWith("part") ? `소단원 평가 ${Number(key.slice(4)) + 1}` : "");
 const QUOTES = [
   "천 리 길도 한 걸음부터. 오늘 한 걸음은 끝났어요.",
   "공부는 엉덩이로 한다. 오늘 엉덩이 합격.",
@@ -157,7 +158,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
   }
 
   const questionsOf = (key: QuizKey): PackQuestion[] =>
-    key === "checks" ? [...pack.checks, ...mineQuestions] : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : [];
+    key === "checks" ? [...pack.checks, ...mineQuestions] : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : key.startsWith("part") ? partQuestions(pack, Number(key.slice(4))) : [];
   const wrong = state.results.filter((r) => !r.ok && r.key !== "wrongs");
 
   if (!ready) return <div className={lesson.screen} />;
@@ -199,7 +200,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
             <b className={styles.cardTitle}>오늘 할 순서</b>
             <ol className={styles.order}>
               <li>앞뒤 사정</li>
-              <li>개념 설명 · 문장 {pack.lines.length}개 전부</li>
+              <li>개념 설명 · 문장 {pack.lines.length}개 전부 (몇 쪽씩 끊고 바로 확인 문제)</li>
               <li>이해 확인 {pack.checks.length}문제</li>
               <li>암기: 빈칸 직접 쓰기 → 순서 배열{pack.subject === "english" ? " → 단어 철자 → 단어 배열 영작 → 해석 보고 영어로 → 본문암기 5단계(문단마다)" : ""} (모든 문장)</li>
               <li>서술형 설명 {pack.explain.length}개 → 빠진 곳 보강 (1·2·3차)</li>
@@ -249,6 +250,29 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
         </>
       );
       break;
+    }
+    case "partQuiz": {
+      const key: QuizKey = `part${step.part}`;
+      const qs = questionsOf(key);
+      if (!qs.length) {
+        label = `개념 ${step.part + 1}/${step.parts} · 바로 확인`;
+        body = <p className={styles.sub}>이 쪽은 확인 문제가 없어요. 다음으로 넘어가요.</p>;
+        break;
+      }
+      return (
+        <Quiz
+          key={key}
+          title={`개념 ${step.part + 1}/${step.parts} · ${step.label} 바로 확인`}
+          questions={qs}
+          answered={state.results.filter((r) => r.key === key)}
+          progress={progress}
+          onAnswer={(i, ok, given) => record(key, i, ok, given)}
+          onDone={next}
+          onBack={() => go(state.step - 1)}
+          onReport={() => setReporting(true)}
+          reportSheet={reporting && <ReportSheet packId={pack.id} onClose={() => setReporting(false)} />}
+        />
+      );
     }
     case "keys":
       label = "2 · 개념 설명 · 꼭 외울 것";
@@ -422,7 +446,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
             <h1 className={lesson.prompt}>오늘 틀린 {list.length}문제</h1>
             {list.map(({ r, q }) => (
               <div key={`${r.key}-${r.i}`} className={styles.card}>
-                <span className={styles.tag}>{QUIZ_LABEL[r.key as Exclude<QuizKey, "wrongs">] ?? ""}</span>
+                <span className={styles.tag}>{QUIZ_LABEL[r.key] ?? partLabel(r.key)}</span>
                 <p className={styles.pre}>{q.prompt}</p>
                 <p>
                   <span className={styles.my}>내 답: {r.given || "—"}</span>
