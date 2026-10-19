@@ -13,6 +13,7 @@ import styles from "./pack.module.css";
 import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } from "./Drills";
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
+import { AskContext, MiniChat, useAsk } from "./MiniChat";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
 import { packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
@@ -82,7 +83,22 @@ function answerText(q: PackQuestion): string {
  * 오늘 범위 → 앞뒤 사정 → 개념 설명(모든 문장) → 이해 확인 → 빈칸 → 서술형 설명(+보강 1·2·3차) → 실전 1·2·3 →
  * 개념 복습(회독) → 내신 심화 → 오답 노트 → 오늘 기록 → 마무리. Progress stays on this device.
  */
-export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; prev: { id: string; title: string } | null; startAt?: "wrongs" | number; mine?: PackNote[] }) {
+type SessionProps = { pack: Pack; prev: { id: string; title: string } | null; startAt?: "wrongs" | number; mine?: PackNote[] };
+
+/** The session + the 미니 채팅 any screen can open from its header. */
+export function PackSession(props: SessionProps) {
+  const [open, setOpen] = useState(false);
+  const [topic, setTopic] = useState("");
+  const ask = useMemo(() => ({ open: () => setOpen((o) => !o), setTopic }), []);
+  return (
+    <AskContext.Provider value={ask}>
+      <Session {...props} />
+      <MiniChat packId={props.pack.id} topic={topic} open={open} onClose={() => setOpen(false)} />
+    </AskContext.Provider>
+  );
+}
+
+function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   const router = useRouter();
   const steps = useMemo<StepDef[]>(() => packSteps(pack, mine.length > 0), [pack, mine.length]);
   const mineQuestions = useMemo(() => mine.flatMap((n) => n.questions), [mine]);
@@ -160,6 +176,22 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
   const questionsOf = (key: QuizKey): PackQuestion[] =>
     key === "checks" ? [...pack.checks, ...mineQuestions] : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : key.startsWith("part") ? partQuestions(pack, Number(key.slice(4))) : [];
   const wrong = state.results.filter((r) => !r.ok && r.key !== "wrongs");
+
+  // 미니 채팅의 '지금 화면' (문제 화면은 Quiz가 직접 알려 준다)
+  const ask = useAsk();
+  const here = steps[state.step];
+  useEffect(() => {
+    if (!ready || !here || here.kind === "quiz" || here.kind === "partQuiz") return;
+    const shown =
+      here.kind === "lines"
+        ? pack.lines.slice(here.from, here.to).map((l) => `${l.text}\n(풀이) ${l.meaning}`).join("\n\n")
+        : here.kind === "explain"
+          ? `서술형 설명 연습: ${pack.explain[here.index].prompt}\n들어가야 할 내용: ${pack.explain[here.index].points.join(" / ")}`
+          : here.kind === "keys"
+            ? pack.keys.map((k) => `${k.term}: ${k.meaning}`).join("\n")
+            : `${pack.title} 공부 중 (${here.kind})`;
+    ask?.setTopic(shown);
+  }, [ready, here, pack, ask]);
 
   if (!ready) return <div className={lesson.screen} />;
   const step = steps[state.step];
@@ -569,6 +601,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
 }
 
 function Header({ progress, onBack, onReport }: { progress: number; onBack: () => void; onReport: () => void }) {
+  const ask = useAsk();
   return (
     <header className={lesson.head}>
       <button type="button" className={lesson.close} aria-label="이전 단계" onClick={onBack}>
@@ -581,6 +614,11 @@ function Header({ progress, onBack, onReport }: { progress: number; onBack: () =
           <i style={{ width: `${progress}%` }} />
         </div>
       </div>
+      {ask && (
+        <button type="button" className={`${styles.flag} ${styles.askButton}`} onClick={ask.open}>
+          💬 질문
+        </button>
+      )}
       <button type="button" className={styles.flag} onClick={onReport}>
         범위?
       </button>
@@ -851,6 +889,23 @@ function Quiz({
   const [streak, setStreak] = useState(0);
   const q = questions[i];
   const reason = useMemo(() => (q && q.type !== "essay" ? reasonLine(q, lines) : null), [q, lines]);
+  // the 미니 채팅 knows this question (and whether it was already answered, so it doesn't spoil it)
+  const ask = useAsk();
+  useEffect(() => {
+    if (!q) return;
+    const right = q.type === "ox" ? (q.answer ? "O" : "X") : q.type === "essay" ? q.model : `${q.answer + 1}번 ${q.choices[q.answer]}`;
+    ask?.setTopic(
+      [
+        `${title} 문제${q.source ? ` (${q.source})` : ""}: ${q.prompt}`,
+        q.type === "choice" || q.type === "blank" ? `보기: ${q.choices.map((c, k) => `${k + 1}) ${c}`).join(" / ")}` : "",
+        result ? `학생이 이미 풀었음 — ${result.ok ? "맞힘" : "틀림"}. 정답: ${right}` : `학생이 아직 안 풀었음. (정답: ${right} — 학생이 달라고 할 때만 말하기)`,
+        q.type !== "essay" ? `해설: ${q.explanation}` : "",
+        reason ? `관련 교과서: ${reason.text}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+  }, [q, result, title, reason, ask]);
 
   if (!q) {
     const right = answered.filter((r) => r.ok).length;
