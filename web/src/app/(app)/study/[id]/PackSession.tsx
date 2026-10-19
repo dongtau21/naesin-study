@@ -13,7 +13,7 @@ import styles from "./pack.module.css";
 import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } from "./Drills";
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
-import { LINES_PER_STEP, packKey, packStages, packSteps, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
+import { packKey, packStages, packSteps, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
 type Result = { key: QuizKey; i: number; ok: boolean; given: string };
 type Saved = { step: number; max?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
@@ -113,8 +113,15 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
       return merged;
     });
   }
+  // a stone on the home path is one stage: started from it, the session ends where that stage ends
+  const stage = typeof startAt === "number" ? packStages(steps)[startAt] : undefined;
   function go(step: number) {
     const to = Math.max(0, Math.min(steps.length - 1, step));
+    if (stage && state.step < stage.to && to >= stage.to && to > state.step) {
+      update({ step: to });
+      router.push("/");
+      return;
+    }
     // the clock is read here (an event), never while rendering
     update({ step: to, ...(steps[to].kind === "report" ? { ended: Date.now() } : {}) });
     top.current?.scrollIntoView({ block: "start" });
@@ -218,9 +225,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
       );
       break;
     case "lines": {
-      const total = Math.ceil(pack.lines.length / LINES_PER_STEP);
-      const n = step.from / LINES_PER_STEP + 1;
-      label = `2 · 개념 설명 (${n}/${total})`;
+      label = step.parts > 1 ? `개념 ${step.part + 1}/${step.parts} · ${step.label} (${step.n}/${step.total})` : `2 · 개념 설명 (${step.n}/${step.total})`;
       body = (
         <>
           <h1 className={lesson.prompt}>한 문장도 빼지 않고</h1>
