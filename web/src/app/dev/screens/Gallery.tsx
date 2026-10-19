@@ -15,6 +15,10 @@ import { ExamScreen } from "@/app/(app)/setup/exam/ExamScreen";
 import { DoneScreen } from "@/app/(app)/setup/done/DoneScreen";
 import type { Slot } from "@/lib/schedule";
 import { UploadScreen } from "@/app/(app)/materials/new/UploadScreen";
+import { PackSession } from "@/app/(app)/study/[id]/PackSession";
+import { StudyPath } from "@/app/(app)/study/StudyPath";
+import type { Pack } from "@/lib/packs";
+import demoPack from "../../../../content/packs/english/l3-1.json";
 import { AdminScreen } from "@/app/(app)/settings/admin/AdminScreen";
 import { ReadScreen } from "@/app/(app)/materials/[id]/ReadScreen";
 import { LibraryList } from "@/app/(app)/materials/LibraryList";
@@ -213,6 +217,14 @@ export function Gallery({ name }: { name: string }) {
         <Tab current="/teacher">
           <TeacherChat hasKey={false} subjects={["english", "science"]} history={[]} />
         </Tab>
+      );
+    case "pack":
+      return <PageFrame kind="pushed"><PackSession pack={demoPack as unknown as Pack} prev={null} /></PageFrame>;
+    case "packs":
+      return (
+        <PageFrame kind="pushed">
+          <StudyPath packs={[{ id: "english-l3-1", subject: "english", book: "공통영어2", title: "3과 ① 모뉴먼츠 맨의 탄생과 임무", order: 31, pages: "본문 1쪽", lines: 16, questions: 64 }, { id: "english-l3-2", subject: "english", book: "공통영어2", title: "3과 ② 알타우제 소금 광산", order: 32, pages: "본문 2쪽", lines: 19, questions: 63 }]} />
+        </PageFrame>
       );
     case "admin":
       return (

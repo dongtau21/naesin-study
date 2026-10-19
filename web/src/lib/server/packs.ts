@@ -1,0 +1,35 @@
+// 공부 팩 index (server only). Packs are imported statically so every function bundle carries them —
+// no file tracing to get wrong on Vercel. Adding a pack = one import line here + the JSON in content/packs/.
+import type { Pack, PackSubject } from "@/lib/packs";
+import enL31 from "../../../content/packs/english/l3-1.json";
+import enL32 from "../../../content/packs/english/l3-2.json";
+import enL33 from "../../../content/packs/english/l3-3.json";
+import enL41 from "../../../content/packs/english/l4-1.json";
+import enL42 from "../../../content/packs/english/l4-2.json";
+import enL43 from "../../../content/packs/english/l4-3.json";
+
+const ALL = [enL31, enL32, enL33, enL41, enL42, enL43] as unknown as Pack[];
+
+export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number };
+
+const count = (p: Pack) => p.checks.length + p.practice1.length + p.practice2.length + p.practice3.length + p.deep.questions.length;
+
+/** Every pack, in the order school covers them. */
+export function listPacks(subject?: PackSubject): PackSummary[] {
+  return ALL.filter((p) => !subject || p.subject === subject)
+    .sort((a, b) => a.order - b.order)
+    .map((p) => ({ id: p.id, subject: p.subject, book: p.book, title: p.title, order: p.order, pages: p.pages, lines: p.lines.length, questions: count(p) }));
+}
+
+export function getPack(id: string): Pack | null {
+  return ALL.find((p) => p.id === id) ?? null;
+}
+
+/** The pack right before this one in the same subject (for "지난 범위 먼저 복습할까요?"). */
+export function previousPack(id: string): PackSummary | null {
+  const p = getPack(id);
+  if (!p) return null;
+  const same = listPacks(p.subject);
+  const i = same.findIndex((x) => x.id === id);
+  return i > 0 ? same[i - 1] : null;
+}
