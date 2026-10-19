@@ -129,6 +129,25 @@ function partOf(q: PackQuestion, parts: { from: number; to: number }[], lines: P
 }
 
 /**
+ * The 개념 문장 a question is about (shares the most blanks/words with it), shown under the explanation so
+ * every 해설 says *why* — not just the answer. Nothing close enough → null.
+ */
+export function reasonLine(q: PackQuestion, lines: Pack["lines"]) {
+  const right = q.type === "ox" ? "" : q.type === "essay" ? q.model : (q.choices[q.answer] ?? "");
+  const text = `${q.prompt} ${right} ${"explanation" in q ? q.explanation : ""}`;
+  const own = new Set(words(text));
+  let best: Pack["lines"][number] | null = null,
+    top = 0;
+  for (const l of lines) {
+    let score = 0;
+    for (const t of new Set(blanksOf(l.cloze))) if (t.length >= 2 && text.includes(t)) score += right && right.includes(t) ? 4 : 2;
+    for (const w of new Set(words(l.text))) if (own.has(w)) score += 1;
+    if (score > top) [best, top] = [l, score];
+  }
+  return top >= 4 ? best : null;
+}
+
+/**
  * 소단원 평가 for concept part k: the 이해 확인 questions about those pages, then 빈칸 객관식 made from the
  * part's own sentences (other blanks of the pack are the wrong choices). Same pack → same questions every time.
  */

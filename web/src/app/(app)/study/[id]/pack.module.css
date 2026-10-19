@@ -78,7 +78,7 @@
   position: relative;
   padding: var(--s3) var(--s4);
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: #fff;
 }
 
@@ -242,7 +242,7 @@
   gap: var(--s2);
   padding: var(--s3) var(--s4);
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: #fff;
 }
 
@@ -455,7 +455,7 @@
   flex-direction: column;
   padding: var(--s3);
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: #fff;
 }
 
@@ -739,7 +739,7 @@
   padding: var(--s3);
   border: 2px solid var(--line);
   border-bottom-width: 4px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: #fff;
   font: inherit;
   font-size: 15px;
@@ -774,7 +774,7 @@
   margin-top: var(--s4);
   padding: 14px 16px;
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   font: inherit;
   font-size: 20px;
   font-weight: 800;
@@ -862,4 +862,29 @@
   font-size: 12px;
   font-weight: 800;
   color: var(--ink-soft, #777);
+}
+
+/* 해설 밑 '개념 다시 보기': the textbook sentence the question came from */
+.reason {
+  margin-top: var(--s3);
+  padding: var(--s3);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  max-height: 32vh;
+  overflow-y: auto;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.reason b {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.reason p {
+  margin: 0;
+}
+.reasonMeaning {
+  margin-top: 6px !important;
+  font-weight: 700;
 }

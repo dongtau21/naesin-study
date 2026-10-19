@@ -14,7 +14,7 @@ import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } f
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
-import { packKey, packStages, packSteps, partQuestions, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
+import { packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
 type Result = { key: QuizKey; i: number; ok: boolean; given: string };
 type Saved = { step: number; max?: number; stages?: string[]; t?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
@@ -261,6 +261,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
       }
       return (
         <Quiz
+          lines={pack.lines}
           key={key}
           title={`개념 ${step.part + 1}/${step.parts} · ${step.label} 바로 확인`}
           questions={qs}
@@ -330,6 +331,7 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
     case "quiz":
       return (
         <Quiz
+          lines={pack.lines}
           key={step.key}
           title={QUIZ_LABEL[step.key]}
           questions={questionsOf(step.key)}
@@ -818,6 +820,7 @@ function Explain({
 
 /** One question list: answer → 확인 → right/wrong sheet with the explanation → 계속. Essays are checked against the rubric. */
 function Quiz({
+  lines,
   title,
   questions,
   answered,
@@ -828,6 +831,7 @@ function Quiz({
   onReport,
   reportSheet,
 }: {
+  lines: PackLine[];
   title: string;
   questions: PackQuestion[];
   answered: Result[];
@@ -846,6 +850,7 @@ function Quiz({
   const [result, setResult] = useState<{ ok: boolean; check?: Check } | null>(null);
   const [streak, setStreak] = useState(0);
   const q = questions[i];
+  const reason = useMemo(() => (q && q.type !== "essay" ? reasonLine(q, lines) : null), [q, lines]);
 
   if (!q) {
     const right = answered.filter((r) => r.ok).length;
@@ -999,7 +1004,16 @@ function Quiz({
               {result.check && "met" in result.check && result.check.feedback && <p className={lesson.explain}>{result.check.feedback}</p>}
             </>
           ) : (
-            <p className={lesson.explain}>{q.explanation}</p>
+            <>
+              <p className={lesson.explain}>{q.explanation}</p>
+              {reason && reason.text !== q.explanation && (
+                <div className={styles.reason}>
+                  <b>📖 개념 다시 보기{reason.page ? ` · ${reason.page}쪽` : ""}</b>
+                  <p>{reason.text}</p>
+                  {reason.meaning && <p className={styles.reasonMeaning}>→ {reason.meaning}</p>}
+                </div>
+              )}
+            </>
           )}
           <Button variant="primary" className={lesson.sheetButton} onClick={advance}>
             {result.ok ? "계속" : "알겠어요"}
