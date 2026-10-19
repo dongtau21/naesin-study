@@ -775,3 +775,130 @@
   font-size: 13px;
   color: #2b4a5e;
 }
+
+/* ── 돌다리 = 공부 팩 (PackPath) ── */
+.rangeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--s2) 0 0;
+  padding: var(--s3) var(--s4);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.rangeCard b {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--c);
+}
+
+.unitCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--s4) 0 var(--s2);
+  padding: var(--s3) var(--s4);
+  padding-right: 96px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  border: 2px solid color-mix(in srgb, var(--c) 45%, #fff);
+}
+
+.unitCard span {
+  font-size: 12px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--c) 70%, #000);
+}
+
+.unitCard b {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.unitCard small {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.addMine {
+  position: absolute;
+  top: 50%;
+  right: var(--s3);
+  transform: translateY(-50%);
+  padding: 8px 10px;
+  border: 2px solid color-mix(in srgb, var(--c) 55%, #fff);
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--c) 75%, #000);
+  cursor: pointer;
+}
+
+.stoneName {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.popButton {
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c);
+  cursor: pointer;
+}
+
+.mineTitle {
+  font-size: 17px;
+}
+
+.mineSub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.minePreview {
+  max-height: 180px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.mineText {
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+
+.mineSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.stone[data-state="now"] + .stoneName {
+  margin-top: 14px;
+  color: var(--c);
+}

@@ -53,3 +53,6 @@ export type Pack = {
   /** 내신 심화: how teachers ask it, traps, formulas, then harder questions */
   deep: { patterns: string[]; traps: string[]; tips: string[]; questions: PackQuestion[] };
 };
+
+/** 내 자료: what a student added onto a unit (필기 사진·메모) + what the AI made from it. */
+export type PackNote = { id: string; text: string; points: string[]; questions: PackQuestion[]; created_at: string };

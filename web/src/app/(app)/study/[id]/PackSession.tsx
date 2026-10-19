@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { Mascot } from "@/components/Mascot";
 import { PushLink } from "@/components/PushLink";
-import type { Pack, PackLine, PackQuestion } from "@/lib/packs";
+import type { Pack, PackLine, PackNote, PackQuestion } from "@/lib/packs";
 import { playCorrect, playWrong } from "@/lib/sound";
 import { setStudying } from "@/lib/update";
 import lesson from "../../lesson/[id]/lesson.module.css";
@@ -13,28 +13,11 @@ import styles from "./pack.module.css";
 import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } from "./Drills";
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
+import { LINES_PER_STEP, packKey, packStages, packSteps, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
-/** Which question list a quiz runs (the pack's own lists, or today's wrong ones again). */
-type QuizKey = "checks" | "practice1" | "practice2" | "practice3" | "deep" | "wrongs";
 type Result = { key: QuizKey; i: number; ok: boolean; given: string };
-type DrillKind = "type" | "order" | "scramble" | "restore" | "memorize" | "vocab";
-type Saved = { step: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
-type StepDef =
-  | { kind: "intro" }
-  | { kind: "context" }
-  | { kind: "lines"; from: number; to: number }
-  | { kind: "keys" }
-  | { kind: "quiz"; key: Exclude<QuizKey, "wrongs"> }
-  | { kind: "cloze" }
-  | { kind: "drill"; drill: DrillKind }
-  | { kind: "explain"; index: number }
-  | { kind: "reread" }
-  | { kind: "deepCards" }
-  | { kind: "wrongs" }
-  | { kind: "report" }
-  | { kind: "wrap" };
+type Saved = { step: number; max?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
 
-const LINES_PER_STEP = 4;
 const QUIZ_LABEL: Record<Exclude<QuizKey, "wrongs">, string> = {
   checks: "3 · 이해 확인",
   practice1: "7 · 실전 1단계 (기본)",
@@ -52,7 +35,7 @@ const QUOTES = [
   "시험장에서 '이거 했던 거다'가 나오게 만드는 게 오늘이야.",
 ];
 
-const keyOf = (id: string) => `pack-session:${id}`;
+const keyOf = packKey;
 function load(id: string): Saved | null {
   try {
     const raw = localStorage.getItem(keyOf(id));
@@ -94,20 +77,10 @@ function answerText(q: PackQuestion): string {
  * 오늘 범위 → 앞뒤 사정 → 개념 설명(모든 문장) → 이해 확인 → 빈칸 → 서술형 설명(+보강 1·2·3차) → 실전 1·2·3 →
  * 개념 복습(회독) → 내신 심화 → 오답 노트 → 오늘 기록 → 마무리. Progress stays on this device.
  */
-export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: string; title: string } | null; startAt?: "wrongs" }) {
+export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; prev: { id: string; title: string } | null; startAt?: "wrongs" | number; mine?: PackNote[] }) {
   const router = useRouter();
-  const steps = useMemo<StepDef[]>(() => {
-    const s: StepDef[] = [{ kind: "intro" }, { kind: "context" }];
-    for (let i = 0; i < pack.lines.length; i += LINES_PER_STEP) s.push({ kind: "lines", from: i, to: Math.min(pack.lines.length, i + LINES_PER_STEP) });
-    s.push({ kind: "keys" }, { kind: "quiz", key: "checks" });
-    // 4 · 암기: 빈칸 직접 쓰기 → 순서 배열 (→ 영어: 단어 배열 영작 → 해석 보고 영어로)
-    s.push({ kind: "drill", drill: "type" }, { kind: "drill", drill: "order" });
-    // 영어는 무조건 암기: 단어 철자 → 단어 배열 → 해석 보고 영어로 → 본문암기 5단계(문단마다)
-    if (pack.subject === "english") s.push({ kind: "drill", drill: "vocab" }, { kind: "drill", drill: "scramble" }, { kind: "drill", drill: "restore" }, { kind: "drill", drill: "memorize" });
-    pack.explain.forEach((_, index) => s.push({ kind: "explain", index }));
-    s.push({ kind: "quiz", key: "practice1" }, { kind: "quiz", key: "practice2" }, { kind: "quiz", key: "practice3" }, { kind: "reread" }, { kind: "deepCards" }, { kind: "quiz", key: "deep" }, { kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
-    return s;
-  }, [pack]);
+  const steps = useMemo<StepDef[]>(() => packSteps(pack, mine.length > 0), [pack, mine.length]);
+  const mineQuestions = useMemo(() => mine.flatMap((n) => n.questions), [mine]);
 
   const [state, setState] = useState<Saved>({ step: 0, results: [], marked: [], started: 0 });
   const [ready, setReady] = useState(false);
@@ -120,6 +93,7 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
       const saved = load(pack.id);
       const base: Saved = saved && !saved.done ? saved : { step: 0, results: [], marked: [], started: Date.now() };
       if (startAt === "wrongs") base.step = steps.findIndex((s) => s.kind === "wrongs");
+      else if (typeof startAt === "number") base.step = packStages(steps)[startAt]?.from ?? base.step;
       setState(base);
       setReady(true);
     }, 0);
@@ -134,6 +108,7 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
   function update(next: Partial<Saved>) {
     setState((s) => {
       const merged = { ...s, ...next };
+      merged.max = Math.max(merged.max ?? 0, merged.step);
       save(pack.id, merged);
       return merged;
     });
@@ -154,16 +129,16 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
     });
   }
   function finish() {
-    const done = { ...state, done: new Date().toISOString() };
+    const done = { ...state, max: steps.length - 1, done: new Date().toISOString() };
     save(pack.id, done);
     try {
       localStorage.setItem(`pack-done:${pack.id}`, done.done!);
     } catch {}
-    router.push("/study");
+    router.push("/");
   }
 
   const questionsOf = (key: QuizKey): PackQuestion[] =>
-    key === "checks" ? pack.checks : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : [];
+    key === "checks" ? [...pack.checks, ...mineQuestions] : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : [];
   const wrong = state.results.filter((r) => !r.ok && r.key !== "wrongs");
 
   if (!ready) return <div className={lesson.screen} />;
@@ -282,6 +257,30 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
                 ))}
               </ul>
               {g.trap && <p className={styles.trap}>⚠️ 함정: {g.trap}</p>}
+            </div>
+          ))}
+        </>
+      );
+      break;
+    case "mine":
+      label = "2 · 개념 설명 · 내가 추가한 자료";
+      body = (
+        <>
+          <h1 className={lesson.prompt}>내 자료 {mine.length}개</h1>
+          <p className={styles.sub}>내가 이 단원에 올린 필기·메모예요. AI가 뽑은 핵심부터 외우고, 문제는 이해 확인에 같이 나와요.</p>
+          {mine.map((n) => (
+            <div key={n.id} className={styles.card}>
+              {n.points.length > 0 && (
+                <ul className={styles.examples}>
+                  {n.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+              )}
+              <details>
+                <summary>올린 원문 보기</summary>
+                <p className={styles.pre}>{n.text}</p>
+              </details>
             </div>
           ))}
         </>

@@ -25,6 +25,8 @@ import { LibraryList } from "@/app/(app)/materials/LibraryList";
 import { LibraryHeader } from "@/app/(app)/materials/LibraryHeader";
 import { ReadingCard } from "@/components/ReadingCard";
 import { HomePath } from "@/app/(app)/HomePath";
+import { PackPath } from "@/app/(app)/PackPath";
+import type { PackSummary } from "@/lib/server/packs";
 import { GroupScreen } from "@/app/(app)/setup/group/GroupScreen";
 import { TeacherChat } from "@/app/(app)/teacher/TeacherChat";
 import { PeopleScreen } from "@/app/(app)/settings/people/PeopleScreen";
@@ -126,7 +128,7 @@ const TODAY = "2026-10-18";
 
 const noop = () => {};
 
-export function Gallery({ name }: { name: string }) {
+export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummary[] }) {
   switch (name) {
     case "setup-privacy":
       return <PageFrame kind="pushed"><PrivacyScreen /></PageFrame>;
@@ -173,6 +175,13 @@ export function Gallery({ name }: { name: string }) {
         <Tab current="/">
           <TopBar school="경성고" grade={2} exam={{ name: "2학기 기말고사", dday: 18 }} />
           <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />
+        </Tab>
+      );
+    case "home-packs":
+      return (
+        <Tab current="/">
+          <TopBar school="경성고" grade={1} exam={{ name: "2학기 기말고사", dday: 56 }} streak={{ count: 3, today: false }} />
+          <PackPath packs={packs} notes={{ "korean_history-2-2": 2 }} />
         </Tab>
       );
     case "home-path":
@@ -223,7 +232,7 @@ export function Gallery({ name }: { name: string }) {
     case "packs":
       return (
         <PageFrame kind="pushed">
-          <StudyPath packs={[{ id: "english-l3-1", subject: "english", book: "공통영어2", title: "3과 ① 모뉴먼츠 맨의 탄생과 임무", order: 31, pages: "본문 1쪽", lines: 16, questions: 64 }, { id: "english-l3-2", subject: "english", book: "공통영어2", title: "3과 ② 알타우제 소금 광산", order: 32, pages: "본문 2쪽", lines: 19, questions: 63 }]} />
+          <StudyPath packs={[{ id: "english-l3-1", subject: "english", book: "공통영어2", title: "3과 ① 모뉴먼츠 맨의 탄생과 임무", order: 31, pages: "본문 1쪽", lines: 16, questions: 64, stages: [] }, { id: "english-l3-2", subject: "english", book: "공통영어2", title: "3과 ② 알타우제 소금 광산", order: 32, pages: "본문 2쪽", lines: 19, questions: 63, stages: [] }]} />
         </PageFrame>
       );
     case "admin":

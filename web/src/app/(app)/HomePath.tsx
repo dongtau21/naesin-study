@@ -187,10 +187,6 @@ export function HomePath({ stones, course }: { stones: Stone[]; course: Course }
         </PushLink>
       </div>
 
-      <PushLink href="/study" className={styles.packBanner}>
-        <b>📘 공부 팩</b>
-        <span>교과서·문제집을 문장 하나 빼지 않고 정리한 하루 공부 · 영어 3·4과 준비 완료</span>
-      </PushLink>
 
       {unit && (
         <header className={styles.unitBar}>
