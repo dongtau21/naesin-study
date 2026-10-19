@@ -13,10 +13,11 @@ import styles from "./pack.module.css";
 import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } from "./Drills";
 import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { CIRCLED, QuestionText } from "./QuestionText";
+import { pushProgress, pullProgress } from "@/lib/progressSync";
 import { packKey, packStages, packSteps, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
 
 type Result = { key: QuizKey; i: number; ok: boolean; given: string };
-type Saved = { step: number; max?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
+type Saved = { step: number; max?: number; stages?: string[]; t?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
 
 const QUIZ_LABEL: Record<Exclude<QuizKey, "wrongs">, string> = {
   checks: "3 · 이해 확인",
@@ -44,10 +45,13 @@ function load(id: string): Saved | null {
     return null;
   }
 }
+/** Called from events only (it stamps the time). Also sent to the server so other devices continue here. */
 function save(id: string, s: Saved) {
+  s.t = Date.now();
   try {
     localStorage.setItem(keyOf(id), JSON.stringify(s));
   } catch {}
+  pushProgress(id, s);
 }
 
 /** "[[word]]" pieces of a cloze line. */
@@ -89,15 +93,20 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
 
   // the device remembers where this pack stopped (the server has no pack records yet)
   useEffect(() => {
-    const t = setTimeout(() => {
+    let live = true;
+    // the server's copy first (another device may be ahead), then this device's
+    pullProgress([pack.id]).then(() => {
+      if (!live) return;
       const saved = load(pack.id);
       const base: Saved = saved && !saved.done ? saved : { step: 0, results: [], marked: [], started: Date.now() };
       if (startAt === "wrongs") base.step = steps.findIndex((s) => s.kind === "wrongs");
       else if (typeof startAt === "number") base.step = packStages(steps)[startAt]?.from ?? base.step;
       setState(base);
       setReady(true);
-    }, 0);
-    return () => clearTimeout(t);
+    });
+    return () => {
+      live = false;
+    };
   }, [pack.id, startAt, steps]);
 
   useEffect(() => {
@@ -109,6 +118,9 @@ export function PackSession({ pack, prev, startAt, mine = [] }: { pack: Pack; pr
     setState((s) => {
       const merged = { ...s, ...next };
       merged.max = Math.max(merged.max ?? 0, merged.step);
+      // stones finished, by name, so later content edits don't move them
+      const passed = packStages(steps).filter((st) => merged.max! >= st.to).map((st) => st.key);
+      merged.stages = [...new Set([...(merged.stages ?? []), ...passed])];
       save(pack.id, merged);
       return merged;
     });

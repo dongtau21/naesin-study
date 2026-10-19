@@ -93,18 +93,19 @@ export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain">, min
 }
 
 /** Each stage's step range [from, to). Steps come out of packSteps already grouped by stage. */
-export function packStages(steps: StepDef[]): { name: string; from: number; to: number }[] {
+/** `key` names a stage in a way that survives content edits (step numbers shift when lines are added). */
+export function packStages(steps: StepDef[]): { name: string; key: string; from: number; to: number }[] {
   const parts = steps.find((s): s is Extract<StepDef, { kind: "lines" }> => s.kind === "lines")?.parts ?? 1;
   const labels = steps.flatMap((s) => (s.kind === "lines" && s.n === 1 ? [s.label] : []));
   const names = [...Array.from({ length: parts }, (_, k) => (parts > 1 ? `개념 ${k + 1} · ${labels[k]}` : STAGE_NAMES[0])), ...STAGE_NAMES.slice(1)];
   return names.map((name, k) => {
     const idx = steps.flatMap((s, i) => (stageOf(s, parts) === k ? [i] : []));
-    return { name, from: idx[0], to: idx[idx.length - 1] + 1 };
+    return { name, key: k < parts && parts > 1 ? `개념:${labels[k]}` : name, from: idx[0], to: idx[idx.length - 1] + 1 };
   });
 }
 
 /** What this device remembers of a pack (localStorage `pack-session:<id>`). `max` = furthest step reached. */
-export type PackProgress = { step: number; max?: number; done?: string };
+export type PackProgress = { step: number; max?: number; done?: string; stages?: string[]; t?: number };
 export const packKey = (id: string) => `pack-session:${id}`;
 export function readProgress(id: string): PackProgress | null {
   try {

@@ -8,6 +8,7 @@ import { PushLink } from "@/components/PushLink";
 import { EXAM_RANGE } from "@/lib/examRange";
 import type { PackSubject } from "@/lib/packs";
 import { readProgress } from "@/lib/packSteps";
+import { pullProgress } from "@/lib/progressSync";
 import type { PackSummary } from "@/lib/server/packs";
 import { SUBJECTS } from "@/lib/setup";
 import { pathOffset } from "@/lib/todayView";
@@ -33,7 +34,7 @@ const TROPHY = (
 const ORDER: PackSubject[] = ["english", "korean_history", "social", "science"];
 const SUBJECT_KEY = "home-subject";
 
-type Progress = Record<string, { max: number; done: boolean }>;
+type Progress = Record<string, { max: number; done: boolean; stages?: string[] }>;
 
 /**
  * Home = the 돌다리, laid out ahead of time from the study packs (docs/pack-progress.md):
@@ -50,7 +51,8 @@ export function PackPath({ packs, notes }: { packs: PackSummary[]; notes: Record
   const focusRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    let live = true;
+    const read = () => {
       const p: Progress = {};
       for (const pk of packs) {
         const s = readProgress(pk.id);
@@ -58,21 +60,29 @@ export function PackPath({ packs, notes }: { packs: PackSummary[]; notes: Record
         try {
           done = !!localStorage.getItem(`pack-done:${pk.id}`);
         } catch {}
-        p[pk.id] = { max: s?.max ?? s?.step ?? 0, done };
+        p[pk.id] = { max: s?.max ?? s?.step ?? 0, done, stages: s?.stages };
       }
-      setProgress(p);
+      if (live) setProgress(p);
+    };
+    const t = setTimeout(() => {
+      read();
       try {
         const saved = localStorage.getItem(SUBJECT_KEY) as PackSubject | null;
         if (saved && ORDER.includes(saved)) setSubject(saved);
       } catch {}
     }, 0);
-    return () => clearTimeout(t);
+    // then the server's copy (폰·아이패드 share one 진도), redrawn if anything came down
+    pullProgress(packs.map((p) => p.id)).then(read);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
   }, [packs]);
 
   const list = packs.filter((p) => p.subject === subject);
   const info = SUBJECTS.find((s) => s.id === subject)!;
   // stone k of a pack is done once the session has gone past that stage's last step
-  const stoneDone = (p: PackSummary, k: number) => !!progress && (progress[p.id]?.done || (progress[p.id]?.max ?? 0) >= p.stages[k].to);
+  const stoneDone = (p: PackSummary, k: number) => !!progress && (progress[p.id]?.done || (progress[p.id]?.stages ? progress[p.id]!.stages!.includes(p.stages[k].key) : (progress[p.id]?.max ?? 0) >= p.stages[k].to));
   const now = (() => {
     for (const p of list) for (let k = 0; k < p.stages.length; k++) if (!stoneDone(p, k)) return { id: p.id, k };
     return null;
@@ -132,7 +142,7 @@ export function PackPath({ packs, notes }: { packs: PackSummary[]; notes: Record
 
       {list.length === 0 && (
         <div className={styles.planCard}>
-          <p>{info.name} 돌다리를 깔고 있어요. 교과서·문제집을 하나도 빼지 않고 정리하는 중이에요.</p>
+          <p><b>{info.name}는 준비 중이에요.</b> 교과서·문제집을 하나도 빼지 않고 정리하는 중이라 곧 열려요. 지금은 영어·한국사부터 해요!</p>
         </div>
       )}
 
@@ -234,7 +244,7 @@ export function PackPath({ packs, notes }: { packs: PackSummary[]; notes: Record
                 <button key={id} type="button" className={styles.sheetRow} aria-pressed={subject === id} onClick={() => pick(id)}>
                   <i style={{ background: s.color }} aria-hidden="true" />
                   <b>{s.name}</b>
-                  <span>{mine.length ? `${mine.length}단원 · 문제 ${mine.reduce((x, p) => x + p.questions, 0)}개` : "깔고 있어요"}</span>
+                  <span>{mine.length ? `${mine.length}단원 · 문제 ${mine.reduce((x, p) => x + p.questions, 0)}개` : "준비 중 · 곧 열려요"}</span>
                 </button>
               );
             })}

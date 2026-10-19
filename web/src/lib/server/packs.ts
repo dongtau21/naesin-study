@@ -17,7 +17,7 @@ import kh26 from "../../../content/packs/korean_history/2-6.json";
 
 const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26] as unknown as Pack[];
 
-export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number; stages: { name: string; from: number; to: number }[] };
+export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number; stages: { name: string; key: string; from: number; to: number }[] };
 
 const count = (p: Pack) => p.checks.length + p.practice1.length + p.practice2.length + p.practice3.length + p.deep.questions.length;
 
