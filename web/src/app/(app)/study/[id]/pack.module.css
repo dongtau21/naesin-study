@@ -768,3 +768,25 @@
   color: var(--ink);
   font-weight: 500;
 }
+
+.vocabInput {
+  width: 100%;
+  margin-top: var(--s4);
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.vocabInput[data-state="right"] {
+  border-color: #58cc02;
+  background: #e7f8d6;
+}
+
+.vocabInput[data-state="wrong"] {
+  border-color: var(--red);
+  background: var(--red-bg);
+}

@@ -11,11 +11,12 @@ import { setStudying } from "@/lib/update";
 import lesson from "../../lesson/[id]/lesson.module.css";
 import styles from "./pack.module.css";
 import { OrderDrill, RestoreDrill, ScrambleDrill, TypeCloze, type DrillScore } from "./Drills";
+import { MemorizeDrill, VocabDrill } from "./Memorize";
 
 /** Which question list a quiz runs (the pack's own lists, or today's wrong ones again). */
 type QuizKey = "checks" | "practice1" | "practice2" | "practice3" | "deep" | "wrongs";
 type Result = { key: QuizKey; i: number; ok: boolean; given: string };
-type DrillKind = "type" | "order" | "scramble" | "restore";
+type DrillKind = "type" | "order" | "scramble" | "restore" | "memorize" | "vocab";
 type Saved = { step: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
 type StepDef =
   | { kind: "intro" }
@@ -100,7 +101,8 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
     s.push({ kind: "keys" }, { kind: "quiz", key: "checks" });
     // 4 · 암기: 빈칸 직접 쓰기 → 순서 배열 (→ 영어: 단어 배열 영작 → 해석 보고 영어로)
     s.push({ kind: "drill", drill: "type" }, { kind: "drill", drill: "order" });
-    if (pack.subject === "english") s.push({ kind: "drill", drill: "scramble" }, { kind: "drill", drill: "restore" });
+    // 영어는 무조건 암기: 단어 철자 → 단어 배열 → 해석 보고 영어로 → 본문암기 5단계(문단마다)
+    if (pack.subject === "english") s.push({ kind: "drill", drill: "vocab" }, { kind: "drill", drill: "scramble" }, { kind: "drill", drill: "restore" }, { kind: "drill", drill: "memorize" });
     pack.explain.forEach((_, index) => s.push({ kind: "explain", index }));
     s.push({ kind: "quiz", key: "practice1" }, { kind: "quiz", key: "practice2" }, { kind: "quiz", key: "practice3" }, { kind: "reread" }, { kind: "deepCards" }, { kind: "quiz", key: "deep" }, { kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
     return s;
@@ -204,7 +206,7 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
               <li>앞뒤 사정</li>
               <li>개념 설명 · 문장 {pack.lines.length}개 전부</li>
               <li>이해 확인 {pack.checks.length}문제</li>
-              <li>암기: 빈칸 직접 쓰기 → 순서 배열{pack.subject === "english" ? " → 단어 배열 영작 → 해석 보고 영어로" : ""} (모든 문장)</li>
+              <li>암기: 빈칸 직접 쓰기 → 순서 배열{pack.subject === "english" ? " → 단어 철자 → 단어 배열 영작 → 해석 보고 영어로 → 본문암기 5단계(문단마다)" : ""} (모든 문장)</li>
               <li>서술형 설명 {pack.explain.length}개 → 빠진 곳 보강 (1·2·3차)</li>
               <li>
                 실전 1·2·3단계 {pack.practice1.length + pack.practice2.length + pack.practice3.length}문제
@@ -335,11 +337,11 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
         update({ drills: { ...state.drills, [step.drill]: score } });
         next();
       };
-      const Drill = { type: TypeCloze, order: OrderDrill, scramble: ScrambleDrill, restore: RestoreDrill }[step.drill];
+      const Drill = { type: TypeCloze, order: OrderDrill, scramble: ScrambleDrill, restore: RestoreDrill, memorize: MemorizeDrill }[step.drill as Exclude<DrillKind, "vocab">];
       return (
         <div className={lesson.screen}>
           <Header progress={progress} onBack={() => go(state.step - 1)} onReport={() => setReporting(true)} />
-          <Drill key={step.drill} lines={pack.lines} onMiss={miss} onDone={done} />
+          {step.drill === "vocab" ? <VocabDrill keys={pack.keys} onDone={done} /> : <Drill key={step.drill} lines={pack.lines} onMiss={miss} onDone={done} />}
           {reporting && <ReportSheet packId={pack.id} onClose={() => setReporting(false)} />}
         </div>
       );
@@ -474,6 +476,8 @@ export function PackSession({ pack, prev, startAt }: { pack: Pack; prev: { id: s
                     ["order", "순서 배열"],
                     ["scramble", "단어 배열 영작"],
                     ["restore", "해석 보고 영어로"],
+                    ["vocab", "단어 철자 쓰기"],
+                    ["memorize", "본문암기 5단계"],
                   ] as const
                 )
                   .filter(([k]) => state.drills?.[k])
