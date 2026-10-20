@@ -112,7 +112,8 @@ function stageOf(s: StepDef, parts: number): number {
 }
 
 /** `mine`: the student added 내 자료 to this unit → one more step right after the key terms. */
-export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain">, mine = false): StepDef[] {
+export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain"> & Partial<Pick<Pack, "cram" | "keys">>, mine = false): StepDef[] {
+  if (pack.cram) return cramSteps(pack);
   const s: StepDef[] = [{ kind: "intro" }, { kind: "context" }];
   const parts = conceptParts(pack.lines);
   parts.forEach((p, part) => {
@@ -129,6 +130,27 @@ export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain">, min
   if (pack.subject === "english") s.push({ kind: "drill", drill: "vocab" }, { kind: "drill", drill: "scramble" }, { kind: "drill", drill: "restore" }, { kind: "drill", drill: "memorize" });
   pack.explain.forEach((_, index) => s.push({ kind: "explain", index }));
   s.push({ kind: "quiz", key: "practice1" }, { kind: "quiz", key: "practice2" }, { kind: "quiz", key: "practice3" }, { kind: "reread" }, { kind: "deepCards" }, { kind: "quiz", key: "deep" }, { kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
+  return s;
+}
+
+/**
+ * 내 돌다리. mix (팩 문제 모음) = 문제 → 오답 → 기록.
+ * cram (벼락치기) = 원문 읽기(몇 쪽씩 + 바로 확인) → 핵심 → 확인 문제 → 빈칸 쓰기 → 순서 → (토씨까지면) 복원·본문암기 5단계 → 오답 → 기록.
+ */
+function cramSteps(pack: Pick<Pack, "lines"> & Partial<Pick<Pack, "cram" | "keys">>): StepDef[] {
+  const s: StepDef[] = [{ kind: "intro" }];
+  if (pack.cram?.kind === "cram") {
+    const parts = conceptParts(pack.lines);
+    parts.forEach((p, part) => {
+      const total = Math.ceil((p.to - p.from) / LINES_PER_STEP);
+      for (let i = p.from, n = 1; i < p.to; i += LINES_PER_STEP, n++) s.push({ kind: "lines", from: i, to: Math.min(p.to, i + LINES_PER_STEP), part, parts: parts.length, label: p.label, n, total });
+      if (parts.length > 1) s.push({ kind: "partQuiz", part, parts: parts.length, label: p.label });
+    });
+    if (pack.keys?.length) s.push({ kind: "keys" });
+    s.push({ kind: "quiz", key: "checks" }, { kind: "drill", drill: "type" }, { kind: "drill", drill: "order" });
+    if (pack.cram.verbatim) s.push({ kind: "drill", drill: "restore" }, { kind: "drill", drill: "memorize" });
+  } else s.push({ kind: "quiz", key: "checks" });
+  s.push({ kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
   return s;
 }
 

@@ -12,6 +12,7 @@ import { getStreak } from "@/lib/server/records";
 import { PackPath } from "./PackPath";
 import { listPacks } from "@/lib/server/packs";
 import { noteCounts } from "@/lib/server/packNotes";
+import { listProjects } from "@/lib/server/projects";
 
 export default function HomePage() {
   return (
@@ -39,6 +40,9 @@ async function HomeTop() {
 async function HomeBody() {
   // 홈 = 미리 깔아 둔 돌다리(공부 팩). 자료를 안 올려도, 계획을 안 짜도 바로 시작 (docs/pack-progress.md)
   await connection();
-  const user = await apiUser();
-  return <PackPath packs={listPacks()} notes={user ? await noteCounts(user).catch(() => ({})) : {}} />;
+  const [user, profile] = await Promise.all([apiUser(), getMyProfile()]);
+  // AI 어시스턴트가 "범위 아니야"로 뺀 팩은 안 보인다
+  const hidden = new Set((profile?.prefs as { hidden?: string[] } | undefined)?.hidden ?? []);
+  const [notes, projects] = user ? await Promise.all([noteCounts(user).catch(() => ({})), listProjects(user).catch(() => [])]) : [{}, []];
+  return <PackPath packs={listPacks().filter((p) => !hidden.has(p.id))} notes={notes} projects={projects} />;
 }

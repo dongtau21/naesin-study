@@ -34,7 +34,9 @@ export async function pullProgress(ids: string[]): Promise<void> {
       const local = raw ? (JSON.parse(raw) as Stamped) : null;
       if (!local || (remote.t ?? 0) > (local.t ?? 0)) {
         localStorage.setItem(packKey(id), JSON.stringify(remote));
+        // AI 어시스턴트가 "다시 하기"로 돌린 팩은 끝 표시도 지운다
         if (remote.done) localStorage.setItem(`pack-done:${id}`, remote.done);
+        else localStorage.removeItem(`pack-done:${id}`);
       } else if ((local.t ?? 0) > (remote.t ?? 0)) pushProgress(id, local);
     }
   } catch {}

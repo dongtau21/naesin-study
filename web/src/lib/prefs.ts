@@ -9,9 +9,11 @@ export type Prefs = {
   placed: boolean;
   /** the school/grade group the person confirmed ("경성고:2"); asked again if the school changes */
   group: string | null;
+  /** 범위에서 뺀 공부 팩 (AI 어시스턴트가 "이 단원 범위 아니야"로 숨김) */
+  hidden?: string[];
 };
 
-export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY, start: null, placed: false, group: null };
+export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY, start: null, placed: false, group: null, hidden: [] };
 
 /** Same rule as the database's school_key: "경성 고등학교" = "경성고등학교" = "경성고". */
 export function groupKey(school: string | null | undefined, grade: number | null | undefined): string | null {
@@ -28,6 +30,7 @@ export function parsePrefs(raw: unknown): Prefs {
     start: r.start === "basics" || r.start === "placement" ? r.start : null,
     placed: r.placed === true,
     group: typeof r.group === "string" && r.group.length <= 80 ? r.group : null,
+    hidden: Array.isArray(r.hidden) ? r.hidden.filter((h): h is string => typeof h === "string").slice(0, 60) : [],
   };
 }
 

@@ -1,50 +1,88 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBuddy, type BuddyId } from "@/lib/buddies";
-import { storagePath } from "@/lib/materials";
-import { parsePrefs } from "@/lib/prefs";
-import { SUBJECTS } from "@/lib/setup";
-import { loadMyKey } from "./aiKey";
+import type { NoteStage } from "@/lib/packs";
+import { openWrongs, packStages, packSteps } from "@/lib/packSteps";
+import { parsePrefs, savePrefs } from "@/lib/prefs";
+import { SUBJECTS, studyDate } from "@/lib/setup";
+import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
+import { listProgress, saveProgress } from "./packProgress";
+import { getPack, listPacks } from "./packs";
+import { composeMix, deleteProject, listProjects, materialSource, PROJECT_ID, type MixPick } from "./projects";
 
 type Me = { supabase: SupabaseClient; userId: string };
 
 export type ChatMessage = { id: number; role: "me" | "buddy"; body: string; material_id: string | null; created_at: string };
+/** What the assistant did (a button to go there) or still has to do from the device (a long AI job). */
+export type Done = { label: string; href?: string };
+export type Job =
+  | { kind: "cram"; title: string; goal: string; deadline: string | null; verbatim: boolean; text: string; materialId: string | null }
+  | { kind: "note"; packId: string; stage: NoteStage; text: string; ask: string; materialId: string | null };
 
 const HISTORY = 12;
-const MAX_CONCEPTS = 400;
 const MAX_PHOTOS = 4;
 
-/** How each friend talks in the chat (the lines in lib/buddies are the reference). */
+/** How each friend sounds — only the first words; the help itself is plain and clear. */
 const VOICE: Record<BuddyId, string> = {
-  chiikawa: "치이카와: 수줍고 말이 짧아요. '와아…', '후!', '…!' 같은 소리를 먼저 내고, 뜻은 괄호 안에 짧게 적어요. 예: '와아…! (그거 꼭 외우자…!)'",
-  hachiware: "하치와레: 수다스럽고 긍정적이에요. 반말, 물결(~)을 자주 써요. '어떻게든 될 거야~', '같이 하자!' 같은 말투.",
-  usagi: "우사기: '야하!', '우라!', '하아?', '후웅' 같은 외침만 해요. 뜻은 괄호 안에 짧게 적어요. 예: '야하!! (사진 줘!)'",
-  momonga: "모몽가: 제멋대로에 귀여운 척, 반말로 재촉해요. '빨리!', '싫어 싫어', '나 칭찬해!' 같은 말투.",
+  chiikawa: "치이카와: 수줍게 '와아…!' 같은 소리로 시작해.",
+  hachiware: "하치와레: 밝은 반말, 물결(~)을 가끔.",
+  usagi: "우사기: '야하!', '우라!' 같은 외침으로 시작해.",
+  momonga: "모몽가: 제멋대로 귀여운 척하는 반말.",
 };
 
+const STAGES: NoteStage[] = ["checks", "practice1", "practice2", "practice3", "deep"];
 const SCHEMA = {
-  type: "object",
+  type: "OBJECT",
   properties: {
-    reply: { type: "string" },
-    emphasize: {
-      type: "array",
-      items: { type: "object", properties: { n: { type: "integer" }, reason: { type: "string" } }, required: ["n", "reason"] },
+    reply: { type: "STRING" },
+    actions: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "delete"] },
+          pack_id: { type: "STRING" },
+          stage: { type: "INTEGER" },
+          wrongs: { type: "BOOLEAN" },
+          done: { type: "BOOLEAN" },
+          hidden: { type: "BOOLEAN" },
+          pack_ids: { type: "ARRAY", items: { type: "STRING" } },
+          pick: { type: "STRING", enum: ["hard", "wrongs", "all"] },
+          count: { type: "INTEGER" },
+          title: { type: "STRING" },
+          goal: { type: "STRING" },
+          deadline: { type: "STRING" },
+          verbatim: { type: "BOOLEAN" },
+          target: { type: "STRING", enum: STAGES },
+        },
+        required: ["type"],
+      },
     },
-    wants_photo: { type: "boolean" },
   },
-  required: ["reply", "emphasize", "wants_photo"],
+  required: ["reply", "actions"],
+};
+type Action = {
+  type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
+  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string;
 };
 
 function system(buddy: BuddyId) {
   const b = getBuddy(buddy);
   return [
-    `너는 고등학생 친구들이 쓰는 내신 공부 앱의 AI 선생님 "${b.name}"이야. ${VOICE[b.id]}`,
-    `너는 특정 과목 선생님이 아니라 영어·한국사·사회·과학을 다 같이 봐 주는 공부 친구 "${b.name}"야. 누가 물어도 자기를 "${b.name}"라고만 소개하고, 다른 이름이나 "영어쌤" 같은 과목 선생님이라고 하지 마. 학생 말 속의 "쌤"은 학교 선생님이야.`,
-    "할 일: 학생이 수업에서 들은 것(\"쌤이 이거 꼭 나온대\", \"여기 중요하대\")이나 올린 필기·프린트 사진을 보고, 아래 개념 목록에서 해당하는 개념 번호를 emphasize에 넣어. reason은 학생 말을 15자 안쪽으로 줄여.",
-    "목록에 딱 맞는 개념이 없거나 어디인지 애매하면 추측하지 말고, wants_photo를 true로 하고 필기나 교과서 그 쪽 사진을 달라고 해.",
-    "사진에 형광펜·별표·밑줄·'중요' 같은 표시가 있는 부분이 강조된 거야.",
-    "강조를 반영했으면 reply에서 무엇을 앞당겼는지 개념 이름으로 짧게 말해 (예: '관계대명사 what, 내일 계획 맨 앞에 넣었어!').",
-    "공부 질문에는 짧고 정확하게 답해. 모르면 모른다고 해. 답장은 2~3문장, 한국어, 캐릭터 말투를 지키되 뜻은 분명하게.",
+    `너는 고등학생 내신 공부 앱의 AI 어시스턴트 "${b.name}"야. ${VOICE[b.id]} 말투는 첫마디만, 도움은 Claude처럼 정확하고 친절하게.`,
+    "너는 노션 AI처럼 학생의 공부 계획(돌다리)을 직접 바꾸는 존재야. 말로만 하지 말고, 할 수 있는 건 actions로 바로 해.",
+    "앱 구조: 단원마다 '공부 팩'이 있고, 팩마다 돌(단계)이 순서대로 있어 (개념 몇 쪽씩 → 이해 확인 → 암기 → 서술형 → 실전 1·2·3 → 회독·심화 → 오답·마무리). 학생은 그 위에 '내 자료'를 얹고, '내 돌다리'(벼락치기·문제 모음)를 따로 가질 수 있어.",
+    "actions (필요한 만큼, 없으면 빈 배열):",
+    "- open: 공부 화면 버튼. pack_id + stage(돌 번호) 또는 wrongs=true(그 팩 오답 다시 풀기). '오늘 뭐 해?'엔 다음 돌을 open으로 줘.",
+    "- mark: 돌을 끝낸 걸로(done=true) / 다시 하기(done=false). pack_id + stage.",
+    "- hide: 시험 범위가 아닌 팩을 숨기기(hidden=true) / 다시 보이기(false).",
+    "- mix: 이미 있는 문제로 새 돌다리 (AI 한도 안 씀). pick=hard(실전 3·심화·실전 2 = 어려운 문제) | wrongs(못 고친 오답) | all, pack_ids(비우면 전체), count(기본 20), title. '오늘 어려운 문제 많이', '오답만 모아서', '한국사 2단원 문제 30개' 같은 요청.",
+    "- cram: 벼락치기 돌다리. 학생이 외울 자료(첨부 파일·사진, 또는 메시지에 붙여 넣은 글)를 주고 급하게 외워야 할 때. title, goal(학생 요구 그대로), deadline(YYYY-MM-DD, 없으면 빈칸), verbatim(토씨 하나까지 그대로 외워야 하면 true).",
+    "- note: 자료(첨부 사진·파일 또는 메시지의 글)를 특정 팩에 추가 ('이거 2-4에 넣어 줘', '쌤이 이거 나온대', 문제집·개념서 사진). target = 문제가 들어갈 단계: checks(이해 확인, 기본) | practice1 | practice2 | practice3 | deep(심화·어려운 것).",
+    "- delete: 내 돌다리 지우기 (pack_id에 p-로 시작하는 id).",
+    "자료를 받았는데 어디에 넣을지(어느 팩) 또는 벼락치기인지 애매하면 actions 없이 짧게 물어봐. 첨부 자료가 있는데 단원과 상관없는 암기거리면 cram.",
+    "pack_id·stage는 아래 목록에 있는 것만 써. 지어내지 마.",
+    "reply: 한국어. 한 일을 짧게 말하고(버튼은 앱이 따로 보여 줌), 공부 질문엔 정확하고 충분하게 설명해 (모르면 모른다고). 가벼운 말엔 2~3문장.",
   ].join("\n");
 }
 
@@ -59,88 +97,142 @@ export async function chatHistory(me: Me): Promise<ChatMessage[]> {
 }
 
 export type TeacherResult =
-  | { ok: true; reply: ChatMessage; mine: ChatMessage; emphasized: string[]; wantsPhoto: boolean }
+  | { ok: true; reply: ChatMessage; mine: ChatMessage; done: Done[]; jobs: Job[] }
   | { ok: false; reason: AiFailure | "nokey" | "empty" | "saved" };
 
-/** One turn: my message (and maybe a photo/PDF I just gave) → the buddy's answer, plus any 강조 marks saved. */
-export async function teacherTurn(me: Me, text: string, materialId: string | null): Promise<TeacherResult> {
-  const body = text.trim().slice(0, 2000);
-  if (!body && !materialId) return { ok: false, reason: "empty" };
-  const key = await loadMyKey(me.supabase, me.userId);
-  if (!key) return { ok: false, reason: "nokey" };
+/** The student's whole situation in a few lines per pack: stones (✓ = done), next stone, open wrongs. */
+async function situation(me: Me, hidden: string[]) {
+  const [progress, projects] = await Promise.all([listProgress(me).catch(() => ({}) as Record<string, unknown>), listProjects(me).catch(() => [])]);
+  const lines = listPacks().map((p) => {
+    const d = progress[p.id] as { stages?: string[]; done?: string; max?: number } | undefined;
+    const isDone = (k: number) => !!d?.done || (d?.stages ? d.stages.includes(p.stages[k].key) : (d?.max ?? 0) >= p.stages[k].to);
+    const stones = p.stages.map((s, k) => `${k} ${s.name}${isDone(k) ? "✓" : ""}`).join(", ");
+    const wrongs = openWrongs(d as Parameters<typeof openWrongs>[0]).length;
+    const subject = SUBJECTS.find((s) => s.id === p.subject)?.name ?? p.subject;
+    return `[${p.id}] ${subject} · ${p.title}${hidden.includes(p.id) ? " (숨김: 범위 아님)" : ""} · 문제 ${p.questions}개${wrongs ? ` · 못 고친 오답 ${wrongs}` : ""}\n  돌: ${stones}`;
+  });
+  const mine = projects.map((x) => `[${x.id}] ${x.kind === "cram" ? "벼락치기" : "문제 모음"} · ${x.title}${x.deadline ? ` · 마감 ${x.deadline}` : ""} · 문제 ${x.questions}개`);
+  return `공부 팩 (과목·단원 순):\n${lines.join("\n")}\n\n내 돌다리:\n${mine.join("\n") || "(없음)"}`;
+}
 
-  const [{ data: profile }, { data: exam }, history] = await Promise.all([
+/** 돌 하나를 끝낸 걸로 / 다시 하기로 (진도 기록을 직접 고친다; 기기들은 다음에 열 때 받아 감). */
+async function markStage(me: Me, packId: string, k: number, done: boolean): Promise<string | null> {
+  const pack = getPack(packId);
+  const stage = pack ? packStages(packSteps(pack))[k] : undefined;
+  if (!pack || !stage) return null;
+  const { data } = await me.supabase.from("pack_progress").select("data").eq("pack_id", packId).maybeSingle();
+  const d = { step: 0, results: [], marked: [], started: Date.now(), ...((data?.data as Record<string, unknown>) ?? {}) } as Record<string, unknown> & { stages?: string[]; max?: number; step: number };
+  const stages = new Set(d.stages ?? []);
+  if (done) stages.add(stage.key);
+  else {
+    stages.delete(stage.key);
+    d.max = Math.min(d.max ?? 0, stage.from);
+    d.step = stage.from;
+    delete d.done;
+  }
+  d.stages = [...stages];
+  d.t = Date.now();
+  return (await saveProgress(me, packId, d)) === "ok" ? `${pack.title} · ${stage.name}` : null;
+}
+
+/** One turn: my message (+ a file I just gave) → the assistant's answer, and what it changed in my 돌다리. */
+export async function teacherTurn(me: Me, text: string, materialId: string | null): Promise<TeacherResult> {
+  const body = text.trim().slice(0, 4000);
+  if (!body && !materialId) return { ok: false, reason: "empty" };
+  const [key, moreKeys, { data: profile }, { data: exam }, history] = await Promise.all([
+    loadMyKey(me.supabase, me.userId),
+    loadGroupKeys(me.supabase),
     me.supabase.from("profiles").select("prefs").eq("id", me.userId).maybeSingle(),
-    me.supabase.from("exams").select("name, exam_date, exam_subjects(subject)").eq("user_id", me.userId).maybeSingle(),
+    me.supabase.from("exams").select("name, exam_date").eq("user_id", me.userId).maybeSingle(),
     chatHistory(me),
   ]);
-  const buddy = parsePrefs(profile?.prefs).buddy;
-  const subjects = ((exam?.exam_subjects as { subject: string }[] | null) ?? []).map((s) => s.subject);
-  const { data: concepts } = await me.supabase
-    .from("concepts")
-    .select("id, name, subject")
-    .in("subject", subjects.length ? subjects : SUBJECTS.map((s) => s.id))
-    .order("created_at")
-    .limit(MAX_CONCEPTS);
-  const list = (concepts ?? []) as { id: string; name: string; subject: string }[];
-  const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.name ?? id;
+  const prefs = parsePrefs(profile?.prefs);
+  const wasHidden = prefs.hidden ?? [];
+  const today = studyDate(new Date());
 
-  // a photo just given in the chat goes to the AI as well (a PDF is read by the normal reading instead)
+  // a file just given goes to the AI too: photos as pictures, a PDF as its text (or the PDF itself)
   const parts: MediaPart[] = [];
   let materialNote = "";
   if (materialId) {
-    const { data: m } = await me.supabase.from("materials").select("id, owner_id, mime, file_count, title").eq("id", materialId).maybeSingle();
-    if (m) {
-      materialNote = `\n(학생이 방금 "${m.title}"을(를) 올렸어. ${m.mime === "image/jpeg" ? "사진을 같이 보낼게." : "PDF라 따로 읽는 중이야."})`;
-      if (m.mime === "image/jpeg") {
-        for (let i = 1; i <= Math.min(MAX_PHOTOS, m.file_count as number); i++) {
-          const { data } = await me.supabase.storage.from("materials").download(storagePath(m.owner_id as string, m.id as string, i, "jpg"));
-          if (data) parts.push({ inline: { mime: "image/jpeg", base64: Buffer.from(await data.arrayBuffer()).toString("base64") } });
-        }
-      }
+    const src = await materialSource(me, materialId);
+    if (src) {
+      parts.push(...src.parts.slice(0, MAX_PHOTOS));
+      materialNote = `\n(첨부: "${src.title}"${src.text ? `\n${src.text.slice(0, 3000)}${src.text.length > 3000 ? "\n…(이하 생략, 전체는 작업할 때 씀)" : ""}` : " — 사진/PDF를 같이 보낼게"})`;
     }
   }
 
+  const days = exam ? Math.round((Date.parse(exam.exam_date as string) - Date.parse(today)) / 86_400_000) : null;
   const prompt = [
-    exam ? `시험: ${exam.name} (${exam.exam_date}), 과목: ${subjects.map(subjectName).join(", ")}` : "시험: 아직 등록 안 함",
-    `개념 목록 (번호. 과목 · 이름):\n${list.map((c, i) => `${i + 1}. ${subjectName(c.subject)} · ${c.name}`).join("\n") || "(아직 없음 — 자료를 올리면 생겨요)"}`,
+    `오늘: ${today}${exam ? ` · 시험: ${exam.name} ${exam.exam_date} (D-${days})` : ""}`,
+    await situation(me, wasHidden),
     `지난 대화:\n${history.slice(-HISTORY).map((h) => `${h.role === "me" ? "학생" : "나"}: ${h.body}`).join("\n") || "(처음)"}`,
-    `학생: ${body || "(사진만 보냄)"}${materialNote}`,
+    `학생: ${body || "(파일만 보냄)"}${materialNote}`,
   ].join("\n\n");
 
-  const res = await generateJson<{ reply?: string; emphasize?: { n?: number; reason?: string }[]; wants_photo?: boolean }>({
-    key,
-    model: MODEL_MAIN,
-    fallback: true,
-    pool: "chat",
-    system: system(buddy),
-    prompt,
-    schema: SCHEMA,
-    parts,
-  });
+  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, system: system(prefs.buddy), prompt, schema: SCHEMA, parts });
   if (!res.ok) return { ok: false, reason: res.reason };
 
-  const marks = (res.data.emphasize ?? [])
-    .map((e) => ({ concept: list[(e.n ?? 0) - 1], reason: String(e.reason ?? "").slice(0, 200) }))
-    .filter((e): e is { concept: (typeof list)[number]; reason: string } => !!e.concept);
-  if (marks.length) {
-    await me.supabase.from("emphasis").upsert(marks.map((e) => ({ user_id: me.userId, concept_id: e.concept.id, reason: e.reason })));
+  // do what it decided — each step checked against what really exists
+  const done: Done[] = [];
+  const jobs: Job[] = [];
+  let hidden = [...wasHidden];
+  for (const a of (res.data.actions ?? []).slice(0, 8)) {
+    const pack = a.pack_id ? getPack(a.pack_id) : null;
+    switch (a.type) {
+      case "open": {
+        if (a.pack_id && PROJECT_ID.test(a.pack_id)) {
+          done.push({ label: "▶ 내 돌다리 열기", href: `/study/${a.pack_id}` });
+          break;
+        }
+        if (!pack) break;
+        const stages = packStages(packSteps(pack));
+        const k = Math.max(0, Math.min(stages.length - 1, a.stage ?? 0));
+        done.push(a.wrongs ? { label: `▶ ${pack.title} · 오답 다시 풀기`, href: `/study/${pack.id}?start=wrongs` } : { label: `▶ ${pack.title} · ${stages[k].name}`, href: `/study/${pack.id}?stage=${k}` });
+        break;
+      }
+      case "mark": {
+        const name = pack && typeof a.stage === "number" ? await markStage(me, pack.id, a.stage, a.done !== false) : null;
+        if (name) done.push({ label: `${a.done !== false ? "✓ 끝낸 걸로 했어요" : "↺ 다시 하기로 했어요"}: ${name}`, href: "/" });
+        break;
+      }
+      case "hide": {
+        if (!pack) break;
+        hidden = a.hidden === false ? hidden.filter((h) => h !== pack.id) : [...new Set([...hidden, pack.id])];
+        done.push({ label: `${a.hidden === false ? "다시 보여요" : "범위에서 뺐어요"}: ${pack.title}`, href: "/" });
+        break;
+      }
+      case "mix": {
+        const r = await composeMix(me, { title: (a.title ?? "").slice(0, 80), packIds: (a.pack_ids ?? []).filter((id) => getPack(id)), pick: (["hard", "wrongs", "all"].includes(a.pick ?? "") ? a.pick : "all") as MixPick, count: a.count ?? 20, hidden });
+        done.push(r.ok ? { label: `🪨 새 돌다리: ${r.title}`, href: `/study/${r.id}` } : { label: r.reason === "empty" ? "모을 문제가 없었어요" : r.reason === "setup" ? "관리자가 SQL 0023을 실행해야 만들 수 있어요" : "돌다리를 저장하지 못했어요" });
+        break;
+      }
+      case "cram":
+        jobs.push({ kind: "cram", title: (a.title ?? "").slice(0, 80), goal: (a.goal ?? body).slice(0, 300), deadline: /^\d{4}-\d{2}-\d{2}$/.test(a.deadline ?? "") ? a.deadline! : null, verbatim: !!a.verbatim, text: materialId ? "" : body, materialId });
+        break;
+      case "note":
+        if (pack) jobs.push({ kind: "note", packId: pack.id, stage: (STAGES.includes(a.target as NoteStage) ? a.target : "checks") as NoteStage, text: materialId ? "" : body, ask: body, materialId });
+        break;
+      case "delete":
+        if (a.pack_id && (await deleteProject(me, a.pack_id))) done.push({ label: "내 돌다리를 지웠어요", href: "/" });
+        break;
+    }
   }
+  if (hidden.join() !== wasHidden.join()) await savePrefs(me.supabase, { ...prefs, hidden });
 
-  const reply = String(res.data.reply ?? "").trim().slice(0, 2000) || "…!";
+  const reply = String(res.data.reply ?? "").trim().slice(0, 4000) || "…!";
   const { data: saved, error } = await me.supabase
     .from("teacher_messages")
     .insert([
-      { user_id: me.userId, role: "me", body: body || "사진을 보냈어요", material_id: materialId },
+      { user_id: me.userId, role: "me", body: body || "파일을 보냈어요", material_id: materialId },
       { user_id: me.userId, role: "buddy", body: reply },
     ])
     .select("id, role, body, material_id, created_at");
   if (error || !saved || saved.length !== 2) return { ok: false, reason: "saved" };
   const [mine, answer] = saved as ChatMessage[];
-  return { ok: true, mine, reply: answer, emphasized: marks.map((e) => e.concept.name), wantsPhoto: !!res.data.wants_photo };
+  return { ok: true, mine, reply: answer, done, jobs };
 }
 
-/** Concepts I marked as 쌤 강조 (planner + path). */
+/** Concepts I marked as 쌤 강조 (planner + path of the old AI-made path). */
 export async function myEmphasis(me: Me): Promise<Set<string>> {
   const { data } = await me.supabase.from("emphasis").select("concept_id").eq("user_id", me.userId);
   return new Set((data ?? []).map((r) => r.concept_id as string));

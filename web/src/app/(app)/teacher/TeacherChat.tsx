@@ -9,13 +9,19 @@ import { SUBJECTS, type SubjectId } from "@/lib/setup";
 import { guessKind, guessSubject, kindsFor, materialTitle } from "@/lib/teacherIntent";
 import { uploadMaterial } from "@/lib/uploadClient";
 import { useKeyboardInset } from "@/lib/keyboard";
-import { onFailure, RATE_WAIT_MS, whenVisible } from "@/lib/aiLoop";
 import styles from "./teacher.module.css";
 
-type Shown = ChatMessage & {
-  link?: string; emphasized?: string[]; wantsPhoto?: boolean; materialId?: string | null; failed?: string; retry?: { text: string; materialId: string | null } };
+type Link = { label: string; href?: string };
+type Shown = ChatMessage & { links?: Link[]; failed?: string; retry?: { text: string; materialId: string | null } };
 
-const SUGGESTIONS = ["쌤이 이거 시험에 꼭 나온대", "과학에 문제집 추가해줘", "오늘 뭐부터 하면 돼?", "관계대명사 what 쉽게 설명해줘"];
+const SUGGESTIONS = ["오늘 뭐부터 하면 돼?", "오늘은 어려운 문제 많이 풀고 싶어", "이거 내일까지 토씨 하나 안 틀리고 외워야 해", "한국사 못 고친 오답만 모아 줘", "이 사진 2-4에 넣어 줘"];
+
+const JOB_FAILED: Record<string, string> = {
+  quota: "오늘 AI 한도가 찼어. 내일 다시 해 줄게.",
+  empty: "자료에서 외울 내용을 못 찾았어. 사진을 더 밝게 찍어 줄래?",
+  setup: "관리자가 SQL 0023을 실행해야 만들 수 있어.",
+  invalid: "요청이 이상해서 못 했어. 다시 말해 줄래?",
+};
 
 const FAILED: Record<string, string> = {
   nokey: "AI 키가 아직 없어요. 설정에서 무료 키를 넣으면 대화할 수 있어요.",
@@ -42,7 +48,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * AI 선생님, like Notion AI but your buddy: talk, give PDFs/photos ("과학에 이 문제집 추가해줘"),
  * and "쌤이 이거 나온대" marks concepts so they come earlier and harder in the plan.
  */
-export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessage[]; subjects: SubjectId[]; hasKey: boolean }) {
+export function TeacherChat({ history, subjects, hasKey }: { history: (ChatMessage & { links?: Link[] })[]; subjects: SubjectId[]; hasKey: boolean }) {
   const [messages, setMessages] = useState<Shown[]>(history);
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -104,11 +110,11 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
     setBusy("생각하는 중…");
     try {
       const r = await fetch("/api/teacher", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: body, materialId }) });
-      const res = (await r.json()) as { ok: boolean; reason?: string; reply?: ChatMessage; emphasized?: string[]; wantsPhoto?: boolean };
+      const res = (await r.json()) as { ok: boolean; reason?: string; reply?: ChatMessage; done?: Link[]; jobs?: Record<string, unknown>[] };
       if (!res.ok || !res.reply) throw Object.assign(new Error("ai"), { reason: res.reason ?? "failed" });
-      setMessages((m) => [...m, { ...res.reply!, emphasized: res.emphasized, wantsPhoto: res.wantsPhoto, materialId }]);
-      // like Notion AI: what was given or marked goes straight into the path
-      if (materialId || res.emphasized?.length) await follow(materialId);
+      setMessages((m) => [...m, { ...res.reply!, links: res.done }]);
+      // 노션 AI처럼: 오래 걸리는 일(벼락치기 만들기, 자료를 단원에 넣기)은 이어서 바로 한다
+      for (const job of res.jobs ?? []) if (alive.current) await runJob(job);
     } catch (e) {
       const reason = (e as { reason?: string }).reason ?? "failed";
       setMessages((m) => [
@@ -120,66 +126,31 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
     }
   }
 
-  /** After a turn: read the new material, make its questions, then lay today's stones again. */
-  async function follow(materialId: string | null) {
+  /** A long job the assistant decided on, with a progress line while it works. */
+  async function runJob(job: Record<string, unknown>) {
     const note = (body: string, extra: Partial<Shown> = {}) =>
       setMessages((m) => [...m, { id: localId--, role: "buddy", body, material_id: null, created_at: "", ...extra }]);
-    if (materialId) {
-      for (let guard = 0, retry = 0; guard < 200 && alive.current; guard++) {
-        const r = await call(`/api/materials/${materialId}/read`, {});
-        // a slow AI answer: try the same pages twice more before giving up
-        const next = r?.ok ? null : onFailure(r?.reason as string | undefined, retry);
-        if (next === "retry" || next === "rate") {
-          if (next === "retry") retry++;
-          setBusy(next === "rate" ? "📖 AI가 1분 한도에 걸려서 30초 쉬었다 이어서 읽어요…" : `📖 AI 답이 끊겨서 다시 부르는 중… (${retry}/2)`);
-          await wait(next === "rate" ? RATE_WAIT_MS : 4000);
-          await whenVisible();
-          continue;
-        }
-        retry = 0;
-        if (!r?.ok) {
-          note("자료를 읽다가 멈췄어요. 자료 화면에서 이어서 읽을 수 있어요.", { materialId, failed: "read" });
-          return;
-        }
-        const total = Number(r.total ?? 0);
-        setBusy(total ? `📖 자료 읽는 중… ${Number(r.progress ?? 0)}/${total}` : "📖 자료 읽는 중…");
-        if (r.status === "done") break;
-        if (r.busy) await wait(3000);
+    setBusy(job.kind === "cram" ? "⚡ 벼락치기 돌다리 만드는 중… (1~2분)" : "📎 자료를 단원에 넣는 중… (사진 한 장에 20초쯤)");
+    for (let attempt = 0; attempt < 3 && alive.current; attempt++) {
+      const r = await call("/api/teacher/job", job);
+      if (r?.ok) return note("다 했어! 눌러서 바로 시작해.", { links: [{ label: String(r.label), href: String(r.href) }] });
+      if (r?.reason === "rate") {
+        setBusy("AI가 1분 한도에 걸려서 30초 쉬었다 다시 할게…");
+        await wait(30_000);
+        continue;
       }
-      let made = 0;
-      for (let rounds = 0, empty = 0; rounds < 120 && alive.current; rounds++) {
-        const r = await call("/api/questions/generate", {});
-        if (!r?.ok) break; // the questions screen can finish it later
-        made += Number(r.made ?? 0);
-        setBusy(`✏️ 문제 만드는 중… ${made}개`);
-        if (!r.remaining) break;
-        if (r.busy) await wait(4000);
-        else if (!r.made && ++empty >= 4) break;
-      }
-      if (!alive.current) return;
-      if (made) note(`새 문제 ${made}개 만들었어!`);
-    }
-    // today's plan exists → lay the stones again with the same condition (done stones stay)
-    const today = await call("/api/today");
-    const plan = today?.plan as { condition: number } | null | undefined;
-    if (!alive.current) return;
-    if (plan) {
-      setBusy("🪨 돌다리 다시 놓는 중…");
-      const r = await call("/api/today", { condition: plan.condition });
-      setBusy(null);
-      note(r?.ok ? "오늘 돌다리를 다시 놓았어! 홈에서 확인해 봐." : "돌다리를 다시 놓지 못했어. 홈에서 '다시 짜기'를 눌러 줘.", { link: "/" });
-    } else {
-      note("내일 계획부터 바로 반영할게! 오늘 계획을 짜면 지금 바로 들어가.", { link: "/today" });
+      if (r?.reason === "failed" && attempt < 2) continue;
+      return note(JOB_FAILED[String(r?.reason)] ?? "만들다가 멈췄어. 다시 말해 줄래?", { failed: "job" });
     }
   }
 
   return (
-    <section className={styles.chat} aria-label="AI 선생님">
+    <section className={styles.chat} aria-label="AI 어시스턴트">
       <header className={styles.head}>
         <Mascot mood="happy" size={44} />
         <div>
-          <h1>AI 선생님</h1>
-          <p>자료 주기 · 시험 나올 것 알려주기 · 모르는 것 묻기</p>
+          <h1>AI 어시스턴트</h1>
+          <p>말하면 내 돌다리를 바로 바꿔요</p>
         </div>
         {messages.length > 0 && (
           <button
@@ -187,7 +158,7 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
             className={styles.clear}
             disabled={!!busy}
             onClick={async () => {
-              // first tap asks, second tap clears (⭐ marks stay in the plan)
+              // first tap asks, second tap clears (what it changed in the 돌다리 stays)
               if (!clearing) return setClearing(true);
               setClearing(false);
               const r = await call("/api/teacher", undefined, "DELETE");
@@ -204,7 +175,7 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
         <li className={styles.buddy}>
           <Mascot mood="happy" size={36} />
           <p>
-            {hello} 수업에서 &quot;이거 나온다&quot; 한 거나, 필기·문제집·PDF를 여기로 줘. 계획에 바로 넣을게!
+            {hello} 말만 하면 내 돌다리를 바로 바꿔 줄게! 사진·파일도 그냥 던져 줘.
           </p>
         </li>
         {!hasKey && (
@@ -219,30 +190,23 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
             </li>
           ) : (
             <li key={m.id} className={styles.buddy} data-failed={m.failed || undefined}>
-              <Mascot mood={m.failed ? "sad" : m.emphasized?.length ? "cheer" : "happy"} size={36} />
+              <Mascot mood={m.failed ? "sad" : m.links?.length ? "cheer" : "happy"} size={36} />
               <div>
                 <p>{m.body}</p>
-                {!!m.emphasized?.length && (
-                  <ul className={styles.marks}>
-                    {m.emphasized.map((n) => (
-                      <li key={n}>⭐ 쌤 강조 · {n}</li>
-                    ))}
-                  </ul>
-                )}
-                {m.materialId && (
-                  <PushLink href={`/materials/${m.materialId}`} className={styles.chip}>
-                    올린 자료 읽는 거 보기
-                  </PushLink>
-                )}
-                {m.wantsPhoto && (
-                  <button type="button" className={styles.chip} onClick={() => fileRef.current?.click()}>
-                    📷 사진 보내기
-                  </button>
-                )}
-                {m.link && (
-                  <PushLink href={m.link} className={styles.chip}>
-                    {m.link === "/" ? "홈에서 보기" : "오늘 계획 짜기"}
-                  </PushLink>
+                {!!m.links?.length && (
+                  <div className={styles.links}>
+                    {m.links.map((l) =>
+                      l.href ? (
+                        <PushLink key={l.label} href={l.href} className={styles.chip}>
+                          {l.label}
+                        </PushLink>
+                      ) : (
+                        <span key={l.label} className={styles.chip} data-plain>
+                          {l.label}
+                        </span>
+                      ),
+                    )}
+                  </div>
                 )}
                 {m.retry && (
                   <button type="button" className={styles.chip} onClick={() => send(m.retry)}>
@@ -317,7 +281,7 @@ export function TeacherChat({ history, subjects, hasKey }: { history: ChatMessag
             className={styles.input}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="예: 과학 이 프린트 시험에 나온대"
+            placeholder={files.length ? "예: 2-4에 넣어 줘 / 내일까지 외워야 해" : "예: 오늘 어려운 문제 많이 풀래"}
             rows={1}
             maxLength={1000}
             enterKeyHint="send"

@@ -1,4 +1,6 @@
 import { teacherTurn } from "@/lib/server/teacher";
+
+export const maxDuration = 120;
 import { apiUser, json } from "@/lib/server/session";
 
 /** AI 선생님: one chat turn (text, and optionally a material just uploaded from the chat). */

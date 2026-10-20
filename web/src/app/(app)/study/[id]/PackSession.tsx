@@ -103,7 +103,8 @@ export function PackSession(props: SessionProps) {
 function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   const router = useRouter();
   const steps = useMemo<StepDef[]>(() => packSteps(pack, mine.length > 0), [pack, mine.length]);
-  const mineQuestions = useMemo(() => mine.flatMap((n) => n.questions), [mine]);
+  // 내 자료 문제는 AI가 고른 단계로 (기본: 이해 확인)
+  const mineQuestions = (key: QuizKey) => mine.filter((n) => (n.stage ?? "checks") === key).flatMap((n) => n.questions);
 
   const [state, setState] = useState<Saved>({ step: 0, results: [], marked: [], started: 0 });
   const [ready, setReady] = useState(false);
@@ -181,7 +182,7 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   }
 
   const questionsOf = (key: QuizKey): PackQuestion[] =>
-    key === "checks" ? [...pack.checks, ...mineQuestions] : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : key.startsWith("part") ? partQuestions(pack, Number(key.slice(4))) : [];
+    key === "checks" ? [...pack.checks, ...mineQuestions(key)] : key === "practice1" ? [...pack.practice1, ...mineQuestions(key)] : key === "practice2" ? [...pack.practice2, ...mineQuestions(key)] : key === "practice3" ? [...pack.practice3, ...mineQuestions(key)] : key === "deep" ? [...pack.deep.questions, ...mineQuestions(key)] : key.startsWith("part") ? partQuestions(pack, Number(key.slice(4))) : [];
   const wrong = openWrongs(state);
   // 오답 다시 풀기: 시작할 때의 목록을 고정 (맞히면 목록에서 빠지니까)
   const [retry, setRetry] = useState<Result[] | null>(null);
@@ -217,6 +218,45 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   switch (step.kind) {
     case "intro": {
       label = "오늘 범위";
+      if (pack.cram) {
+        const left = pack.cram.deadline ? Math.ceil((Date.parse(pack.cram.deadline) - Date.parse(new Date().toISOString().slice(0, 10))) / 86_400_000) : null;
+        body = (
+          <>
+            <h1 className={lesson.prompt}>{pack.title}</h1>
+            <p className={styles.sub}>
+              {pack.cram.kind === "cram" ? "⚡ 벼락치기" : "🪨 문제 모음"}
+              {left !== null ? ` · ${left <= 0 ? "오늘 마감" : `마감까지 ${left}일`}` : ""}
+            </p>
+            {pack.cram.goal && (
+              <div className={styles.callout}>
+                <b>목표</b>
+                <span>{pack.cram.goal}</span>
+              </div>
+            )}
+            <div className={styles.card}>
+              <b className={styles.cardTitle}>할 순서</b>
+              <ol className={styles.order}>
+                {pack.cram.kind === "cram" ? (
+                  <>
+                    <li>원문 {pack.lines.length}문장 읽기 (몇 개씩 끊고 바로 확인)</li>
+                    <li>확인 문제 {pack.checks.length}개</li>
+                    <li>빈칸 직접 쓰기 → 순서 배열{pack.cram.verbatim ? " → 원문 복원 → 본문암기 5단계 (토씨까지)" : ""}</li>
+                  </>
+                ) : (
+                  <li>문제 {pack.checks.length}개</li>
+                )}
+                <li>오답 다시 풀기 → 기록</li>
+              </ol>
+            </div>
+          </>
+        );
+        footer = (
+          <Button variant="primary" onClick={next}>
+            {state.results.length ? "이어서 하기" : "시작하기"}
+          </Button>
+        );
+        break;
+      }
       const prevSaved = prev ? load(prev.id) : null;
       const prevWrong = openWrongs(prevSaved).length;
       body = (

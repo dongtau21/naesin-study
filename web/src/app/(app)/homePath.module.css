@@ -902,3 +902,89 @@
   margin-top: 14px;
   color: var(--c);
 }
+
+/* 내 돌다리 (AI가 만든 벼락치기·문제 모음) + AI에게 부탁하기 */
+.mine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: var(--s2) 0 0;
+}
+.mineCard {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.mineCard[data-kind="cram"] {
+  border-color: #ffd36b;
+}
+.mineMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s3) var(--s4);
+  color: var(--ink);
+  text-decoration: none;
+}
+.mineMain b {
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mineTag {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft, #777);
+}
+.mineBar {
+  display: block;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.mineBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c, var(--blue));
+  transition: width 0.4s ease;
+}
+.mineX {
+  flex: none;
+  min-width: 48px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-left: 2px solid var(--line);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-soft, #777);
+  cursor: pointer;
+}
+.mineAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: var(--s3) var(--s4);
+  border: 2px dashed var(--blue-ring, #84d8ff);
+  border-radius: 16px;
+  background: var(--blue-bg, #eaf7ff);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--blue-d, #1899d6);
+  text-decoration: none;
+}
+.mineAsk small {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+}
