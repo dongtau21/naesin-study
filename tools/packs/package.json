@@ -1,0 +1,6 @@
+{
+  "name": "packs-tools",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "mupdf": "1.26.4" }
+}

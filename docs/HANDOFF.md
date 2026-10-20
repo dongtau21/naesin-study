@@ -1,22 +1,93 @@
-# 인수인계 — 2026-10-18 저녁
+# 인수인계 — 새 세션은 이 문서 하나부터 (2026-10-20 갱신)
 
-> **공부 흐름은 `docs/curriculum-v2.md`가 절대 기준** (사용자가 정한 18단계 순서). 압축 뒤 공부 화면 작업 전에 반드시 먼저 읽기.
+> 이 문서가 **유일한 출발점**이다. 여기 적힌 순서대로 읽고, 여기 적힌 다음 할 일부터 한다.
+> 작업 한 덩어리를 끝낼 때마다: ① `docs/feature-tree.md` 표시 고치기 ② 이 문서 "지금 상태·다음 할 일" 고치기 ③ commit·push.
+> 그리고 사용자에게 "/clear 해도 돼요"라고 말한다. (한 세션이 커지면 한 번 답할 때마다 전부 다시 읽어서 한도가 1시간에 바닥난다 — 10-19~20 실제로 415k까지 감)
 
-## 지금 상태 (main = 배포됨, 작업 브랜치 m4a-path = main과 같음)
-- DB 0001~0010 실행·검사 PASS. 새 SQL은 `web/supabase/migrations/00NN_*.sql` + `web/supabase/tests/00NN_*_rls.sql`, 사용자에게 클립보드(PowerShell `Get-Content -Raw -Encoding utf8 | Set-Clipboard`)로 전달 → Run → PASS 확인 후 배포.
-- 앱에 있는 것: 로그인·승인, 앱 뼈대(누름 반응·탭 즉시·30초 화면 캐시·서울 서버), 처음 설정(친구 고르기 → 개인정보 → AI 키 → 일과 → 시험 → 내 상태 설문 → 끝), 자료 올리기·AI 읽기(범위만), 문제 은행(이중 검사·실패 개념 12시간 쉼), 오늘 계획(인트로·레버·듀오링고 길), **문제 화면(M4b)**, **카드·오답 노트(M5)**.
-- 캐릭터: `src/lib/buddies.ts`(성격·대사, 원작 말버릇 확인), 그림 112장 `src/assets/buddies/<id>/<mood>-kN.png` → `node web/scripts/gen-buddy-pictures.mjs`로 표 재생성. 자르는 도구는 scratchpad의 cutout.cs / gridcut.cs (사용자가 준 자료는 **전부** 처리할 것).
-- 디자인 기준: `docs/design-reference.md` (듀오링고·토스 참고, 사용자 피드백). 둥근 글꼴 NanumSquareRound EB(제목·판정·버튼), 탭 화면 하늘 배경.
+## 0. 읽는 순서 (새 세션 시작 시 이것만)
+1. 이 문서 전부
+2. `docs/feature-tree.md` — 기능 나무(✅/🟡/❌). 기능 작업 전 반드시.
+3. 콘텐츠(팩) 작업이면 `docs/pack-progress.md`
+4. 공부 흐름(단계 순서)을 건드리면 `docs/curriculum-v2.md`
+- 그 밖의 문서는 **기록용**(아래 9장 지도). 거기 적힌 옛 계획을 지금 계획으로 착각하지 말 것.
 
-## 사용자가 원하는 것 (이번 주 안에 전부, 늦어도 다음 주)
-순서: ① ~~문제 화면~~ ② ~~카드·오답~~ ③ **알림**(캐릭터 말투 독설, 앱 아이콘 숫자, 연속일·휴식권) ④ **AI 선생님**(고른 캐릭터 말투, 힌트 1·2·답) ⑤ **친구**(그룹·찌르기·퀘스트·순위표·대결·피드, 이거 끝나면 친구들에게 공개) ⑥ **보상·상점**(보석, 꾸미기, 휴식권) ⑦ 수행평가 관리, 성적 분석(점수→등급 예측·약점), 설정 전체, 기록 탭, 마감.
-- M4b 남은 것: 내 실력 확인(placement, prefs.start === "placement"), 본문암기 5단계, 난이도 자동(90%↑ 어렵게 / 60%↓ 보강), 완료 두 단계(15분=연속 유지 / 전부=완주), 워밍업 복습 돌.
-- 위젯·라이브 액티비티는 PWA로 불가 → 앱 아이콘 배지 + 푸시로 대체 (사용자에게 설명함).
+## 1. 이 앱
+- "경성을 명문고로" — 듀오링고식 내신 공부 PWA. https://naesinstudy.cloud . 사용자(관리자) + 경성고 2학년 친구들이 **지금 실제로 쓰는 중**.
+- 시험: **2026-12-14 기말**. 과목: 영어(공통영어2 능률 오 3·4과), 한국사(한국사2 Ⅱ·Ⅲ), 통합과학2(전체, 중간 범위는 맨 뒤·가볍게), 통합사회2(중간 범위 제외).
+- 코드 `web/` (Next.js 16, cacheComponents, `src/proxy.ts`), Supabase(서울, RLS: `is_approved()`·`am_admin()`), Vercel. GitHub dongtau21/naesin-study(비공개).
+- **배포 = `git push origin HEAD:main`** (프로젝트 루트에서). main에서 바로 작업 중.
+- 사용자: ADHD, 폰 많이 씀, 긴 질문 연속에 지침 → 질문은 짧게, 기본값을 제안. 디자인·마감을 가장 중시. 사용자가 준 자료는 **전부** 쓴다. "ㄱ" = 묻지 말고 계속.
 
-## 전체 큰 틀
-- **작업 전 `docs/feature-tree.md`부터 본다** (대단원 → 소단원 → 잔가지, ✅/🟡/❌). 기능을 끝낼 때마다 거기 표시를 고친다.
+## 2. 절대 규칙 (사용자가 화냈던 것들)
+1. **홈 돌다리 = 미리 만든 공부 팩.** 팩 1개 = 단원 배너, 돌 = 고정 순서 단계. 사용자는 그 위에 "＋ 내 자료"를 얹음. 팩 목록 화면 따로 없음.
+2. **공부 순서 고정** (`curriculum-v2.md`): 개념설명 → 이해확인 → 빈칸/암기 → 서술형 → AI 보강 → 실전 1·2·3 → 회독 → 내신 심화 → 오답노트 → 기록. 내 맘대로 바꾸지 말 것.
+3. **개념은 조금씩 끊고 바로 문제** (10-20): 교과서 3쪽(과학은 소단원)마다 개념 돌 → 그 쪽 "바로 확인"(소단원 평가) → 다음 3쪽. "개념 18쪽 몰아서 X, 감 잃지 않게."
+4. **교재 전부·원문 그대로**: 교과서 본문 빠짐없이. 문제집 문제는 **하나도 빠짐없이, 원문 그대로 복사**, 문제마다 `source`("867제 NNN", "764제 NNN", "900제 NNN", "510제 NNN"). 번호 대조로 빠짐 0 확인.
+5. **해설은 길고 친절하게** (10-20): "정답만/번호만" 금지. 형식 = 정답 → 왜(흐름·근거) → 보기마다 ○/✗ 이유 → 헷갈리는 것 구별 → 시험 포인트. 사용자: "공부는 오답하고 채점하면서 해설 읽고 하는 거다."
+6. **한 번에 제대로.** 고치면 비용이 더 든다.
+7. 보안: Supabase service_role 키·사용자 이메일·`web/.env.local`의 키들(AI_KEY_SECRET, 제공자 키)·채팅에 키 붙여넣기 전부 금지. `materials-in/`(교재 원본, 저작권)은 절대 커밋 금지. 치이카와 그림은 친구끼리만.
 
-## 작업 규칙
-- 매 단계: 테스트 → 구현 → `npx vitest run` → `npx next typegen`(두 번) → `npx tsc --noEmit` → `npx eslint src` → `npm run build` → `npx playwright test` → 커밋(Co-Authored-By + Claude-Session) → main fast-forward → push.
-- PowerShell 배열 안에서 `'a'+"`n"+'b'` 문자열 합치기 금지(요소가 쪼개짐). 여러 줄 교체는 Edit 도구.
-- 저장 후 화면 이동 전 `router.refresh()` (staleTimes.dynamic=30).
+## 3. 지금 상태 (2026-10-20 새벽, 전부 배포됨)
+- 팩: 영어 l3-1~l4-3(6), 한국사 2-1~2-7·3-1~3-3(10, 교과서 66~145쪽 + 867제 501~867 + 510제 241~510 빠짐 0), **과학 04 산화·환원**(764제 094~132, 900제 476~497·503~509, 해설 보기별).
+- 오늘(10-19~20) 만든 기능:
+  - 개념 돌 3쪽씩 + **바로 확인**(`packSteps.ts` partQuiz/partQuestions: 그 쪽 문제집 문제 5지선다 우선 최대 10 + 그 쪽 문장 빈칸 객관식). 과학은 `PackLine.section`(소단원)으로 끊음.
+  - 해설 밑 **📖 개념 다시 보기** (`reasonLine`: 문제와 가장 맞는 교과서 문장·풀이 자동).
+  - **💬 질문 미니 채팅** (헤더 버튼, 폰=아래 시트·아이패드=오른쪽 패널, 지금 화면의 문제/개념을 알고 대답, 안 푼 문제면 정답 대신 단서) — `MiniChat.tsx`, `/api/study/chat`, `lib/server/packChat.ts`. 친구 요청.
+  - **기록 버그 수정**: 팩 공부 시간·문제가 연속일·기록 탭·친구 보드에 안 잡히던 것 → `pack_activity` 표 + `lib/packActivity.ts`(걸음·문제마다 시간) + `/api/study/activity`. streak_of·group_board·records.ts가 answers와 함께 셈.
+  - 진도 서버 저장(0021, 실행 완료).
+- **사용자가 실행해야 하는 SQL: `web/supabase/migrations/0022_pack_activity.sql`** (아직 안 함. 실행 전엔 기록만 안 쌓이고 앱은 정상). 전달법: PowerShell `Get-Content -Raw -Encoding UTF8 <파일> | Set-Clipboard`.
+- 해설 다시 쓰기: 한국사 **2-1·2-2·2-3 완료**(292개). 2-4~2-7, 3-1~3-3 남음(짧은 해설 ~300개).
+- 확인 못 한 것: 새 기능들을 실제 화면에서 눌러 본 적 없음(타입·린트만 통과). 채팅 실제 응답 품질 미확인.
+
+## 4. 다음 할 일 (순서 = 사용자 합의)
+1. **한국사 해설 나머지** 2-4 → 2-5 → 2-6 → 2-7 → 3-1 → 3-2 → 3-3. 방법은 6장. (2-4는 덤프까지 해 둠: 75개)
+2. **과학** — 순서(사용자 10-20): 산화·환원(✅04) → 05 우리 주변의 산화·환원 → 산과 염기 → 중화 반응 → 물질 변화와 에너지 출입 → Ⅱ 환경과 에너지(생태계·지구 온난화·엘니뇨·사막화·에너지 전환·발전 …) → **중간고사 범위는 맨 뒤** (Ⅰ-1 지질 시대·변이·자연선택·생물다양성 등. `web/src/lib/examRange.ts`의 과학 문구도 확인).
+   - 자료: 764제(글자 O) 쪽 지도 — Ⅰ-1 p4~27, 04 산화환원 p28~37, 05 우리 주변 p38~43, 산·염기 p44~51, 중화 p52~61, 에너지 출입 p62~67, Ⅰ-2 마무리 p68~69, Ⅱ 생태계 p70~85, 온난화 p86~93, 엘니뇨·사막화 p94~101, Ⅱ-1 마무리 p102~103, 에너지 p104~. 문제 번호는 글자에서 깨짐 → 저해상도(55dpi) 렌더로 번호만 확인.
+   - 900제(「1등급 만들기 통합과학 900제」, 스캔): pdf p = 책쪽 − 117. 12강 산화와 환원 = pdf 3~10(475~511), 13강 산 염기와 중화 반응 = pdf 11~. 답지 없음 → 직접 풀기.
+   - 학교 학습지(기말 범위, 화학, 글자 O) = "2 중화 반응"부터 — 빈칸형. 개념 줄·확인 문제에 반영.
+   - 05 팩 문제: 764제 133~153(133·134는 p39 O/X), 900제 475·498~502·510·511.
+   - 사용자 요청: 자이스토리 개념 사진을 언제든 올리면 AI가 커리큘럼에 추가·재구성 (지금은 "＋ 내 자료"까지만 됨).
+3. **사회** 통합사회2(중간 범위 = 경제 단원·대단원2-04 정의·대단원5-13 인구까지 제외) + 문제집 2권.
+4. **영어 보충**: 팩마다 이해 확인 ~20, 심화 ~10.
+5. 기능 (사용자 순서): **기록·분석**(데이터 버그는 고침 → 화면: 범위 진도 %·성적 분석) → **친구**(0018 실행됨, 화면 있음: 다듬기) → **회의**: 노션식 AI(돌다리·내용을 AI가 직접 추가/수정, 능동적) · PDF 단기 프로젝트(벼락치기) · 사용설명서 페이지 → 알림 → 상점 → 설정.
+6. 잊으면 안 되는 약속/빈틈:
+   - **강의 찾기 버튼을 팩 화면에도** (지금은 옛 문제 화면 오답 판에만 있음. 유튜브/EBSi 검색어 버튼, 링크 지어내지 않기).
+   - "범위 끝!" 뒤 복습 사이클(오답 총정리 → 전범위 회독 → 실전 다시 → 섞은 모의고사 → 직전 액기스, 무한 반복).
+   - 과목 칸막이 버그(옛 자료 흐름: 한국사·사회 섞임).
+   - 한국사 Ⅱ 문제 중 원문을 줄여 쓴 것들(사용자가 "지금은 안 고쳐도 됨").
+   - 새 기능 실제 화면 확인(돌다리 돌·바로 확인·채팅·여러 기기 진도).
+
+## 5. 팩 구조 (코드)
+- 형식 `web/src/lib/packs.ts` (PackLine: text·meaning·cloze[[빈칸]]·notes·exam·page·heading·section / 문제: ox·choice·blank·essay, source).
+- 파일 `web/content/packs/<subject>/<id>.json`, 등록 `web/src/lib/server/packs.ts`(import 한 줄 + ALL 배열).
+- 단계 `web/src/lib/packSteps.ts` (conceptParts·partQuestions·reasonLine·packStages, 돌 key = `개념:78~80쪽`처럼 이름 → 내용 추가해도 진도 안 밀림).
+- 세션 `web/src/app/(app)/study/[id]/PackSession.tsx`, 문제 모양 `QuestionText.tsx`(첫 줄 = 발문, 그다음 자료, "ㄱ. … ㄴ. …"부터 <보기>).
+- 홈 `web/src/app/(app)/PackPath.tsx`.
+
+## 6. 콘텐츠 작업 방법 (도구 = `tools/packs/`, 처음 한 번 `cd tools/packs && npm i`)
+- 글자 뽑기: `node tools/packs/txt.mjs <pdf> <out.txt>` (쪽 표시 `===== pN =====`). 스캔이면 렌더: `node tools/packs/mu.mjs <pdf> <from> <to> <outdir> <dpi>` (번호 읽기 55dpi, 문제 80dpi), 부분 확대 `crop.mjs <pdf> <page> x0 y0 x1 y1 <dpi> <out>`.
+- **한도 아끼기**: 글자 있는 PDF는 글자로, 그림은 필요한 쪽만 낮은 해상도로. 사진 수십 장을 한 세션에 쌓지 말 것.
+- 새 팩: 생성 스크립트 하나에 전부 쓰고(`make-sci-04.cjs`가 본보기) `node tools/packs/make-sci-04.cjs <repo 루트>`.
+- 해설 다시 쓰기: `node tools/packs/dump-short.cjs web/content/packs/korean_history <id>` → 짧은 해설 목록 → `tools/packs/ex/<id>.cjs`에 `{"checks.3": "긴 해설"}` → `node tools/packs/apply-ex.cjs web/content/packs/korean_history <id>` (정답 번호·OX가 어긋나면 경고).
+- 교재 원본: `materials-in/<과목>/` (git 제외). 옛 세션 scratchpad(`C:\Users\dongt\AppData\Local\Temp\claude\C--Users-dongt\254dd978-…\scratchpad\`)에 렌더 사진·추출 글자(src/sci-b.txt=764제, kh-concept.txt=867제)가 아직 있을 수 있음. 없으면 위 도구로 다시.
+- 확인: `cd web && npx tsc --noEmit -p . && npx eslint <바꾼 파일>` → commit(끝에 Co-Authored-By·Claude-Session 줄) → `git push origin HEAD:main`.
+
+## 7. SQL 규칙
+- 새 표는 `web/supabase/migrations/00NN_*.sql`, RLS는 `is_approved()` + 본인. 실행된 것: 0001~0021 (0022 대기).
+
+## 8. 작업 습관 (한도·품질)
+- 세션 하나 = 작업 한 덩어리. 끝나면 feature-tree·HANDOFF 갱신 → push → "/clear 해도 돼요".
+- 큰 출력은 파일로 받고 필요한 부분만 읽기. 같은 파일 반복해서 통째로 읽지 않기.
+- 계획이 바뀌면 옛 계획을 문서에서 **지우거나 "폐기"라고 표시**(옛 계획이 남아 있으면 다음 세션이 헷갈림).
+
+## 9. 문서 지도
+| 문서 | 상태 |
+|---|---|
+| `HANDOFF.md` (이 문서) | ★ 현재 기준 |
+| `feature-tree.md` | ★ 기능 나무 (현재) |
+| `pack-progress.md` | ★ 팩 제작 진행표 (현재) |
+| `curriculum-v2.md` | ★ 공부 순서 절대 기준 |
+| `meeting-2026-10-19.md` | 회의 기록 — 사용자 불만·목표 원문. 결정은 이미 위에 반영 |
+| `curriculum-v3-draft.md` | 초안(확정 안 됨) — "양을 늘려라"만 유효 |
+| `superpowers/specs/2026-10-19-study-packs-design.md` | 팩 설계(현재 구조의 근거) |
+| `2026-10-17-*`, `superpowers/plans/*`, `design-reference.md`, `research/*` | 기록용(초기 기획·M1~M4 계획). 지금 계획 아님. 디자인 원칙은 design-reference 유효 |
