@@ -16,10 +16,11 @@ import { CIRCLED, QuestionText } from "./QuestionText";
 import { AskContext, MiniChat, useAsk } from "./MiniChat";
 import { logActivity, startActivity } from "@/lib/packActivity";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
-import { packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type QuizKey, type StepDef } from "@/lib/packSteps";
+import { openWrongs, packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type PackResult, type QuizKey, type StepDef } from "@/lib/packSteps";
 
-type Result = { key: QuizKey; i: number; ok: boolean; given: string };
-type Saved = { step: number; max?: number; stages?: string[]; t?: number; results: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
+type Result = PackResult;
+/** `left` = 지난 회차에서 못 고친 오답 (다시 시작해도 오답 노트에 남게). */
+type Saved = { step: number; max?: number; stages?: string[]; t?: number; results: Result[]; left?: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
 
 const QUIZ_LABEL: Record<string, string> = {
   checks: "3 · 이해 확인",
@@ -116,7 +117,8 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
     pullProgress([pack.id]).then(() => {
       if (!live) return;
       const saved = load(pack.id);
-      const base: Saved = saved && !saved.done ? saved : { step: 0, results: [], marked: [], started: Date.now() };
+      // 끝낸 팩을 다시 시작하면 새 회차, 못 고친 오답은 들고 간다
+      const base: Saved = saved && !saved.done ? saved : { step: 0, results: [], left: openWrongs(saved), marked: [], started: Date.now() };
       if (startAt === "wrongs") base.step = steps.findIndex((s) => s.kind === "wrongs");
       else if (typeof startAt === "number") base.step = packStages(steps)[startAt]?.from ?? base.step;
       setState(base);
@@ -180,7 +182,9 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
 
   const questionsOf = (key: QuizKey): PackQuestion[] =>
     key === "checks" ? [...pack.checks, ...mineQuestions] : key === "practice1" ? pack.practice1 : key === "practice2" ? pack.practice2 : key === "practice3" ? pack.practice3 : key === "deep" ? pack.deep.questions : key.startsWith("part") ? partQuestions(pack, Number(key.slice(4))) : [];
-  const wrong = state.results.filter((r) => !r.ok && r.key !== "wrongs");
+  const wrong = openWrongs(state);
+  // 오답 다시 풀기: 시작할 때의 목록을 고정 (맞히면 목록에서 빠지니까)
+  const [retry, setRetry] = useState<Result[] | null>(null);
 
   // 미니 채팅의 '지금 화면' (문제 화면은 Quiz가 직접 알려 준다)
   const ask = useAsk();
@@ -214,7 +218,7 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
     case "intro": {
       label = "오늘 범위";
       const prevSaved = prev ? load(prev.id) : null;
-      const prevWrong = prevSaved?.results.filter((r) => !r.ok).length ?? 0;
+      const prevWrong = openWrongs(prevSaved).length;
       body = (
         <>
           <h1 className={lesson.prompt}>{pack.title}</h1>
@@ -478,11 +482,29 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
       break;
     case "wrongs": {
       label = "12 · 오답 노트";
+      if (retry) {
+        return (
+          <Quiz
+            lines={pack.lines}
+            key="wrongs-retry"
+            title="12 · 오답 다시 풀기"
+            questions={retry.map((r) => questionsOf(r.key)[r.i])}
+            answered={[]}
+            progress={progress}
+            onAnswer={(j, ok, given) => record(retry[j].key, retry[j].i, ok, given)}
+            onDone={() => setRetry(null)}
+            onBack={() => setRetry(null)}
+            onReport={() => setReporting(true)}
+            reportSheet={reporting && <ReportSheet packId={pack.id} onClose={() => setReporting(false)} />}
+          />
+        );
+      }
       const list = wrong.map((r) => ({ r, q: questionsOf(r.key)[r.i] })).filter((x) => x.q);
       if (list.length) {
         body = (
           <>
-            <h1 className={lesson.prompt}>오늘 틀린 {list.length}문제</h1>
+            <h1 className={lesson.prompt}>아직 못 고친 {list.length}문제</h1>
+            <p className={styles.sub}>정답과 해설을 읽고 아래 &lsquo;다시 풀기&rsquo;로 맞히면 오답 노트에서 빠져요.</p>
             {list.map(({ r, q }) => (
               <div key={`${r.key}-${r.i}`} className={styles.card}>
                 <span className={styles.tag}>{QUIZ_LABEL[r.key] ?? partLabel(r.key)}</span>
@@ -499,15 +521,18 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
         );
         footer = (
           <>
-            <Button variant="primary" onClick={next}>
-              다 봤어요
+            <Button variant="primary" onClick={() => setRetry(list.map((x) => x.r))}>
+              {list.length}문제 다시 풀기
+            </Button>
+            <Button variant="ghost" onClick={next}>
+              나중에 할게요
             </Button>
           </>
         );
       } else {
         body = (
           <div className={styles.callout}>
-            <b>오늘 틀린 문제가 없어요 🎉</b>
+            <b>못 고친 오답이 없어요 🎉</b>
             <span>그래도 헷갈렸던 문장은 회독 때 다시 나와요.</span>
           </div>
         );

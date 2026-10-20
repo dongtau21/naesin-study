@@ -22,6 +22,24 @@ export type StepDef =
   | { kind: "report" }
   | { kind: "wrap" };
 
+/** One saved answer in a pack: which list, which question, right or not, what was given. */
+export type PackResult = { key: QuizKey; i: number; ok: boolean; given: string };
+
+/**
+ * 아직 못 고친 오답: 지난 회차에서 넘어온 것(left) + 이번 회차에 틀린 것, 다시 맞힌 건 빠진다.
+ * 오답 노트 탭(서버)과 세션의 오답 단계가 같이 쓴다.
+ */
+export function openWrongs(s: { results?: PackResult[]; left?: PackResult[] } | null | undefined): PackResult[] {
+  const open = new Map<string, PackResult>();
+  for (const r of s?.left ?? []) open.set(`${r.key}:${r.i}`, r);
+  for (const r of s?.results ?? []) {
+    if (r.key === "wrongs") continue;
+    if (r.ok) open.delete(`${r.key}:${r.i}`);
+    else open.set(`${r.key}:${r.i}`, r);
+  }
+  return [...open.values()];
+}
+
 export const LINES_PER_STEP = 4;
 /** 개념 설명 is cut into stones of this many textbook pages, so it is learned a few pages at a time. */
 export const PAGES_PER_PART = 3;

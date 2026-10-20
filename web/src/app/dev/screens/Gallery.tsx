@@ -319,7 +319,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
     case "cards":
       return (<Tab current="/cards"><CardDeck preview total={12} cards={[{ concept_id: "c1", name: "현재완료 계속 용법", summary: "since/for와 함께 과거부터 지금까지 이어지는 일을 말해요. I have lived here since 2020.", evidence: "교과서 82쪽", subject: "english", stuck: false, reps: 1 }, { concept_id: "c2", name: "광합성 명반응", summary: "틸라코이드에서 빛에너지로 ATP와 NADPH를 만들어요.", evidence: "필기 사진 2", subject: "science", stuck: true, reps: 0 }]} /></Tab>);
     case "notes":
-      return (<Tab current="/notes"><NotesList notes={[{ concept_id: "c1", name: "현재완료 계속 용법", subject: "english", wrong: 3, question_ids: ["a", "b", "c"], last: "" }, { concept_id: "c2", name: "광합성 명반응과 암반응", subject: "science", wrong: 1, question_ids: ["d"], last: "" }, { concept_id: "c3", name: "흥선대원군의 개혁", subject: "korean_history", wrong: 2, question_ids: ["e", "f"], last: "" }]} /></Tab>);
+      return (<Tab current="/notes"><NotesList notes={[{ concept_id: "c1", name: "현재완료 계속 용법", subject: "english", wrong: 3, question_ids: ["a", "b", "c"], last: "" }, { concept_id: "c2", name: "광합성 명반응과 암반응", subject: "science", wrong: 1, question_ids: ["d"], last: "" }, { concept_id: "c3", name: "흥선대원군의 개혁", subject: "korean_history", wrong: 2, question_ids: ["e", "f"], last: "" }]} packs={[{ pack_id: "2-4", title: "4·19 혁명과 5·16 군사 정변", subject: "korean_history", count: 7 }]} /></Tab>);
     case "cards-empty":
       return (
         <Tab current="/cards">
@@ -329,7 +329,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
     case "notes-empty":
       return (
         <Tab current="/notes">
-          <NotesList notes={[]} />
+          <NotesList notes={[]} packs={[]} />
         </Tab>
       );
     case "records-empty":
