@@ -64,6 +64,7 @@
    - **단기 프로젝트(벼락치기)**: 파일·사진 올리고 요구사항("내일까지 토씨 하나 안 틀리고 외워야 해" 등) 쓰면 급하게 돌다리를 만들어 줌.
    - **과학 업데이트** (친구 요청) — 05 우리 주변의 산화·환원부터.
    - **교육 방식**: 한도 많이 안 쓰는 선에서 Claude가 찾아보고 조금씩 바꿔도 됨.
+   - **회의 결정** (docs/meeting-2026-10-20.md): 순서 = ① AI 어시스턴트 + 단기 프로젝트 ② 친구 대결(1:1 주간 + 그룹 리그) + 열품타식 타이머(과목별 스톱워치·실시간 공부 중·시간 순위) ③ 과학 05. 채택: 문제집 사진 → 해설, 시험 D-7 모드, AI 사용자 경험 대폭 향상.
 
 ## 5. 팩 구조 (코드)
 - 형식 `web/src/lib/packs.ts` (PackLine: text·meaning·cloze[[빈칸]]·notes·exam·page·heading·section / 문제: ox·choice·blank·essay, source).
@@ -95,6 +96,7 @@
 | `feature-tree.md` | ★ 기능 나무 (현재) |
 | `pack-progress.md` | ★ 팩 제작 진행표 (현재) |
 | `curriculum-v2.md` | ★ 공부 순서 절대 기준 |
+| `meeting-2026-10-20.md` | 회의 기록 — 친구 대결·타이머·단기 프로젝트·AI 결정 |
 | `meeting-2026-10-19.md` | 회의 기록 — 사용자 불만·목표 원문. 결정은 이미 위에 반영 |
 | `curriculum-v3-draft.md` | 초안(확정 안 됨) — "양을 늘려라"만 유효 |
 | `superpowers/specs/2026-10-19-study-packs-design.md` | 팩 설계(현재 구조의 근거) |
