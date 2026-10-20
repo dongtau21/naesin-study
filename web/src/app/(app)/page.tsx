@@ -40,9 +40,10 @@ async function HomeTop() {
 async function HomeBody() {
   // 홈 = 미리 깔아 둔 돌다리(공부 팩). 자료를 안 올려도, 계획을 안 짜도 바로 시작 (docs/pack-progress.md)
   await connection();
-  const [user, profile] = await Promise.all([apiUser(), getMyProfile()]);
+  const [user, profile, exam] = await Promise.all([apiUser(), getMyProfile(), getMyExam()]);
+  const examDays = exam ? Math.round((Date.parse(exam.exam_date) - Date.parse(new Date().toISOString().slice(0, 10))) / 86_400_000) : null;
   // AI 어시스턴트가 "범위 아니야"로 뺀 팩은 안 보인다
   const hidden = new Set((profile?.prefs as { hidden?: string[] } | undefined)?.hidden ?? []);
   const [notes, projects] = user ? await Promise.all([noteCounts(user).catch(() => ({})), listProjects(user).catch(() => [])]) : [{}, []];
-  return <PackPath packs={listPacks().filter((p) => !hidden.has(p.id))} notes={notes} projects={projects} />;
+  return <PackPath packs={listPacks().filter((p) => !hidden.has(p.id))} notes={notes} projects={projects} examDays={examDays} />;
 }

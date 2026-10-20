@@ -40,14 +40,15 @@ const SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "delete"] },
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete"] },
           pack_id: { type: "STRING" },
           stage: { type: "INTEGER" },
           wrongs: { type: "BOOLEAN" },
           done: { type: "BOOLEAN" },
           hidden: { type: "BOOLEAN" },
           pack_ids: { type: "ARRAY", items: { type: "STRING" } },
-          pick: { type: "STRING", enum: ["hard", "wrongs", "all"] },
+          pick: { type: "STRING", enum: ["hard", "wrongs", "all", "exam"] },
+          ask: { type: "STRING" },
           count: { type: "INTEGER" },
           title: { type: "STRING" },
           goal: { type: "STRING" },
@@ -63,7 +64,7 @@ const SCHEMA = {
 };
 type Action = {
   type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
-  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string;
+  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string;
 };
 
 function system(buddy: BuddyId) {
@@ -76,10 +77,12 @@ function system(buddy: BuddyId) {
     "- open: 공부 화면 버튼. pack_id + stage(돌 번호) 또는 wrongs=true(그 팩 오답 다시 풀기). '오늘 뭐 해?'엔 다음 돌을 open으로 줘.",
     "- mark: 돌을 끝낸 걸로(done=true) / 다시 하기(done=false). pack_id + stage.",
     "- hide: 시험 범위가 아닌 팩을 숨기기(hidden=true) / 다시 보이기(false).",
-    "- mix: 이미 있는 문제로 새 돌다리 (AI 한도 안 씀). pick=hard(실전 3·심화·실전 2 = 어려운 문제) | wrongs(못 고친 오답) | all, pack_ids(비우면 전체), count(기본 20), title. '오늘 어려운 문제 많이', '오답만 모아서', '한국사 2단원 문제 30개' 같은 요청.",
+    "- mix: 이미 있는 문제로 새 돌다리 (AI 한도 안 씀). pick=hard(실전 3·심화·실전 2 = 어려운 문제) | wrongs(못 고친 오답) | all | exam(시험 직전 모의고사: 오답 먼저 + 범위 전체 고르게, 시험 D-7부터 권해), pack_ids(비우면 전체, 과목만 말하면 그 과목 팩들), count(기본 20, exam은 40), title. '오늘 어려운 문제 많이', '오답만 모아서', '한국사 2단원 문제 30개', '모의고사 보고 싶어' 같은 요청.",
+    "- make: 문제가 모자랄 때 AI가 새 문제를 만들어 팩에 넣기 ('2-4 서술형 더 만들어 줘', '변형 문제', '더 어려운 거'). pack_id, target(넣을 단계), ask(어떤 문제를 몇 개, 난이도까지 구체적으로). 있는 문제로 되면 mix가 먼저.",
     "- cram: 벼락치기 돌다리. 학생이 외울 자료(첨부 파일·사진, 또는 메시지에 붙여 넣은 글)를 주고 급하게 외워야 할 때. title, goal(학생 요구 그대로), deadline(YYYY-MM-DD, 없으면 빈칸), verbatim(토씨 하나까지 그대로 외워야 하면 true).",
     "- note: 자료(첨부 사진·파일 또는 메시지의 글)를 특정 팩에 추가 ('이거 2-4에 넣어 줘', '쌤이 이거 나온대', 문제집·개념서 사진). target = 문제가 들어갈 단계: checks(이해 확인, 기본) | practice1 | practice2 | practice3 | deep(심화·어려운 것).",
     "- delete: 내 돌다리 지우기 (pack_id에 p-로 시작하는 id).",
+    "학생이 문제 사진을 보내고 모르겠다고 하면: 문제를 그대로 읽고 → 정답 → 왜(근거) → 보기마다 ○/✗ 이유 → 헷갈리는 개념 → 시험 포인트로 길게 풀어 줘. 관련 팩이 있으면 open으로 그 돌을 주고, 이 문제를 단원에 넣고 싶어 하면 note.",
     "자료를 받았는데 어디에 넣을지(어느 팩) 또는 벼락치기인지 애매하면 actions 없이 짧게 물어봐. 첨부 자료가 있는데 단원과 상관없는 암기거리면 cram.",
     "pack_id·stage는 아래 목록에 있는 것만 써. 지어내지 마.",
     "reply: 한국어. 한 일을 짧게 말하고(버튼은 앱이 따로 보여 줌), 공부 질문엔 정확하고 충분하게 설명해 (모르면 모른다고). 가벼운 말엔 2~3문장.",
@@ -202,7 +205,7 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
         break;
       }
       case "mix": {
-        const r = await composeMix(me, { title: (a.title ?? "").slice(0, 80), packIds: (a.pack_ids ?? []).filter((id) => getPack(id)), pick: (["hard", "wrongs", "all"].includes(a.pick ?? "") ? a.pick : "all") as MixPick, count: a.count ?? 20, hidden });
+        const r = await composeMix(me, { title: (a.title ?? "").slice(0, 80), packIds: (a.pack_ids ?? []).filter((id) => getPack(id)), pick: (["hard", "wrongs", "all", "exam"].includes(a.pick ?? "") ? a.pick : "all") as MixPick, count: a.count ?? (a.pick === "exam" ? 40 : 20), hidden });
         done.push(r.ok ? { label: `🪨 새 돌다리: ${r.title}`, href: `/study/${r.id}` } : { label: r.reason === "empty" ? "모을 문제가 없었어요" : r.reason === "setup" ? "관리자가 SQL 0023을 실행해야 만들 수 있어요" : "돌다리를 저장하지 못했어요" });
         break;
       }
@@ -211,6 +214,12 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
         break;
       case "note":
         if (pack) jobs.push({ kind: "note", packId: pack.id, stage: (STAGES.includes(a.target as NoteStage) ? a.target : "checks") as NoteStage, text: materialId ? "" : body, ask: body, materialId });
+        break;
+      case "make":
+        if (pack) {
+          const source = pack.lines.map((l) => l.text).join("\n").slice(0, 6000);
+          jobs.push({ kind: "note", packId: pack.id, stage: (STAGES.includes(a.target as NoteStage) ? a.target : "practice2") as NoteStage, text: source, ask: (a.ask ?? body).slice(0, 500), materialId: null });
+        }
         break;
       case "delete":
         if (a.pack_id && (await deleteProject(me, a.pack_id))) done.push({ label: "내 돌다리를 지웠어요", href: "/" });

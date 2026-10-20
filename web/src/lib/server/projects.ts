@@ -62,34 +62,37 @@ async function save(me: Me, kind: "cram" | "mix", pack: Pack, deadline: string |
   return { ok: true, id: `p-${data.id}`, title: pack.title };
 }
 
-export type MixPick = "hard" | "wrongs" | "all";
+export type MixPick = "hard" | "wrongs" | "all" | "exam";
 
 /** 팩 문제 모음 (AI 없이): 고른 팩들에서 어려운 문제(실전 3·심화·실전 2) / 못 고친 오답 / 섞어서 count개. */
 export async function composeMix(me: Me, opts: { title: string; packIds: string[]; pick: MixPick; count: number; hidden: string[] }) {
   const ids = (opts.packIds.length ? opts.packIds : listPacks().map((p) => p.id)).filter((id) => getPack(id) && !opts.hidden.includes(id));
   const count = Math.max(5, Math.min(40, opts.count || 20));
-  const progress = opts.pick === "wrongs" ? await listProgress(me) : {};
+  const progress = opts.pick === "wrongs" || opts.pick === "exam" ? await listProgress(me) : {};
+  const wrongFirst: PackQuestion[] = [];
   const picked: PackQuestion[] = [];
   const label = (p: Pack, q: PackQuestion) => ({ ...q, source: [p.title, q.source].filter(Boolean).join(" · ") }) as PackQuestion;
   for (const id of ids) {
     const p = getPack(id)!;
-    if (opts.pick === "wrongs") {
+    if (opts.pick === "wrongs" || opts.pick === "exam") {
       const list: Record<string, PackQuestion[]> = { checks: p.checks, practice1: p.practice1, practice2: p.practice2, practice3: p.practice3, deep: p.deep.questions };
       for (const r of openWrongs(progress[id] as Parameters<typeof openWrongs>[0])) {
         const q = list[r.key as Exclude<QuizKey, "wrongs">]?.[r.i];
-        if (q) picked.push(label(p, q));
+        if (q) (opts.pick === "exam" ? wrongFirst : picked).push(label(p, q));
       }
+      // 모의고사: 오답 뒤에 내신형·심화를 범위 전체에서 고르게
+      if (opts.pick === "exam") picked.push(...[...p.practice2, ...p.practice3, ...p.deep.questions, ...p.practice1].filter((q) => q.type !== "essay").map((q) => label(p, q)));
     } else if (opts.pick === "hard") picked.push(...[...p.practice3, ...p.deep.questions, ...p.practice2].map((q) => label(p, q)));
     else picked.push(...[...p.checks, ...p.practice1, ...p.practice2, ...p.practice3].map((q) => label(p, q)));
   }
   // 팩마다 골고루: 순서를 섞되 같은 요청이면 같은 결과
   const spread = picked.map((q, i) => ({ q, k: (i * 2654435761) % 1000003 })).sort((a, b) => a.k - b.k).map((x) => x.q);
-  const chosen = (opts.pick === "wrongs" ? picked : spread).slice(0, count);
+  const chosen = (opts.pick === "wrongs" ? picked : [...wrongFirst.slice(0, Math.floor(count / 3)), ...spread]).slice(0, count);
   if (!chosen.length) return { ok: false as const, reason: "empty" as const };
   const first = getPack(ids[0]);
-  const pack = blankPack("", first?.subject ?? "korean_history", opts.title || (opts.pick === "hard" ? "어려운 문제 모음" : opts.pick === "wrongs" ? "오답 모음" : "문제 모음"));
+  const pack = blankPack("", first?.subject ?? "korean_history", opts.title || (opts.pick === "hard" ? "어려운 문제 모음" : opts.pick === "wrongs" ? "오답 모음" : opts.pick === "exam" ? "직전 모의고사" : "문제 모음"));
   pack.checks = chosen;
-  pack.cram = { kind: "mix", goal: opts.pick === "hard" ? "어려운 문제 집중" : opts.pick === "wrongs" ? "못 고친 오답 다시" : "골고루 풀기" };
+  pack.cram = { kind: "mix", goal: opts.pick === "hard" ? "어려운 문제 집중" : opts.pick === "wrongs" ? "못 고친 오답 다시" : opts.pick === "exam" ? "시험 직전: 오답 먼저, 범위 전체 고르게" : "골고루 풀기" };
   return save(me, "mix", pack, null);
 }
 

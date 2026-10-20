@@ -1018,3 +1018,25 @@
 .chatForm button:disabled {
   opacity: 0.4;
 }
+.chatMe p,
+.chatAi p {
+  margin: 0;
+}
+/* what the chat just did: a button to go there */
+.chatLink {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 2px solid var(--blue-ring, #84d8ff);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--blue-d, #1899d6);
+  text-decoration: none;
+}
+.chatLink[data-plain] {
+  border-color: var(--line);
+  color: var(--ink);
+}

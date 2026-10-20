@@ -1,9 +1,11 @@
 "use client";
 
+import { PushLink } from "@/components/PushLink";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import styles from "./pack.module.css";
 
-type Turn = { role: "me" | "ai"; text: string };
+type Link = { label: string; href?: string };
+type Turn = { role: "me" | "ai"; text: string; links?: Link[] };
 
 /** Lets any screen of the session say what is on it (the chat's topic) and open the chat from its header. */
 export const AskContext = createContext<{ open: () => void; setTopic: (t: string) => void } | null>(null);
@@ -20,6 +22,7 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [working, setWorking] = useState("");
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,14 +37,23 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
     setText("");
     setBusy(true);
     try {
-      const res = (await (await fetch("/api/study/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ packId, topic, turns: next }) })).json()) as
-        | { ok: true; text: string }
+      const body = { packId, topic, turns: next.map(({ role, text }) => ({ role, text })) };
+      const res = (await (await fetch("/api/study/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json()) as
+        | { ok: true; text: string; done?: Link[]; jobs?: Record<string, unknown>[] }
         | { ok: false; reason: string };
-      setTurns([...next, { role: "ai", text: res.ok ? res.text : (FAIL[res.reason] ?? "지금은 대답을 못 했어. 다시 보내 줘.") }]);
+      const after = [...next, { role: "ai" as const, text: res.ok ? res.text : (FAIL[res.reason] ?? "지금은 대답을 못 했어. 다시 보내 줘."), links: res.ok ? res.done : undefined }];
+      setTurns(after);
+      // "이런 문제 더 만들어 줘" 같은 긴 일: 이어서 바로 하고 버튼으로 알려 준다
+      for (const job of res.ok ? (res.jobs ?? []) : []) {
+        setWorking("✏️ 문제 만들어서 넣는 중… (20초쯤)");
+        const r = (await (await fetch("/api/teacher/job", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(job) })).json().catch(() => null)) as { ok?: boolean; label?: string; href?: string; reason?: string } | null;
+        setTurns((t) => [...t, r?.ok ? { role: "ai", text: "다 넣었어! 눌러서 바로 풀어 봐.", links: [{ label: String(r.label), href: r.href }] } : { role: "ai", text: FAIL[String(r?.reason)] ?? "문제를 만들다가 멈췄어. 다시 말해 줄래?" }]);
+      }
     } catch {
       setTurns([...next, { role: "ai", text: "인터넷이 끊겼나 봐. 다시 보내 줘." }]);
     }
     setBusy(false);
+    setWorking("");
   }
 
   if (!open) return null;
@@ -56,8 +68,8 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
       <div ref={list} className={styles.chatList}>
         {!turns.length && (
           <div className={styles.chatEmpty}>
-            <p>지금 화면에 있는 문제·개념을 알고 있어. 막힌 걸 그냥 물어봐!</p>
-            {["이거 왜 이렇게 돼?", "더 쉽게 설명해 줘", "헷갈리는 거랑 차이가 뭐야?", "시험엔 어떻게 나와?"].map((s) => (
+            <p>지금 화면의 문제·개념을 알고 있어. 막힌 걸 묻거나, 문제를 더 만들어 달라고 해!</p>
+            {["이거 왜 이렇게 돼?", "더 쉽게 설명해 줘", "이런 문제 3개 더 어렵게 만들어 줘", "방금 설명 내 자료에 저장해 줘"].map((s) => (
               <button key={s} type="button" onClick={() => send(s)}>
                 {s}
               </button>
@@ -65,11 +77,22 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
           </div>
         )}
         {turns.map((t, i) => (
-          <p key={i} className={t.role === "me" ? styles.chatMe : styles.chatAi}>
-            {t.text}
-          </p>
+          <div key={i} className={t.role === "me" ? styles.chatMe : styles.chatAi}>
+            <p>{t.text}</p>
+            {t.links?.map((l) =>
+              l.href ? (
+                <PushLink key={l.label} href={l.href} className={styles.chatLink}>
+                  {l.label}
+                </PushLink>
+              ) : (
+                <span key={l.label} className={styles.chatLink} data-plain>
+                  {l.label}
+                </span>
+              ),
+            )}
+          </div>
         ))}
-        {busy && <p className={styles.chatAi}>생각하는 중…</p>}
+        {busy && <p className={styles.chatAi}>{working || "생각하는 중…"}</p>}
       </div>
       <form
         className={styles.chatForm}

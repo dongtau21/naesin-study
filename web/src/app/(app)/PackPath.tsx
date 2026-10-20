@@ -42,7 +42,7 @@ type Progress = Record<string, { max: number; done: boolean; stages?: string[] }
  * one unit per pack, one stone per stage of the fixed order. The student adds 내 자료 onto any unit.
  * Progress lives on this device (pack-session:<id>), so the path is drawn after mount.
  */
-export function PackPath({ packs, notes, projects = [] }: { packs: PackSummary[]; notes: Record<string, number>; projects?: ProjectSummary[] }) {
+export function PackPath({ packs, notes, projects = [], examDays = null }: { packs: PackSummary[]; notes: Record<string, number>; projects?: ProjectSummary[]; examDays?: number | null }) {
   const router = useRouter();
   const [subject, setSubject] = useState<PackSubject>("english");
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -136,7 +136,7 @@ export function PackPath({ packs, notes, projects = [] }: { packs: PackSummary[]
         </span>
       </div>
 
-      <MyPaths projects={projects} />
+      <MyPaths projects={projects} examDays={examDays} />
 
       <p className={styles.rangeCard}>
         <b>기말 범위</b>
@@ -342,7 +342,7 @@ function MineSheet({ pack, onClose, onAdded }: { pack: PackSummary; onClose: () 
 }
 
 /** 내 돌다리 (AI 어시스턴트가 만든 벼락치기·문제 모음) + AI에게 부탁하는 입구. 진도는 기기·서버에서. */
-function MyPaths({ projects }: { projects: ProjectSummary[] }) {
+function MyPaths({ projects, examDays }: { projects: ProjectSummary[]; examDays: number | null }) {
   const router = useRouter();
   const [pct, setPct] = useState<Record<string, number>>({});
   const [asking, setAsking] = useState<string | null>(null);
@@ -374,6 +374,12 @@ function MyPaths({ projects }: { projects: ProjectSummary[] }) {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <div className={styles.mine}>
+      {examDays !== null && examDays >= 0 && examDays <= 7 && !projects.some((p) => p.title.includes("모의고사")) && (
+        <PushLink href={"/teacher?q=" + encodeURIComponent("시험 직전 모의고사 만들어 줘")} className={styles.mineExam}>
+          <b>🔥 시험 D-{examDays} · 직전 모드</b>
+          <span>못 고친 오답 먼저 + 범위 전체에서 고르게 40문제로 모의고사 만들기</span>
+        </PushLink>
+      )}
       {projects.map((p) => {
         const left = p.deadline ? Math.ceil((Date.parse(p.deadline) - Date.parse(today)) / 86_400_000) : null;
         return (

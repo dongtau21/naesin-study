@@ -1,5 +1,6 @@
 import type { NoteStage } from "@/lib/packs";
 import { addNote } from "@/lib/server/packNotes";
+import { packStages, packSteps } from "@/lib/packSteps";
 import { getPack } from "@/lib/server/packs";
 import { makeCram, materialSource } from "@/lib/server/projects";
 import { apiUser, json } from "@/lib/server/session";
@@ -51,7 +52,10 @@ export async function POST(request: Request) {
     }
     if (!added) return json({ ok: false, reason: reason || "empty" });
     const pack = getPack(b.packId)!;
-    return json({ ok: true, href: `/study/${pack.id}`, label: `📎 ${pack.title}에 자료 ${added}개 · 문제 ${questions}개 넣었어요` });
+    // 넣은 단계의 돌로 바로 (이해 확인 / 실전 1·2·3 / 회독·심화)
+    const name = { checks: "이해 확인", practice1: "실전 1단계", practice2: "실전 2단계", practice3: "실전 3단계", deep: "회독·내신 심화" }[stage];
+    const k = packStages(packSteps(pack, true)).findIndex((st) => st.name === name);
+    return json({ ok: true, href: `/study/${pack.id}${k >= 0 ? `?stage=${k}` : ""}`, label: `📎 ${pack.title} · ${name}에 문제 ${questions}개 넣었어요 (눌러서 풀기)` });
   }
   return json({ ok: false, reason: "invalid" }, 400);
 }

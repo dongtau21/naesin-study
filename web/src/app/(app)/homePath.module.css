@@ -988,3 +988,23 @@
   font-weight: 700;
   opacity: 0.8;
 }
+.mineExam {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s3) var(--s4);
+  border: 2px solid #ff9a8a;
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: #fff3f0;
+  color: #d33b25;
+  text-decoration: none;
+}
+.mineExam b {
+  font-size: 16px;
+}
+.mineExam span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}

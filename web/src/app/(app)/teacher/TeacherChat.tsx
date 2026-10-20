@@ -48,9 +48,9 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * AI 선생님, like Notion AI but your buddy: talk, give PDFs/photos ("과학에 이 문제집 추가해줘"),
  * and "쌤이 이거 나온대" marks concepts so they come earlier and harder in the plan.
  */
-export function TeacherChat({ history, subjects, hasKey }: { history: (ChatMessage & { links?: Link[] })[]; subjects: SubjectId[]; hasKey: boolean }) {
+export function TeacherChat({ history, subjects, hasKey, ask }: { history: (ChatMessage & { links?: Link[] })[]; subjects: SubjectId[]; hasKey: boolean; ask?: string }) {
   const [messages, setMessages] = useState<Shown[]>(history);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(ask ?? "");
   const [files, setFiles] = useState<File[]>([]);
   const [kind, setKind] = useState<MaterialKind | null>(null);
   const [subject, setSubject] = useState<SubjectId | null>(null);
