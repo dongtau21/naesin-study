@@ -5,6 +5,7 @@ import { SoundPref } from "@/components/SoundPref";
 import { StatusWatch } from "@/components/StatusWatch";
 import { LiteNotice } from "@/components/LiteNotice";
 import { PokeNotice } from "@/components/PokeNotice";
+import { WhatsNew } from "@/components/WhatsNew";
 import { OfflineCover } from "@/components/states/OfflineCover";
 import { parsePrefs } from "@/lib/prefs";
 import { getMyProfile } from "@/lib/profile-server";
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <OfflineCover />
       <LiteNotice />
       <PokeNotice />
+      <WhatsNew />
       <Suspense fallback={null}>
         <PrefsLoader />
       </Suspense>

@@ -1,0 +1,160 @@
+.subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+}
+.subjects button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+  cursor: pointer;
+}
+.subjects button[aria-checked="true"] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  color: var(--ink);
+}
+.subjects button:disabled:not([aria-checked="true"]) {
+  opacity: 0.45;
+}
+
+.dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  width: min(280px, 78vw);
+  aspect-ratio: 1;
+  margin: 0 auto var(--s4);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 10px color-mix(in srgb, var(--c) 18%, #fff);
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 10px solid transparent;
+  border-top-color: var(--c);
+  opacity: 0;
+}
+.dial[data-running] .ring {
+  opacity: 1;
+  animation: spin 2.4s linear infinite;
+}
+.time {
+  font-size: clamp(40px, 13vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.dial small {
+  max-width: 80%;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--mute);
+}
+.paused {
+  margin-bottom: var(--s3);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: #d33b25;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.start,
+.pause,
+.finish {
+  min-height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.start {
+  border: 0;
+  border-bottom: 4px solid color-mix(in srgb, var(--c) 70%, #000);
+  background: var(--c);
+  color: #fff;
+}
+.pause {
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+.finish {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--mute);
+}
+.note {
+  margin: var(--s2) 0 var(--s5);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--mute);
+}
+.friends {
+  padding: var(--s4);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+}
+.friends b {
+  font-size: 15px;
+  color: var(--ink);
+}
+.friends ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.friends li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.friends li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.friends li small {
+  margin-left: auto;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial[data-running] .ring {
+    animation: none;
+  }
+}

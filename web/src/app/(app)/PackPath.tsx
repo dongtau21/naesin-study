@@ -127,6 +127,12 @@ export function PackPath({ packs, notes, projects = [], examDays = null }: { pac
             <path d="M15.5 13.6c2.9-.3 5.3 1.3 6 4.4h-4.6" fill="currentColor" opacity="0.6" />
           </svg>
         </PushLink>
+        <PushLink href="/timer" className={styles.friendsLink} aria-label="공부 타이머">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
+            <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
+        </PushLink>
         <span className={styles.goalChip} aria-label={`${info.name} 돌 ${total}개 중 ${doneCount}개 끝`}>
           <svg viewBox="0 0 36 36" aria-hidden="true">
             <circle cx="18" cy="18" r="15" />

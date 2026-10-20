@@ -29,6 +29,9 @@ import { PackPath } from "@/app/(app)/PackPath";
 import type { PackSummary } from "@/lib/server/packs";
 import { GroupScreen } from "@/app/(app)/setup/group/GroupScreen";
 import { TeacherChat } from "@/app/(app)/teacher/TeacherChat";
+import { WhatsNew } from "@/components/WhatsNew";
+import { TimerScreen } from "@/app/(app)/timer/TimerScreen";
+import { FriendsScreen } from "@/app/(app)/friends/FriendsScreen";
 import { PeopleScreen } from "@/app/(app)/settings/people/PeopleScreen";
 import type { Course } from "@/lib/server/course";
 import type { ConceptState } from "@/lib/coursePath";
@@ -326,6 +329,36 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
       return (
         <Tab current="/cards">
           <CardDeck cards={[]} total={0} preview />
+        </Tab>
+      );
+    case "timer":
+      return <TimerScreen />;
+    case "friends-duel":
+      return (
+        <FriendsScreen
+          monday="2026-10-19"
+          board={[
+            { id: "a", name: "나", is_me: true, streak: 4, today_minutes: 40, finished: false, week_answers: 80, week_minutes: 160, week_correct: 66, poked_today: false },
+            { id: "b", name: "민준", is_me: false, streak: 2, today_minutes: 0, finished: false, week_answers: 50, week_minutes: 120, week_correct: 40, poked_today: false },
+            { id: "c", name: "서연", is_me: false, streak: 7, today_minutes: 55, finished: true, week_answers: 120, week_minutes: 210, week_correct: 101, poked_today: false },
+          ]}
+          live={[{ id: "c", name: "서연", subject: "korean_history", started_at: new Date(Date.now() - 23 * 60000).toISOString(), is_me: false }]}
+          duels={[
+            { id: 1, week: "2026-10-19", other: "c", other_name: "서연", i_sent: true, status: "accepted", my_score: 292, their_score: 412 },
+            { id: 2, week: "2026-10-19", other: "b", other_name: "민준", i_sent: false, status: "pending", my_score: 292, their_score: 200 },
+            { id: 3, week: "2026-10-12", other: "b", other_name: "민준", i_sent: true, status: "accepted", my_score: 380, their_score: 210 },
+          ]}
+          league={[
+            { id: "c", name: "서연", is_me: false, tier: 3, score: 412 },
+            { id: "a", name: "나", is_me: true, tier: 2, score: 292 },
+            { id: "b", name: "민준", is_me: false, tier: 2, score: 200 },
+          ]}
+        />
+      );
+    case "whats-new":
+      return (
+        <Tab current="/">
+          <WhatsNew />
         </Tab>
       );
     case "notes-empty":

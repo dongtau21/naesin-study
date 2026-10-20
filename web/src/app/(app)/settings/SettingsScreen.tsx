@@ -1,5 +1,6 @@
 "use client";
 
+import { OPEN_EVENT, RELEASES } from "@/lib/whatsNew";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PushLink } from "@/components/PushLink";
@@ -148,6 +149,10 @@ export function SettingsScreen({
             <span>내 실력 다시 확인</span>
             <span className={styles.value}>과목마다 3문제</span>
           </PushLink>
+          <button type="button" className={styles.rowButton} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+            <span>업데이트 소식</span>
+            <span className={styles.value}>{RELEASES[0].date} ✨</span>
+          </button>
         </div>
         {saveFailed && (
           <p className={styles.error} role="alert">

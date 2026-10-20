@@ -163,3 +163,13 @@ a.rowButton {
   line-height: 1.45;
   color: #8b95a1;
 }
+
+button.rowButton {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}

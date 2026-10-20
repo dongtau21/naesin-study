@@ -1,25 +1,46 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PushLink } from "@/components/PushLink";
 import { goBack } from "@/lib/nav";
 import { QUEST_PER_PERSON, type Friend } from "@/lib/friends";
+import { SUBJECTS } from "@/lib/setup";
+import type { Duel, LeagueRow, Live } from "@/lib/server/duels";
 import base from "../settings/settings.module.css";
 import styles from "./friends.module.css";
 
-type Tab = "today" | "week";
+type Tab = "today" | "duel" | "league";
 
-/** 친구: who studied today (찌르기 the ones who didn't), this week's ranking, and the group's weekly quest. */
-export function FriendsScreen({ board }: { board: Friend[] }) {
+export const TIERS = [
+  { name: "브론즈", color: "#cd7f32" },
+  { name: "실버", color: "#a8b2bd" },
+  { name: "골드", color: "#ffc800" },
+  { name: "사파이어", color: "#1cb0f6" },
+  { name: "루비", color: "#ff4b4b" },
+  { name: "에메랄드", color: "#2ec4b6" },
+  { name: "다이아", color: "#ce82ff" },
+];
+const subjectName = (id: string) => SUBJECTS.find((s) => s.id === id)?.name ?? "기타";
+const subjectColor = (id: string) => SUBJECTS.find((s) => s.id === id)?.color ?? "#777";
+
+/**
+ * 친구: 지금 공부 중(실시간), 오늘(찌르기), ⚔️ 1:1 주간 대결, 🏆 그룹 리그(월요일마다 승급·강등).
+ * 점수 = 그 주 공부 분 + 맞힌 문제 × 2. 대결·리그·실시간은 SQL 0024 전엔 안내만.
+ */
+export function FriendsScreen({ board, live, duels, league, monday }: { board: Friend[]; live: Live[] | null; duels: Duel[] | null; league: LeagueRow[] | null; monday: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("today");
   const [poked, setPoked] = useState<Set<string>>(() => new Set(board.filter((f) => f.poked_today).map((f) => f.id)));
   const [failed, setFailed] = useState<string | null>(null);
+  const [sent, setSent] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const now = useNow();
 
   const goal = QUEST_PER_PERSON * board.length;
   const solved = board.reduce((n, f) => n + f.week_answers, 0);
-  const ranking = [...board].sort((a, b) => b.week_answers - a.week_answers || b.week_minutes - a.week_minutes);
   const friends = board.filter((f) => !f.is_me);
+  const studying = (live ?? []).filter((l) => !l.is_me);
 
   async function poke(f: Friend) {
     setFailed(null);
@@ -37,6 +58,13 @@ export function FriendsScreen({ board }: { board: Friend[] }) {
     }
   }
 
+  async function duel(body: object, method: "POST" | "PATCH") {
+    setBusy(true);
+    await fetch("/api/friends/duel", { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
+    setBusy(false);
+    router.refresh();
+  }
+
   return (
     <div className={base.screen}>
       <header className={base.header}>
@@ -47,6 +75,30 @@ export function FriendsScreen({ board }: { board: Friend[] }) {
         </button>
         <h1 className={base.title}>친구</h1>
       </header>
+
+      {live && (
+        <section className={styles.live} aria-label="지금 공부 중">
+          <div className={styles.liveHead}>
+            <b>{studying.length ? `🔥 지금 ${studying.length}명 공부 중` : "지금 공부 중인 친구가 없어요"}</b>
+            <PushLink href="/timer" className={styles.liveTimer}>
+              ⏱ 타이머 켜기
+            </PushLink>
+          </div>
+          {studying.length > 0 && (
+            <ul className={styles.liveList}>
+              {studying.map((l) => (
+                <li key={l.id} style={{ "--c": subjectColor(l.subject) } as React.CSSProperties}>
+                  <i aria-hidden="true" />
+                  <b>{l.name}</b>
+                  <span>
+                    {subjectName(l.subject)} · {Math.max(1, Math.floor((now - Date.parse(l.started_at)) / 60000))}분째
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className={styles.quest} aria-label="이번 주 같이 하는 퀘스트">
         <div>
@@ -65,12 +117,16 @@ export function FriendsScreen({ board }: { board: Friend[] }) {
         <button type="button" role="tab" aria-selected={tab === "today"} onClick={() => setTab("today")}>
           오늘
         </button>
-        <button type="button" role="tab" aria-selected={tab === "week"} onClick={() => setTab("week")}>
-          주간 순위
+        <button type="button" role="tab" aria-selected={tab === "duel"} onClick={() => setTab("duel")}>
+          ⚔️ 대결
+          {!!duels?.some((d) => d.week === monday && d.status === "pending" && !d.i_sent) && <i className={styles.dot} aria-label="받은 대결" />}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "league"} onClick={() => setTab("league")}>
+          🏆 리그
         </button>
       </div>
 
-      {tab === "today" ? (
+      {tab === "today" && (
         <ul className={styles.list}>
           {friends.length === 0 && <li className={styles.empty}>아직 같은 학교·학년 친구가 없어요. 설정 → 관리자 패널에서 초대해요.</li>}
           {friends.map((f) => {
@@ -98,27 +154,172 @@ export function FriendsScreen({ board }: { board: Friend[] }) {
             );
           })}
         </ul>
-      ) : (
-        <ol className={styles.list}>
-          {ranking.map((f, i) => (
-            <li key={f.id} className={styles.row} data-me={f.is_me || undefined}>
-              <span className={styles.rank} data-top={i < 3 || undefined}>
-                {i + 1}
-              </span>
-              <div className={styles.who}>
-                <b>
-                  {f.name}
-                  {f.is_me ? " (나)" : ""}
-                </b>
-                <span>
-                  {f.week_minutes}분 · 정답 {f.week_answers ? Math.round((f.week_correct / f.week_answers) * 100) : 0}%
-                </span>
-              </div>
-              <b className={styles.score}>{f.week_answers}문제</b>
-            </li>
-          ))}
-        </ol>
       )}
+
+      {tab === "duel" &&
+        (duels === null ? (
+          <p className={styles.empty}>대결은 관리자가 SQL 0024를 실행하면 열려요.</p>
+        ) : (
+          <DuelTab duels={duels} friends={friends} monday={monday} now={now} sent={sent} busy={busy} onChallenge={(id) => (setSent((s) => new Set(s).add(id)), duel({ to: id }, "POST"))} onAnswer={(id, accept) => duel({ id, accept }, "PATCH")} />
+        ))}
+
+      {tab === "league" &&
+        (league === null ? (
+          <p className={styles.empty}>리그는 관리자가 SQL 0024를 실행하면 열려요.</p>
+        ) : (
+          <LeagueTab rows={league} />
+        ))}
+    </div>
+  );
+}
+
+/** Ticks once a minute (minutes studied, days left). */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+function DuelTab({ duels, friends, monday, now, sent, busy, onChallenge, onAnswer }: { duels: Duel[]; friends: Friend[]; monday: string; now: number; sent: Set<string>; busy: boolean; onChallenge: (id: string) => void; onAnswer: (id: number, accept: boolean) => void }) {
+  const thisWeek = duels.filter((d) => d.week === monday && d.status !== "declined");
+  const incoming = thisWeek.filter((d) => d.status === "pending" && !d.i_sent);
+  const live = thisWeek.filter((d) => d.status === "accepted");
+  const waiting = thisWeek.filter((d) => d.status === "pending" && d.i_sent);
+  const past = duels.filter((d) => d.week < monday && d.status === "accepted");
+  const result = (d: Duel) => (d.my_score > d.their_score ? "win" : d.my_score < d.their_score ? "lose" : "draw");
+  let streak = 0;
+  for (const d of past) {
+    if (result(d) !== "win") break;
+    streak++;
+  }
+  const wins = past.filter((d) => result(d) === "win").length;
+  const busyWith = new Set(thisWeek.map((d) => d.other));
+  const end = Date.parse(`${monday}T00:00:00+09:00`) + 7 * 86_400_000;
+  const left = Math.max(0, Math.ceil((end - now) / 86_400_000));
+
+  return (
+    <div className={styles.duels}>
+      <p className={styles.rule}>
+        한 주(월~일) 동안 <b>공부 분 + 맞힌 문제 × 2</b>로 겨뤄요. 이번 주 {left}일 남음
+        {past.length ? ` · 지난 전적 ${wins}승 ${past.length - wins}패${streak >= 2 ? ` · 🔥 ${streak}연승 중` : ""}` : ""}
+      </p>
+
+      {incoming.map((d) => (
+        <div key={d.id} className={styles.incoming}>
+          <b>⚔️ {d.other_name}이(가) 이번 주 대결을 신청했어요!</b>
+          <div>
+            <button type="button" className={styles.accept} disabled={busy} onClick={() => onAnswer(d.id, true)}>
+              받아 줄게
+            </button>
+            <button type="button" className={styles.decline} disabled={busy} onClick={() => onAnswer(d.id, false)}>
+              이번엔 패스
+            </button>
+          </div>
+        </div>
+      ))}
+
+      {live.map((d) => {
+        const total = Math.max(1, d.my_score + d.their_score);
+        const ahead = d.my_score - d.their_score;
+        return (
+          <div key={d.id} className={styles.vs}>
+            <div className={styles.vsNames}>
+              <b>나</b>
+              <span>vs</span>
+              <b>{d.other_name}</b>
+            </div>
+            <div className={styles.vsBar} aria-label={`나 ${d.my_score}점, ${d.other_name} ${d.their_score}점`}>
+              <i style={{ width: `${(d.my_score / total) * 100}%` }} />
+            </div>
+            <div className={styles.vsScores}>
+              <b>{d.my_score}점</b>
+              <span>{ahead > 0 ? `${ahead}점 앞서는 중 😎` : ahead < 0 ? `${-ahead}점 뒤지는 중 — 돌 하나면 뒤집혀요` : "동점! 지금 하나 풀면 앞서요"}</span>
+              <b>{d.their_score}점</b>
+            </div>
+          </div>
+        );
+      })}
+
+      {waiting.map((d) => (
+        <p key={d.id} className={styles.waiting}>
+          ⏳ {d.other_name}이(가) 받아 주길 기다리는 중
+        </p>
+      ))}
+
+      <b className={styles.subhead}>대결 신청하기</b>
+      <ul className={styles.list}>
+        {friends.length === 0 && <li className={styles.empty}>같이 겨룰 친구가 아직 없어요.</li>}
+        {friends.map((f) => (
+          <li key={f.id} className={styles.row}>
+            <div className={styles.who}>
+              <b>{f.name}</b>
+              <span>이번 주 {f.week_minutes}분 · {f.week_correct}문제 맞힘</span>
+            </div>
+            <button type="button" className={styles.poke} disabled={busy || busyWith.has(f.id) || sent.has(f.id)} onClick={() => onChallenge(f.id)}>
+              {busyWith.has(f.id) || sent.has(f.id) ? "대결 중" : "⚔️ 신청"}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {past.length > 0 && (
+        <>
+          <b className={styles.subhead}>지난 대결</b>
+          <ul className={styles.list}>
+            {past.map((d) => (
+              <li key={d.id} className={styles.row}>
+                <span className={styles.result} data-r={result(d)}>
+                  {{ win: "승", lose: "패", draw: "무" }[result(d)]}
+                </span>
+                <div className={styles.who}>
+                  <b>vs {d.other_name}</b>
+                  <span>
+                    {d.week.slice(5).replace("-", "/")} 주 · {d.my_score} : {d.their_score}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+function LeagueTab({ rows }: { rows: LeagueRow[] }) {
+  const me = rows.find((r) => r.is_me);
+  const tier = TIERS[me?.tier ?? 0];
+  const n = rows.length;
+  return (
+    <div className={styles.duels}>
+      <div className={styles.tier} style={{ "--c": tier.color } as React.CSSProperties}>
+        <span aria-hidden="true">🏆</span>
+        <div>
+          <b>{tier.name} 리그</b>
+          <small>월요일마다 정산: 1~3등 승급{n >= 6 ? ", 아래 3명 강등" : ""} · 점수 = 공부 분 + 맞힌 문제 × 2</small>
+        </div>
+      </div>
+      <ol className={styles.list}>
+        {rows.map((r, i) => (
+          <li key={r.id} className={styles.row} data-me={r.is_me || undefined} data-zone={i < 3 && r.score > 0 ? "up" : n >= 6 && i >= n - 3 ? "down" : undefined}>
+            <span className={styles.rank} data-top={i < 3 || undefined}>
+              {i + 1}
+            </span>
+            <div className={styles.who}>
+              <b>
+                {r.name}
+                {r.is_me ? " (나)" : ""}
+              </b>
+              <span style={{ color: TIERS[r.tier].color }}>{TIERS[r.tier].name}</span>
+            </div>
+            <b className={styles.score}>{r.score}점</b>
+          </li>
+        ))}
+      </ol>
+      <p className={styles.rule}>초록 줄 = 승급권{n >= 6 ? " · 빨간 줄 = 강등권" : ""}</p>
     </div>
   );
 }

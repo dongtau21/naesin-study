@@ -1,5 +1,6 @@
 import { getPack } from "@/lib/server/packs";
 import { PROJECT_ID } from "@/lib/server/projects";
+import { livePing } from "@/lib/server/duels";
 import { apiUser, json } from "@/lib/server/session";
 import { studyDate } from "@/lib/setup";
 
@@ -18,5 +19,8 @@ export async function POST(request: Request) {
     .map((e) => ({ pack_id: b.packId as string, study_date: day, kind: e.kind, correct: e.kind === "answer" ? !!e.correct : null, ms: Math.max(0, Math.min(600_000, Math.round(e.ms))) }));
   if (!rows.length) return json({ ok: true });
   const { error } = await me.supabase.from("pack_activity").insert(rows);
+  // 팩으로 공부하는 것도 친구들에게 "지금 공부 중 🔥" (0024 전이면 조용히 넘어감)
+  const subject = getPack(b.packId)?.subject;
+  if (subject) await livePing(me, subject).catch(() => {});
   return json(error ? { ok: false, reason: error.code === "42P01" ? "setup" : "failed" } : { ok: true });
 }
