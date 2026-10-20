@@ -450,3 +450,229 @@
     position: static;
   }
 }
+
+/* ── 매일 커리큘럼·대결·타이머 시연 ── */
+.planDemo,
+.todayDemo,
+.duelDemo,
+.timerDemo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  font-size: 13px;
+}
+.planBig {
+  position: relative;
+  height: 40px;
+  align-self: center;
+  font-size: 34px;
+  font-weight: 800;
+  color: #ff9600;
+}
+.planBig span,
+.planDates span,
+.score span,
+.clockText span {
+  font-variant-numeric: tabular-nums;
+}
+.n6 {
+  animation: swapA 6s steps(1) infinite;
+}
+.n10 {
+  visibility: hidden;
+  animation: swapB 6s steps(1) infinite;
+}
+.planBig .n10,
+.score .n10,
+.clockText .n10 {
+  position: absolute;
+  left: 0;
+}
+.track {
+  position: relative;
+  height: 10px;
+  margin: 8px 6px 0;
+  border-radius: 999px;
+  background: var(--line, #e5e5e5);
+}
+.trackFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1cb0f6, #ff9600);
+  animation: slide 6s ease-in-out infinite;
+}
+.knob {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #ff9600;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  animation: knob 6s ease-in-out infinite;
+}
+.trackLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  color: #aaa;
+}
+.planDates {
+  margin: 4px 0 0;
+  font-weight: 800;
+  color: var(--blue-d, #1899d6);
+}
+.planDates .n10 {
+  position: static;
+}
+.planDemo .chip {
+  align-self: center;
+}
+.todayDemo > b {
+  font-size: 14px;
+}
+.stone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.purple {
+  background: #f3e9ff;
+}
+.c1 {
+  background: #f6ecff;
+}
+.c2 {
+  background: #fff4e5;
+}
+.c3 {
+  border: 2px dashed #ffd36b;
+  background: #fffbea;
+}
+.tick {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid #58cc02;
+  border-radius: 50%;
+  animation: tickOn 6s steps(1) infinite;
+}
+.t2 {
+  animation-name: tickOn2;
+}
+.a5b {
+  animation: in4 6s cubic-bezier(0.2, 0.9, 0.3, 1.4) infinite both;
+  animation-delay: 0.6s;
+}
+.vsRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.vsRow span {
+  font-weight: 800;
+  color: #aaa;
+}
+.score {
+  position: relative;
+  min-width: 60px;
+}
+.vsTrack {
+  height: 14px;
+  border-radius: 999px;
+  background: #ff9a8a;
+  overflow: hidden;
+}
+.vsFill {
+  display: block;
+  height: 100%;
+  background: #1cb0f6;
+  animation: vs 6s ease-in-out infinite;
+}
+.duelDemo .chip,
+.timerDemo .chip {
+  align-self: center;
+}
+.timerDemo {
+  align-items: center;
+  justify-content: center;
+}
+.dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 8px #f3e9ff;
+}
+.dial i {
+  position: absolute;
+  inset: 0;
+  border: 8px solid transparent;
+  border-top-color: #ce82ff;
+  border-radius: 50%;
+  animation: spin 2s linear infinite;
+}
+.clockText {
+  position: relative;
+  font-size: 24px;
+  font-weight: 800;
+}
+@keyframes swapA {
+  0% { visibility: visible; }
+  50% { visibility: hidden; }
+}
+@keyframes swapB {
+  0% { visibility: hidden; }
+  50% { visibility: visible; }
+}
+@keyframes slide {
+  0%, 15% { width: 22%; }
+  45%, 100% { width: 44%; }
+}
+@keyframes knob {
+  0%, 15% { left: 22%; }
+  45%, 100% { left: 44%; }
+}
+@keyframes tickOn {
+  0%, 30% { background: transparent; }
+  31%, 100% { background: #58cc02; }
+}
+@keyframes tickOn2 {
+  0%, 50% { background: transparent; }
+  51%, 100% { background: #58cc02; }
+}
+@keyframes vs {
+  0%, 20% { width: 41%; }
+  60%, 100% { width: 51%; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n6,
+  .trackFill,
+  .knob,
+  .tick,
+  .vsFill,
+  .dial i {
+    animation: none;
+  }
+  .n6 {
+    visibility: hidden;
+  }
+  .n10 {
+    visibility: visible;
+    animation: none;
+  }
+}

@@ -149,6 +149,12 @@ function cramSteps(pack: Pick<Pack, "lines"> & Partial<Pick<Pack, "cram" | "keys
     if (pack.keys?.length) s.push({ kind: "keys" });
     s.push({ kind: "quiz", key: "checks" }, { kind: "drill", drill: "type" }, { kind: "drill", drill: "order" });
     if (pack.cram.verbatim) s.push({ kind: "drill", drill: "restore" }, { kind: "drill", drill: "memorize" });
+  } else if (pack.cram?.kind === "review") {
+    // 복습(기억 지키기·오늘 복습): 핵심 문장 다시 보기 → 가리고 고르기(+오답) → 빈칸 직접 쓰기
+    const total = Math.ceil(pack.lines.length / LINES_PER_STEP);
+    for (let i = 0, n = 1; i < pack.lines.length; i += LINES_PER_STEP, n++) s.push({ kind: "lines", from: i, to: Math.min(pack.lines.length, i + LINES_PER_STEP), part: 0, parts: 1, label: "핵심 문장", n, total });
+    s.push({ kind: "quiz", key: "checks" });
+    if (pack.lines.length) s.push({ kind: "drill", drill: "type" });
   } else s.push({ kind: "quiz", key: "checks" });
   s.push({ kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
   return s;
@@ -210,11 +216,18 @@ export function partQuestions(pack: Pick<Pack, "lines" | "checks" | "practice1" 
     .filter((q) => q.type !== "essay" && partOf(q, parts, pack.lines) === part)
     .sort((a, b) => Number(a.type === "ox") - Number(b.type === "ox"))
     .slice(0, 10);
-  const pool = [...new Set(pack.lines.flatMap((l) => blanksOf(l.cloze)))];
-  const own = pack.lines.slice(p.from, p.to).filter((l) => blanksOf(l.cloze).length);
-  const want = Math.max(4, 8 - mine.length);
+  return [...mine, ...blankQuestions(pack.lines.slice(p.from, p.to), pack.lines, Math.max(4, 8 - mine.length))];
+}
+
+/**
+ * 빈칸 객관식: 문장(lines)마다 빈칸 하나를 가리고, 다른 문장들(pool)의 빈칸 낱말을 오답 보기로.
+ * 같은 문장이면 늘 같은 문제 (소단원 평가·기억 지키기·오늘 복습이 같이 씀).
+ */
+export function blankQuestions(lines: Pack["lines"], poolLines: Pack["lines"], want: number): PackQuestion[] {
+  const pool = [...new Set(poolLines.flatMap((l) => blanksOf(l.cloze)))];
+  const own = lines.filter((l) => blanksOf(l.cloze).length);
   const every = Math.max(1, Math.ceil(own.length / want));
-  const made = own
+  return own
     .filter((_, i) => i % every === 0)
     .slice(0, want)
     .flatMap((l): PackQuestion[] => {
@@ -235,7 +248,14 @@ export function partQuestions(pack: Pick<Pack, "lines" | "checks" | "practice1" 
       const blanked = l.cloze.replace(/\[\[(.+?)\]\]/g, (_, w: string) => (w === answer && !used ? ((used = true), "(        )") : w));
       return [{ type: "blank", prompt: `빈칸에 들어갈 말은?${l.page ? ` (${l.page}쪽)` : ""}\n${blanked}`, choices, answer: at, explanation: l.text }];
     });
-  return [...mine, ...made];
+}
+
+/** The textbook lines a stage covers (concept stones; other stages → none). */
+export function stageLines(pack: Pick<Pack, "subject" | "lines" | "explain">, key: string): Pack["lines"] {
+  const steps = packSteps(pack);
+  const st = packStages(steps).find((s) => s.key === key);
+  if (!st) return [];
+  return steps.slice(st.from, st.to).flatMap((s) => (s.kind === "lines" ? pack.lines.slice(s.from, s.to) : []));
 }
 
 /** Each stage's step range [from, to). Steps come out of packSteps already grouped by stage. */

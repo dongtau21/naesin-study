@@ -55,7 +55,7 @@ export type Pack = {
   /** 내신 심화: how teachers ask it, traps, formulas, then harder questions */
   deep: { patterns: string[]; traps: string[]; tips: string[]; questions: PackQuestion[] };
   /** 내 돌다리(AI가 만든 것): cram = 벼락치기 암기, mix = 팩 문제 모음. 없으면 보통 공부 팩 */
-  cram?: { kind: "cram" | "mix"; goal: string; deadline?: string; verbatim?: boolean };
+  cram?: { kind: "cram" | "mix" | "review"; goal: string; deadline?: string; verbatim?: boolean; essence?: boolean };
 };
 
 /** 내 자료: what a student added onto a unit (필기 사진·메모) + what the AI made from it. */

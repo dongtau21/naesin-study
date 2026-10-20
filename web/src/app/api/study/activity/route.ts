@@ -1,5 +1,6 @@
 import { getPack } from "@/lib/server/packs";
 import { PROJECT_ID } from "@/lib/server/projects";
+import { REVIEW_ID } from "@/lib/server/reviewPacks";
 import { livePing } from "@/lib/server/duels";
 import { apiUser, json } from "@/lib/server/session";
 import { studyDate } from "@/lib/setup";
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
   const me = await apiUser();
   if (!me) return json({ ok: false, reason: "signin" }, 401);
   const b = (await request.json().catch(() => ({}))) as { packId?: unknown; events?: unknown };
-  if (typeof b.packId !== "string" || !(getPack(b.packId) || PROJECT_ID.test(b.packId)) || !Array.isArray(b.events)) return json({ ok: false, reason: "invalid" }, 400);
+  if (typeof b.packId !== "string" || !(getPack(b.packId) || PROJECT_ID.test(b.packId) || REVIEW_ID.test(b.packId)) || !Array.isArray(b.events)) return json({ ok: false, reason: "invalid" }, 400);
   const day = studyDate(new Date());
   const rows = (b.events as Event[])
     .filter((e) => e && (e.kind === "step" || e.kind === "answer") && Number.isFinite(e.ms))

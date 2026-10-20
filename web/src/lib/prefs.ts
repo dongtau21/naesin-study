@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_BUDDY, isBuddyId, type BuddyId } from "./buddies";
+import { parsePlan, type PlanPrefs } from "./plan";
 
 /** Settings that follow the account across devices (profiles.prefs). */
 export type Prefs = {
@@ -11,6 +12,8 @@ export type Prefs = {
   group: string | null;
   /** 범위에서 뺀 공부 팩 (AI 어시스턴트가 "이 단원 범위 아니야"로 숨김) */
   hidden?: string[];
+  /** 매일 커리큘럼: 하루 돌 개수·과목 비율 (없으면 아직 안 정함) */
+  plan?: PlanPrefs;
 };
 
 export const DEFAULT_PREFS: Prefs = { sound: true, buddy: DEFAULT_BUDDY, start: null, placed: false, group: null, hidden: [] };
@@ -30,6 +33,7 @@ export function parsePrefs(raw: unknown): Prefs {
     start: r.start === "basics" || r.start === "placement" ? r.start : null,
     placed: r.placed === true,
     group: typeof r.group === "string" && r.group.length <= 80 ? r.group : null,
+    plan: parsePlan(r.plan) ?? undefined,
     hidden: Array.isArray(r.hidden) ? r.hidden.filter((h): h is string => typeof h === "string").slice(0, 60) : [],
   };
 }

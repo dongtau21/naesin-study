@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Art } from "@/components/Art";
 import { Button, buttonClassName } from "@/components/Button";
 import { PushLink } from "@/components/PushLink";
@@ -11,6 +11,8 @@ import { readProgress } from "@/lib/packSteps";
 import { pullProgress } from "@/lib/progressSync";
 import type { PackSummary } from "@/lib/server/packs";
 import type { ProjectSummary } from "@/lib/server/projects";
+import type { PlanPrefs } from "@/lib/plan";
+import { OPEN_PLAN, TodayPlan } from "./DailyPlan";
 import { SUBJECTS } from "@/lib/setup";
 import { pathOffset } from "@/lib/todayView";
 import styles from "./homePath.module.css";
@@ -42,7 +44,7 @@ type Progress = Record<string, { max: number; done: boolean; stages?: string[] }
  * one unit per pack, one stone per stage of the fixed order. The student adds 내 자료 onto any unit.
  * Progress lives on this device (pack-session:<id>), so the path is drawn after mount.
  */
-export function PackPath({ packs, notes, projects = [], examDays = null }: { packs: PackSummary[]; notes: Record<string, number>; projects?: ProjectSummary[]; examDays?: number | null }) {
+export function PackPath({ packs, notes, projects = [], examDays = null, plan = null, examDate = null }: { packs: PackSummary[]; notes: Record<string, number>; projects?: ProjectSummary[]; examDays?: number | null; plan?: PlanPrefs | null; examDate?: string | null }) {
   const router = useRouter();
   const [subject, setSubject] = useState<PackSubject>("english");
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -50,6 +52,7 @@ export function PackPath({ packs, notes, projects = [], examDays = null }: { pac
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState<PackSummary | null>(null);
   const focusRef = useRef<HTMLLIElement>(null);
+  const subjectPicked = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -84,6 +87,14 @@ export function PackPath({ packs, notes, projects = [], examDays = null }: { pac
   const info = SUBJECTS.find((s) => s.id === subject)!;
   // stone k of a pack is done once the session has gone past that stage's last step
   const stoneDone = (p: PackSummary, k: number) => !!progress && (progress[p.id]?.done || (progress[p.id]?.stages ? progress[p.id]!.stages!.includes(p.stages[k].key) : (progress[p.id]?.max ?? 0) >= p.stages[k].to));
+  // 오늘 할 돌: 과목 상관없이 팩 id·돌 번호로
+  const isDone = useCallback(
+    (id: string, k: number) => {
+      const p = packs.find((x) => x.id === id);
+      return !!p && !!progress && (progress[p.id]?.done || (progress[p.id]?.stages ? progress[p.id]!.stages!.includes(p.stages[k].key) : (progress[p.id]?.max ?? 0) >= p.stages[k].to));
+    },
+    [packs, progress],
+  );
   const now = (() => {
     for (const p of list) for (let k = 0; k < p.stages.length; k++) if (!stoneDone(p, k)) return { id: p.id, k };
     return null;
@@ -95,13 +106,16 @@ export function PackPath({ packs, notes, projects = [], examDays = null }: { pac
 
   useEffect(() => {
     if (!progress) return;
+    // 매일 커리큘럼이 있으면 맨 위 "오늘 할 돌"부터 보이게 (돌다리로 내려가는 건 과목을 바꿀 때만)
+    if (plan && !subjectPicked.current) return;
     let id = requestAnimationFrame(() => {
       id = requestAnimationFrame(() => focusRef.current?.scrollIntoView({ block: "center", behavior: "instant" }));
     });
     return () => cancelAnimationFrame(id);
-  }, [progress, subject]);
+  }, [progress, subject, plan]);
 
   function pick(s: PackSubject) {
+    subjectPicked.current = true;
     setSubject(s);
     setOpen(null);
     setPicking(false);
@@ -118,6 +132,9 @@ export function PackPath({ packs, notes, projects = [], examDays = null }: { pac
           <i style={{ background: info.color }} aria-hidden="true" />
           {info.name}
           <span aria-hidden="true">▾</span>
+        </button>
+        <button type="button" className={styles.amountPill} onClick={() => window.dispatchEvent(new Event(OPEN_PLAN))} aria-haspopup="dialog" aria-label="하루 분량">
+          분량
         </button>
         <PushLink href="/friends" className={styles.friendsLink} aria-label="친구">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -142,6 +159,7 @@ export function PackPath({ packs, notes, projects = [], examDays = null }: { pac
         </span>
       </div>
 
+      <TodayPlan packs={packs} isDone={isDone} ready={!!progress} projects={projects} plan={plan} examDate={examDate} />
       <MyPaths projects={projects} examDays={examDays} />
 
       <p className={styles.rangeCard}>

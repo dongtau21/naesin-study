@@ -1008,3 +1008,17 @@
   font-weight: 700;
   color: var(--ink);
 }
+/* 과목 옆 "분량": 하루 돌 개수 막대기 열기 */
+.amountPill {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid #ffd59a;
+  border-radius: 999px;
+  background: #fff6e8;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #e08600;
+  cursor: pointer;
+}

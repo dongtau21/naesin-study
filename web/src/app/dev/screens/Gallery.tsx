@@ -180,11 +180,17 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
           <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />
         </Tab>
       );
+    case "home-plan-new":
+      return (
+        <Tab current="/">
+          <PackPath packs={packs} notes={{}} examDate="2026-12-14" />
+        </Tab>
+      );
     case "home-packs":
       return (
         <Tab current="/">
           <TopBar school="경성고" grade={1} exam={{ name: "2학기 기말고사", dday: 56 }} streak={{ count: 3, today: false }} />
-          <PackPath packs={packs} notes={{ "korean_history-2-2": 2 }} projects={[{ id: "p-1", title: "국어 수행평가 시 암송", kind: "cram", deadline: "2026-10-21", goal: "토씨 하나 안 틀리고", steps: 20, questions: 12 }, { id: "p-2", title: "한국사 어려운 문제 25", kind: "mix", deadline: null, goal: "어려운 문제 집중", steps: 5, questions: 25 }]} />
+          <PackPath packs={packs} notes={{ "korean_history-2-2": 2 }} projects={[{ id: "p-1", title: "국어 수행평가 시 암송", kind: "cram", deadline: "2026-10-21", goal: "토씨 하나 안 틀리고", steps: 20, questions: 12 }, { id: "p-2", title: "한국사 어려운 문제 25", kind: "mix", deadline: null, goal: "어려운 문제 집중", steps: 5, questions: 25 }]} plan={{ perDay: 6, weights: {} }} examDate="2026-12-14" examDays={55} />
         </Tab>
       );
     case "home-path":

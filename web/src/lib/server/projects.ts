@@ -10,15 +10,16 @@ import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemi
 import { listProgress } from "./packProgress";
 import { getPack, listPacks } from "./packs";
 import { pageTexts } from "./pdf";
+import { studyDate } from "@/lib/setup";
 
 type Me = { supabase: SupabaseClient; userId: string };
 const BUCKET = "materials";
 
 export const PROJECT_ID = /^p-[0-9a-f-]{36}$/;
-export type ProjectSummary = { id: string; title: string; kind: "cram" | "mix"; deadline: string | null; goal: string; steps: number; questions: number };
+export type ProjectSummary = { id: string; title: string; kind: "cram" | "mix"; deadline: string | null; goal: string; steps: number; questions: number; created?: string };
 
 const SUBJECTS: PackSubject[] = ["english", "korean_history", "social", "science"];
-const blankPack = (id: string, subject: PackSubject, title: string): Pack => ({
+export const blankPack = (id: string, subject: PackSubject, title: string): Pack => ({
   id,
   subject,
   book: "내 돌다리",
@@ -37,10 +38,10 @@ const blankPack = (id: string, subject: PackSubject, title: string): Pack => ({
 
 /** 42P01 = 0023 not run yet → no projects (the rest of the app is fine). */
 export async function listProjects(me: Me): Promise<ProjectSummary[]> {
-  const { data } = await me.supabase.from("projects").select("id, title, kind, deadline, pack").order("created_at", { ascending: false }).limit(20);
+  const { data } = await me.supabase.from("projects").select("id, title, kind, deadline, pack, created_at").order("created_at", { ascending: false }).limit(20);
   return (data ?? []).map((r) => {
     const pack = r.pack as Pack;
-    return { id: `p-${r.id}`, title: r.title as string, kind: r.kind as "cram" | "mix", deadline: (r.deadline as string | null) ?? null, goal: pack.cram?.goal ?? "", steps: packSteps(pack).length, questions: pack.checks.length };
+    return { id: `p-${r.id}`, title: r.title as string, kind: r.kind as "cram" | "mix", deadline: (r.deadline as string | null) ?? null, goal: pack.cram?.goal ?? "", steps: packSteps(pack).length, questions: pack.checks.length, created: studyDate(new Date(r.created_at as string)) };
   });
 }
 

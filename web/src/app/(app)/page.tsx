@@ -13,6 +13,7 @@ import { PackPath } from "./PackPath";
 import { listPacks } from "@/lib/server/packs";
 import { noteCounts } from "@/lib/server/packNotes";
 import { listProjects } from "@/lib/server/projects";
+import { parsePlan } from "@/lib/plan";
 
 export default function HomePage() {
   return (
@@ -45,5 +46,5 @@ async function HomeBody() {
   // AI 어시스턴트가 "범위 아니야"로 뺀 팩은 안 보인다
   const hidden = new Set((profile?.prefs as { hidden?: string[] } | undefined)?.hidden ?? []);
   const [notes, projects] = user ? await Promise.all([noteCounts(user).catch(() => ({})), listProjects(user).catch(() => [])]) : [{}, []];
-  return <PackPath packs={listPacks().filter((p) => !hidden.has(p.id))} notes={notes} projects={projects} examDays={examDays} />;
+  return <PackPath packs={listPacks().filter((p) => !hidden.has(p.id))} notes={notes} projects={projects} examDays={examDays} plan={parsePlan((profile?.prefs as { plan?: unknown } | undefined)?.plan)} examDate={exam?.exam_date ?? null} />;
 }

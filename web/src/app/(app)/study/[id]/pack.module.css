@@ -1040,3 +1040,18 @@
   border-color: var(--line);
   color: var(--ink);
 }
+.essenceButton {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 2px dashed #c9a2ff;
+  border-radius: 14px;
+  background: #f7f0ff;
+  font-size: 15px;
+  font-weight: 800;
+  color: #8a4ad6;
+  cursor: pointer;
+}
+.essenceButton:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}

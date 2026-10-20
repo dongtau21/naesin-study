@@ -15,5 +15,5 @@ export default function ScreensPage({ searchParams }: PageProps<"/dev/screens">)
 
 async function Pick({ searchParams }: Pick<PageProps<"/dev/screens">, "searchParams">) {
   const { s } = await searchParams;
-  return <Gallery name={typeof s === "string" ? s : "home-empty"} packs={s === "home-packs" ? listPacks() : []} />;
+  return <Gallery name={typeof s === "string" ? s : "home-empty"} packs={s === "home-packs" || s === "home-plan-new" ? listPacks() : []} />;
 }

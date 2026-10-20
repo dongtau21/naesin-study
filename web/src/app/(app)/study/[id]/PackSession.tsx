@@ -16,11 +16,12 @@ import { CIRCLED, QuestionText } from "./QuestionText";
 import { AskContext, MiniChat, useAsk } from "./MiniChat";
 import { logActivity, startActivity } from "@/lib/packActivity";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
+import { studyDate } from "@/lib/setup";
 import { openWrongs, packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type PackResult, type QuizKey, type StepDef } from "@/lib/packSteps";
 
 type Result = PackResult;
 /** `left` = 지난 회차에서 못 고친 오답 (다시 시작해도 오답 노트에 남게). */
-type Saved = { step: number; max?: number; stages?: string[]; t?: number; results: Result[]; left?: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
+type Saved = { step: number; max?: number; stages?: string[]; doneAt?: Record<string, string>; t?: number; results: Result[]; left?: Result[]; marked: number[]; started: number; ended?: number; done?: string; drills?: Partial<Record<DrillKind, DrillScore>> };
 
 const QUIZ_LABEL: Record<string, string> = {
   checks: "3 · 이해 확인",
@@ -144,6 +145,9 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
       // stones finished, by name, so later content edits don't move them
       const passed = packStages(steps).filter((st) => merged.max! >= st.to).map((st) => st.key);
       merged.stages = [...new Set([...(merged.stages ?? []), ...passed])];
+      // 돌을 끝낸 날 (기억 지키기 1·3·7·14일, 오늘 복습이 씀)
+      const day = studyDate(new Date());
+      for (const key of passed) if (!merged.doneAt?.[key]) merged.doneAt = { ...merged.doneAt, [key]: day };
       save(pack.id, merged);
       return merged;
     });
@@ -224,15 +228,16 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
           <>
             <h1 className={lesson.prompt}>{pack.title}</h1>
             <p className={styles.sub}>
-              {pack.cram.kind === "cram" ? "⚡ 벼락치기" : "🪨 문제 모음"}
+              {pack.cram.kind === "cram" ? "⚡ 벼락치기" : pack.cram.kind === "review" ? "복습 · 매일 새로 만들어져요" : "🪨 문제 모음"}
               {left !== null ? ` · ${left <= 0 ? "오늘 마감" : `마감까지 ${left}일`}` : ""}
             </p>
             {pack.cram.goal && (
               <div className={styles.callout}>
-                <b>목표</b>
+                <b>{pack.cram.kind === "review" ? "이건 뭐예요?" : "목표"}</b>
                 <span>{pack.cram.goal}</span>
               </div>
             )}
+            {pack.cram.essence && (pack.lines.length > 0 || pack.checks.length > 0) && <Essence id={pack.id} />}
             <div className={styles.card}>
               <b className={styles.cardTitle}>할 순서</b>
               <ol className={styles.order}>
@@ -241,6 +246,12 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
                     <li>원문 {pack.lines.length}문장 읽기 (몇 개씩 끊고 바로 확인)</li>
                     <li>확인 문제 {pack.checks.length}개</li>
                     <li>빈칸 직접 쓰기 → 순서 배열{pack.cram.verbatim ? " → 원문 복원 → 본문암기 5단계 (토씨까지)" : ""}</li>
+                  </>
+                ) : pack.cram.kind === "review" ? (
+                  <>
+                    <li>핵심 문장 {pack.lines.length}개 다시 보기</li>
+                    <li>가리고 고르기 + 못 고친 오답 {pack.checks.length}문제</li>
+                    {pack.lines.length > 0 && <li>빈칸 직접 쓰기</li>}
                   </>
                 ) : (
                   <li>문제 {pack.checks.length}개</li>
@@ -1287,6 +1298,69 @@ function ReportSheet({ packId, onClose }: { packId: string; onClose: () => void 
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** 오늘 꺼 복습의 ✨ AI 액기스: 오늘 배운 것 중 꼭 외울 것·헷갈리는 것·시험 포인트 (하루 한 번, 기기에 저장). */
+function Essence({ id }: { id: string }) {
+  type E = { points: string[]; traps: string[]; exam: string[] };
+  const [e, setE] = useState<E | null>(() => {
+    try {
+      const raw = typeof window === "undefined" ? null : localStorage.getItem(`essence:${id}`);
+      return raw ? (JSON.parse(raw) as E) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function load() {
+    setBusy(true);
+    setFailed(false);
+    const r = (await (await fetch("/api/plan/essence", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) })).json().catch(() => null)) as ({ ok: boolean } & E) | null;
+    setBusy(false);
+    if (!r?.ok) return setFailed(true);
+    const got = { points: r.points, traps: r.traps, exam: r.exam };
+    setE(got);
+    try {
+      localStorage.setItem(`essence:${id}`, JSON.stringify(got));
+    } catch {}
+  }
+  if (!e)
+    return (
+      <button type="button" className={styles.essenceButton} onClick={load} disabled={busy}>
+        {busy ? "✨ AI가 오늘 배운 걸 액기스로 뽑는 중…" : failed ? "다시 시도 — ✨ AI 액기스 정리 보기" : "✨ AI 액기스 정리 보기 (오늘 배운 것만)"}
+      </button>
+    );
+  return (
+    <div className={styles.card}>
+      <b className={styles.cardTitle}>✨ 오늘의 액기스</b>
+      <ul className={styles.examples}>
+        {e.points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      {e.traps.length > 0 && (
+        <>
+          <b className={styles.cardTitle}>⚠️ 헷갈리는 것</b>
+          <ul className={styles.examples}>
+            {e.traps.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {e.exam.length > 0 && (
+        <>
+          <b className={styles.cardTitle}>📝 시험엔 이렇게</b>
+          <ul className={styles.examples}>
+            {e.exam.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

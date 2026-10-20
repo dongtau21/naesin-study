@@ -3,6 +3,7 @@ import { getBuddy, type BuddyId } from "@/lib/buddies";
 import type { NoteStage } from "@/lib/packs";
 import { openWrongs, packStages, packSteps } from "@/lib/packSteps";
 import { parsePrefs, savePrefs } from "@/lib/prefs";
+import { DEFAULT_PLAN, forecast, parsePlan } from "@/lib/plan";
 import { SUBJECTS, studyDate } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
@@ -40,7 +41,7 @@ const SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete"] },
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan"] },
           pack_id: { type: "STRING" },
           stage: { type: "INTEGER" },
           wrongs: { type: "BOOLEAN" },
@@ -49,6 +50,11 @@ const SCHEMA = {
           pack_ids: { type: "ARRAY", items: { type: "STRING" } },
           pick: { type: "STRING", enum: ["hard", "wrongs", "all", "exam"] },
           ask: { type: "STRING" },
+          per_day: { type: "INTEGER" },
+          w_english: { type: "INTEGER" },
+          w_korean_history: { type: "INTEGER" },
+          w_social: { type: "INTEGER" },
+          w_science: { type: "INTEGER" },
           count: { type: "INTEGER" },
           title: { type: "STRING" },
           goal: { type: "STRING" },
@@ -64,7 +70,7 @@ const SCHEMA = {
 };
 type Action = {
   type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
-  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string;
+  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
 };
 
 function system(buddy: BuddyId) {
@@ -81,6 +87,7 @@ function system(buddy: BuddyId) {
     "- make: 문제가 모자랄 때 AI가 새 문제를 만들어 팩에 넣기 ('2-4 서술형 더 만들어 줘', '변형 문제', '더 어려운 거'). pack_id, target(넣을 단계), ask(어떤 문제를 몇 개, 난이도까지 구체적으로). 있는 문제로 되면 mix가 먼저.",
     "- cram: 벼락치기 돌다리. 학생이 외울 자료(첨부 파일·사진, 또는 메시지에 붙여 넣은 글)를 주고 급하게 외워야 할 때. title, goal(학생 요구 그대로), deadline(YYYY-MM-DD, 없으면 빈칸), verbatim(토씨 하나까지 그대로 외워야 하면 true).",
     "- note: 자료(첨부 사진·파일 또는 메시지의 글)를 특정 팩에 추가 ('이거 2-4에 넣어 줘', '쌤이 이거 나온대', 문제집·개념서 사진). target = 문제가 들어갈 단계: checks(이해 확인, 기본) | practice1 | practice2 | practice3 | deep(심화·어려운 것).",
+    "- plan: 매일 커리큘럼(하루 돌 개수·과목 비율) 바꾸기. per_day(2~20), w_english·w_korean_history·w_social·w_science(0 빼기·1 보통·2 많이·3 집중, 안 바꿀 과목은 생략). '오늘은 적게', '하루 10돌로', '한국사 위주로', '과학 빼고' 같은 요청. 바꾸면 1회독 끝 예상이 어떻게 바뀌는지 말해 줘.",
     "- delete: 내 돌다리 지우기 (pack_id에 p-로 시작하는 id).",
     "학생이 문제 사진을 보내고 모르겠다고 하면: 문제를 그대로 읽고 → 정답 → 왜(근거) → 보기마다 ○/✗ 이유 → 헷갈리는 개념 → 시험 포인트로 길게 풀어 줘. 관련 팩이 있으면 open으로 그 돌을 주고, 이 문제를 단원에 넣고 싶어 하면 note.",
     "자료를 받았는데 어디에 넣을지(어느 팩) 또는 벼락치기인지 애매하면 actions 없이 짧게 물어봐. 첨부 자료가 있는데 단원과 상관없는 암기거리면 cram.",
@@ -117,6 +124,16 @@ async function situation(me: Me, hidden: string[]) {
   const mine = projects.map((x) => `[${x.id}] ${x.kind === "cram" ? "벼락치기" : "문제 모음"} · ${x.title}${x.deadline ? ` · 마감 ${x.deadline}` : ""} · 문제 ${x.questions}개`);
   return `공부 팩 (과목·단원 순):\n${lines.join("\n")}\n\n내 돌다리:\n${mine.join("\n") || "(없음)"}`;
 }
+
+/** 지금 매일 커리큘럼 한 줄 (AI가 분량 이야기를 할 수 있게). */
+function planLine(plan: PlanLike, today: string, exam: string | null) {
+  if (!plan) return "매일 커리큘럼: 아직 분량 안 정함 (홈 '분량' 또는 plan action으로 정해 줄 수 있어)";
+  const packs = listPacks();
+  const total = packs.reduce((n, p) => n + p.stages.length, 0);
+  const f = forecast(total, total, plan.perDay, today, exam);
+  return `매일 커리큘럼: 하루 ${plan.perDay}돌, 과목 비율 ${JSON.stringify(plan.weights)} (0 빼기·1 보통·2 많이·3 집중), 처음부터 하면 1회독 끝 ${f.r1End}${f.late ? " (시험 2주 전 넘김 — 늦음)" : ""}`;
+}
+type PlanLike = ReturnType<typeof parsePlan> | undefined;
 
 /** 돌 하나를 끝낸 걸로 / 다시 하기로 (진도 기록을 직접 고친다; 기기들은 다음에 열 때 받아 감). */
 async function markStage(me: Me, packId: string, k: number, done: boolean): Promise<string | null> {
@@ -167,6 +184,7 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
   const days = exam ? Math.round((Date.parse(exam.exam_date as string) - Date.parse(today)) / 86_400_000) : null;
   const prompt = [
     `오늘: ${today}${exam ? ` · 시험: ${exam.name} ${exam.exam_date} (D-${days})` : ""}`,
+    planLine(prefs.plan, today, (exam?.exam_date as string | undefined) ?? null),
     await situation(me, wasHidden),
     `지난 대화:\n${history.slice(-HISTORY).map((h) => `${h.role === "me" ? "학생" : "나"}: ${h.body}`).join("\n") || "(처음)"}`,
     `학생: ${body || "(파일만 보냄)"}${materialNote}`,
@@ -221,6 +239,20 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
           jobs.push({ kind: "note", packId: pack.id, stage: (STAGES.includes(a.target as NoteStage) ? a.target : "practice2") as NoteStage, text: source, ask: (a.ask ?? body).slice(0, 500), materialId: null });
         }
         break;
+      case "plan": {
+        const cur = prefs.plan ?? DEFAULT_PLAN;
+        const weights = { ...cur.weights };
+        for (const sub of ["english", "korean_history", "social", "science"] as const) {
+          const v = a[`w_${sub}` as const];
+          if (typeof v === "number" && v >= 0 && v <= 3) weights[sub] = v;
+        }
+        const next = parsePlan({ perDay: a.per_day ?? cur.perDay, weights });
+        if (next && (await savePrefs(me.supabase, { ...prefs, hidden, plan: next })).ok) {
+          prefs.plan = next;
+          done.push({ label: `📅 하루 ${next.perDay}돌로 바꿨어요 (홈 '오늘 할 돌'에 바로 반영)`, href: "/" });
+        }
+        break;
+      }
       case "delete":
         if (a.pack_id && (await deleteProject(me, a.pack_id))) done.push({ label: "내 돌다리를 지웠어요", href: "/" });
         break;

@@ -4,6 +4,7 @@ import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure } from "./gemini";
 import { getPack } from "./packs";
 import { composeMix, getProject } from "./projects";
+import { getReview } from "./reviewPacks";
 import type { Done, Job } from "./teacher";
 
 type Me = { supabase: SupabaseClient; userId: string };
@@ -52,7 +53,7 @@ const SCHEMA = {
  * 비슷한·어려운 문제 새로 만들어 넣기, 설명을 내 자료로 저장, 어려운 문제 모음, 오답 다시 풀기.
  */
 export async function packChat(me: Me, packId: string, topic: string, turns: ChatTurn[]): Promise<PackChatResult> {
-  const pack: Pack | null = getPack(packId) ?? (await getProject(me, packId));
+  const pack: Pack | null = getPack(packId) ?? (await getProject(me, packId)) ?? (await getReview(me, packId));
   if (!pack) return { ok: false, reason: "notfound" };
   const own = !pack.cram; // 내 돌다리엔 문제를 얹지 않는다 (공부 팩만)
   const [key, moreKeys] = await Promise.all([loadMyKey(me.supabase, me.userId), loadGroupKeys(me.supabase)]);
