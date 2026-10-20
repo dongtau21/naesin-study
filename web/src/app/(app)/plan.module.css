@@ -534,3 +534,57 @@
   font-weight: 800;
   color: #e08600;
 }
+/* 홈의 한 줄 */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin: var(--s2) 0 0;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.strip b {
+  flex: none;
+  font-size: 15px;
+}
+.strip[data-new] {
+  border-color: #84d8ff;
+  background: #eaf7ff;
+}
+.strip[data-done] {
+  border-color: #a5ed6e;
+  background: #f1ffe6;
+}
+.stripCount {
+  flex: none;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--blue-d, #1899d6);
+  font-variant-numeric: tabular-nums;
+}
+.stripNext {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute, #777);
+}
+.strip i {
+  flex: none;
+  font-size: 22px;
+  font-style: normal;
+  color: #bbb;
+}

@@ -10,9 +10,8 @@ import type { PackSubject } from "@/lib/packs";
 import { readProgress } from "@/lib/packSteps";
 import { pullProgress } from "@/lib/progressSync";
 import type { PackSummary } from "@/lib/server/packs";
-import type { ProjectSummary } from "@/lib/server/projects";
 import type { PlanPrefs } from "@/lib/plan";
-import { OPEN_PLAN, TodayPlan } from "./DailyPlan";
+import { OPEN_PLAN, TodayStrip } from "./DailyPlan";
 import { SUBJECTS } from "@/lib/setup";
 import { pathOffset } from "@/lib/todayView";
 import styles from "./homePath.module.css";
@@ -44,7 +43,7 @@ type Progress = Record<string, { max: number; done: boolean; stages?: string[] }
  * one unit per pack, one stone per stage of the fixed order. The student adds 내 자료 onto any unit.
  * Progress lives on this device (pack-session:<id>), so the path is drawn after mount.
  */
-export function PackPath({ packs, notes, projects = [], examDays = null, plan = null, examDate = null }: { packs: PackSummary[]; notes: Record<string, number>; projects?: ProjectSummary[]; examDays?: number | null; plan?: PlanPrefs | null; examDate?: string | null }) {
+export function PackPath({ packs, notes, plan = null, examDate = null }: { packs: PackSummary[]; notes: Record<string, number>; plan?: PlanPrefs | null; examDate?: string | null }) {
   const router = useRouter();
   const [subject, setSubject] = useState<PackSubject>("english");
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -159,8 +158,7 @@ export function PackPath({ packs, notes, projects = [], examDays = null, plan = 
         </span>
       </div>
 
-      <TodayPlan packs={packs} isDone={isDone} ready={!!progress} projects={projects} plan={plan} examDate={examDate} />
-      <MyPaths projects={projects} examDays={examDays} />
+      <TodayStrip packs={packs} isDone={isDone} ready={!!progress} plan={plan} examDate={examDate} />
 
       <p className={styles.rangeCard}>
         <b>기말 범위</b>
@@ -361,72 +359,6 @@ function MineSheet({ pack, onClose, onAdded }: { pack: PackSummary; onClose: () 
           {busy ? "AI가 읽는 중…" : "이 단원에 추가"}
         </Button>
       </div>
-    </div>
-  );
-}
-
-/** 내 돌다리 (AI 어시스턴트가 만든 벼락치기·문제 모음) + AI에게 부탁하는 입구. 진도는 기기·서버에서. */
-function MyPaths({ projects, examDays }: { projects: ProjectSummary[]; examDays: number | null }) {
-  const router = useRouter();
-  const [pct, setPct] = useState<Record<string, number>>({});
-  const [asking, setAsking] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    const read = () => {
-      const out: Record<string, number> = {};
-      for (const p of projects) {
-        const s = readProgress(p.id);
-        out[p.id] = s?.done ? 100 : Math.round(((s?.max ?? 0) / Math.max(1, p.steps - 1)) * 100);
-      }
-      if (live) setPct(out);
-    };
-    const t = setTimeout(read, 0);
-    if (projects.length) pullProgress(projects.map((p) => p.id)).then(read);
-    return () => {
-      live = false;
-      clearTimeout(t);
-    };
-  }, [projects]);
-
-  async function remove(id: string) {
-    if (asking !== id) return setAsking(id);
-    setAsking(null);
-    await fetch(`/api/projects?id=${id}`, { method: "DELETE" }).catch(() => {});
-    router.refresh();
-  }
-
-  const today = new Date().toISOString().slice(0, 10);
-  return (
-    <div className={styles.mine}>
-      {examDays !== null && examDays >= 0 && examDays <= 7 && !projects.some((p) => p.title.includes("모의고사")) && (
-        <PushLink href={"/teacher?q=" + encodeURIComponent("시험 직전 모의고사 만들어 줘")} className={styles.mineExam}>
-          <b>🔥 시험 D-{examDays} · 직전 모드</b>
-          <span>못 고친 오답 먼저 + 범위 전체에서 고르게 40문제로 모의고사 만들기</span>
-        </PushLink>
-      )}
-      {projects.map((p) => {
-        const left = p.deadline ? Math.ceil((Date.parse(p.deadline) - Date.parse(today)) / 86_400_000) : null;
-        return (
-          <div key={p.id} className={styles.mineCard} data-kind={p.kind}>
-            <PushLink href={`/study/${p.id}`} className={styles.mineMain}>
-              <span className={styles.mineTag}>
-                {p.kind === "cram" ? "⚡ 벼락치기" : "🪨 문제 모음"}
-                {left !== null ? ` · ${left < 0 ? "마감 지남" : left === 0 ? "오늘 마감" : `D-${left}`}` : ""}
-              </span>
-              <b>{p.title}</b>
-              <span className={styles.mineBar} aria-label={`${pct[p.id] ?? 0}% 했어요`}>
-                <i style={{ width: `${pct[p.id] ?? 0}%` }} />
-              </span>
-            </PushLink>
-            <button type="button" className={styles.mineX} onClick={() => remove(p.id)} onBlur={() => setAsking(null)} aria-label={`${p.title} 지우기`}>
-              {asking === p.id ? "지울까요?" : "✕"}
-            </button>
-          </div>
-        );
-      })}
-      <PushLink href="/teacher" className={styles.mineAsk}>
-        ✨ AI에게 부탁하기 <small>벼락치기 · 어려운 문제 · 사진 넣기 · 돌 다시 하기</small>
-      </PushLink>
     </div>
   );
 }

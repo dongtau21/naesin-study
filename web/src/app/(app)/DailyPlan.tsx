@@ -9,6 +9,9 @@ import type { PackSummary } from "@/lib/server/packs";
 import type { ProjectSummary } from "@/lib/server/projects";
 import { SUBJECTS, studyDate } from "@/lib/setup";
 import styles from "./plan.module.css";
+import home from "./homePath.module.css";
+import { useRouter } from "next/navigation";
+import { pullProgress } from "@/lib/progressSync";
 
 export { OPEN_PLAN };
 
@@ -367,5 +370,167 @@ export function PlanSheet({ plan, packs, q, remaining, total, examDate, onClose,
         )}
       </div>
     </div>
+  );
+}
+
+/** 내 돌다리 (AI 어시스턴트가 만든 벼락치기·문제 모음) + AI에게 부탁하는 입구. 진도는 기기·서버에서. */
+export function MyPaths({ projects, examDays }: { projects: ProjectSummary[]; examDays: number | null }) {
+  const router = useRouter();
+  const [pct, setPct] = useState<Record<string, number>>({});
+  const [asking, setAsking] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const read = () => {
+      const out: Record<string, number> = {};
+      for (const p of projects) {
+        const s = readProgress(p.id);
+        out[p.id] = s?.done ? 100 : Math.round(((s?.max ?? 0) / Math.max(1, p.steps - 1)) * 100);
+      }
+      if (live) setPct(out);
+    };
+    const t = setTimeout(read, 0);
+    if (projects.length) pullProgress(projects.map((p) => p.id)).then(read);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [projects]);
+
+  async function remove(id: string) {
+    if (asking !== id) return setAsking(id);
+    setAsking(null);
+    await fetch(`/api/projects?id=${id}`, { method: "DELETE" }).catch(() => {});
+    router.refresh();
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <div className={home.mine}>
+      {examDays !== null && examDays >= 0 && examDays <= 7 && !projects.some((p) => p.title.includes("모의고사")) && (
+        <PushLink href={"/teacher?q=" + encodeURIComponent("시험 직전 모의고사 만들어 줘")} className={home.mineExam}>
+          <b>🔥 시험 D-{examDays} · 직전 모드</b>
+          <span>못 고친 오답 먼저 + 범위 전체에서 고르게 40문제로 모의고사 만들기</span>
+        </PushLink>
+      )}
+      {projects.map((p) => {
+        const left = p.deadline ? Math.ceil((Date.parse(p.deadline) - Date.parse(today)) / 86_400_000) : null;
+        return (
+          <div key={p.id} className={home.mineCard} data-kind={p.kind}>
+            <PushLink href={`/study/${p.id}`} className={home.mineMain}>
+              <span className={home.mineTag}>
+                {p.kind === "cram" ? "⚡ 벼락치기" : "🪨 문제 모음"}
+                {left !== null ? ` · ${left < 0 ? "마감 지남" : left === 0 ? "오늘 마감" : `D-${left}`}` : ""}
+              </span>
+              <b>{p.title}</b>
+              <span className={home.mineBar} aria-label={`${pct[p.id] ?? 0}% 했어요`}>
+                <i style={{ width: `${pct[p.id] ?? 0}%` }} />
+              </span>
+            </PushLink>
+            <button type="button" className={home.mineX} onClick={() => remove(p.id)} onBlur={() => setAsking(null)} aria-label={`${p.title} 지우기`}>
+              {asking === p.id ? "지울까요?" : "✕"}
+            </button>
+          </div>
+        );
+      })}
+      <PushLink href="/teacher" className={home.mineAsk}>
+        ✨ AI에게 부탁하기 <small>벼락치기 · 어려운 문제 · 사진 넣기 · 돌 다시 하기</small>
+      </PushLink>
+    </div>
+  );
+}
+
+/** 그날의 목록: 처음 본 순간 정해서 기기에 고정 (설정이 바뀌면 다시). 홈 한 줄과 오늘 할 일 화면이 같이 쓴다. */
+function ensureDay(q: ReturnType<typeof queues>, plan: PlanPrefs): Day {
+  const d = studyDate(new Date());
+  const saved = readDay();
+  if (saved && saved.date === d && saved.sig === sigOf(plan)) return saved;
+  const fresh = { date: d, sig: sigOf(plan), keys: pickToday(q, plan).map(keyOf), extra: [] };
+  writeDay(fresh);
+  return fresh;
+}
+
+/** 팩 진도 (기기 → 서버 순서로), 홈과 오늘 할 일 화면에서. */
+export function usePackProgress(packs: PackSummary[]) {
+  const [progress, setProgress] = useState<Record<string, { max: number; done: boolean; stages?: string[] }> | null>(null);
+  useEffect(() => {
+    let live = true;
+    const read = () => {
+      const p: Record<string, { max: number; done: boolean; stages?: string[] }> = {};
+      for (const pk of packs) {
+        const s = readProgress(pk.id);
+        let done = false;
+        try {
+          done = !!localStorage.getItem(`pack-done:${pk.id}`);
+        } catch {}
+        p[pk.id] = { max: s?.max ?? s?.step ?? 0, done, stages: s?.stages };
+      }
+      if (live) setProgress(p);
+    };
+    const t = setTimeout(read, 0);
+    pullProgress(packs.map((p) => p.id)).then(read);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [packs]);
+  const isDone = (id: string, k: number) => {
+    const p = packs.find((x) => x.id === id);
+    const g = progress?.[id];
+    return !!p && !!g && (g.done || (g.stages ? g.stages.includes(p.stages[k].key) : g.max >= p.stages[k].to));
+  };
+  return { ready: !!progress, isDone };
+}
+
+/** 홈에 한 줄만: "📅 오늘 할 일 2/6 · 다음: 개념 2 ▶" → 오늘 할 일 화면. 분량 막대기도 여기서 연다. */
+export function TodayStrip({ packs, isDone, ready, plan, examDate }: { packs: PackSummary[]; isDone: (packId: string, k: number) => boolean; ready: boolean; plan: PlanPrefs | null; examDate: string | null }) {
+  const [day, setDay] = useState<Day | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [saved, setSaved] = useState<PlanPrefs | null>(null);
+  const active = saved ?? plan;
+  const q = useMemo(() => queues(packs, isDone), [packs, isDone]);
+  const remaining = Object.values(q).reduce((n, l) => n + (l?.length ?? 0), 0);
+  const total = packs.reduce((n, p) => n + p.stages.length, 0);
+  useEffect(() => {
+    const open = () => setSheet(true);
+    window.addEventListener(OPEN_PLAN, open);
+    return () => window.removeEventListener(OPEN_PLAN, open);
+  }, []);
+  useEffect(() => {
+    if (!ready || !active) return;
+    const t = setTimeout(() => setDay(ensureDay(q, active)), 0);
+    return () => clearTimeout(t);
+    // the day's list is fixed once made
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, active]);
+
+  const keys = day?.keys ?? [];
+  const done = keys.filter((k) => {
+    const [id, n] = k.split("#");
+    return isDone(id, Number(n));
+  }).length;
+  const nextKey = keys.find((k) => {
+    const [id, n] = k.split("#");
+    return !isDone(id, Number(n));
+  });
+  const next = nextKey ? packs.find((p) => p.id === nextKey.split("#")[0])?.stages[Number(nextKey.split("#")[1])]?.name : null;
+
+  return (
+    <>
+      {active ? (
+        <PushLink href="/plan" className={styles.strip} data-done={(keys.length > 0 && done === keys.length) || undefined}>
+          <b>📅 오늘 할 일</b>
+          <span className={styles.stripCount}>{day ? `${done}/${keys.length}` : ""}</span>
+          <span className={styles.stripNext}>{keys.length && done === keys.length ? "끝! 🎉 복습·내일 꺼" : next ? `다음: ${next}` : ""}</span>
+          <i aria-hidden="true">›</i>
+        </PushLink>
+      ) : (
+        <button type="button" className={styles.strip} data-new onClick={() => setSheet(true)}>
+          <b>📅 매일 커리큘럼 시작하기</b>
+          <span className={styles.stripNext}>하루 분량만 정하면 돼요</span>
+          <i aria-hidden="true">›</i>
+        </button>
+      )}
+      {sheet && <PlanSheet plan={active} packs={packs} q={q} remaining={remaining} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />}
+    </>
   );
 }
