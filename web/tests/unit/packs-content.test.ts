@@ -19,3 +19,12 @@ describe("pack content", () => {
     expect(partQuestions(p, 0).length + partQuestions(p, 1).length).toBeGreaterThan(0);
   });
 });
+
+describe("science 06", () => {
+  it("every 소단원 has a 바로 확인 with questions", () => {
+    const p = getPack("science-06")!;
+    const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
+    expect(parts).toBe(4);
+    for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `part ${i}`).toBeGreaterThan(0);
+  });
+});
