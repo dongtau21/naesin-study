@@ -1,4 +1,5 @@
 import type { NoteStage } from "@/lib/packs";
+import { recordChange } from "@/lib/server/changes";
 import { addNote } from "@/lib/server/packNotes";
 import { packStages, packSteps } from "@/lib/packSteps";
 import { getPack } from "@/lib/server/packs";
@@ -30,7 +31,11 @@ export async function POST(request: Request) {
       text,
       materialId,
     });
-    return json(res.ok ? { ok: true, href: `/study/${res.id}`, label: `🪨 벼락치기 돌다리: ${res.title}` } : res);
+    if (!res.ok) return json(res);
+    const label = `벼락치기 돌다리 · ${res.title}`;
+    const href = `/study/${res.id}`;
+    const id = await recordChange(me, { kind: "add", label, href, undo: { type: "deleteProject", id: res.id } });
+    return json({ ok: true, href, label, kind: "add", id });
   }
 
   if (b.kind === "note" && typeof b.packId === "string" && getPack(b.packId)) {
@@ -41,6 +46,7 @@ export async function POST(request: Request) {
     let added = 0;
     let questions = 0;
     let reason = "";
+    const noteIds: string[] = [];
     // 사진은 한 장씩 (한 장 = 내 자료 하나), 글자(PDF 글자·메시지)는 한 번에
     const inputs = [...photos.map((imageBase64) => ({ imageBase64 })), ...(src?.text || text ? [{ text: [text, src?.text ?? ""].filter(Boolean).join("\n\n").slice(0, 6000) }] : [])];
     for (const input of inputs.slice(0, 8)) {
@@ -48,6 +54,7 @@ export async function POST(request: Request) {
       if (r.ok) {
         added++;
         questions += r.note.questions.length;
+        noteIds.push(r.note.id);
       } else reason = r.reason;
     }
     if (!added) return json({ ok: false, reason: reason || "empty" });
@@ -55,7 +62,10 @@ export async function POST(request: Request) {
     // 넣은 단계의 돌로 바로 (이해 확인 / 실전 1·2·3 / 회독·심화)
     const name = { checks: "이해 확인", practice1: "실전 1단계", practice2: "실전 2단계", practice3: "실전 3단계", deep: "회독·내신 심화" }[stage];
     const k = packStages(packSteps(pack, true)).findIndex((st) => st.name === name);
-    return json({ ok: true, href: `/study/${pack.id}${k >= 0 ? `?stage=${k}` : ""}`, label: `📎 ${pack.title} · ${name}에 문제 ${questions}개 넣었어요 (눌러서 풀기)` });
+    const href = `/study/${pack.id}${k >= 0 ? `?stage=${k}` : ""}`;
+    const label = `${pack.title} · ${name}에 문제 ${questions}개`;
+    const id = await recordChange(me, { kind: "note", label, href, undo: { type: "deleteNotes", ids: noteIds } });
+    return json({ ok: true, href, label, kind: "note", id });
   }
   return json({ ok: false, reason: "invalid" }, 400);
 }

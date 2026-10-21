@@ -239,11 +239,18 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
           <TeacherChat
             hasKey
             subjects={["english", "science"]}
+            todayChanges={[
+              { id: 4, kind: "hide", label: "범위에서 뺌: Ⅱ-3 6·25 전쟁과 이승만 정부", href: "/", undoable: true, undone: false },
+              { id: 3, kind: "plan", label: "분량: 한국사 4 → 5돌", href: "/plan", undoable: true, undone: false },
+              { id: 2, kind: "redo", label: "다시 하기 · Ⅱ-4 4·19 혁명과 5·16 · 개념 1", href: "/", undoable: true, undone: false },
+              { id: 1, kind: "add", label: "오늘 할 일 보너스 · 한국사 어려운 문제 25", href: "/", undoable: true, undone: false },
+            ]}
+            packs={[{ id: "korean_history-2-4", title: "Ⅱ-4 4·19 혁명과 5·16 군사 정변", subject: "korean_history" }, { id: "english-l3-1", title: "3과 ① 모뉴먼츠 맨의 탄생과 임무", subject: "english" }]}
             history={[
               { id: 1, role: "me", body: "오늘은 한국사 어려운 문제 많이 풀고 싶어. 그리고 2-4 개념 1은 다시 할래", material_id: null, created_at: "" },
-              { id: 2, role: "buddy", body: "좋아~! 한국사 팩에서 실전 3단계·심화 문제 25개로 오늘 돌다리를 새로 만들었어. 2-4 개념 1은 다시 하기로 돌려놨어!", material_id: null, created_at: "", links: [{ label: "🪨 새 돌다리: 한국사 어려운 문제 25", href: "/" }, { label: "↺ 다시 하기로 했어요: 4·19 혁명과 5·16 군사 정변 · 개념 1 · 78~80쪽", href: "/" }] },
-              { id: 3, role: "me", body: "이거 내일까지 토씨 하나 안 틀리고 외워야 해", material_id: null, created_at: "" },
-              { id: 4, role: "buddy", body: "다 했어! 눌러서 바로 시작해.", material_id: null, created_at: "", links: [{ label: "🪨 벼락치기 돌다리: 국어 수행평가 시 암송", href: "/" }] },
+              { id: 2, role: "buddy", body: "좋아, 두 개 바꿨어! 어려운 문제는 오늘 할 일 맨 아래 보너스로 넣었어.", material_id: null, created_at: "", links: [{ label: "오늘 할 일 보너스 · 한국사 어려운 문제 25", href: "/", kind: "add", id: 1 }, { label: "다시 하기 · Ⅱ-4 4·19 혁명과 5·16 · 개념 1", href: "/study/x", kind: "redo", id: 2 }] },
+              { id: 3, role: "me", body: "한국사 위주로 하루 분량 바꿔 주고, 2-3은 범위에서 빼 줘", material_id: null, created_at: "" },
+              { id: 4, role: "buddy", body: "바꿨어! 한국사를 하루 5돌로 올려서 1회독이 11/14에 끝나.", material_id: null, created_at: "", links: [{ label: "분량: 한국사 4 → 5돌", href: "/plan", kind: "plan", id: 3 }, { label: "범위에서 뺌: Ⅱ-3 6·25 전쟁과 이승만 정부", href: "/", kind: "hide", id: 4 }] },
             ]}
           />
         </Tab>

@@ -4,6 +4,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { LoadingState } from "@/components/states/LoadingState";
 import { SUBJECTS, type SubjectId } from "@/lib/setup";
 import { apiUser } from "@/lib/server/session";
+import { listPacks } from "@/lib/server/packs";
 import { chatHistory } from "@/lib/server/teacher";
 import { TeacherChat } from "./TeacherChat";
 
@@ -30,5 +31,6 @@ async function WithChat({ searchParams }: Pick<PageProps<"/teacher">, "searchPar
     me.supabase.from("ai_keys").select("user_id").eq("user_id", me.userId).maybeSingle(),
   ]);
   const picked = ((exam?.exam_subjects as { subject: string }[] | null) ?? []).map((s) => s.subject as SubjectId);
-  return <TeacherChat history={history} subjects={picked.length ? picked : SUBJECTS.map((s) => s.id)} hasKey={!!key} ask={ask} />;
+  const packs = listPacks().map((p) => ({ id: p.id, title: p.title, subject: p.subject }));
+  return <TeacherChat history={history} subjects={picked.length ? picked : SUBJECTS.map((s) => s.id)} hasKey={!!key} ask={ask} packs={packs} />;
 }

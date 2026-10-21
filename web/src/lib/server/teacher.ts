@@ -3,9 +3,10 @@ import { getBuddy, type BuddyId } from "@/lib/buddies";
 import type { NoteStage } from "@/lib/packs";
 import { openWrongs, packStages, packSteps } from "@/lib/packSteps";
 import { parsePrefs, savePrefs } from "@/lib/prefs";
-import { DEFAULT_PLAN, forecast, parsePlan, perDayOf } from "@/lib/plan";
+import { DEFAULT_PLAN, forecast, parsePlan, perDayOf, type PlanPrefs } from "@/lib/plan";
 import { SUBJECTS, studyDate } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
+import { recordChange, type ChangeKind, type Undo } from "./changes";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { listProgress, saveProgress } from "./packProgress";
 import { getPack, listPacks } from "./packs";
@@ -15,7 +16,7 @@ type Me = { supabase: SupabaseClient; userId: string };
 
 export type ChatMessage = { id: number; role: "me" | "buddy"; body: string; material_id: string | null; created_at: string };
 /** What the assistant did (a button to go there) or still has to do from the device (a long AI job). */
-export type Done = { label: string; href?: string };
+export type Done = { label: string; href?: string; kind?: ChangeKind; id?: number };
 export type Job =
   | { kind: "cram"; title: string; goal: string; deadline: string | null; verbatim: boolean; text: string; materialId: string | null }
   | { kind: "note"; packId: string; stage: NoteStage; text: string; ask: string; materialId: string | null };
@@ -136,11 +137,12 @@ function planLine(plan: PlanLike, today: string, exam: string | null) {
 type PlanLike = ReturnType<typeof parsePlan> | undefined;
 
 /** 돌 하나를 끝낸 걸로 / 다시 하기로 (진도 기록을 직접 고친다; 기기들은 다음에 열 때 받아 감). */
-async function markStage(me: Me, packId: string, k: number, done: boolean): Promise<string | null> {
+async function markStage(me: Me, packId: string, k: number, done: boolean): Promise<{ name: string; prev: unknown } | null> {
   const pack = getPack(packId);
   const stage = pack ? packStages(packSteps(pack))[k] : undefined;
   if (!pack || !stage) return null;
   const { data } = await me.supabase.from("pack_progress").select("data").eq("pack_id", packId).maybeSingle();
+  const prev = data?.data ?? null;
   const d = { step: 0, results: [], marked: [], started: Date.now(), ...((data?.data as Record<string, unknown>) ?? {}) } as Record<string, unknown> & { stages?: string[]; max?: number; step: number };
   const stages = new Set(d.stages ?? []);
   if (done) stages.add(stage.key);
@@ -152,7 +154,14 @@ async function markStage(me: Me, packId: string, k: number, done: boolean): Prom
   }
   d.stages = [...stages];
   d.t = Date.now();
-  return (await saveProgress(me, packId, d)) === "ok" ? `${pack.title} · ${stage.name}` : null;
+  return (await saveProgress(me, packId, d)) === "ok" ? { name: `${pack.title} · ${stage.name}`, prev } : null;
+}
+
+const SUBJECT_NAME: Record<string, string> = { english: "영어", korean_history: "한국사", social: "사회", science: "과학" };
+/** "한국사 4 → 5돌" 처럼 바뀐 과목만 (없으면 하루 총 n돌) */
+function planDiff(before: PlanPrefs | null, next: PlanPrefs) {
+  const diffs = (Object.keys(next.per) as (keyof PlanPrefs["per"])[]).filter((k) => (before?.per[k] ?? null) !== next.per[k]).map((k) => `${SUBJECT_NAME[k]} ${before?.per[k] ?? "-"} → ${next.per[k]}돌`);
+  return diffs.length ? diffs.join(", ") : `하루 ${perDayOf(next)}돌`;
 }
 
 /** One turn: my message (+ a file I just gave) → the assistant's answer, and what it changed in my 돌다리. */
@@ -197,34 +206,42 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
   const done: Done[] = [];
   const jobs: Job[] = [];
   let hidden = [...wasHidden];
+  // 바꾼 것은 기록 (되돌리기용). 표가 없으면 id 없이 카드만.
+  const changed = async (d: Done & { kind: ChangeKind }, undo?: Undo) => done.push({ ...d, id: (await recordChange(me, { label: d.label, href: d.href, kind: d.kind, undo })) ?? undefined });
   for (const a of (res.data.actions ?? []).slice(0, 8)) {
     const pack = a.pack_id ? getPack(a.pack_id) : null;
     switch (a.type) {
       case "open": {
         if (a.pack_id && PROJECT_ID.test(a.pack_id)) {
-          done.push({ label: "▶ 내 돌다리 열기", href: `/study/${a.pack_id}` });
+          done.push({ label: "내 돌다리 열기", href: `/study/${a.pack_id}` });
           break;
         }
         if (!pack) break;
         const stages = packStages(packSteps(pack));
         const k = Math.max(0, Math.min(stages.length - 1, a.stage ?? 0));
-        done.push(a.wrongs ? { label: `▶ ${pack.title} · 오답 다시 풀기`, href: `/study/${pack.id}?start=wrongs` } : { label: `▶ ${pack.title} · ${stages[k].name}`, href: `/study/${pack.id}?stage=${k}` });
+        done.push(a.wrongs ? { label: `${pack.title} · 오답 다시 풀기`, href: `/study/${pack.id}?start=wrongs` } : { label: `${pack.title} · ${stages[k].name}`, href: `/study/${pack.id}?stage=${k}` });
         break;
       }
       case "mark": {
-        const name = pack && typeof a.stage === "number" ? await markStage(me, pack.id, a.stage, a.done !== false) : null;
-        if (name) done.push({ label: `${a.done !== false ? "✓ 끝낸 걸로 했어요" : "↺ 다시 하기로 했어요"}: ${name}`, href: "/" });
+        const r = pack && typeof a.stage === "number" ? await markStage(me, pack.id, a.stage, a.done !== false) : null;
+        if (r && pack)
+          await changed(
+            a.done !== false ? { kind: "done", label: `끝낸 걸로 · ${r.name}`, href: "/" } : { kind: "redo", label: `다시 하기 · ${r.name}`, href: `/study/${pack.id}?stage=${a.stage}` },
+            { type: "progress", packId: pack.id, data: r.prev },
+          );
         break;
       }
       case "hide": {
         if (!pack) break;
+        const before = [...hidden];
         hidden = a.hidden === false ? hidden.filter((h) => h !== pack.id) : [...new Set([...hidden, pack.id])];
-        done.push({ label: `${a.hidden === false ? "다시 보여요" : "범위에서 뺐어요"}: ${pack.title}`, href: "/" });
+        await changed({ kind: a.hidden === false ? "show" : "hide", label: `${a.hidden === false ? "범위에 다시 넣음" : "범위에서 뺌"}: ${pack.title}`, href: "/" }, { type: "hidden", hidden: before });
         break;
       }
       case "mix": {
         const r = await composeMix(me, { title: (a.title ?? "").slice(0, 80), packIds: (a.pack_ids ?? []).filter((id) => getPack(id)), pick: (["hard", "wrongs", "all", "exam"].includes(a.pick ?? "") ? a.pick : "all") as MixPick, count: a.count ?? (a.pick === "exam" ? 40 : 20), hidden });
-        done.push(r.ok ? { label: `🪨 새 돌다리: ${r.title}`, href: `/study/${r.id}` } : { label: r.reason === "empty" ? "모을 문제가 없었어요" : r.reason === "setup" ? "관리자가 SQL 0023을 실행해야 만들 수 있어요" : "돌다리를 저장하지 못했어요" });
+        if (r.ok) await changed({ kind: "add", label: `오늘 할 일 보너스 · ${r.title}`, href: `/study/${r.id}` }, { type: "deleteProject", id: r.id });
+        else done.push({ label: r.reason === "empty" ? "모을 문제가 없었어요" : r.reason === "setup" ? "관리자가 SQL 0023을 실행해야 만들 수 있어요" : "돌다리를 저장하지 못했어요" });
         break;
       }
       case "cram":
@@ -246,14 +263,15 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
           if (typeof v === "number" && v >= 0 && v <= 8) per[sub] = v;
         }
         const next = parsePlan({ per });
+        const before = prefs.plan ?? null;
         if (next && (await savePrefs(me.supabase, { ...prefs, hidden, plan: next })).ok) {
           prefs.plan = next;
-          done.push({ label: `📅 하루 ${perDayOf(next)}돌로 바꿨어요 (과목마다 따로)`, href: "/plan" });
+          await changed({ kind: "plan", label: `분량: ${planDiff(before, next)}`, href: "/plan" }, { type: "plan", plan: before });
         }
         break;
       }
       case "delete":
-        if (a.pack_id && (await deleteProject(me, a.pack_id))) done.push({ label: "내 돌다리를 지웠어요", href: "/" });
+        if (a.pack_id && (await deleteProject(me, a.pack_id))) done.push({ label: "내 돌다리를 지웠어요" });
         break;
     }
   }
