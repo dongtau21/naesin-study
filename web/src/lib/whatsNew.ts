@@ -2,15 +2,31 @@
 // 앱을 열면 아직 안 본 최신 묶음이 공지처럼 한 번 뜨고, 설정 → 업데이트 소식에서 다시 볼 수 있다.
 
 /** Which looping demo plays on a slide (components/WhatsNew.tsx). */
-export type DemoKind = "assistant" | "cram" | "minichat" | "notes" | "exam" | "plan" | "today" | "duel" | "timer";
+export type DemoKind = "assistant" | "cram" | "minichat" | "notes" | "exam" | "plan" | "today" | "duel" | "timer" | "spaced" | "photo";
 
 /** announce = 앱을 열면 공지처럼 자동으로 뜸. 사용자가 "업데이트 띄워"라고 할 때만 true (자잘한 업데이트로 친구들 피곤하지 않게). */
-export type Release = { id: string; date: string; title: string; announce?: boolean; items: { demo: DemoKind; title: string; body: string }[] };
+/** chip = 위 목차 칩에 쓰는 짧은 이름 (없으면 제목) */
+export type Release = { id: string; date: string; title: string; announce?: boolean; items: { demo: DemoKind; chip?: string; title: string; body: string }[] };
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-10-21",
+    date: "10월 21일",
+    title: "매일 커리큘럼이 훨씬 편해졌어요",
+    items: [
+      { demo: "plan", chip: "분량", title: "과목마다 하루 몇 돌", body: "홈 위 '분량'에서 과목마다 막대기를 밀면, 과목별 1회독 끝나는 날과 시험까지 1·2·3회독·실전 모의·직전 1주가 띠로 보여요. 쌤 기준(시험 2주 전)보다 늦으면 빨갛게 알려 주고 버튼 하나로 맞춰요." },
+      { demo: "today", chip: "오늘 할 일", title: "오늘 할 일 · 할당량 %", body: "홈 위 '오늘 3/6 · 50%' 줄을 누르면 오늘 할 일. 다음 돌에 '지금 하기', AI 보너스는 할당량에 안 들어가요. 다 끝내면 100%와 오늘 공부 시간·정답률이 떠요." },
+      { demo: "spaced", chip: "기억 지키기", title: "기억 지키기 · 오늘 꺼 복습", body: "1·3·7·14일 전에 배운 개념을 5분씩 다시 가려서 안 까먹게. 오늘 분량을 다 끝내면 오늘 꺼만 액기스로 복습하거나 내일 꺼를 미리 해요." },
+      { demo: "assistant", chip: "AI가 바꿔요", title: "AI가 바꾼 건 카드로, 언제든 되돌리기", body: "가운데 AI 탭에 '오늘 어려운 문제 많이', '한국사 위주로'라고 말하면 바로 바뀌고, 바뀐 건 카드로 보여요. 마음에 안 들면 되돌리기 한 번. 오늘 바꾼 건 위 띠에서 모두 봐요." },
+      { demo: "photo", chip: "사진 넣기", title: "사진을 보내면 AI가 단원을 알아봐요", body: "문제집·필기 사진을 고르면 AI가 어느 단원인지 보고, 단원에 넣기 · 풀어 줘 · 벼락치기 중에 고르면 돼요. 문제가 들어갈 곳(이해 확인·실전·심화)도 골라요." },
+      { demo: "cram", chip: "벼락치기", title: "벼락치기 돌다리", body: "파일·사진을 주고 '내일까지 토씨 하나 안 틀리고 외워야 해'라고 쓰면, 원문 그대로 빈칸 → 순서 → 복원 → 본문암기 돌다리가 생겨요." },
+      { demo: "minichat", chip: "오답·미니 채팅", title: "오답 노트 · 공부 중 미니 채팅", body: "팩에서 틀린 문제는 오답 노트에 단원별로 모여요. 문제 화면의 채팅에서 '이런 문제 3개 더 어렵게'라고 하면 그 단계에 바로 넣어 줘요." },
+      { demo: "duel", chip: "친구·타이머", title: "친구 대결 · 리그 · 타이머", body: "친구 화면이 오늘 / 대결 / 리그로 정리됐어요. 대결은 점수 차가 '돌 몇 개면 따라잡는지'로 보여요. 타이머로 잰 시간도 점수에 그대로." },
+      { demo: "exam", chip: "D-7", title: "시험 D-7 직전 모드", body: "시험 일주일 전부터 직전 모드가 떠요. 못 고친 오답 먼저 + 범위 전체에서 고르게 40문제 모의고사를 만들어 줘요." },
+    ],
+  },
+  {
     id: "2026-10-20-plan",
-    announce: true,
     date: "10월 20일",
     title: "이제부터 매일 커리큘럼을 짜 드려요!",
     items: [

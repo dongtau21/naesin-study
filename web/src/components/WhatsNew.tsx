@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { OPEN_PLAN } from "@/lib/plan";
 import { OPEN_EVENT, RELEASES, SEEN_KEY, type DemoKind } from "@/lib/whatsNew";
 import styles from "./WhatsNew.module.css";
 
 /**
- * "이번 업데이트": 앱을 열면 아직 안 본 최신 소식이 공지처럼 한 번 뜬다. 기능마다 한 장, 그 기능을 실제로 쓰는
- * 모습이 작은 화면 안에서 반복 재생된다. 설정에서 다시 열 수 있다 (OPEN_EVENT). 공부 화면 중에는 안 뜬다.
+ * "이번 업데이트" (10-21 시안 B): 위에 목차 칩(어디든 바로), 기능마다 한 장 + 쓰는 모습이 작은 화면에서 반복,
+ * n/전체 · 이전/다음 · 건너뛰기. announce인 최신 묶음만 앱을 열 때 한 번 뜨고, 설정에서 다시 연다 (OPEN_EVENT). 공부 화면 중에는 안 뜬다.
  */
 export function WhatsNew() {
   const latest = RELEASES[0];
@@ -48,22 +48,24 @@ export function WhatsNew() {
     <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="이번 업데이트">
       <div className={styles.sheet}>
         <header className={styles.head}>
-          <span className={styles.badge}>✨ 이번 업데이트 · {latest.date}</span>
-          <button type="button" className={styles.close} onClick={close} aria-label="닫기">
-            ✕
+          <span className={styles.badge}>이번 업데이트 · {latest.date}</span>
+          <button type="button" className={styles.skip} onClick={close}>
+            건너뛰기
           </button>
         </header>
         <h2 className={styles.release}>{latest.title}</h2>
+        <div className={styles.toc} role="tablist" aria-label="이번 업데이트 목차">
+          {latest.items.map((it, i) => (
+            <button key={it.title} type="button" role="tab" aria-selected={i === at} data-seen={i < at || undefined} onClick={() => setAt(i)}>
+              {it.chip ?? it.title}
+            </button>
+          ))}
+        </div>
         <div className={styles.stage} key={at} aria-hidden="true">
           <Demo kind={item.demo} />
         </div>
         <h3 className={styles.title}>{item.title}</h3>
         <p className={styles.body}>{item.body}</p>
-        <div className={styles.dots} role="tablist" aria-label="소식">
-          {latest.items.map((it, i) => (
-            <button key={it.title} type="button" role="tab" aria-selected={i === at} aria-label={it.title} onClick={() => setAt(i)} />
-          ))}
-        </div>
         <div className={styles.actions}>
           {at > 0 && (
             <button type="button" className={styles.ghost} onClick={() => setAt(at - 1)}>
@@ -84,41 +86,79 @@ function Demo({ kind }: { kind: DemoKind }) {
   const frames: Record<DemoKind, ReactNode> = {
     plan: (
       <div className={styles.planDemo}>
-        <b className={styles.planBig}>
-          <span className={styles.n6}>6돌</span>
-          <span className={styles.n10}>10돌</span>
-        </b>
-        <span className={styles.track}>
-          <i className={styles.trackFill} />
-          <i className={styles.knob} />
+        <b className={styles.demoHead}>시험까지 계획</b>
+        <span className={styles.band}>
+          <i className={styles.bandR1} />
+          <i style={{ background: "#58cc02", flex: 11 }} />
+          <i style={{ background: "#ce82ff", flex: 7 }} />
+          <i style={{ background: "#ff9600", flex: 18 }} />
+          <i style={{ background: "#ff4b4b", flex: 11 }} />
         </span>
-        <span className={styles.trackLabels}>
-          <span>여유</span>
-          <span>보통</span>
-          <span>빡셈</span>
-          <span>지옥</span>
+        {[
+          { n: "영어", c: "#ff9600", w: 37.5, v: "3돌" },
+          { n: "한국사", c: "#ce82ff", w: 50, v: "4돌", move: true },
+          { n: "과학", c: "#ffc800", w: 25, v: "2돌" },
+        ].map((r) => (
+          <span key={r.n} className={styles.slideRow}>
+            <b>{r.n}</b>
+            <span className={styles.slideTrack} style={{ "--c": r.c } as CSSProperties}>
+              <i className={r.move ? styles.slideFillMove : undefined} style={r.move ? undefined : { width: `${r.w}%` }} />
+              <em className={r.move ? styles.slideKnobMove : undefined} style={r.move ? undefined : { left: `${r.w}%` }} />
+            </span>
+            <small style={{ color: r.c }}>{r.move ? <span className={styles.swap}><span className={styles.n6}>4돌</span><span className={styles.n10}>5돌</span></span> : r.v}</small>
+          </span>
+        ))}
+        <span className={styles.planTotal}>
+          하루 총 <span className={styles.swap}><span className={styles.n6}>9돌 · 1회독 끝 11/17</span><span className={styles.n10}>10돌 · 1회독 끝 11/12</span></span>
         </span>
-        <p className={styles.planDates}>
-          ▸ 1회독 끝 <span className={styles.n6}>11/20</span>
-          <span className={styles.n10}>11/9</span> · 2회독 · 3회독 · 직전 1주
-        </p>
-        <span className={`${styles.chip} ${styles.a4}`}>AI가 앞으로의 학습 계획 계산하는 중..!</span>
       </div>
     ),
     today: (
-      <div className={styles.todayDemo}>
-        <b>📅 오늘 할 돌</b>
-        <span className={`${styles.stone} ${styles.purple}`}>🔁 기억 지키기 · 5분</span>
-        <span className={`${styles.stone} ${styles.c1}`}>
-          <i className={styles.tick} />
-          한국사 · 개념 2 · 78~80쪽
+      <div className={styles.todoDemo}>
+        <span className={styles.ringRow}>
+          <span className={styles.ring}>
+            <b>
+              <span className={styles.swap}><span className={styles.n6}>50%</span><span className={styles.n10}>67%</span></span>
+            </b>
+          </span>
+          <span>
+            <b>6돌 중 <span className={styles.swap}><span className={styles.n6}>3</span><span className={styles.n10}>4</span></span>돌 끝</b>
+            <small>1회독 끝 11/17 예상 · D-54</small>
+          </span>
         </span>
-        <span className={`${styles.stone} ${styles.c2}`}>
-          <i className={`${styles.tick} ${styles.t2}`} />
-          영어 · 이해 확인
+        <span className={styles.todoItem} data-done>
+          <i style={{ background: "#ce82ff" }} />
+          한국사 · 개념 1 · 66~68쪽
         </span>
-        <span className={`${styles.stone} ${styles.c3}`}>⭐ AI 보너스 · 어려운 문제 25</span>
-        <span className={`${styles.chip} ${styles.a5b}`}>🎉 오늘 분량 끝! 📚 오늘 꺼 복습</span>
+        <span className={styles.todoItem} data-next>
+          <i className={styles.tickIn} />
+          한국사 · 개념 2 · 69~71쪽
+          <em>지금 하기</em>
+        </span>
+        <span className={styles.todoItem} data-bonus>
+          ★ 보너스 · 어려운 문제 25 <small>할당량 제외</small>
+        </span>
+      </div>
+    ),
+    spaced: (
+      <div className={styles.chat}>
+        <span className={`${styles.spacedCard} ${styles.a1}`}>먼저 5분 · 기억 지키기</span>
+        <p className={`${styles.ai} ${styles.a2}`}>모스크바 3국 외상 회의: 최대 (　　)년 신탁 통치 협의</p>
+        <span className={`${styles.okChip} ${styles.a3}`}>5 · 정답!</span>
+        <span className={`${styles.reviewBtn} ${styles.a4}`}>오늘 꺼 복습 · 액기스 (5분)</span>
+      </div>
+    ),
+    photo: (
+      <div className={styles.chat}>
+        <span className={`${styles.photoThumb} ${styles.a1}`}>📷 사진 2장</span>
+        <span className={`${styles.guess} ${styles.a2}`}>AI가 보기엔: 한국사 Ⅱ-4 4·19 혁명 문제 같아요</span>
+        <span className={`${styles.photoGrid} ${styles.a3}`}>
+          <b data-main>Ⅱ-4 단원에 넣기</b>
+          <b>이 문제 풀어 줘</b>
+          <b>벼락치기로 외우기</b>
+          <b>다른 단원에 넣기</b>
+        </span>
+        <span className={`${styles.changeCard} ${styles.a4}`}>+ Ⅱ-4 · 실전 3단계에 문제 3개 <em>풀기</em></span>
       </div>
     ),
     duel: (
@@ -162,7 +202,7 @@ function Demo({ kind }: { kind: DemoKind }) {
           <i />
         </p>
         <p className={`${styles.ai} ${styles.a3}`}>좋아~! 실전 3단계·심화로 25문제 모았어!</p>
-        <span className={`${styles.chip} ${styles.a4}`}>🪨 새 돌다리: 한국사 어려운 문제 25</span>
+        <span className={`${styles.changeCard} ${styles.a4}`}>+ 오늘 할 일 보너스 · 어려운 문제 25 <em>되돌리기</em></span>
         <span className={`${styles.tap} ${styles.a5}`} />
       </div>
     ),

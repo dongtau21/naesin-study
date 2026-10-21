@@ -676,3 +676,326 @@
     animation: none;
   }
 }
+
+/* ── 10-21 시안 B: 건너뛰기 · 목차 칩 · 새 시연 ── */
+.skip {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f2;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #777;
+  cursor: pointer;
+}
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.toc button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f2;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: #777;
+  cursor: pointer;
+}
+.toc button[data-seen] {
+  color: #aaa;
+}
+.toc button[aria-selected="true"] {
+  background: var(--blue, #1cb0f6);
+  color: #fff;
+}
+.actions {
+  margin-top: 14px;
+}
+.swap {
+  display: inline-grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+}
+.demoHead {
+  font-size: 13px;
+}
+.band {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.band i {
+  display: block;
+}
+.bandR1 {
+  flex: 52;
+  background: #1cb0f6;
+  animation: bandShrink 6s ease-in-out infinite;
+}
+.slideRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.slideRow > b {
+  width: 40px;
+}
+.slideRow > small {
+  width: 28px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+}
+.slideTrack {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #eee;
+}
+.slideTrack i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--c);
+}
+.slideTrack em {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.slideFillMove {
+  animation: slideW 6s ease-in-out infinite;
+}
+.slideKnobMove {
+  animation: slideL 6s ease-in-out infinite;
+}
+.planTotal {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fff3e0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c46a00;
+}
+.todoDemo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  font-size: 12px;
+}
+.ringRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ringRow > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+.ringRow small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue-d, #1899d6);
+}
+.ring {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: conic-gradient(#58cc02 var(--p, 50%), #e5e5e5 0);
+  animation: ringFill 6s steps(1) infinite;
+}
+.ring b {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 14px;
+  color: #46a302;
+}
+.todoItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 800;
+}
+.todoItem i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 3px solid #ce82ff;
+  border-radius: 50%;
+}
+.todoItem[data-done] {
+  color: #aaa;
+  text-decoration: line-through;
+}
+.todoItem[data-done] i {
+  border: 0;
+}
+.todoItem[data-next] {
+  border-color: #ce82ff;
+}
+.todoItem em {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #ce82ff;
+  font-style: normal;
+  color: #fff;
+}
+.todoItem[data-bonus] {
+  border: 2px dashed #ffd36b;
+  background: #fffbea;
+  color: #9a7b00;
+}
+.todoItem small {
+  margin-left: auto;
+  font-size: 10px;
+}
+.tickIn {
+  animation: tickIn 6s steps(1) infinite;
+}
+.spacedCard {
+  align-self: flex-start;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f3e9ff;
+  font-weight: 800;
+  color: #8a5bb8;
+}
+.okChip {
+  align-self: flex-end;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #d7ffb8;
+  font-weight: 800;
+  color: #46a302;
+}
+.reviewBtn {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border-bottom: 3px solid #46a302;
+  background: #58cc02;
+  font-weight: 800;
+  color: #fff;
+}
+.photoThumb {
+  align-self: flex-end;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #dfe7ec;
+  font-weight: 800;
+  color: #5b7383;
+}
+.guess {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--blue-d, #1899d6);
+}
+.photoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.photoGrid b {
+  padding: 6px 8px;
+  border: 2px solid var(--line, #e5e5e5);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 11px;
+}
+.photoGrid b[data-main] {
+  border-color: #1cb0f6;
+  background: #eaf7ff;
+  color: #1899d6;
+}
+.changeCard {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 2px solid #b5ed8c;
+  border-radius: 10px;
+  background: #e9fbdc;
+  font-weight: 800;
+  color: #2f6d00;
+}
+.changeCard em {
+  margin-left: auto;
+  font-style: normal;
+  color: #888;
+}
+@keyframes slideW {
+  0%, 30% { width: 50%; }
+  50%, 100% { width: 62.5%; }
+}
+@keyframes slideL {
+  0%, 30% { left: 50%; }
+  50%, 100% { left: 62.5%; }
+}
+@keyframes bandShrink {
+  0%, 30% { flex-grow: 52; }
+  50%, 100% { flex-grow: 42; }
+}
+@keyframes ringFill {
+  0% { --p: 50%; }
+  50% { --p: 67%; }
+}
+@keyframes tickIn {
+  0% { background: transparent; }
+  50% { background: #ce82ff; }
+}
+@property --p {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bandR1,
+  .slideFillMove,
+  .slideKnobMove,
+  .ring,
+  .tickIn {
+    animation: none;
+  }
+  .slideFillMove {
+    width: 50%;
+  }
+  .slideKnobMove {
+    left: 50%;
+  }
+}
