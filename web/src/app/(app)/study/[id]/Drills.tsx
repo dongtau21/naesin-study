@@ -18,8 +18,9 @@ export function same(a: string, b: string) {
       .toLowerCase()
       .replace(/[“”"‘’'`]/g, "'")
       .replace(/[.,!?;:—–-]/g, " ")
-      .replace(/\s+/g, " ")
+      .replace(/\s+/g, "")
       .trim();
+  // 띄어쓰기는 채점하지 않는다 ("냉전 체제" = "냉전체제")
   return norm(a) === norm(b);
 }
 

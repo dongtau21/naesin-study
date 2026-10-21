@@ -190,7 +190,7 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
     `학생: ${body || "(파일만 보냄)"}${materialNote}`,
   ].join("\n\n");
 
-  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, system: system(prefs.buddy), prompt, schema: SCHEMA, parts });
+  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low", system: system(prefs.buddy), prompt, schema: SCHEMA, parts });
   if (!res.ok) return { ok: false, reason: res.reason };
 
   // do what it decided — each step checked against what really exists

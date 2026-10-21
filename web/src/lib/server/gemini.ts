@@ -85,6 +85,8 @@ type JsonCall = {
   pool?: PoolKind;
   /** Group work only: friends' keys they agreed to share (after the person's own key, before the app's). */
   moreKeys?: string[];
+  /** wait this long for one answer (default 45s; health checks use less) */
+  timeoutMs?: number;
 };
 type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure | "missing"; perDay?: boolean; retryMs?: number };
 
@@ -120,6 +122,7 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
   let limited = false;
   let invalid = false;
   const dead = new Set<string>();
+  let failures = 0;
   for (const { key, model, i } of steps) {
     if (dead.has(key)) continue;
     const res = await callOnce<T>({ ...opts, key, model, thinking: model.startsWith("gemini-2") ? undefined : opts.thinking });
@@ -132,6 +135,11 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
     if (res.reason === "invalid") {
       invalid = true;
       dead.add(key);
+      continue;
+    }
+    // 503 "high demand", a timeout or a broken answer: try the next model/key (at most 3 tries in all, so the screen doesn't hang)
+    if (res.reason === "failed") {
+      if (++failures >= 3) return { ok: false, reason: "failed" };
       continue;
     }
     if (res.reason !== "quota") return { ok: false, reason: res.reason };
@@ -170,7 +178,7 @@ async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
           ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking } } : {}),
         },
       }),
-      signal: AbortSignal.timeout(opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? (opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS)),
     });
     if (!res.ok) {
       const err = await bodyOf(res);
@@ -253,7 +261,7 @@ export async function pingGemini(): Promise<{ model: string; state: "ok" | "limi
   return Promise.all(
     [...MAIN_LADDER, ...LITE_LADDER].map(async (model) => {
       const t0 = Date.now();
-      const res = await callOnce<{ a?: string }>({ key, model, system: "짧게", prompt: "광합성이 일어나는 세포 소기관 한 단어", schema: { type: "OBJECT", properties: { a: { type: "STRING" } } } });
+      const res = await callOnce<{ a?: string }>({ key, model, system: "짧게", prompt: "광합성이 일어나는 세포 소기관 한 단어", timeoutMs: 10_000, schema: { type: "OBJECT", properties: { a: { type: "STRING" } } } });
       const ms = Date.now() - t0;
       if (res.ok) return { model, state: "ok" as const, ms };
       if (res.reason === "missing") return { model, state: "missing" as const, ms };

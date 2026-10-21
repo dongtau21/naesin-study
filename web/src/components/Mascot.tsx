@@ -45,6 +45,7 @@ export function Mascot({
   const day = useStudyDay();
   return (
     <Image
+      unoptimized
       key={buddy}
       src={buddyPicture(buddy, mood, seed ?? day)}
       alt=""

@@ -64,6 +64,7 @@ export async function packChat(me: Me, packId: string, topic: string, turns: Cha
     moreKeys,
     model: MODEL_MAIN,
     fallback: true,
+    thinking: "low",
     system: [
       "너는 고등학생 내신 공부 앱 안의 과외 선생님이야. 학생이 공부하다가 막힌 걸 옆에서 바로 물어보는 미니 채팅이야. Claude처럼 정확하고 친절하게.",
       "친근한 반말로, 설명은 성의 있게: 결론 → 왜 그런지(원인·흐름) → 헷갈리는 비슷한 개념과의 차이 → 시험에 어떻게 나오는지.",
