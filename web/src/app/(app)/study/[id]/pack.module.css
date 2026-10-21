@@ -1055,3 +1055,13 @@
   cursor: progress;
   opacity: 0.85;
 }
+
+/* 틀렸을 때 강의 찾기 (유튜브 검색) */
+.lecture {
+  display: block;
+  margin: 2px 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--blue-d);
+  text-decoration: none;
+}

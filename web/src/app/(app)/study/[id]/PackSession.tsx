@@ -354,6 +354,7 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
       }
       return (
         <Quiz
+          lecture={pack.cram ? undefined : lectureSearch(pack)}
           lines={pack.lines}
           key={key}
           title={`개념 ${step.part + 1}/${step.parts} · ${step.label} 바로 확인`}
@@ -424,6 +425,7 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
     case "quiz":
       return (
         <Quiz
+          lecture={pack.cram ? undefined : lectureSearch(pack)}
           lines={pack.lines}
           key={step.key}
           title={QUIZ_LABEL[step.key]}
@@ -939,7 +941,14 @@ function Explain({
 }
 
 /** One question list: answer → 확인 → right/wrong sheet with the explanation → 계속. Essays are checked against the rubric. */
+/** 강의 찾기 (원 #42): 만든 링크가 아니라 유튜브 검색 — 과목 + 단원 + 개념 */
+const SUBJECT_KO: Record<string, string> = { english: "공통영어2", korean_history: "한국사", social: "통합사회", science: "통합과학" };
+function lectureSearch(pack: Pack) {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${SUBJECT_KO[pack.subject] ?? ""} ${pack.title} 개념 강의`)}`;
+}
+
 function Quiz({
+  lecture,
   lines,
   title,
   questions,
@@ -951,6 +960,7 @@ function Quiz({
   onReport,
   reportSheet,
 }: {
+  lecture?: string;
   lines: PackLine[];
   title: string;
   questions: PackQuestion[];
@@ -1151,6 +1161,11 @@ function Quiz({
                 </div>
               )}
             </>
+          )}
+          {!result.ok && lecture && (
+            <a className={styles.lecture} href={lecture} target="_blank" rel="noreferrer">
+              유튜브에서 이 개념 강의 찾기
+            </a>
           )}
           <Button variant="primary" className={lesson.sheetButton} onClick={advance}>
             {result.ok ? "계속" : "알겠어요"}
