@@ -405,3 +405,178 @@
 .row[data-zone="down"] {
   box-shadow: inset 4px 0 0 #ff4b4b;
 }
+
+/* ── 10-21 시안 A+B: 얼굴 줄 · 탭 · 큰 VS 카드 · 승급선 ── */
+.faces {
+  display: flex;
+  gap: 14px;
+  margin: var(--s3) 0 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.faces li {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 56px;
+  opacity: 0.45;
+}
+.faces li[data-on] {
+  opacity: 1;
+}
+.faces b {
+  font-size: 12px;
+  color: var(--ink);
+}
+.faces small {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #a3552f;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 3px solid var(--c, #e5e5e5);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.faces li[data-on] .face {
+  border-color: #ff7a45;
+  animation: livePulse 1.8s ease-out infinite;
+  --c: #ff7a45;
+}
+.tabs {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f2f2f2;
+}
+.tabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+  color: #777;
+}
+.tabs button[aria-selected="true"] {
+  border: 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  color: var(--ink);
+}
+.vs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 18px;
+}
+.vsTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vsSide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 72px;
+}
+.vsSide .face {
+  width: 56px;
+  height: 56px;
+  border-color: #ff6b57;
+  background: #ffe5e0;
+}
+.vsSide[data-me] .face {
+  border-color: #1cb0f6;
+  background: #ddf4ff;
+}
+.vsSide b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.vsSide strong {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ff6b57;
+}
+.vsSide[data-me] strong {
+  color: #1cb0f6;
+}
+.vsMark {
+  font-size: 22px;
+  color: #bbb;
+}
+.vsBar {
+  height: 12px;
+  margin: 0;
+}
+.vsLine {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  color: #777;
+}
+.board {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  list-style: none;
+}
+.boardRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  padding: 10px 12px;
+}
+.boardRow + .boardRow {
+  border-top: 1px solid #f0f0f0;
+}
+.boardRow[data-me] {
+  background: #eaf7ff;
+}
+.boardRow[data-zone="up"] {
+  box-shadow: inset 4px 0 0 #58cc02;
+}
+.boardRow[data-zone="down"] {
+  box-shadow: inset 4px 0 0 #ff4b4b;
+}
+.boardRow[data-cut]::after,
+.boardRow[data-drop]::before {
+  flex-basis: calc(100% + 24px);
+  margin: 8px -12px -10px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.boardRow[data-cut]::after {
+  content: "여기까지 월요일에 승급";
+  background: #f1ffe6;
+  color: #58a700;
+}
+.boardRow[data-drop]::before {
+  content: "여기부터 강등권";
+  order: -1;
+  margin: -10px -12px 8px;
+  background: #fff1f0;
+  color: #d33b25;
+}

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PushLink } from "@/components/PushLink";
 import { goBack } from "@/lib/nav";
-import { QUEST_PER_PERSON, type Friend } from "@/lib/friends";
+import { catchUpStones, QUEST_PER_PERSON, type Friend } from "@/lib/friends";
 import { SUBJECTS } from "@/lib/setup";
 import type { Duel, LeagueRow, Live } from "@/lib/server/duels";
 import base from "../settings/settings.module.css";
@@ -79,20 +79,20 @@ export function FriendsScreen({ board, live, duels, league, monday }: { board: F
       {live && (
         <section className={styles.live} aria-label="지금 공부 중">
           <div className={styles.liveHead}>
-            <b>{studying.length ? `🔥 지금 ${studying.length}명 공부 중` : "지금 공부 중인 친구가 없어요"}</b>
+            <b>{studying.length ? `지금 ${studying.length}명 공부 중` : "지금 공부 중인 친구가 없어요"}</b>
             <PushLink href="/timer" className={styles.liveTimer}>
-              ⏱ 타이머 켜기
+              나도 켜기
             </PushLink>
           </div>
-          {studying.length > 0 && (
-            <ul className={styles.liveList}>
-              {studying.map((l) => (
-                <li key={l.id} style={{ "--c": subjectColor(l.subject) } as React.CSSProperties}>
-                  <i aria-hidden="true" />
-                  <b>{l.name}</b>
-                  <span>
-                    {subjectName(l.subject)} · {Math.max(1, Math.floor((now - Date.parse(l.started_at)) / 60000))}분째
+          {friends.length > 0 && (
+            <ul className={styles.faces}>
+              {[...studying.map((l) => ({ id: l.id, name: l.name, on: l })), ...friends.filter((f) => !studying.some((l) => l.id === f.id)).map((f) => ({ id: f.id, name: f.name, on: null }))].map((p) => (
+                <li key={p.id} data-on={!!p.on || undefined} style={{ "--c": p.on ? subjectColor(p.on.subject) : "#e5e5e5" } as React.CSSProperties}>
+                  <span className={styles.face} aria-hidden="true">
+                    {p.name.slice(0, 1)}
                   </span>
+                  <b>{p.name}</b>
+                  <small>{p.on ? `${subjectName(p.on.subject)} ${Math.max(1, Math.floor((now - Date.parse(p.on.started_at)) / 60000))}분` : "쉬는 중"}</small>
                 </li>
               ))}
             </ul>
@@ -118,11 +118,11 @@ export function FriendsScreen({ board, live, duels, league, monday }: { board: F
           오늘
         </button>
         <button type="button" role="tab" aria-selected={tab === "duel"} onClick={() => setTab("duel")}>
-          ⚔️ 대결
+          대결
           {!!duels?.some((d) => d.week === monday && d.status === "pending" && !d.i_sent) && <i className={styles.dot} aria-label="받은 대결" />}
         </button>
         <button type="button" role="tab" aria-selected={tab === "league"} onClick={() => setTab("league")}>
-          🏆 리그
+          리그
         </button>
       </div>
 
@@ -209,7 +209,7 @@ function DuelTab({ duels, friends, monday, now, sent, busy, onChallenge, onAnswe
 
       {incoming.map((d) => (
         <div key={d.id} className={styles.incoming}>
-          <b>⚔️ {d.other_name}이(가) 이번 주 대결을 신청했어요!</b>
+          <b>{d.other_name}이(가) 이번 주 대결을 신청했어요!</b>
           <div>
             <button type="button" className={styles.accept} disabled={busy} onClick={() => onAnswer(d.id, true)}>
               받아 줄게
@@ -226,19 +226,29 @@ function DuelTab({ duels, friends, monday, now, sent, busy, onChallenge, onAnswe
         const ahead = d.my_score - d.their_score;
         return (
           <div key={d.id} className={styles.vs}>
-            <div className={styles.vsNames}>
-              <b>나</b>
-              <span>vs</span>
-              <b>{d.other_name}</b>
+            <div className={styles.vsTop}>
+              <div className={styles.vsSide} data-me>
+                <span className={styles.face} aria-hidden="true">
+                  나
+                </span>
+                <b>나</b>
+                <strong>{d.my_score}</strong>
+              </div>
+              <b className={styles.vsMark}>VS</b>
+              <div className={styles.vsSide}>
+                <span className={styles.face} aria-hidden="true">
+                  {d.other_name.slice(0, 1)}
+                </span>
+                <b>{d.other_name}</b>
+                <strong>{d.their_score}</strong>
+              </div>
             </div>
             <div className={styles.vsBar} aria-label={`나 ${d.my_score}점, ${d.other_name} ${d.their_score}점`}>
               <i style={{ width: `${(d.my_score / total) * 100}%` }} />
             </div>
-            <div className={styles.vsScores}>
-              <b>{d.my_score}점</b>
-              <span>{ahead > 0 ? `${ahead}점 앞서는 중 😎` : ahead < 0 ? `${-ahead}점 뒤지는 중 — 돌 하나면 뒤집혀요` : "동점! 지금 하나 풀면 앞서요"}</span>
-              <b>{d.their_score}점</b>
-            </div>
+            <p className={styles.vsLine}>
+              {ahead > 0 ? `${ahead}점 앞서는 중 · 이대로 지켜요` : ahead < 0 ? `${-ahead}점 뒤 · 돌 ${catchUpStones(-ahead)}개쯤이면 따라잡아요` : "동점! 지금 하나 풀면 앞서요"} · {left}일 남음
+            </p>
           </div>
         );
       })}
@@ -259,7 +269,7 @@ function DuelTab({ duels, friends, monday, now, sent, busy, onChallenge, onAnswe
               <span>이번 주 {f.week_minutes}분 · {f.week_correct}문제 맞힘</span>
             </div>
             <button type="button" className={styles.poke} disabled={busy || busyWith.has(f.id) || sent.has(f.id)} onClick={() => onChallenge(f.id)}>
-              {busyWith.has(f.id) || sent.has(f.id) ? "대결 중" : "⚔️ 신청"}
+              {busyWith.has(f.id) || sent.has(f.id) ? "대결 중" : "신청"}
             </button>
           </li>
         ))}
@@ -302,9 +312,9 @@ function LeagueTab({ rows }: { rows: LeagueRow[] }) {
           <small>월요일마다 정산: 1~3등 승급{n >= 6 ? ", 아래 3명 강등" : ""} · 점수 = 공부 분 + 맞힌 문제 × 2</small>
         </div>
       </div>
-      <ol className={styles.list}>
+      <ol className={styles.board}>
         {rows.map((r, i) => (
-          <li key={r.id} className={styles.row} data-me={r.is_me || undefined} data-zone={i < 3 && r.score > 0 ? "up" : n >= 6 && i >= n - 3 ? "down" : undefined}>
+          <li key={r.id} className={styles.boardRow} data-me={r.is_me || undefined} data-zone={i < 3 && r.score > 0 ? "up" : n >= 6 && i >= n - 3 ? "down" : undefined} data-cut={(i === 2 && n > 3) || undefined} data-drop={(n >= 6 && i === n - 3) || undefined}>
             <span className={styles.rank} data-top={i < 3 || undefined}>
               {i + 1}
             </span>
@@ -319,7 +329,7 @@ function LeagueTab({ rows }: { rows: LeagueRow[] }) {
           </li>
         ))}
       </ol>
-      <p className={styles.rule}>초록 줄 = 승급권{n >= 6 ? " · 빨간 줄 = 강등권" : ""}</p>
+
     </div>
   );
 }

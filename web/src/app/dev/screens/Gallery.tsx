@@ -379,6 +379,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
           ]}
           league={[
             { id: "c", name: "서연", is_me: false, tier: 3, score: 412 },
+            { id: "d", name: "지호", is_me: false, tier: 2, score: 304 },
             { id: "a", name: "나", is_me: true, tier: 2, score: 292 },
             { id: "b", name: "민준", is_me: false, tier: 2, score: 200 },
           ]}
