@@ -87,8 +87,18 @@ type JsonCall = {
   moreKeys?: string[];
   /** wait this long for one answer (default 45s; health checks use less) */
   timeoutMs?: number;
+  /** 채팅처럼 빨라야 하는 일: 이 시간(ms) 안에 답이 없으면 다음 모델을 같이 부른다 */
+  hedgeMs?: number;
+  signal?: AbortSignal;
 };
-type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure | "missing"; perDay?: boolean; retryMs?: number };
+/** 방금 503(사용자 많음)·시간 초과였던 모델은 잠깐(3분) 건너뛴다 — 매번 느린 모델부터 기다리지 않게 (서버가 살아 있는 동안만 기억) */
+const COOL_MS = 3 * 60_000;
+const coolUntil = new Map<string, number>();
+const cooling = (model: string) => (coolUntil.get(model) ?? 0) > Date.now();
+/** tests only */
+export const resetCooling = () => coolUntil.clear();
+
+type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure | "missing"; perDay?: boolean; retryMs?: number; busy?: boolean };
 
 /** A 429 says which limit was hit: per minute (wait a little) or per day (this model is done for today). */
 function quotaOf(body: unknown): { perDay: boolean; retryMs?: number } {
@@ -117,34 +127,70 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
   if (!ladder.length) ladder.push(opts.model);
   // own key, then friends' shared keys, then the app's; the best model on every key before a lesser one
   const keys = [...new Set([opts.key, ...(opts.moreKeys ?? []), process.env.GEMINI_API_KEY ?? ""].filter(Boolean))];
-  const steps = ladder.flatMap((model, i) => keys.map((key) => ({ key, model, i })));
+  // 쉬는 중인 모델은 뒤로 (전부 쉬는 중이면 원래 순서대로)
+  const ready = ladder.filter((m) => !cooling(m));
+  const order = ready.length ? [...ready, ...ladder.filter((m) => cooling(m))] : ladder;
+  const steps = order.flatMap((model) => keys.map((key) => ({ key, model, i: ladder.indexOf(model) })));
   let onlyMinute = true;
   let limited = false;
   let invalid = false;
   const dead = new Set<string>();
+  // a model Google says is overloaded (503) is overloaded for every key: skip it and go down the ladder
+  const busy = new Set<string>();
   let failures = 0;
-  for (const { key, model, i } of steps) {
-    if (dead.has(key)) continue;
-    const res = await callOnce<T>({ ...opts, key, model, thinking: model.startsWith("gemini-2") ? undefined : opts.thinking });
+  // hedgeMs (채팅): 지금 모델이 그 시간 안에 답이 없으면 다음 모델도 같이 불러서 먼저 온 답을 쓴다
+  type Step = (typeof steps)[number];
+  type Done = { step: Step; res: Once<T> };
+  const pending = [...steps];
+  const active = new Map<Step, { p: Promise<Done>; ctl: AbortController }>();
+  const launch = (otherModel: boolean) => {
+    const models = new Set([...active.keys()].map((s) => s.model));
+    const at = pending.findIndex((s) => !dead.has(s.key) && !busy.has(s.model) && !(otherModel && models.has(s.model)));
+    if (at < 0) return false;
+    const [step] = pending.splice(at, 1);
+    const ctl = new AbortController();
+    const p = callOnce<T>({ ...opts, key: step.key, model: step.model, thinking: step.model.startsWith("gemini-2") ? undefined : opts.thinking, signal: ctl.signal }).then((res) => ({ step, res }));
+    active.set(step, { p, ctl });
+    return true;
+  };
+  const stopAll = () => active.forEach((r) => r.ctl.abort());
+  launch(false);
+  while (active.size) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const hedge = opts.hedgeMs && active.size < 2 ? new Promise<null>((r) => (timer = setTimeout(() => r(null), opts.hedgeMs))) : null;
+    const won = await Promise.race([...[...active.values()].map((r) => r.p), ...(hedge ? [hedge] : [])]);
+    clearTimeout(timer);
+    if (!won) {
+      launch(true);
+      continue;
+    }
+    active.delete(won.step);
+    const { step, res } = won;
     if (res.ok) {
-      if (i > 0 && main) await markLite(LITE_LADDER.includes(model) ? "lite" : "backup");
+      stopAll();
+      if (step.i > 0 && main) await markLite(LITE_LADDER.includes(step.model) ? "lite" : "backup");
       return res;
     }
-    if (res.reason === "missing") continue;
-    // a key Google refuses: try the next key (the shared one) instead of giving up
     if (res.reason === "invalid") {
+      // a key Google refuses: try the next key (the shared one) instead of giving up
       invalid = true;
-      dead.add(key);
-      continue;
+      dead.add(step.key);
+    } else if (res.reason === "failed") {
+      // overloaded / a timeout / a broken answer: rest this model a little, try the next (at most 3 slow failures)
+      coolUntil.set(step.model, Date.now() + COOL_MS);
+      if (res.busy) busy.add(step.model);
+      else if (++failures >= 3) {
+        stopAll();
+        return { ok: false, reason: "failed" };
+      }
+    } else if (res.reason === "quota") {
+      limited = true;
+      if (res.perDay) onlyMinute = false;
+    } else if (res.reason !== "missing") {
+      stopAll();
+      return { ok: false, reason: res.reason };
     }
-    // 503 "high demand", a timeout or a broken answer: try the next model/key (at most 3 tries in all, so the screen doesn't hang)
-    if (res.reason === "failed") {
-      if (++failures >= 3) return { ok: false, reason: "failed" };
-      continue;
-    }
-    if (res.reason !== "quota") return { ok: false, reason: res.reason };
-    limited = true;
-    if (res.perDay) onlyMinute = false;
+    if (!active.size) launch(false);
   }
   return { ok: false, reason: limited ? (onlyMinute ? "rate" : "quota") : invalid ? "invalid" : "failed" };
 }
@@ -178,11 +224,12 @@ async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
           ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking } } : {}),
         },
       }),
-      signal: AbortSignal.timeout(opts.timeoutMs ?? (opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS)),
+      signal: AbortSignal.any([AbortSignal.timeout(opts.timeoutMs ?? (opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS)), ...(opts.signal ? [opts.signal] : [])]),
     });
     if (!res.ok) {
       const err = await bodyOf(res);
       if (res.status === 404) return { ok: false, reason: "missing" }; // this key isn't offered that model
+      if (res.status === 503) return { ok: false, reason: "failed", busy: true }; // "high demand" — the next model answers
       const reason = classify(res.status, err);
       return reason === "quota" ? { ok: false, reason, ...quotaOf(err) } : { ok: false, reason };
     }

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateJson, MAIN_LADDER, MODEL_MAIN } from "@/lib/server/gemini";
+import { generateJson, MAIN_LADDER, MODEL_MAIN, resetCooling } from "@/lib/server/gemini";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => {} }) }));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => (vi.unstubAllGlobals(), resetCooling()));
 
 const dayLimit = () =>
   new Response(JSON.stringify({ error: { details: [{ violations: [{ quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier" }] }] } }), { status: 429 });
@@ -35,5 +35,24 @@ describe("gemini ladder", () => {
     vi.stubGlobal("fetch", fetchMock);
     expect(await call()).toEqual({ ok: false, reason: "failed" });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("skips a model that is overloaded (503) for every key and goes on down the ladder", async () => {
+    const busy = () => new Response(JSON.stringify({ error: { code: 503, message: "high demand" } }), { status: 503 });
+    const fetchMock = vi.fn().mockResolvedValueOnce(busy()).mockResolvedValueOnce(busy()).mockResolvedValueOnce(busy()).mockResolvedValueOnce(answer());
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await call()).toEqual({ ok: true, data: { a: 1 } });
+    expect(String(fetchMock.mock.calls[3][0])).toContain(MAIN_LADDER[3]);
+  });
+
+  it("with hedgeMs, a slow model doesn't hold the answer: the next model is asked too and the first answer wins", async () => {
+    const slow = (_u: unknown, init: { signal: AbortSignal }) => new Promise<Response>((_r, rej) => init.signal.addEventListener("abort", () => rej(new Error("aborted"))));
+    const fetchMock = vi.fn().mockImplementationOnce(slow).mockResolvedValueOnce(answer());
+    vi.stubGlobal("fetch", fetchMock);
+    const t = Date.now();
+    expect(await generateJson<{ a: number }>({ key: "k", model: MODEL_MAIN, system: "s", prompt: "p", schema: {}, hedgeMs: 30 })).toEqual({ ok: true, data: { a: 1 } });
+    expect(Date.now() - t).toBeLessThan(2000);
+    expect(String(fetchMock.mock.calls[1][0])).toContain(MAIN_LADDER[1]);
+    expect((fetchMock.mock.calls[0][1] as { signal: AbortSignal }).signal.aborted).toBe(true);
   });
 });
