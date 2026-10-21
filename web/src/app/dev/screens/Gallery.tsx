@@ -31,6 +31,10 @@ import { GroupScreen } from "@/app/(app)/setup/group/GroupScreen";
 import { TeacherChat } from "@/app/(app)/teacher/TeacherChat";
 import { WhatsNew } from "@/components/WhatsNew";
 import { PlanScreen } from "@/app/(app)/plan/PlanScreen";
+import { PlanSheet } from "@/app/(app)/DailyPlan";
+import { queues } from "@/lib/plan";
+import { studyDate } from "@/lib/setup";
+import { useEffect as useSeedEffect, useState as useSeedState } from "react";
 import { TimerScreen } from "@/app/(app)/timer/TimerScreen";
 import { FriendsScreen } from "@/app/(app)/friends/FriendsScreen";
 import { PeopleScreen } from "@/app/(app)/settings/people/PeopleScreen";
@@ -181,8 +185,17 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
           <EmptyState art="plan" title="오늘 계획을 짜요" body="컨디션만 고르면 오늘 할 돌다리가 생겨요." action={{ label: "오늘 계획 짜기", href: "/today" }} />
         </Tab>
       );
+    case "plan-sheet":
+    case "plan-sheet-late":
+      return <PlanSheet plan={{ per: { english: 3, korean_history: name === "plan-sheet" ? 4 : 2, science: 2 } }} packs={packs} q={queues(packs, () => false)} total={packs.reduce((n, p) => n + p.stages.length, 0)} examDate="2026-12-14" today="2026-10-21" onClose={() => {}} onSaved={() => {}} />;
+    case "plan-screen-done":
+      return (
+        <SeedDone packs={packs}>
+          <PlanScreen packs={packs} plan={{ per: { english: 2, korean_history: 2, science: 2 } }} examDate="2026-12-14" examDays={55} projects={[]} />
+        </SeedDone>
+      );
     case "plan-screen":
-      return <PlanScreen packs={packs} plan={{ perDay: 6, weights: {} }} examDate="2026-12-14" examDays={55} projects={[{ id: "p-1", title: "국어 수행평가 시 암송", kind: "cram", deadline: "2026-10-21", goal: "토씨 하나 안 틀리고", steps: 20, questions: 12 }]} />;
+      return <PlanScreen packs={packs} plan={{ per: { english: 2, korean_history: 2, science: 2 } }} examDate="2026-12-14" examDays={55} projects={[{ id: "p-1", title: "국어 수행평가 시 암송", kind: "cram", deadline: "2026-10-21", goal: "토씨 하나 안 틀리고", steps: 20, questions: 12 }]} />;
     case "home-plan-new":
       return (
         <Tab current="/">
@@ -193,7 +206,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
       return (
         <Tab current="/">
           <TopBar school="경성고" grade={1} exam={{ name: "2학기 기말고사", dday: 56 }} streak={{ count: 3, today: false }} />
-          <PackPath packs={packs} notes={{ "korean_history-2-2": 2 }} plan={{ perDay: 6, weights: {} }} examDate="2026-12-14" />
+          <PackPath packs={packs} notes={{ "korean_history-2-2": 2 }} plan={{ per: { english: 2, korean_history: 2, science: 2 } }} examDate="2026-12-14" />
         </Tab>
       );
     case "home-path":
@@ -351,7 +364,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
             { id: "b", name: "민준", is_me: false, streak: 2, today_minutes: 0, finished: false, week_answers: 50, week_minutes: 120, week_correct: 40, poked_today: false },
             { id: "c", name: "서연", is_me: false, streak: 7, today_minutes: 55, finished: true, week_answers: 120, week_minutes: 210, week_correct: 101, poked_today: false },
           ]}
-          live={[{ id: "c", name: "서연", subject: "korean_history", started_at: new Date(Date.now() - 23 * 60000).toISOString(), is_me: false }]}
+          live={[{ id: "c", name: "서연", subject: "korean_history", started_at: "2026-10-21T11:37:00.000Z", is_me: false }]}
           duels={[
             { id: 1, week: "2026-10-19", other: "c", other_name: "서연", i_sent: true, status: "accepted", my_score: 292, their_score: 412 },
             { id: 2, week: "2026-10-19", other: "b", other_name: "민준", i_sent: false, status: "pending", my_score: 292, their_score: 200 },
@@ -474,4 +487,19 @@ function Tab({ current, children }: { current: string; children: React.ReactNode
       <TabBar current={current} />
     </>
   );
+}
+
+/** 갤러리: "다 끝냈을 때" 화면을 보려고 오늘 목록을 첫 팩 돌들로, 그 팩을 끝낸 걸로 기기에 적어 둔다 (개발용). */
+function SeedDone({ packs, children }: { packs: PackSummary[]; children: React.ReactNode }) {
+  const [ok, setOk] = useSeedState(false);
+  useSeedEffect(() => {
+    if (!packs[0]) return;
+    const p = packs[0];
+    const keys = Array.from({ length: Math.min(6, p.stages.length) }, (_, k) => `${p.id}#${k}`);
+    localStorage.setItem(`pack-done:${p.id}`, "1");
+    localStorage.setItem("plan-day", JSON.stringify({ date: studyDate(new Date()), sig: JSON.stringify({ english: 2, korean_history: 2, science: 2 }), keys, extra: [] }));
+    const t = setTimeout(() => setOk(true), 0);
+    return () => clearTimeout(t);
+  }, [packs]);
+  return ok ? <>{children}</> : null;
 }

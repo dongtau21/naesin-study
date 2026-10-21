@@ -56,6 +56,13 @@ export async function logTimer(me: Me, subject: string, ms: number): Promise<boo
   return !error;
 }
 
+/** 오늘 푼 팩 문제 수·맞힌 수 (오늘 할 일 "다 끝냈을 때" 정답률). */
+export async function todayAnswers(me: Me): Promise<{ answers: number; correct: number }> {
+  const { data } = await me.supabase.from("pack_activity").select("correct").eq("study_date", studyDate(new Date())).eq("kind", "answer").limit(5000);
+  const rows = data ?? [];
+  return { answers: rows.length, correct: rows.filter((r) => r.correct === true).length };
+}
+
 /** 오늘 과목별 공부 시간(분): 팩 공부 + 타이머. */
 export async function todayMinutes(me: Me, subjectOf: (packId: string) => string | null): Promise<Record<string, number>> {
   const { data } = await me.supabase.from("pack_activity").select("pack_id, ms").eq("study_date", studyDate(new Date())).limit(5000);

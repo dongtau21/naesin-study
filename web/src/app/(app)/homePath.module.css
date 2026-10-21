@@ -535,27 +535,43 @@
 }
 
 /* ── Duolingo home (2026-10-19): one bar, one unit banner, the path ── */
+/* 10-21 시안 D: 흰 상자 두 줄 (과목·분량·친구·타이머·설정 / 오늘 % 줄), 스크롤해도 위에 붙음 */
 .bar {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 4;
+  margin: 0 calc(-1 * var(--s5));
+  padding: var(--s2) var(--s3);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 88%, transparent) 75%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.barBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s2);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.06);
+}
+.barRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s3);
-  margin: 0 calc(-1 * var(--s5));
-  padding: var(--s2) var(--s5);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  gap: 6px;
+}
+.barGap {
+  flex: 1;
 }
 
 .pill {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: var(--s2);
+  gap: 6px;
   min-height: 44px;
-  padding: 0 var(--s4);
+  padding: 0 10px 0 12px;
   border: 2px solid var(--line);
   border-radius: 999px;
   background: #fff;
@@ -571,10 +587,27 @@
   height: 14px;
   border-radius: 50%;
 }
+.pill i {
+  width: 10px;
+  height: 10px;
+}
 
-.pill span {
-  font-size: 12px;
+.pillText {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 1.1;
+  text-align: left;
+}
+.pillText small {
+  font-size: 10px;
+  font-weight: 800;
   color: var(--mute);
+}
+.pillChevron {
+  width: 12px;
+  height: 12px;
+  color: #999;
 }
 
 .goalChip {
@@ -606,7 +639,7 @@
 
 .unitBar {
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  top: calc(env(safe-area-inset-top, 0px) + 132px);
   z-index: 3;
   display: flex;
   align-items: baseline;
@@ -738,18 +771,22 @@
 
 .friendsLink {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: auto;
   border-radius: 50%;
-  color: var(--blue-d);
-  background: var(--blue-bg);
+  color: var(--blue);
+  background: #eaf7ff;
+}
+.friendsLink[data-grey] {
+  color: #777;
+  background: #f2f2f2;
 }
 
 .friendsLink svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
 }
 
 .packBanner {
@@ -1011,14 +1048,14 @@
 /* 과목 옆 "분량": 하루 돌 개수 막대기 열기 */
 .amountPill {
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 2px solid #ffd59a;
   border-radius: 999px;
   background: #fff6e8;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
-  color: #e08600;
+  color: #c46a00;
   cursor: pointer;
 }

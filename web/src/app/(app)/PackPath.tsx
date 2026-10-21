@@ -11,7 +11,7 @@ import { readProgress } from "@/lib/packSteps";
 import { pullProgress } from "@/lib/progressSync";
 import type { PackSummary } from "@/lib/server/packs";
 import type { PlanPrefs } from "@/lib/plan";
-import { OPEN_PLAN, TodayStrip } from "./DailyPlan";
+import { OPEN_PLAN, TodayRow } from "./DailyPlan";
 import { SUBJECTS } from "@/lib/setup";
 import { pathOffset } from "@/lib/todayView";
 import styles from "./homePath.module.css";
@@ -51,7 +51,6 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState<PackSummary | null>(null);
   const focusRef = useRef<HTMLLIElement>(null);
-  const subjectPicked = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -105,16 +104,13 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
 
   useEffect(() => {
     if (!progress) return;
-    // 매일 커리큘럼이 있으면 맨 위 "오늘 할 돌"부터 보이게 (돌다리로 내려가는 건 과목을 바꿀 때만)
-    if (plan && !subjectPicked.current) return;
     let id = requestAnimationFrame(() => {
       id = requestAnimationFrame(() => focusRef.current?.scrollIntoView({ block: "center", behavior: "instant" }));
     });
     return () => cancelAnimationFrame(id);
-  }, [progress, subject, plan]);
+  }, [progress, subject]);
 
   function pick(s: PackSubject) {
-    subjectPicked.current = true;
     setSubject(s);
     setOpen(null);
     setPicking(false);
@@ -127,38 +123,49 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
   return (
     <section className={styles.path} aria-label="공부 길" style={{ "--c": info.color } as CSSProperties}>
       <div className={styles.bar}>
-        <button type="button" className={styles.pill} onClick={() => setPicking(true)} aria-haspopup="dialog">
-          <i style={{ background: info.color }} aria-hidden="true" />
-          {info.name}
-          <span aria-hidden="true">▾</span>
-        </button>
-        <button type="button" className={styles.amountPill} onClick={() => window.dispatchEvent(new Event(OPEN_PLAN))} aria-haspopup="dialog" aria-label="하루 분량">
-          분량
-        </button>
-        <PushLink href="/friends" className={styles.friendsLink} aria-label="친구">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="9" cy="8" r="3.5" fill="currentColor" />
-            <circle cx="17" cy="9" r="2.8" fill="currentColor" opacity="0.6" />
-            <path d="M2.5 19c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5z" fill="currentColor" />
-            <path d="M15.5 13.6c2.9-.3 5.3 1.3 6 4.4h-4.6" fill="currentColor" opacity="0.6" />
-          </svg>
-        </PushLink>
-        <PushLink href="/timer" className={styles.friendsLink} aria-label="공부 타이머">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
-            <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </PushLink>
-        <span className={styles.goalChip} aria-label={`${info.name} 돌 ${total}개 중 ${doneCount}개 끝`}>
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <circle cx="18" cy="18" r="15" />
-            <circle cx="18" cy="18" r="15" style={{ strokeDasharray: `${total ? (doneCount / total) * 94.2 : 0} 94.2` }} />
-          </svg>
-          {doneCount}/{total}
-        </span>
+        <div className={styles.barBox}>
+          <div className={styles.barRow}>
+            <button type="button" className={styles.pill} onClick={() => setPicking(true)} aria-haspopup="dialog" aria-label={`${info.name} · 돌 ${total}개 중 ${doneCount}개 끝 · 과목 바꾸기`}>
+              <i style={{ background: info.color }} aria-hidden="true" />
+              <span className={styles.pillText}>
+                {info.name}
+                {total > 0 && (
+                  <small>
+                    {doneCount}/{total}
+                  </small>
+                )}
+              </span>
+              <svg className={styles.pillChevron} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button type="button" className={styles.amountPill} onClick={() => window.dispatchEvent(new Event(OPEN_PLAN))} aria-haspopup="dialog" aria-label="하루 분량">
+              분량
+            </button>
+            <span className={styles.barGap} />
+            <PushLink href="/friends" className={styles.friendsLink} aria-label="친구">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" fill="currentColor" />
+                <circle cx="17" cy="9" r="2.8" fill="currentColor" opacity="0.6" />
+                <path d="M2.5 19c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5z" fill="currentColor" />
+                <path d="M15.5 13.6c2.9-.3 5.3 1.3 6 4.4h-4.6" fill="currentColor" opacity="0.6" />
+              </svg>
+            </PushLink>
+            <PushLink href="/timer" className={styles.friendsLink} aria-label="공부 타이머">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
+                <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+            </PushLink>
+            <PushLink href="/settings" className={styles.friendsLink} data-grey aria-label="설정">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4z" />
+              </svg>
+            </PushLink>
+          </div>
+          <TodayRow packs={packs} isDone={isDone} ready={!!progress} plan={plan} examDate={examDate} />
+        </div>
       </div>
-
-      <TodayStrip packs={packs} isDone={isDone} ready={!!progress} plan={plan} examDate={examDate} />
 
       <p className={styles.rangeCard}>
         <b>기말 범위</b>
@@ -167,7 +174,9 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
 
       {list.length === 0 && (
         <div className={styles.planCard}>
-          <p><b>{info.name}는 준비 중이에요.</b> 교과서·문제집을 하나도 빼지 않고 정리하는 중이라 곧 열려요. 지금은 영어·한국사부터 해요!</p>
+          <p>
+            <b>{info.name}는 준비 중이에요.</b> 교과서·문제집을 하나도 빼지 않고 정리하는 중이라 곧 열려요. 지금은 영어·한국사부터 해요!
+          </p>
         </div>
       )}
 
@@ -200,7 +209,9 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
                 </li>
                 {p.stages.map((st, k) => {
                   const key = `${p.id}:${k}`;
-                  const shift = { "--x": `${pathOffset(n++)}px` } as CSSProperties;
+                  const shift = {
+                    "--x": `${pathOffset(n++)}px`,
+                  } as CSSProperties;
                   const isNow = now?.id === p.id && now.k === k;
                   const done = stoneDone(p, k);
                   const href = `/study/${p.id}?stage=${k}`;
@@ -315,9 +326,17 @@ function MineSheet({ pack, onClose, onAdded }: { pack: PackSummary; onClose: () 
         await fetch("/api/study/notes", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ packId: pack.id, text, image: image?.split(",")[1] }),
+          body: JSON.stringify({
+            packId: pack.id,
+            text,
+            image: image?.split(",")[1],
+          }),
         })
-      ).json()) as { ok: boolean; reason?: string; note?: { points: string[]; questions: unknown[] } };
+      ).json()) as {
+        ok: boolean;
+        reason?: string;
+        note?: { points: string[]; questions: unknown[] };
+      };
       if (res.ok && res.note) {
         setMsg(`추가했어요! 핵심 ${res.note.points.length}줄 · 문제 ${res.note.questions.length}개가 이 단원 돌에 들어갔어요.`);
         setText("");
@@ -349,7 +368,13 @@ function MineSheet({ pack, onClose, onAdded }: { pack: PackSummary; onClose: () 
           <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         {image && <img src={image} alt="올릴 사진" className={styles.minePreview} />}
-        <textarea className={styles.mineText} value={text} onChange={(e) => setText(e.target.value)} placeholder="또는 여기에 적어요 (예: 쌤이 '반민 특위 실패 이유 3개' 서술형 낸대)" maxLength={6000} />
+        <textarea
+          className={styles.mineText}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="또는 여기에 적어요 (예: 쌤이 '반민 특위 실패 이유 3개' 서술형 낸대)"
+          maxLength={6000}
+        />
         {msg && (
           <p className={styles.mineSub} role="status">
             {msg}
