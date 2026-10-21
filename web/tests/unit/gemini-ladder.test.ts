@@ -26,10 +26,14 @@ describe("gemini ladder", () => {
     expect(await call()).toEqual({ ok: false, reason: "quota" });
   });
 
-  it("does not walk the ladder on a timeout or broken answer (the screen retries)", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response("oops", { status: 500 }));
+  it("walks to the next model on a broken answer, at most 3 tries", async () => {
+    const broken = vi.fn().mockResolvedValueOnce(new Response("oops", { status: 500 })).mockResolvedValueOnce(answer());
+    vi.stubGlobal("fetch", broken);
+    expect(await call()).toEqual({ ok: true, data: { a: 1 } });
+    expect(String(broken.mock.calls[1][0])).toContain(MAIN_LADDER[1]);
+    const fetchMock = vi.fn().mockImplementation(async () => new Response("oops", { status: 500 }));
     vi.stubGlobal("fetch", fetchMock);
     expect(await call()).toEqual({ ok: false, reason: "failed" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
