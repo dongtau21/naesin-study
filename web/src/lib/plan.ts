@@ -2,12 +2,13 @@
 // 규칙으로만 계산한다 (AI 한도 0). 홈·분량 막대기·AI 어시스턴트·서버가 같이 쓴다.
 import type { PackSubject } from "@/lib/packs";
 
-export type PlanPrefs = { perDay: number; weights: Partial<Record<PackSubject, number>> };
+/** 과목마다 하루 몇 돌 (0 = 그 과목은 오늘 목록에서 뺌) */
+export type PlanPrefs = { per: Partial<Record<PackSubject, number>> };
 /** 분량 막대기 열기 (홈의 📅 분량·업데이트 공지가 보냄) */
 export const OPEN_PLAN = "open-plan";
-export const DEFAULT_PLAN: PlanPrefs = { perDay: 6, weights: {} };
-export const PER_DAY_MIN = 2;
-export const PER_DAY_MAX = 20;
+export const DEFAULT_PLAN: PlanPrefs = { per: { english: 2, korean_history: 2, social: 2, science: 2 } };
+export const PER_SUBJECT_MAX = 8;
+export const perDayOf = (p: PlanPrefs) => Object.values(p.per).reduce((n: number, v) => n + (v ?? 0), 0);
 /** 돌 하나 평균 (개념 몇 쪽 읽기 ~ 실전 문제 한 묶음) */
 export const MIN_PER_STONE = 12;
 export const LEVELS = [
@@ -26,11 +27,23 @@ export const minutesText = (n: number) => {
 };
 
 export function parsePlan(raw: unknown): PlanPrefs | null {
-  const r = raw as { perDay?: unknown; weights?: unknown } | null | undefined;
-  if (!r || typeof r.perDay !== "number") return null;
-  const weights: PlanPrefs["weights"] = {};
-  for (const [k, v] of Object.entries((r.weights as Record<string, unknown>) ?? {})) if (typeof v === "number" && v >= 0 && v <= 3) weights[k as PackSubject] = v;
-  return { perDay: Math.max(PER_DAY_MIN, Math.min(PER_DAY_MAX, Math.round(r.perDay))), weights };
+  const r = raw as { per?: unknown; perDay?: unknown; weights?: unknown } | null | undefined;
+  if (!r) return null;
+  const subjects: PackSubject[] = ["english", "korean_history", "social", "science"];
+  const per: PlanPrefs["per"] = {};
+  if (r.per && typeof r.per === "object") {
+    for (const s of subjects) {
+      const v = (r.per as Record<string, unknown>)[s];
+      if (typeof v === "number") per[s] = Math.max(0, Math.min(PER_SUBJECT_MAX, Math.round(v)));
+    }
+    return Object.keys(per).length ? { per } : null;
+  }
+  // 예전 형식 { perDay, weights } → 과목마다 나눔
+  if (typeof r.perDay !== "number") return null;
+  const w = (r.weights as Record<string, number> | undefined) ?? {};
+  const sum = subjects.reduce((n, s) => n + (w[s] ?? 1), 0) || 1;
+  for (const s of subjects) per[s] = Math.max(0, Math.min(PER_SUBJECT_MAX, Math.round((r.perDay * (w[s] ?? 1)) / sum)));
+  return { per };
 }
 
 export type PlanStone = { packId: string; title: string; subject: PackSubject; k: number; name: string; key: string };
@@ -51,39 +64,57 @@ export function queues(packs: PackLike[], isDone: (packId: string, k: number) =>
  * 오늘 할 돌 n개: 과목마다 (비율 × 남은 돌) 만큼 나눠서, 앞에서부터. 남은 게 없는 과목은 건너뛰고 다른 과목이 채운다.
  * 과목 순서는 섞어서 (영어 → 한국사 → 과학 → 영어 …) 한 과목만 몰아서 하지 않게.
  */
-export function pickToday(q: Partial<Record<PackSubject, PlanStone[]>>, plan: PlanPrefs, n = plan.perDay): PlanStone[] {
-  const subjects = (Object.keys(q) as PackSubject[]).filter((s) => q[s]!.length && (plan.weights[s] ?? 1) > 0);
-  if (!subjects.length) return [];
-  const want = subjects.map((s) => (plan.weights[s] ?? 1) * Math.sqrt(q[s]!.length));
-  const sum = want.reduce((a, b) => a + b, 0);
-  const share = subjects.map((s, i) => Math.min(q[s]!.length, (want[i] / sum) * n));
-  const count = share.map(Math.floor);
-  // 남는 자리는 소수점이 큰 과목부터, 그래도 남으면 돌이 남은 과목에
-  let left = Math.min(n, subjects.reduce((a, s) => a + q[s]!.length, 0)) - count.reduce((a, b) => a + b, 0);
-  const order = share.map((v, i) => ({ i, r: v - Math.floor(v) })).sort((a, b) => b.r - a.r);
-  for (let pass = 0; left > 0 && pass < 50; pass++)
-    for (const { i } of order) {
-      if (left <= 0) break;
-      if (count[i] < q[subjects[i]]!.length) {
-        count[i]++;
-        left--;
-      }
-    }
+export function pickToday(q: Partial<Record<PackSubject, PlanStone[]>>, plan: PlanPrefs): PlanStone[] {
+  // 과목마다 정한 개수만큼 앞에서부터, 순서는 섞어서 (영어 → 한국사 → 과학 → 영어 …)
+  const subjects = (Object.keys(q) as PackSubject[]).filter((s) => q[s]!.length && (plan.per[s] ?? 0) > 0);
   const out: PlanStone[] = [];
-  for (let round = 0; out.length < n; round++) {
-    let added = false;
-    subjects.forEach((s, i) => {
-      if (round < count[i]) {
-        out.push(q[s]![round]);
-        added = true;
-      }
-    });
-    if (!added) break;
-  }
+  for (let round = 0; round < PER_SUBJECT_MAX; round++)
+    for (const s of subjects) if (round < Math.min(plan.per[s] ?? 0, q[s]!.length)) out.push(q[s]![round]);
   return out;
 }
 
-const addDays = (day: string, n: number) => {
+/** 과목 하나의 1회독 끝 날짜 (남은 돌 ÷ 하루 개수). 0개면 null. */
+export function subjectEnd(remaining: number, perDay: number, today: string): string | null {
+  if (!remaining) return today;
+  if (!perDay) return null;
+  return addDays(today, Math.ceil(remaining / perDay) - 1);
+}
+
+/** 전체 1회독 끝 = 제일 늦게 끝나는 과목. 쉬는 과목(null)이 있으면 안 끝남. */
+export function lastEnd(ends: (string | null)[], today: string): string | null {
+  if (ends.some((e) => e === null)) return null;
+  return ends.reduce<string>((a, e) => (e! > a ? e! : a), today);
+}
+
+/** 쌤 기준(시험 14일 전)까지 끝내려면 하루 몇 돌 */
+export function needPerDay(remaining: number, today: string, exam: string): number {
+  return Math.ceil(remaining / Math.max(1, between(today, addDays(exam, -14)) + 1));
+}
+
+const pct1 = (n: number) => Math.round(n * 10) / 10;
+/** 시험까지 띠: 단계마다 시험까지 일수 대비 % (시험 없으면 빈 배열) */
+export function bandSegments(phases: Phase[], today: string, exam: string | null): { name: string; pct: number }[] {
+  if (!exam) return [];
+  const span = Math.max(1, between(today, exam));
+  return phases.map((p) => ({ name: p.name, pct: pct1(((between(p.from, p.to) + 1) / span) * 100) }));
+}
+
+/** 그날이 끝나는 자리 % (띠 위 표시) */
+export function markerPct(day: string, today: string, exam: string): number {
+  const span = Math.max(1, between(today, exam));
+  return pct1(Math.min(100, Math.max(0, ((between(today, day) + 1) / span) * 100)));
+}
+
+/** 오늘 할 돌 중 몇 개 끝냈나 (key = packId#k) */
+export function todayStats(keys: string[], isDone: (packId: string, k: number) => boolean): { done: number; total: number; pct: number } {
+  const done = keys.filter((key) => {
+    const i = key.lastIndexOf("#");
+    return isDone(key.slice(0, i), Number(key.slice(i + 1)));
+  }).length;
+  return { done, total: keys.length, pct: keys.length ? Math.round((done / keys.length) * 100) : 0 };
+}
+
+export const addDays = (day: string, n: number) => {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
@@ -98,9 +129,10 @@ export type Forecast = { phases: Phase[]; r1End: string; late: boolean; tight: b
  * 시험까지 계획: 1회독(남은 돌) → 2회독(빈칸 회독·오답·헷갈린 것, 전체의 30%) → 3회독(백지·실전 3·심화, 20%) → 직전 1주.
  * curriculum-v2: 1회독은 시험 2~3주 전까지. 늦으면 late + 맞추려면 하루 몇 돌(need).
  */
-export function forecast(remaining: number, total: number, perDay: number, today: string, exam: string | null): Forecast {
+export function forecast(remaining: number, total: number, perDay: number, today: string, exam: string | null, r1EndAt?: string): Forecast {
   const r1Days = Math.max(1, Math.ceil(remaining / perDay));
-  const r1End = remaining ? addDays(today, r1Days - 1) : today;
+  // 과목마다 따로 끝나면 제일 늦은 과목 날짜(r1EndAt)를 쓴다
+  const r1End = !remaining ? today : r1EndAt ?? addDays(today, r1Days - 1);
   if (!exam) return { phases: [{ name: "1회독", what: "모든 돌", from: today, to: r1End }], r1End, late: false, tight: false, need: null, daysLeft: null };
   const daysLeft = between(today, exam);
   const finalFrom = addDays(exam, -6);
