@@ -195,7 +195,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
         </SeedDone>
       );
     case "plan-screen":
-      return <PlanScreen packs={packs} plan={{ per: { english: 2, korean_history: 2, science: 2 } }} examDate="2026-12-14" examDays={55} projects={[{ id: "p-1", title: "국어 수행평가 시 암송", kind: "cram", deadline: "2026-10-21", goal: "토씨 하나 안 틀리고", steps: 20, questions: 12 }]} />;
+      return (<PageFrame kind="pushed" wide><PlanScreen packs={packs} plan={{ per: { english: 2, korean_history: 2, science: 2 } }} examDate="2026-12-14" examDays={55} projects={[{ id: "p-1", title: "국어 수행평가 시 암송", kind: "cram", deadline: "2026-10-21", goal: "토씨 하나 안 틀리고", steps: 20, questions: 12 }]} /></PageFrame>);
     case "home-plan-new":
       return (
         <Tab current="/">

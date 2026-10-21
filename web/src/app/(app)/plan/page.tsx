@@ -13,7 +13,7 @@ import { PlanScreen } from "./PlanScreen";
 /** 📅 오늘 할 일: 홈의 한 줄을 누르면 오는 투두 화면 (오늘 할 돌 · 기억 지키기 · 다 끝내면 복습/내일 꺼 · 내 돌다리). */
 export default function PlanPage() {
   return (
-    <PageFrame kind="pushed">
+    <PageFrame kind="pushed" wide>
       <Suspense fallback={<LoadingState />}>
         <WithPlan />
       </Suspense>

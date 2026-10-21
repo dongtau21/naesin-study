@@ -826,6 +826,7 @@
 
 /* 오늘 할 일 화면 머리의 "분량 바꾸기" */
 .screen {
+  flex: 1;
   background: #f7f7f7;
 }
 .change {
@@ -841,4 +842,18 @@
   font-weight: 800;
   color: #c46a00;
   cursor: pointer;
+}
+
+/* 아이패드 가로: 오늘 할 일 | 내 돌다리 2단 */
+.cols {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 1100px) {
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }

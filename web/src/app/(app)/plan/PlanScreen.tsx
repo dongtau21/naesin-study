@@ -28,8 +28,10 @@ export function PlanScreen({ packs, projects, plan, examDate, examDays }: { pack
           </button>
         )}
       </header>
-      <TodayPlan packs={packs} isDone={isDone} ready={ready} projects={projects} plan={plan} examDate={examDate} />
-      <MyPaths projects={projects} examDays={examDays} />
+      <div className={styles.cols}>
+        <TodayPlan packs={packs} isDone={isDone} ready={ready} projects={projects} plan={plan} examDate={examDate} />
+        <MyPaths projects={projects} examDays={examDays} />
+      </div>
     </div>
   );
 }

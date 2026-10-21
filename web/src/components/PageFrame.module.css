@@ -22,3 +22,16 @@
 .tab {
   background: url("/bg/sky.svg") no-repeat top center / 100% auto, var(--bg);
 }
+
+/* 아이패드 (10-20 요청): 넓으면 화면도 넓게. 2단을 쓰는 화면(wide)은 가로가 아주 넓을 때 더 넓게 */
+@media (min-width: 768px) {
+  .tab,
+  .pushed {
+    max-width: 720px;
+  }
+}
+@media (min-width: 1100px) {
+  .wide {
+    max-width: 1040px;
+  }
+}
