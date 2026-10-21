@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Art } from "@/components/Art";
 import { Button, buttonClassName } from "@/components/Button";
 import { PushLink } from "@/components/PushLink";
@@ -11,7 +11,7 @@ import { readProgress } from "@/lib/packSteps";
 import { pullProgress } from "@/lib/progressSync";
 import type { PackSummary } from "@/lib/server/packs";
 import type { PlanPrefs } from "@/lib/plan";
-import { OPEN_PLAN, TodayRow } from "./DailyPlan";
+import { OPEN_PLAN, TodayRow, withRounds } from "./DailyPlan";
 import { SUBJECTS } from "@/lib/setup";
 import { pathOffset } from "@/lib/todayView";
 import styles from "./homePath.module.css";
@@ -56,7 +56,7 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
     let live = true;
     const read = () => {
       const p: Progress = {};
-      for (const pk of packs) {
+      for (const pk of withRounds(packs)) {
         const s = readProgress(pk.id);
         let done = false;
         try {
@@ -74,13 +74,14 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
       } catch {}
     }, 0);
     // then the server's copy (폰·아이패드 share one 진도), redrawn if anything came down
-    pullProgress(packs.map((p) => p.id)).then(read);
+    pullProgress(withRounds(packs).map((p) => p.id)).then(read);
     return () => {
       live = false;
       clearTimeout(t);
     };
   }, [packs]);
 
+  const all = useMemo(() => withRounds(packs), [packs]);
   const list = packs.filter((p) => p.subject === subject);
   const info = SUBJECTS.find((s) => s.id === subject)!;
   // stone k of a pack is done once the session has gone past that stage's last step
@@ -88,10 +89,10 @@ export function PackPath({ packs, notes, plan = null, examDate = null }: { packs
   // 오늘 할 돌: 과목 상관없이 팩 id·돌 번호로
   const isDone = useCallback(
     (id: string, k: number) => {
-      const p = packs.find((x) => x.id === id);
+      const p = all.find((x) => x.id === id);
       return !!p && !!progress && (progress[p.id]?.done || (progress[p.id]?.stages ? progress[p.id]!.stages!.includes(p.stages[k].key) : (progress[p.id]?.max ?? 0) >= p.stages[k].to));
     },
-    [packs, progress],
+    [all, progress],
   );
   const now = (() => {
     for (const p of list) for (let k = 0; k < p.stages.length; k++) if (!stoneDone(p, k)) return { id: p.id, k };

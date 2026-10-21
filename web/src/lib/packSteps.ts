@@ -137,7 +137,7 @@ export function packSteps(pack: Pick<Pack, "subject" | "lines" | "explain"> & Pa
  * 내 돌다리. mix (팩 문제 모음) = 문제 → 오답 → 기록.
  * cram (벼락치기) = 원문 읽기(몇 쪽씩 + 바로 확인) → 핵심 → 확인 문제 → 빈칸 쓰기 → 순서 → (토씨까지면) 복원·본문암기 5단계 → 오답 → 기록.
  */
-function cramSteps(pack: Pick<Pack, "lines"> & Partial<Pick<Pack, "cram" | "keys">>): StepDef[] {
+function cramSteps(pack: Pick<Pack, "lines"> & Partial<Pick<Pack, "cram" | "keys" | "subject">>): StepDef[] {
   const s: StepDef[] = [{ kind: "intro" }];
   if (pack.cram?.kind === "cram") {
     const parts = conceptParts(pack.lines);
@@ -155,6 +155,8 @@ function cramSteps(pack: Pick<Pack, "lines"> & Partial<Pick<Pack, "cram" | "keys
     for (let i = 0, n = 1; i < pack.lines.length; i += LINES_PER_STEP, n++) s.push({ kind: "lines", from: i, to: Math.min(pack.lines.length, i + LINES_PER_STEP), part: 0, parts: 1, label: "핵심 문장", n, total });
     s.push({ kind: "quiz", key: "checks" });
     if (pack.lines.length) s.push({ kind: "drill", drill: "type" });
+    // 3회독: 백지 복원 — 영어는 해석 보고 영어로, 다른 과목은 문장 순서 다시 세우기
+    if (pack.lines.length && pack.cram.verbatim) s.push({ kind: "drill", drill: pack.subject === "english" ? "restore" : "order" });
   } else s.push({ kind: "quiz", key: "checks" });
   s.push({ kind: "wrongs" }, { kind: "report" }, { kind: "wrap" });
   return s;

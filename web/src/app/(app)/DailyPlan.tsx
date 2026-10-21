@@ -5,6 +5,7 @@ import { PushLink } from "@/components/PushLink";
 import type { PackSubject } from "@/lib/packs";
 import {
   addDays,
+  firstRound,
   bandSegments,
   DEFAULT_PLAN,
   forecast,
@@ -29,6 +30,7 @@ import { packKey, readProgress } from "@/lib/packSteps";
 import type { PackSummary } from "@/lib/server/packs";
 import type { ProjectSummary } from "@/lib/server/projects";
 import { SUBJECTS, studyDate } from "@/lib/setup";
+import { roundPacks } from "@/lib/rounds";
 import { Essence } from "./study/[id]/Essence";
 import styles from "./plan.module.css";
 import home from "./homePath.module.css";
@@ -122,6 +124,8 @@ function planEnds(q: Queues, per: PlanPrefs["per"], today: string) {
   };
 }
 
+/** 1회독 팩 + 2·3회독 돌 (앞 팩을 끝내야 열림) */
+export const withRounds = (packs: PackSummary[]): PackSummary[] => [...packs, ...roundPacks(packs)];
 const remainingOf = (q: Queues) => Object.values(q).reduce((n, l) => n + (l?.length ?? 0), 0);
 
 function useSheetEvent(open: () => void) {
@@ -165,8 +169,10 @@ export function TodayPlan({
   const openSheet = useMemo(() => () => setSheet(true), []);
   useSheetEvent(openSheet);
 
-  const q = useMemo(() => queues(packs, isDone), [packs, isDone]);
-  const remaining = remainingOf(q);
+  const all = useMemo(() => withRounds(packs), [packs]);
+  const q = useMemo(() => queues(all, isDone), [all, isDone]);
+  const q1 = useMemo(() => firstRound(q), [q]);
+  const remaining = remainingOf(q1);
   const total = packs.reduce((n, p) => n + p.stages.length, 0);
 
   useEffect(() => {
@@ -186,7 +192,7 @@ export function TodayPlan({
 
   const byKey = useMemo(() => {
     const m = new Map<string, PlanStone>();
-    for (const p of packs)
+    for (const p of all)
       p.stages.forEach((s, k) =>
         m.set(`${p.id}#${k}`, {
           packId: p.id,
@@ -198,7 +204,7 @@ export function TodayPlan({
         }),
       );
     return m;
-  }, [packs]);
+  }, [all]);
 
   const keys = day?.keys ?? [];
   const st = todayStats(keys, isDone);
@@ -223,7 +229,7 @@ export function TodayPlan({
     };
   }, [allDone]);
 
-  const sheetEl = sheet && <PlanSheet plan={active} packs={packs} q={q} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />;
+  const sheetEl = sheet && <PlanSheet plan={active} packs={packs} q={q1} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />;
 
   if (!active)
     return (
@@ -240,7 +246,7 @@ export function TodayPlan({
   const stones = keys.map((k) => byKey.get(k)).filter((s): s is PlanStone => !!s);
   const extra = (day?.extra ?? []).map((k) => byKey.get(k)).filter((s): s is PlanStone => !!s);
   const bonus = projects.filter((p) => p.created === today && !readProgress(p.id)?.done);
-  const ends = today ? planEnds(q, active.per, today) : null;
+  const ends = today ? planEnds(q1, active.per, today) : null;
   const f = today ? forecast(remaining, total, Math.max(1, perDayOf(active)), today, examDate, ends?.active ?? undefined) : null;
   const nextKey = [...stones, ...extra].find((s) => !isDone(s.packId, s.k));
   const taken = new Set([...keys, ...(day?.extra ?? [])]);
@@ -798,7 +804,8 @@ export function MyPaths({ projects, examDays }: { projects: ProjectSummary[]; ex
 }
 
 /** 팩 진도 (기기 → 서버 순서로), 홈과 오늘 할 일 화면에서. */
-export function usePackProgress(packs: PackSummary[]) {
+export function usePackProgress(base: PackSummary[]) {
+  const packs = useMemo(() => withRounds(base), [base]);
   const [progress, setProgress] = useState<Record<string, { max: number; done: boolean; stages?: string[] }> | null>(null);
   useEffect(() => {
     let live = true;
@@ -847,7 +854,9 @@ export function TodayRow({
   const [sheet, setSheet] = useState(false);
   const [saved, setSaved] = useState<PlanPrefs | null>(null);
   const active = saved ?? plan;
-  const q = useMemo(() => queues(packs, isDone), [packs, isDone]);
+  const all = useMemo(() => withRounds(packs), [packs]);
+  const q = useMemo(() => queues(all, isDone), [all, isDone]);
+  const q1 = useMemo(() => firstRound(q), [q]);
   const total = packs.reduce((n, p) => n + p.stages.length, 0);
   const openSheet = useMemo(() => () => setSheet(true), []);
   useSheetEvent(openSheet);
@@ -882,7 +891,7 @@ export function TodayRow({
           </svg>
         </button>
       )}
-      {sheet && <PlanSheet plan={active} packs={packs} q={q} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />}
+      {sheet && <PlanSheet plan={active} packs={packs} q={q1} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />}
     </>
   );
 }
