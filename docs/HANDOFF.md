@@ -27,7 +27,7 @@
 6. **한 번에 제대로.** 고치면 비용이 더 든다.
 7. 보안: Supabase service_role 키·사용자 이메일·`web/.env.local`의 키들(AI_KEY_SECRET, 제공자 키)·채팅에 키 붙여넣기 전부 금지. `materials-in/`(교재 원본, 저작권)은 절대 커밋 금지. 치이카와 그림은 친구끼리만.
 
-## 3. 지금 상태 (2026-10-21 밤, 전부 배포됨 · SQL 0001~0024 실행됨, **0025 사용자 실행 대기**)
+## 3. 지금 상태 (2026-10-21 밤, 전부 배포됨 · SQL 0001~0025 전부 실행됨)
 - **10-21 시안대로 다시 만든 것** (docs/meeting-2026-10-21.md): 홈 위 고정 두 줄(과목·분량·친구·타이머·설정 / 오늘 3/6·50%), 오늘 할 일(큰 % 원·체크 목록·다 끝냈을 때 100%·정답률·액기스), 분량 시트(시험까지 띠·과목마다 0~8돌 막대기·쌤 기준 늦으면 경고+맞추기), AI 탭(바꾼 것 카드·오늘 바꾼 것 n개·되돌리기 — lib/server/changes.ts, SQL 0025 / 사진 보내면 AI가 단원 추측 + 뭐 할까요 4개), 업데이트 창(목차 칩·n/9·건너뛰기, 10-21 묶음은 아직 공지 안 함), 친구(얼굴 줄·탭·큰 VS 카드·승급선, catchUpStones).
 - 팩: 영어 l3-1~l4-3(6), 한국사 2-1~2-7·3-1~3-3(10), 과학 04 산화·환원·05 우리 주변의 산화·환원·06 산과 염기·07 중화 반응. 해설 다시 쓰기: 한국사 2-1~2-7(541개)·3-1~3-3(159개) 전부 완료.
 - **10-20 만든 것** (자세한 건 docs/meeting-2026-10-20.md, specs/2026-10-20-daily-plan-design.md):
@@ -73,7 +73,7 @@
 - 확인: `cd web && npx tsc --noEmit -p . && npx eslint <바꾼 파일>` → commit(끝에 Co-Authored-By·Claude-Session 줄) → `git push origin HEAD:main`.
 
 ## 7. SQL 규칙
-- 새 표는 `web/supabase/migrations/00NN_*.sql`, RLS는 `is_approved()` + 본인. 실행된 것: 0001~0024. 0025(assistant_changes)는 10-21 밤 사용자 실행 대기. 사용자에게 줄 땐 클립보드로(PowerShell Get-Content -Raw -Encoding UTF8 <파일> | Set-Clipboard).
+- 새 표는 `web/supabase/migrations/00NN_*.sql`, RLS는 `is_approved()` + 본인. 실행된 것: 0001~0025 전부. 사용자에게 줄 땐 클립보드로(PowerShell Get-Content -Raw -Encoding UTF8 <파일> | Set-Clipboard).
 
 ## 8. 작업 습관 (한도·품질)
 - 세션 하나 = 작업 한 덩어리. 끝나면 feature-tree·HANDOFF 갱신 → push → "/clear 해도 돼요".
