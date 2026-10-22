@@ -46,3 +46,13 @@ describe("every pack", () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe("science 08", () => {
+  it("both 소단원 have a 바로 확인, and 도전 기출 is in deep", () => {
+    const p = getPack("science-08")!;
+    const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
+    expect(parts).toBe(2);
+    for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `part ${i}`).toBeGreaterThan(0);
+    expect(p.deep.questions.length).toBe(8);
+  });
+});
