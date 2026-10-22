@@ -28,3 +28,21 @@ describe("science 06", () => {
     for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `part ${i}`).toBeGreaterThan(0);
   });
 });
+
+describe("every pack", () => {
+  it("each explanation's '정답 ①…' and ○/✗ match the stored answer", () => {
+    const bad: string[] = [];
+    for (const s of listPacks()) {
+      const p = getPack(s.id)!;
+      for (const q of [...p.checks, ...p.practice1, ...p.practice2, ...p.practice3, ...p.deep.questions]) {
+        if (q.type === "ox") {
+          if (/^[○✗]/.test(q.explanation) && (q.explanation[0] === "○") !== q.answer) bad.push(`${s.id} ${q.source}`);
+        } else if ("choices" in q) {
+          const m = q.explanation.match(/^정답 ([①②③④⑤⑥⑦])/);
+          if (m && "①②③④⑤⑥⑦".indexOf(m[1]) !== q.answer) bad.push(`${s.id} ${q.source}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

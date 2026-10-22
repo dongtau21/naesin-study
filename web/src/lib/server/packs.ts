@@ -21,8 +21,9 @@ import kh33 from "../../../content/packs/korean_history/3-3.json";
 import sci04 from "../../../content/packs/science/04.json";
 import sci05 from "../../../content/packs/science/05.json";
 import sci06 from "../../../content/packs/science/06.json";
+import sci07 from "../../../content/packs/science/07.json";
 
-const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26, kh27, kh31, kh32, kh33, sci04, sci05, sci06] as unknown as Pack[];
+const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26, kh27, kh31, kh32, kh33, sci04, sci05, sci06, sci07] as unknown as Pack[];
 
 export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number; stages: { name: string; key: string; from: number; to: number }[] };
 
