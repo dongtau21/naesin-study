@@ -57,9 +57,9 @@ describe("science 08", () => {
   });
 });
 
-describe("science 09·10·11", () => {
+describe("science 09~12", () => {
   it("each 소단원 has a 바로 확인 with questions", () => {
-    for (const id of ["science-09", "science-10", "science-11"]) {
+    for (const id of ["science-09", "science-10", "science-11", "science-12"]) {
       const p = getPack(id)!;
       const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
       expect(parts, id).toBe(2);
