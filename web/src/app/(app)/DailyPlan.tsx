@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { PushLink } from "@/components/PushLink";
 import type { PackSubject } from "@/lib/packs";
 import {
@@ -551,7 +552,7 @@ export function PlanSheet({
   const segs = bandSegments(f.phases, today, examDate);
   const deadlinePct = examDate && deadline ? markerPct(addDays(deadline, -1), today, examDate) : 0;
 
-  return (
+  const sheet = (
     <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="하루 분량 정하기" onClick={(e) => e.target === e.currentTarget && step < 0 && onClose()}>
       <div className={styles.sheet}>
         {step >= 0 ? (
@@ -734,6 +735,8 @@ export function PlanSheet({
       </div>
     </div>
   );
+  // 홈 위 상자(흐림 효과)가 fixed 위치를 가두지 않게 문서 맨 위에 그린다
+  return typeof document === "undefined" ? sheet : createPortal(sheet, document.body);
 }
 
 /** 내 돌다리 (AI 어시스턴트가 만든 벼락치기·문제 모음) + AI에게 부탁하는 입구. 진도는 기기·서버에서. */
