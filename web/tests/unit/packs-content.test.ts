@@ -56,3 +56,14 @@ describe("science 08", () => {
     expect(p.deep.questions.length).toBe(8);
   });
 });
+
+describe("science 09·10", () => {
+  it("each 소단원 has a 바로 확인 with questions", () => {
+    for (const id of ["science-09", "science-10"]) {
+      const p = getPack(id)!;
+      const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
+      expect(parts, id).toBe(2);
+      for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `${id} part ${i}`).toBeGreaterThan(0);
+    }
+  });
+});

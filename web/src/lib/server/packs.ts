@@ -23,8 +23,10 @@ import sci05 from "../../../content/packs/science/05.json";
 import sci06 from "../../../content/packs/science/06.json";
 import sci07 from "../../../content/packs/science/07.json";
 import sci08 from "../../../content/packs/science/08.json";
+import sci09 from "../../../content/packs/science/09.json";
+import sci10 from "../../../content/packs/science/10.json";
 
-const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26, kh27, kh31, kh32, kh33, sci04, sci05, sci06, sci07, sci08] as unknown as Pack[];
+const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26, kh27, kh31, kh32, kh33, sci04, sci05, sci06, sci07, sci08, sci09, sci10] as unknown as Pack[];
 
 export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number; stages: { name: string; key: string; from: number; to: number }[] };
 
