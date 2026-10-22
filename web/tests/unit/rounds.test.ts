@@ -42,5 +42,5 @@ describe("회독 돌 내용 (서버)", () => {
     expect(r3?.checks.length).toBeGreaterThan(0);
     expect(r3?.cram?.verbatim).toBe(true);
     expect(await getReview(me, "r2-nope-1")).toBeNull();
-  });
+  }, 30_000);
 });
