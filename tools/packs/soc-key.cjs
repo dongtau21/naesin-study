@@ -44,6 +44,7 @@ function loadKey(txtPath) {
 function tidy(t) {
   return (t ?? "")
     .replace(/모범\s*답안/g, "")
+    .replace(/‘’/g, "‘○’") // 정답지 PDF에서 ○ 글자가 빠짐
     .replace(/\s*바로알기\s*\|\s*/g, "\n• 바로알기: ")
     .replace(/(\S)\s+(?=[ㄱ-ㅎ]\.\s)/g, "$1\n• ")
     .replace(/([^,\s])\s+(?=[①-⑦]\s)/g, "$1\n• ")
