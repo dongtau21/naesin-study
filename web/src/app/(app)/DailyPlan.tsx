@@ -28,6 +28,7 @@ import {
   type PlanStone,
 } from "@/lib/plan";
 import { packKey, readProgress } from "@/lib/packSteps";
+import { reportToday } from "@/lib/pushClient";
 import type { PackSummary } from "@/lib/server/packs";
 import type { ProjectSummary } from "@/lib/server/projects";
 import { SUBJECTS, studyDate } from "@/lib/setup";
@@ -229,6 +230,14 @@ export function TodayPlan({
       live = false;
     };
   }, [allDone]);
+
+  // 알림 문구용: 오늘 몇 돌 남았는지·1회독이 밀리는지 서버에 알려 둠 (바뀔 때만)
+  useEffect(() => {
+    if (!today || !active || !day) return;
+    const e = planEnds(q1, active.per, today);
+    const behind = !!examDate && !!e.active && e.active > addDays(examDate, -14);
+    reportToday({ day: today, done: st.done, total: st.total, behind, exam: examDate });
+  }, [today, active, day, q1, examDate, st.done, st.total]);
 
   const sheetEl = sheet && <PlanSheet plan={active} packs={packs} q={q1} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />;
 

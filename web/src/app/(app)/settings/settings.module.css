@@ -173,3 +173,62 @@ button.rowButton {
   text-align: left;
   cursor: pointer;
 }
+
+/* 알림: 맛 고르기 (작은 세 칸) */
+.seg {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.seg button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8b95a1;
+  cursor: pointer;
+}
+
+.seg button[aria-checked="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.seg button:focus-visible,
+.times input:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 1px;
+}
+
+.times {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: #8b95a1;
+}
+
+.times input {
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.nowrap {
+  white-space: nowrap;
+}

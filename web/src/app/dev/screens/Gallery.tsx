@@ -425,6 +425,12 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
           <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false, group: null }} version="0.1.0" />
         </PageFrame>
       );
+    case "settings-notify":
+      return (
+        <PageFrame kind="pushed">
+          <SettingsScreen me={{ name: "김경성", school: "경성고", grade: 2 }} prefs={{ sound: true, buddy: "hachiware", start: null, placed: false, group: null, notify: { on: true, level: "spicy", classFrom: "08:00", classTo: "16:30" } }} version="0.1.0" />
+        </PageFrame>
+      );
     case "error":
       return (
         <PageFrame kind="pushed">

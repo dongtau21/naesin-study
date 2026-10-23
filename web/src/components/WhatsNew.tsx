@@ -148,6 +148,19 @@ function Demo({ kind }: { kind: DemoKind }) {
         <span className={`${styles.reviewBtn} ${styles.a4}`}>오늘 꺼 복습 · 액기스 (5분)</span>
       </div>
     ),
+    notify: (
+      <div className={styles.chat}>
+        <span className={`${styles.pushCard} ${styles.a1}`}>
+          <b>경성을 명문고로 🔥</b>
+          학교 끝났지? 돌 4개. 하나 12분이야. 변명 없음
+        </span>
+        <span className={`${styles.pushCard} ${styles.a2}`}>
+          <b>경성을 명문고로 🔥</b>
+          서연한테 12점 지는 중. 오늘 안 하면 더 벌어짐
+        </span>
+        <span className={`${styles.okChip} ${styles.a3}`}>공부 시작 → 오늘 독촉 끝</span>
+      </div>
+    ),
     photo: (
       <div className={styles.chat}>
         <span className={`${styles.photoThumb} ${styles.a1}`}>📷 사진 2장</span>

@@ -999,3 +999,24 @@
     left: 50%;
   }
 }
+
+/* 알림 시연: 잠금 화면 알림처럼 */
+.pushCard {
+  display: block;
+  align-self: stretch;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.4;
+  color: #3c3c3c;
+  text-align: left;
+}
+
+.pushCard b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 800;
+}

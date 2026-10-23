@@ -10,6 +10,7 @@ import { goBack } from "@/lib/nav";
 import { savePrefs, type Prefs } from "@/lib/prefs";
 import { playCorrect, setSoundEnabled } from "@/lib/sound";
 import { createBrowserSupabase } from "@/lib/supabase/client";
+import { NotifySettings } from "./NotifySettings";
 import styles from "./settings.module.css";
 
 type Me = { name: string | null; school: string | null; grade: number | null };
@@ -35,6 +36,8 @@ export function SettingsScreen({
   const [leaving, setLeaving] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const saveSeq = useRef(0);
+  // 소리·알림이 서로의 저장을 덮지 않게 마지막으로 저장한 설정을 기억
+  const latest = useRef(prefs);
   const [shared, setShared] = useState(aiKey?.shared ?? false);
   const [shareFailed, setShareFailed] = useState<string | null>(null);
 
@@ -64,7 +67,8 @@ export function SettingsScreen({
     if (next) playCorrect();
     setSaveFailed(false);
     const seq = ++saveSeq.current;
-    const { ok } = await savePrefs(createBrowserSupabase(), { ...prefs, sound: next });
+    latest.current = { ...latest.current, sound: next };
+    const { ok } = await savePrefs(createBrowserSupabase(), latest.current);
     if (seq === saveSeq.current) setSaveFailed(!ok); // only the latest save decides
   }
 
@@ -160,6 +164,14 @@ export function SettingsScreen({
           </p>
         )}
       </section>
+
+      <NotifySettings
+        initial={prefs.notify}
+        onSave={async (notify) => {
+          latest.current = { ...latest.current, notify };
+          return (await savePrefs(createBrowserSupabase(), latest.current)).ok;
+        }}
+      />
 
       <section className={styles.group} aria-labelledby="g-ai">
         <h2 id="g-ai" className={styles.groupTitle}>
