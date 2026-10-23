@@ -9,6 +9,17 @@ function loadKey(txtPath) {
   // 쪽이 두 번씩 나오는 PDF라 처음 나온 것만 쓴다
   // 줄 끝 빈칸은 남겨 둔다: 빈칸이 없으면 낱말이 다음 줄로 이어지는 것
   const lines = raw.split(/\n/).map((l) => l.replace(/\r$/, "")).filter((l) => l.trim() && !/^=====/.test(l) && !/정답과\s+해설\s+\d+$/.test(l) && !/^\d+\s+정답과/.test(l) && !/^Ⅰ\.|^Ⅱ\.|^Ⅳ\.|^Ⅴ\./.test(l));
+  // 강 제목(같은 줄이 두 번 연달아)과 강 번호("06")가 해설 사이에 끼어든다 → 뺀다
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const t = lines[i].trim();
+    // 강 번호 바로 앞 줄 = 강 제목 (문장이 아님)
+    if (/^\d{2}$/.test(t) && i > 0 && lines[i - 1].trim().length < 30 && !/[.다]$/.test(lines[i - 1].trim())) {
+      lines.splice(i - 1, 2);
+      i--;
+      continue;
+    }
+    if (/^\d{2}$/.test(t) || (t.length > 4 && (t === lines[i + 1]?.trim() || t === lines[i - 1]?.trim()))) lines.splice(i, 1);
+  }
   const ans = {};
   for (const l of lines)
     for (const m of l.matchAll(/(?:^|\s)(\d{3})\s+((?:[①-⑦](?:,\s*)?)+)(?=\s|$)/g)) if (!ans[m[1]]) ans[m[1]] = [...m[2]].filter((c) => CIRC.includes(c)).map((c) => CIRC.indexOf(c));
