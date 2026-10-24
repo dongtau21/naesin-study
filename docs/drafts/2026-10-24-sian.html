@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 10-24</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap">
+<style>
+  /* 10-21 시안과 같은 앱 모양(흰 카드 · 두꺼운 아래 테두리 · 둥근 버튼). 움직이지 않는 그림. */
+  :root { --g: #58cc02; --g2: #46a302; --b: #1cb0f6; --b2: #1899d6; --o: #ff9600; --p: #ce82ff; --y: #ffc800; --r: #ff4b4b; --ink: #3c3c3c; --mute: #777; --line: #e5e5e5; --bg: #f7f7f7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px 80px; background: #ececec; font-family: "Noto Sans KR", sans-serif; color: var(--ink); }
+  h1 { margin: 0 auto 6px; max-width: 1280px; font-size: 26px; }
+  .lead { margin: 0 auto 28px; max-width: 1280px; color: var(--mute); font-weight: 700; font-size: 14px; }
+  section { margin: 0 auto 48px; max-width: 1280px; }
+  section > h2 { font-size: 20px; margin: 0 0 4px; }
+  section > p { margin: 0 0 16px; color: var(--mute); font-size: 13px; font-weight: 700; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; }
+  figure { margin: 0; }
+  figcaption { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+  figcaption small { display: block; font-weight: 700; font-size: 12px; color: var(--mute); }
+  .phone { width: 390px; max-width: 100%; height: 844px; background: var(--bg); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  .top { padding: 12px 16px; display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 2px solid var(--line); }
+  .top b { flex: 1; font-size: 20px; }
+  .back { width: 40px; height: 40px; display: grid; place-items: center; }
+  .body { flex: 1; overflow: hidden; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #fff; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 18px; padding: 14px 16px; }
+  .chip { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+  .btn { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; }
+  .muted { color: var(--mute); font-size: 12px; font-weight: 700; }
+  .bar { height: 10px; border-radius: 999px; background: #eee; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border-radius: 14px; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .note { margin-top: 10px; max-width: 390px; font-size: 13px; line-height: 1.6; color: #555; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>경성을 명문고로 · 시안 (10-24)</h1>
+<p class="lead">새 화면 3개, 각각 2안. 마음에 드는 걸 골라 주면 그것만 만들어요. 원래 있던 화면·캐릭터는 그대로 두고, 새로 생기는 부분만 그렸어요.</p>
+
+<section>
+  <h2>1. 휴식권 — 한 달 2번, 연속일 안 끊기게</h2>
+  <p>아픈 날·행사 날에 쓰면 그날 할 일이 내일로 넘어가고, 연속일 🔥은 유지. 알림에서 바로 쓰기도.</p>
+  <div class="row">
+    <figure>
+      <figcaption>휴식권 A · 오늘 할 일 맨 아래 한 줄<small>평소엔 작게, 누르면 확인 시트</small></figcaption>
+      <div class="phone" style="position: relative">
+        <div class="top"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#4b4b4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>오늘 할 일</b></div>
+        <div class="body">
+          <div class="card" style="display: flex; align-items: center; gap: 16px">
+            <svg width="80" height="80" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="#e5e5e5" stroke-width="10"/><circle cx="46" cy="46" r="38" fill="none" stroke="#58cc02" stroke-width="10" stroke-dasharray="40 239" stroke-linecap="round" transform="rotate(-90 46 46)"/></svg>
+            <div><b style="font-size: 18px">6돌 중 1돌 끝</b><div class="muted">약 60분 남았어요</div></div>
+          </div>
+          <div class="item"><span style="width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--p)"></span><b style="flex: 1; font-size: 14px">한국사 · 개념 2 · 69~71쪽</b></div>
+          <div class="item"><span style="width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--o)"></span><b style="flex: 1; font-size: 14px">영어 · 이해 확인</b></div>
+          <div class="item"><span style="width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--y)"></span><b style="flex: 1; font-size: 14px">과학 · 실전 1단계</b></div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 2px dashed #c9c9c9">
+            <span style="font-size: 20px" aria-hidden="true">🎫</span>
+            <span style="flex: 1; font-size: 14px; font-weight: 800">오늘은 쉬기 <small class="muted">· 이번 달 2장 남음</small></span>
+            <span class="chip" style="background: #f2f2f2; color: #555">쓰기</span>
+          </div>
+        </div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <b style="font-size: 18px">🎫 휴식권 쓸까요?</b>
+          <span style="font-size: 14px; line-height: 1.6">오늘 남은 5돌은 <b>내일로</b> 넘어가고, 🔥 <b>12일 연속</b>은 그대로예요.<br>이번 달 2장 중 1장을 써요.</span>
+          <div class="muted">시험 D-7부터는 못 써요 · 친구들한테는 "쉬는 중"으로 보여요</div>
+          <button class="btn" style="background: var(--b); border-bottom: 4px solid var(--b2)">오늘은 쉴게</button>
+          <button class="btn" style="background: #fff; color: var(--mute); border: 2px solid var(--line)">조금이라도 할래</button>
+        </div>
+      </div>
+      <p class="note">가장 조용한 안. 평소엔 눈에 안 띄고, 쓰려면 두 번 눌러야 해서 남발 X.</p>
+    </figure>
+
+    <figure>
+      <figcaption>휴식권 B · 밤 알림에서 바로<small>22:30 "오늘 0돌" 알림 → 누르면 이 화면</small></figcaption>
+      <div class="phone">
+        <div class="body" style="justify-content: center; gap: 16px; padding: 24px">
+          <div style="align-self: center; width: 96px; height: 96px; border-radius: 50%; background: #fff3d6; display: grid; place-items: center; font-size: 48px" aria-hidden="true">🎫</div>
+          <b style="text-align: center; font-size: 22px">오늘 하루 쉬어 갈래?</b>
+          <span style="text-align: center; font-size: 14px; line-height: 1.6; color: #555">아직 0돌이에요. 5분이라도 하면 🔥 12일이 이어지고,<br>정말 힘들면 휴식권으로 지킬 수 있어요.</span>
+          <div class="card" style="display: flex; justify-content: space-around; text-align: center">
+            <div><b style="font-size: 22px; color: var(--o)">🔥 12</b><div class="muted">연속일</div></div>
+            <div><b style="font-size: 22px">2장</b><div class="muted">이번 달 휴식권</div></div>
+            <div><b style="font-size: 22px; color: var(--r)">D-51</b><div class="muted">기말</div></div>
+          </div>
+          <button class="btn" style="background: var(--g); border-bottom: 4px solid var(--g2)">5분만 하기 (기억 지키기)</button>
+          <button class="btn" style="background: #fff; color: var(--b2); border: 2px solid #b8e6ff">휴식권 쓰기 · 내일로 넘기기</button>
+          <span class="muted" style="text-align: center">다음 달 1일에 2장 다시 생겨요</span>
+        </div>
+      </div>
+      <p class="note">"5분만"을 먼저 권해서 쉬는 것보다 하는 쪽으로 밀어 줌. 알림(독촉)과 바로 이어짐.</p>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>2. 사용설명서 — 설정 → 사용설명서 (처음 온 친구용)</h2>
+  <p>기능이 많아져서 "이거 어디서 해?" 할 때 보는 곳. 업데이트 창의 시연 그림을 그대로 재사용.</p>
+  <div class="row">
+    <figure>
+      <figcaption>설명서 A · 질문 목록 (접었다 펴기)<small>"~하려면?"으로 찾기 + 검색</small></figcaption>
+      <div class="phone">
+        <div class="top"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#4b4b4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>사용설명서</b></div>
+        <div class="body">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #fff; border: 2px solid var(--line)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#999" stroke-width="2.5"/><path d="M20 20l-4-4" stroke="#999" stroke-width="2.5" stroke-linecap="round"/></svg><span class="muted" style="font-size: 14px">무엇을 하고 싶어요? (예: 벼락치기)</span></div>
+          <b style="font-size: 14px; color: var(--mute)">처음이라면</b>
+          <div class="card" style="padding: 12px 14px"><b style="font-size: 15px">하루 공부는 어떻게 해요?</b>
+            <div style="margin-top: 8px; font-size: 13px; line-height: 1.7; color: #555">① 홈 위 <b>오늘 3/6</b> 줄을 눌러요 ② 다음 돌의 <b>지금 하기</b> ③ 다 끝내면 100%! 분량은 홈 위 <b>분량</b>에서 과목마다 막대기로.</div>
+            <div style="margin-top: 10px; height: 120px; border-radius: 12px; background: #eaf7ff; display: grid; place-items: center; color: var(--b2); font-weight: 800; font-size: 13px">▶ 시연 (업데이트 창 그림 재사용)</div>
+          </div>
+          <div class="item" style="justify-content: space-between"><b style="font-size: 15px">AI한테 시키려면?</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b style="font-size: 15px">사진·필기를 단원에 넣으려면?</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b style="font-size: 15px">내일까지 외워야 하면? (벼락치기)</b><span aria-hidden="true">›</span></div>
+          <b style="font-size: 14px; color: var(--mute)">친구·알림</b>
+          <div class="item" style="justify-content: space-between"><b style="font-size: 15px">대결은 어떻게 이겨요?</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b style="font-size: 15px">알림이 안 와요 (아이폰)</b><span aria-hidden="true">›</span></div>
+        </div>
+      </div>
+      <p class="note">찾기 쉬움. 글이 짧고 각 항목 아래 그 기능 바로 가기 버튼.</p>
+    </figure>
+
+    <figure>
+      <figcaption>설명서 B · 캐릭터가 넘겨 주는 투어<small>처음 들어온 날 한 번 + 설정에서 다시</small></figcaption>
+      <div class="phone">
+        <div class="top"><b>앱 둘러보기</b><span class="muted">3 / 8</span></div>
+        <div class="body" style="gap: 16px">
+          <div style="display: flex; gap: 6px">
+            <span style="flex: 1; height: 6px; border-radius: 9px; background: var(--g)"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: var(--g)"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: var(--g)"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: #ddd"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: #ddd"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: #ddd"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: #ddd"></span><span style="flex: 1; height: 6px; border-radius: 9px; background: #ddd"></span>
+          </div>
+          <div style="height: 330px; border-radius: 20px; background: #fff; border: 2px solid var(--line); display: grid; place-items: center; color: var(--mute); font-weight: 800">[ AI 탭 실제 화면 그림 ]</div>
+          <div style="display: flex; gap: 12px; align-items: flex-start">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: #e6f4ff; display: grid; place-items: center; font-size: 12px; color: var(--b2); font-weight: 800; flex: none">하치와레</div>
+            <div class="card" style="padding: 12px 14px; font-size: 14px; line-height: 1.6">가운데 AI 탭에 말만 하면 돼~ "오늘은 적게", "어려운 문제 많이"! 바뀐 건 카드로 보여 주고, 맘에 안 들면 되돌리기~</div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: auto">
+            <button class="btn" style="flex: 1; background: #fff; color: var(--mute); border: 2px solid var(--line)">건너뛰기</button>
+            <button class="btn" style="flex: 2; background: var(--g); border-bottom: 4px solid var(--g2)">다음</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">고른 캐릭터 말투로 설명(말투 그대로). 8장: 오늘 할 일 · 분량 · 공부 화면 · AI 탭 · 사진 넣기 · 벼락치기 · 친구 · 알림.</p>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>3. 기록 · 성적 분석 — 기록 탭 위에 추가</h2>
+  <p>지금 기록 탭(연속일·오늘·과목별 진도·지금까지)은 그대로 두고, 맨 위 큰 숫자 + 아래 성적 칸만 더함.</p>
+  <div class="row">
+    <figure>
+      <figcaption>기록 A · 큰 숫자 = 시험 범위 진도 %<small>+ 지금 속도면 언제 끝나는지 한 줄</small></figcaption>
+      <div class="phone">
+        <div class="top"><b>기록</b></div>
+        <div class="body">
+          <div class="card" style="text-align: center; padding: 20px 16px">
+            <div class="muted">기말 범위 1회독</div>
+            <b style="font-size: 56px; line-height: 1.1; color: var(--g2)">38%</b>
+            <div class="bar" style="margin: 10px 0"><i style="width: 38%; background: var(--g)"></i></div>
+            <div style="font-size: 14px; font-weight: 800">지금 속도(하루 6돌)면 <span style="color: var(--b2)">11월 18일</span>에 1회독 끝</div>
+            <div class="muted" style="margin-top: 4px">쌤 기준(시험 2주 전)보다 12일 빨라요 👍</div>
+          </div>
+          <div class="card">
+            <b style="font-size: 15px">과목별</b>
+            <div style="display: grid; grid-template-columns: 56px 1fr 40px; gap: 8px 10px; align-items: center; margin-top: 10px; font-size: 13px; font-weight: 800">
+              <span>영어</span><div class="bar"><i style="width: 55%; background: var(--o)"></i></div><span>55%</span>
+              <span>한국사</span><div class="bar"><i style="width: 42%; background: var(--p)"></i></div><span>42%</span>
+              <span>사회</span><div class="bar"><i style="width: 18%; background: var(--b)"></i></div><span>18%</span>
+              <span>과학</span><div class="bar"><i style="width: 35%; background: var(--y)"></i></div><span>35%</span>
+            </div>
+          </div>
+          <div class="card" style="display: flex; gap: 12px">
+            <div style="flex: 1"><div class="muted">정답률 (이번 주)</div><b style="font-size: 22px">78%</b> <span class="muted" style="color: var(--g2)">▲ 6</span></div>
+            <div style="flex: 1"><div class="muted">제일 약한 단원</div><b style="font-size: 15px">사회 Ⅱ-05 정의관</b><div class="muted">정답률 52% · 오답 9</div></div>
+          </div>
+          <div class="muted" style="text-align: center">↓ 아래는 지금 기록 탭 그대로 (연속일 · 오늘 · 지금까지)</div>
+        </div>
+      </div>
+      <p class="note">원래 기획 #9 "가장 큰 숫자 = 시험 범위 진도 %". 약한 단원 누르면 그 단원 오답 다시 풀기.</p>
+    </figure>
+
+    <figure>
+      <figcaption>기록 B · 성적 넣기 → 등급 예측<small>모의·중간 점수 입력하면 기말 목표까지 필요한 것</small></figcaption>
+      <div class="phone">
+        <div class="top"><b>기록</b></div>
+        <div class="body">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #eee">
+            <span style="text-align: center; padding: 8px; border-radius: 10px; font-weight: 800; color: var(--mute)">공부 기록</span>
+            <span style="text-align: center; padding: 8px; border-radius: 10px; background: #fff; font-weight: 800">성적</span>
+          </div>
+          <div class="card">
+            <b style="font-size: 15px">중간고사 점수</b>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; text-align: center">
+              <div><div class="muted">영어</div><b style="font-size: 20px">84</b></div>
+              <div><div class="muted">한국사</div><b style="font-size: 20px">91</b></div>
+              <div><div class="muted">사회</div><b style="font-size: 20px">72</b></div>
+              <div><div class="muted">과학</div><b style="font-size: 20px">88</b></div>
+            </div>
+            <div class="muted" style="margin-top: 8px">학교 평균·표준편차를 넣으면 등급까지 계산해요</div>
+          </div>
+          <div class="card">
+            <b style="font-size: 15px">기말 목표 1등급까지</b>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 800">
+              <div style="display: flex; justify-content: space-between"><span>사회</span><span style="color: var(--r)">+19점 필요 · 하루 2돌 → 3돌</span></div>
+              <div style="display: flex; justify-content: space-between"><span>영어</span><span style="color: var(--o)">+8점 · 서술형 집중</span></div>
+              <div style="display: flex; justify-content: space-between"><span>과학·한국사</span><span style="color: var(--g2)">지금처럼 👍</span></div>
+            </div>
+          </div>
+          <button class="btn" style="background: var(--b); border-bottom: 4px solid var(--b2)">이걸로 분량 맞추기</button>
+          <div class="muted" style="text-align: center">누르면 분량 막대기가 약한 과목 쪽으로 바뀌어요 (되돌리기 가능)</div>
+        </div>
+      </div>
+      <p class="note">원래 기획 #33 "점수 입력 → 등급 예측·약점 → 다음 계획 반영". 친구 요청 "내신 계산기"도 여기로.</p>
+    </figure>
+  </div>
+</section>
+</body>
+</html>
