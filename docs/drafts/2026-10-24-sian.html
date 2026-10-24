@@ -38,7 +38,7 @@
 </head>
 <body>
 <h1>경성을 명문고로 · 시안 (10-24)</h1>
-<p class="lead">새 화면 3개, 각각 2안. 마음에 드는 걸 골라 주면 그것만 만들어요. 원래 있던 화면·캐릭터는 그대로 두고, 새로 생기는 부분만 그렸어요.</p>
+<p class="lead">새 화면들 (1~3은 2안씩, 4~7 추가: 계산기·대학 찾기·상점·설정·쉬는 시간). 마음에 드는 걸 골라 주면 그것만 만들어요. 원래 있던 화면·캐릭터는 그대로 두고, 새로 생기는 부분만 그렸어요.</p>
 
 <section>
   <h2>1. 휴식권 — 한 달 2번, 연속일 안 끊기게</h2>
@@ -213,6 +213,123 @@
         </div>
       </div>
       <p class="note">원래 기획 #33 "점수 입력 → 등급 예측·약점 → 다음 계획 반영". 친구 요청 "내신 계산기"도 여기로.</p>
+    </figure>
+  </div>
+</section>
+<section>
+  <h2>4. 내신 계산기 · 대학 찾기 — 기록 탭 '성적' 안 (지금은 AI 탭에서 말로 됨)</h2>
+  <p>말로 해도 되지만, 숫자 넣고 바로 보는 화면이 있으면 편해요. 계산은 앱이 정확히(5등급제), 대학은 무료 검색 + 출처.</p>
+  <div class="row">
+    <figure>
+      <figcaption>계산기 A · 과목 줄마다 석차 입력<small>등급이 바로바로 바뀜</small></figcaption>
+      <div class="phone">
+        <div class="top"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#4b4b4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>내신 계산기</b><span class="chip" style="background: #eaf7ff; color: var(--b2)">5등급제</span></div>
+        <div class="body">
+          <div class="card" style="text-align: center"><div class="muted">2학기 기말 예상 평균</div><b style="font-size: 44px; color: var(--b2)">1.86</b><div class="muted">등급 · 단위수 가중 평균</div></div>
+          <div class="card" style="padding: 10px 12px">
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 1.2fr 0.8fr; gap: 8px; font-size: 12px; font-weight: 800; color: var(--mute)"><span>과목</span><span>단위</span><span>석차 / 인원</span><span>등급</span></div>
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 1.2fr 0.8fr; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; font-weight: 800"><span>영어</span><span class="chip" style="background: #f2f2f2">4</span><span class="chip" style="background: #f2f2f2">8 / 120</span><b style="color: var(--g2)">1</b></div>
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 1.2fr 0.8fr; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; font-weight: 800"><span>한국사</span><span class="chip" style="background: #f2f2f2">3</span><span class="chip" style="background: #f2f2f2">50 / 120</span><b style="color: var(--o)">3</b></div>
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr 1.2fr 0.8fr; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; font-weight: 800"><span>통합사회</span><span class="chip" style="background: #f2f2f2">4</span><span class="chip" style="background: #f2f2f2">30 / 120</span><b style="color: var(--b2)">2</b></div>
+            <div style="margin-top: 10px; color: var(--b2); font-weight: 800; font-size: 13px">+ 과목 추가</div>
+          </div>
+          <div class="card" style="padding: 10px 12px; font-size: 13px; font-weight: 800; line-height: 1.7">120명 기준 · 1등급 12등 · 2등급 40등 · 3등급 79등 안<br><span class="muted">한국사 3 → 2등급까지 10등만 올리면 돼요</span></div>
+          <button class="btn" style="background: var(--b); border-bottom: 4px solid var(--b2)">이 성적으로 대학 찾기</button>
+        </div>
+      </div>
+      <p class="note">숫자 넣자마자 결과. 석차를 모르면 등급만 넣어도 돼요. "이걸로 분량 맞추기"(약한 과목 돌 늘리기)도 붙일 수 있어요.</p>
+    </figure>
+    <figure>
+      <figcaption>대학 찾기 B · 지역·계열 칩 → 결과 카드<small>입결 숫자마다 출처 링크</small></figcaption>
+      <div class="phone">
+        <div class="top"><span class="back"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#4b4b4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>대학 찾기</b></div>
+        <div class="body">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip" style="background: var(--b); color: #fff">부산·경남</span><span class="chip" style="background: #f2f2f2">서울</span><span class="chip" style="background: var(--b); color: #fff">사범</span><span class="chip" style="background: #f2f2f2">공학</span><span class="chip" style="background: #f2f2f2">학생부교과</span></div>
+          <div class="muted">내 평균 1.86 (5등급제) · 9등급제 입결과 바로 비교는 어려워요, 대략 위치만</div>
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center"><div><b>부산대 수학교육과</b><div class="muted">학생부교과 · 2026 · 70% 컷</div></div><div style="text-align: right"><b style="font-size: 20px">2.28</b><div class="muted" style="color: var(--b2)">출처 ↗</div></div></div>
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center"><div><b>부산대 국어교육과</b><div class="muted">학생부교과 · 2026 · 70% 컷</div></div><div style="text-align: right"><b style="font-size: 20px">2.48</b><div class="muted" style="color: var(--b2)">출처 ↗</div></div></div>
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center"><div><b>부산대 교육학과</b><div class="muted">학생부교과 · 2026 · 70% 컷</div></div><div style="text-align: right"><b style="font-size: 20px">2.59</b><div class="muted" style="color: var(--b2)">출처 ↗</div></div></div>
+          <div class="muted" style="text-align: center">숫자는 검색한 글에 있는 것만 · 못 찾으면 "못 찾음"</div>
+        </div>
+      </div>
+      <p class="note">지금 AI 탭에서 되는 걸 카드로. 칩 고르면 바로 검색(20초쯤).</p>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>5. 상점 — 공부해서 모은 보석으로</h2>
+  <p>처음 기획엔 "모으는 아이템 없음"이었지만 원 기능 나무에 "보석·꾸미기·휴식권 사기"가 있어서 시안만. 안 만들어도 돼요.</p>
+  <div class="row">
+    <figure>
+      <figcaption>상점 A · 휴식권·꾸미기만 (작게)<small>보석 = 돌 하나에 5, 완주하면 +20</small></figcaption>
+      <div class="phone">
+        <div class="top"><b>상점</b><span class="chip" style="background: #e9f7ff; color: var(--b2)">💎 340</span></div>
+        <div class="body">
+          <div class="card" style="display: flex; align-items: center; gap: 12px"><span style="font-size: 30px" aria-hidden="true">🎫</span><div style="flex: 1"><b>휴식권 1장</b><div class="muted">한 달 2장 무료 + 더 필요하면</div></div><button class="btn" style="width: auto; padding: 0 14px; min-height: 40px; background: var(--b); border-bottom: 3px solid var(--b2); font-size: 14px">💎 200</button></div>
+          <div class="card" style="display: flex; align-items: center; gap: 12px"><span style="font-size: 30px" aria-hidden="true">🎓</span><div style="flex: 1"><b>캐릭터 학사모 색</b><div class="muted">하치와레 · 치이카와 · 우사기 · 모몽가</div></div><button class="btn" style="width: auto; padding: 0 14px; min-height: 40px; background: var(--b); border-bottom: 3px solid var(--b2); font-size: 14px">💎 150</button></div>
+          <div class="card" style="display: flex; align-items: center; gap: 12px"><span style="font-size: 30px" aria-hidden="true">🌈</span><div style="flex: 1"><b>돌다리 색 테마</b><div class="muted">벚꽃 · 바다 · 밤하늘</div></div><button class="btn" style="width: auto; padding: 0 14px; min-height: 40px; background: #eee; color: #999; font-size: 14px">💎 500</button></div>
+        </div>
+      </div>
+      <p class="note">공부 외에 시간 빼앗는 요소는 최소로. 휴식권이 핵심.</p>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>6. 설정 — 묶음으로 정리 (원 기획 11묶음)</h2>
+  <p>지금 설정은 한 화면에 쭉. 많아질 걸 대비해 묶음 목록 → 들어가면 세부.</p>
+  <div class="row">
+    <figure>
+      <figcaption>설정 A · 묶음 목록<small>토스식 한 줄씩</small></figcaption>
+      <div class="phone">
+        <div class="top"><b>설정</b></div>
+        <div class="body" style="gap: 8px">
+          <div class="item" style="justify-content: space-between"><b>계정 · 이름·학교·로그아웃·잠시 멈춤·탈퇴</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>시험·과목 · 시험·범위·과목 켜기/끄기</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>공부 · 분량·쉬는 시간·복습 강도</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>AI · 키·오늘 사용량·설명 깊이</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>알림 · 켜기·맛·시간·시험 알림</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>연속 기록 · 휴식권·달력</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>친구 · 내 상태 공개·찌르기 받기</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>화면·소리 · 글자 크기·소리</b><span aria-hidden="true">›</span></div>
+          <div class="item" style="justify-content: space-between"><b>도움말 · 사용설명서·문제 신고·업데이트 소식</b><span aria-hidden="true">›</span></div>
+        </div>
+      </div>
+      <p class="note">지금 있는 설정(도와주는 친구·알림·업데이트 소식 등)은 그대로 이 묶음 안으로 옮기기만.</p>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>7. 쉬는 시간 · 이어서 할까요 — 공부 화면 위에 잠깐 뜨는 창</h2>
+  <p>원 기획 #26·#27. 공부 화면 자체는 그대로, 위에 시트만.</p>
+  <div class="row">
+    <figure>
+      <figcaption>쉬는 시간 · 25분마다 돌 사이에서<small>바로 계속도 가능</small></figcaption>
+      <div class="phone" style="position: relative; background: #fff">
+        <div class="body" style="opacity: .35"><div class="card" style="height: 200px"></div><div class="card" style="height: 120px"></div></div>
+        <div class="dim"></div>
+        <div class="sheet" style="text-align: center">
+          <b style="font-size: 20px">25분 했어요! 5분 쉬어요</b>
+          <b style="font-size: 48px; color: var(--b2)">4:52</b>
+          <span class="muted">눈 감고 스트레칭 · 물 한 잔</span>
+          <button class="btn" style="background: var(--g); border-bottom: 4px solid var(--g2)">바로 계속하기</button>
+        </div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>이어서 할까요 · 10분 넘게 나갔다 왔을 때<small>나간 시간은 공부 시간에서 뺌</small></figcaption>
+      <div class="phone" style="position: relative; background: #fff">
+        <div class="body" style="opacity: .35"><div class="card" style="height: 200px"></div><div class="card" style="height: 120px"></div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <b style="font-size: 20px">이어서 할까요?</b>
+          <span style="font-size: 14px">한국사 · 실전 2단계 · 7/15문제에서 멈췄어요</span>
+          <button class="btn" style="background: var(--b); border-bottom: 4px solid var(--b2)">이어서 하기</button>
+          <button class="btn" style="background: #fff; color: var(--mute); border: 2px solid var(--line)">오늘은 여기까지</button>
+        </div>
+      </div>
     </figure>
   </div>
 </section>
