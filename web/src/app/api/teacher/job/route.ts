@@ -5,6 +5,9 @@ import { packStages, packSteps } from "@/lib/packSteps";
 import { getPack } from "@/lib/server/packs";
 import { makeCram, materialSource } from "@/lib/server/projects";
 import { apiUser, json } from "@/lib/server/session";
+import { loadGroupKeys, loadMyKey } from "@/lib/server/aiKey";
+import { generateJson, MODEL_MAIN } from "@/lib/server/gemini";
+import { pageText, webSearch } from "@/lib/server/search";
 
 export const maxDuration = 300;
 
@@ -21,6 +24,38 @@ export async function POST(request: Request) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const materialId = isId(b.materialId) ? b.materialId : null;
   const text = typeof b.text === "string" ? b.text.slice(0, 20000) : "";
+
+  if (b.kind === "univ") {
+    const ask = typeof b.ask === "string" ? b.ask.slice(0, 400) : "";
+    const average = typeof b.average === "number" ? b.average : null;
+    if (!ask) return json({ ok: false, reason: "invalid" });
+    const [key, moreKeys] = await Promise.all([loadMyKey(me.supabase, me.userId), loadGroupKeys(me.supabase)]);
+    // 무료 웹 검색 → 위쪽 3페이지 글 → AI가 숫자만 출처와 함께 정리 (지어내기 금지)
+    const hits = await webSearch(`${ask} 학생부교과 입결 70% 컷`);
+    if (!hits.length) return json({ ok: false, reason: "failed" });
+    const pages = await Promise.all(hits.slice(0, 3).map((h) => pageText(h.url)));
+    const sources = hits.map((h, i) => `[${i + 1}] ${h.title} (${h.url})\n요약: ${h.snippet}${pages[i] ? `\n본문: ${pages[i]}` : ""}`).join("\n\n");
+    const res = await generateJson<{ text?: string; used?: number[] }>({
+      key: key ?? "",
+      moreKeys,
+      model: MODEL_MAIN,
+      fallback: true,
+      pool: "material",
+      thinking: "low",
+      system: [
+        "너는 한국 고등학생의 대학 입시 정보를 정리해 주는 도우미야. 아래 [번호] 검색 자료 안에 있는 숫자만 써. 자료에 없는 숫자는 절대 지어내지 말고 '자료에서 못 찾음'이라고 해.",
+        "학생부교과 전형은 대학·학과·연도와 함께 70% 컷이나 평균 등급을 숫자로, 줄 끝에 [번호] 출처. 5~10줄.",
+        "2025 고1부터 내신이 5등급제라 9등급제 입결과 바로 비교할 수 없다 — 대략적인 위치만 참고하라고 한 줄.",
+        "형식: 마크다운 기호(#, *, 표) 없이 줄마다 '• ' 로 시작, 마지막에 한 줄 조언. 반말, 친근하게. used = 실제로 쓴 자료 번호.",
+      ].join("\n"),
+      prompt: `학생 요청: ${ask}${average ? `\n학생 평균 등급: ${average} (5등급제)` : ""}\n\n검색 자료:\n${sources}`.slice(0, 24000),
+      schema: { type: "OBJECT", properties: { text: { type: "STRING" }, used: { type: "ARRAY", items: { type: "INTEGER" } } }, required: ["text"] },
+    });
+    if (!res.ok || !res.data.text) return json({ ok: false, reason: res.ok ? "failed" : res.reason });
+    const used = (res.data.used ?? []).filter((n) => hits[n - 1]);
+    const list = (used.length ? used.map((n) => hits[n - 1]) : hits.slice(0, 3)).map((h) => `• ${h.title} — ${h.url}`).join("\n");
+    return json({ ok: true, text: `${res.data.text.trim()}\n\n출처:\n${list}`.slice(0, 4000) });
+  }
 
   if (b.kind === "cram") {
     const res = await makeCram(me, {

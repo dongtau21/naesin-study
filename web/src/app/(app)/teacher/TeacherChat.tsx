@@ -257,10 +257,12 @@ export function TeacherChat({ history, subjects, hasKey, ask, packs = [], todayC
   async function runJob(job: Record<string, unknown>) {
     const note = (body: string, extra: Partial<Shown> = {}) =>
       setMessages((m) => [...m, { id: localId--, role: "buddy", body, material_id: null, created_at: "", ...extra }]);
-    setBusy(job.kind === "cram" ? "⚡ 벼락치기 돌다리 만드는 중… (1~2분)" : "📎 자료를 단원에 넣는 중… (사진 한 장에 20초쯤)");
+    setBusy(job.kind === "cram" ? "⚡ 벼락치기 돌다리 만드는 중… (1~2분)" : job.kind === "univ" ? "🔎 최근 입시 결과 찾는 중… (20초쯤)" : "📎 자료를 단원에 넣는 중… (사진 한 장에 20초쯤)");
     for (let attempt = 0; attempt < 3 && alive.current; attempt++) {
       const r = await call("/api/teacher/job", job);
       if (r?.ok) {
+        // 대학 찾기처럼 글로 끝나는 일은 그 글을 그대로
+        if (typeof r.text === "string") return note(r.text);
         if (typeof r.id === "number") void refreshChanges();
         return note("다 했어! 눌러서 바로 시작해.", { links: [{ label: String(r.label), href: String(r.href), kind: r.kind as ChangeKind | undefined, id: typeof r.id === "number" ? r.id : undefined }] });
       }

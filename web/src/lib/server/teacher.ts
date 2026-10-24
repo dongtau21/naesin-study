@@ -9,6 +9,7 @@ import { DEFAULT_NOTIFY, parseNotify } from "@/lib/notify";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { recordChange, type ChangeKind, type Undo } from "./changes";
 import { fieldStream } from "@/lib/partialJson";
+import { averageGrade, rankFor, type GradeEntry } from "@/lib/grade";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { listProgress, saveProgress } from "./packProgress";
 import { getPack, listPacks } from "./packs";
@@ -21,7 +22,9 @@ export type ChatMessage = { id: number; role: "me" | "buddy"; body: string; mate
 export type Done = { label: string; href?: string; kind?: ChangeKind; id?: number };
 export type Job =
   | { kind: "cram"; title: string; goal: string; deadline: string | null; verbatim: boolean; text: string; materialId: string | null }
-  | { kind: "note"; packId: string; stage: NoteStage; text: string; ask: string; materialId: string | null };
+  | { kind: "note"; packId: string; stage: NoteStage; text: string; ask: string; materialId: string | null }
+  /** 대학 찾기: 구글 검색으로 최근 입결(학생부교과 70% 컷 등)을 찾아 출처와 함께 */
+  | { kind: "univ"; ask: string; average: number | null };
 
 const HISTORY = 12;
 const MAX_PHOTOS = 4;
@@ -44,7 +47,7 @@ const SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order", "settings", "exam", "range", "reset"] },
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order", "settings", "exam", "range", "reset", "grade", "univ"] },
           pack_id: { type: "STRING" },
           stage: { type: "INTEGER" },
           wrongs: { type: "BOOLEAN" },
@@ -77,6 +80,11 @@ const SCHEMA = {
           exam_name: { type: "STRING", enum: [...EXAM_NAMES] },
           exam_date: { type: "STRING" },
           range: { type: "STRING" },
+          grades: {
+            type: "ARRAY",
+            items: { type: "OBJECT", properties: { subject: { type: "STRING" }, units: { type: "NUMBER" }, grade: { type: "NUMBER" }, rank: { type: "NUMBER" }, students: { type: "NUMBER" }, ties: { type: "NUMBER" } }, required: ["subject"] },
+          },
+          average: { type: "NUMBER" },
         },
         required: ["type"],
       },
@@ -88,7 +96,7 @@ const SCHEMA = {
 };
 type Action = {
   type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
-  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; subject?: string; stage_name?: string; to?: string; upto?: boolean; buddy?: string; sound?: boolean; notify_on?: boolean; notify_level?: string; class_from?: string; class_to?: string; exam_name?: string; exam_date?: string; range?: string; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
+  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; subject?: string; stage_name?: string; to?: string; upto?: boolean; buddy?: string; sound?: boolean; notify_on?: boolean; notify_level?: string; class_from?: string; class_to?: string; exam_name?: string; exam_date?: string; range?: string; grades?: GradeEntry[]; average?: number; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
 };
 
 function system(buddy: BuddyId) {
@@ -112,6 +120,9 @@ function system(buddy: BuddyId) {
     "- exam: 시험 바꾸기 — exam_name(1학기 중간고사·1학기 기말고사·2학기 중간고사·2학기 기말고사), exam_date(YYYY-MM-DD). 바꿀 것만.",
     "- range: 과목 시험 범위 글 바꾸기 — subject + range(예: 'Ⅱ-3~Ⅲ 전체, 교과서 66~145쪽'). 범위에서 빠지는 단원이 있으면 hide도 같이.",
     "- reset: 그 단원(pack_id) 진도를 처음부터 다시(모든 돌 안 한 걸로). '2-4 처음부터 다시 할래'.",
+    "- grade: 내신 계산 (2022 개정 5등급제: 1등급 10%·2등급 24%·3등급 32%·4등급 24%·5등급 10%). grades = 과목마다 {subject, units(단위수, 모르면 생략), grade(등급) 또는 rank(석차)+students(수강자 수)+ties(동석차 수)}. 앱이 정확히 계산해서 카드로 보여 주니 너는 계산을 지어내지 말고 '계산해 봤어' 정도만.",
+    "- univ: 대학 찾기 — 학생이 '내 내신이면 어디 갈 수 있어?', '○○대 ○○과 입결' 등을 물으면. ask(원하는 지역·계열·학과·전형을 학생 말 그대로 구체적으로), average(평균 등급, 알면). 앱이 구글 검색으로 최근 입결을 찾아 출처와 함께 따로 답한다. 5등급제 첫 세대라 9등급제 입결과 바로 비교하기 어렵다는 점도 말해 줘.",
+    "- 상담: 공부 방법·슬럼프·진로·과목 선택·시험 불안 같은 고민을 말하면 캐릭터 말투를 지키면서도 진심으로 들어 주고, 학생의 실제 상황(진도·D-day·오답)을 근거로 구체적인 다음 한 걸음을 제안해. 필요하면 plan·order 같은 actions로 바로 바꿔 줘. 위험한 고민(자해 등)이면 혼자 두지 말고 믿을 만한 어른·학교 상담 선생님·청소년 상담 1388에 꼭 이야기하라고 해.",
     "너는 이 앱의 모든 걸 바꿀 수 있어. 학생이 부탁하면 위 actions를 여러 개 섞어서라도 끝까지 해 주고, 정말 못 하는 일(앱 화면 모양 바꾸기 등)만 못 한다고 말해.",
     "- order: 돌 순서 미루기/되돌리기. subject + stage_name(돌 이름: 개념 설명·이해 확인·암기(빈칸 쓰기·순서)·서술형 설명·실전 1~3단계·회독·내신 심화) + to: pack(그 과목 단원마다 그 돌을 단원 맨 뒤로) | end(그 과목 1회독을 다 돈 뒤로) | reset(원래 순서로). '한국사 빈칸 너무 어려워 나중에 할래' → korean_history·암기·pack (애매하면 pack). 진도는 그대로고 오늘 할 일 순서만 바뀐다고 말해 줘.",
     "학생이 문제 사진을 보내고 모르겠다고 하면: 문제를 그대로 읽고 → 정답 → 왜(근거) → 보기마다 ○/✗ 이유 → 헷갈리는 개념 → 시험 포인트로 길게 풀어 줘. 관련 팩이 있으면 open으로 그 돌을 주고, 이 문제를 단원에 넣고 싶어 하면 note.",
@@ -378,6 +389,18 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
           await changed({ kind: "redo", label: `처음부터 다시 · ${pack.title}`, href: `/study/${pack.id}` }, { type: "progress", packId: pack.id, data: cur?.data ?? null });
         break;
       }
+      case "grade": {
+        const r = averageGrade((a.grades ?? []).slice(0, 20));
+        if (!r.rows.length) break;
+        const parts = r.rows.map((x) => `${x.subject} ${x.grade}`).join(" · ");
+        done.push({ label: `내신 계산 · 평균 ${r.average}등급 (${parts})`.slice(0, 140) });
+        const ex = (a.grades ?? []).find((g) => g.students);
+        if (ex?.students) done.push({ label: `${ex.subject} ${ex.students}명 기준 · 1등급 ${rankFor(1, ex.students)}등 · 2등급 ${rankFor(2, ex.students)}등 · 3등급 ${rankFor(3, ex.students)}등 안` });
+        break;
+      }
+      case "univ":
+        jobs.push({ kind: "univ", ask: (a.ask ?? body).slice(0, 400), average: typeof a.average === "number" && a.average >= 1 && a.average <= 9 ? a.average : null });
+        break;
       case "delete":
         if (a.pack_id && (await deleteProject(me, a.pack_id))) done.push({ label: "내 돌다리를 지웠어요" });
         break;
