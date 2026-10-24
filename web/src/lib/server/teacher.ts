@@ -199,6 +199,15 @@ function planDiff(before: PlanPrefs | null, next: PlanPrefs) {
   return diffs.length ? diffs.join(", ") : `하루 ${perDayOf(next)}돌`;
 }
 
+/** 같이 출발한 무료 AI 답을 써도 되는지: 답 글이 있고, 행동은 전부 아는 종류여야 (아니면 Gemini 답을 기다림) */
+const ACTION_TYPES: string[] = (SCHEMA.properties.actions.items.properties.type as { enum: string[] }).enum;
+function okTurn(d: unknown) {
+  const t = d as { reply?: unknown; actions?: unknown };
+  if (typeof t?.reply !== "string" || !t.reply.trim()) return false;
+  const acts = Array.isArray(t.actions) ? (t.actions as { type?: unknown }[]) : [];
+  return acts.every((x) => typeof x?.type === "string" && ACTION_TYPES.includes(x.type));
+}
+
 /** One turn: my message (+ a file I just gave) → the assistant's answer, and what it changed in my 돌다리. */
 export async function teacherTurn(me: Me, text: string, materialId: string | null, onReply?: (soFar: string) => void): Promise<TeacherResult> {
   const body = text.trim().slice(0, 4000);
@@ -235,7 +244,7 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
     `학생: ${body || "(파일만 보냄)"}${materialNote}`,
   ].join("\n\n");
 
-  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, timeoutMs: 25_000, system: system(prefs.buddy), prompt, schema: SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
+  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, pool: "chat", race: true, accept: okTurn, timeoutMs: 25_000, system: system(prefs.buddy), prompt, schema: SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
   if (!res.ok) return { ok: false, reason: res.reason };
 
   // do what it decided — each step checked against what really exists

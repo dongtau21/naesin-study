@@ -83,6 +83,12 @@ type JsonCall = {
   fallback?: boolean;
   /** Text-only work the app's shared free AIs (lib/server/pool) take first, sparing Gemini's limits. */
   pool?: PoolKind;
+  /**
+   * 채팅처럼 빨라야 하는 일: pool(공용 무료 AI, Groq 등 ~1초)과 Gemini를 동시에 출발시켜 먼저 온 쓸 만한 답을 쓴다.
+   * accept가 false인 답(빈 reply 등)은 버리고 나머지를 기다린다.
+   */
+  race?: boolean;
+  accept?: (data: unknown) => boolean;
   /** Group work only: friends' keys they agreed to share (after the person's own key, before the app's). */
   moreKeys?: string[];
   /** wait this long for one answer (default 45s; health checks use less) */
@@ -143,6 +149,7 @@ function quotaOf(body: unknown): { perDay: boolean; retryMs?: number } {
  * All used up: "rate" when only per-minute limits were hit (wait a little), else "quota" (refills at 4~5pm).
  */
 export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
+  if (opts.race && opts.pool && !opts.parts?.length) return race<T>(opts);
   if (opts.pool && !opts.parts?.length) {
     const pooled = await poolJson<T>({ kind: opts.pool, system: opts.system, prompt: opts.prompt, schema: opts.schema });
     if (pooled) return { ok: true, data: pooled.data };
@@ -193,7 +200,7 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
     if (at < 0) return false;
     const [step] = pending.splice(at, 1);
     const ctl = new AbortController();
-    const p = callOnce<T>({ ...opts, key: step.key, model: step.model, thinking: step.model.startsWith("gemini-2") ? undefined : opts.thinking, signal: ctl.signal }, (raw) => onChunk(step, raw)).then((res) => ({ step, res }));
+    const p = callOnce<T>({ ...opts, key: step.key, model: step.model, thinking: step.model.startsWith("gemini-2") ? undefined : opts.thinking, signal: opts.signal ? AbortSignal.any([ctl.signal, opts.signal]) : ctl.signal }, (raw) => onChunk(step, raw)).then((res) => ({ step, res }));
     active.set(step, { p, ctl, at: Date.now() });
     return true;
   };
@@ -204,6 +211,11 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
     const hedge: Promise<null> | null = hedgeMs && !leader && active.size < (opts.hedgeMax ?? 2) ? new Promise<null>((r) => (timer = setTimeout(() => r(null), hedgeMs))) : null;
     const won: Done | null = await Promise.race([...[...active.values()].map((r) => r.p), ...(hedge ? [hedge] : [])]);
     clearTimeout(timer);
+    // 바깥에서 끊음(같이 출발한 무료 AI가 먼저 답함) — 느린 모델로 치지 않는다
+    if (opts.signal?.aborted) {
+      stopAll();
+      return { ok: false, reason: "failed" };
+    }
     if (!won) {
       if (!leader) launch(true); // 기다리는 사이 누가 말을 시작했으면 그대로
       continue;
@@ -249,6 +261,26 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
     if (!active.size) launch(false);
   }
   return { ok: false, reason: limited ? (onlyMinute ? "rate" : "quota") : invalid ? "invalid" : "failed" };
+}
+
+/** pool과 Gemini 동시 출발 — 먼저 온 쓸 만한 답. pool이 이기면 Gemini는 끊는다(한도 아낌). */
+async function race<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: false; reason: AiFailure }> {
+  const ctl = new AbortController();
+  const good = (d: unknown) => !opts.accept || opts.accept(d);
+  const gemini = generateJson<T>({ ...opts, race: false, pool: undefined, signal: opts.signal ? AbortSignal.any([ctl.signal, opts.signal]) : ctl.signal });
+  const pooled = poolJson<T>({ kind: opts.pool!, system: opts.system, prompt: opts.prompt, schema: opts.schema, timeoutMs: 15_000, budgetMs: 20_000 })
+    .then((r) => (r && good(r.data) ? r.data : null))
+    .catch(() => null);
+  const first = await Promise.race([gemini.then((r) => ({ from: "gemini" as const, r })), pooled.then((d) => ({ from: "pool" as const, d }))]);
+  const usePool = (d: T) => {
+    ctl.abort();
+    opts.onText?.(JSON.stringify(d));
+    return { ok: true as const, data: d };
+  };
+  if (first.from === "pool") return first.d ? usePool(first.d) : gemini;
+  if (first.r.ok && good(first.r.data)) return first.r;
+  const d = await pooled;
+  return d ? usePool(d) : first.r;
 }
 
 /** Tell the app another model is answering, until Google refills the limit (midnight Pacific). */
