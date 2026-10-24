@@ -28,7 +28,7 @@ import {
   type PlanStone,
 } from "@/lib/plan";
 import { packKey, readProgress } from "@/lib/packSteps";
-import { reportToday } from "@/lib/pushClient";
+import { reportToday, showBadge } from "@/lib/pushClient";
 import type { PackSummary } from "@/lib/server/packs";
 import type { ProjectSummary } from "@/lib/server/projects";
 import { SUBJECTS, studyDate } from "@/lib/setup";
@@ -237,6 +237,7 @@ export function TodayPlan({
     const e = planEnds(q1, active.per, today);
     const behind = !!examDate && !!e.active && e.active > addDays(examDate, -14);
     reportToday({ day: today, done: st.done, total: st.total, behind, exam: examDate });
+    showBadge(st.total - st.done);
   }, [today, active, day, q1, examDate, st.done, st.total]);
 
   const sheetEl = sheet && <PlanSheet plan={active} packs={packs} q={q1} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />;

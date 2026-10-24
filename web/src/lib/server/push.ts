@@ -40,11 +40,12 @@ export async function keysFor(supabase: SupabaseClient, token: string | null): P
 }
 
 /** 한 기기로 보내기. "gone" = 구독이 끊김(지워야 함) */
-export async function send(keys: Keys, sub: Sub, n: Notice): Promise<"ok" | "gone" | "failed"> {
+/** badge = 앱 아이콘에 띄울 오늘 남은 돌 수 (모르면 안 바꿈) */
+export async function send(keys: Keys, sub: Sub, n: Notice, badge?: number): Promise<"ok" | "gone" | "failed"> {
   try {
     await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ title: n.title, body: n.body, url: n.url, tag: n.kind }),
+      JSON.stringify({ title: n.title, body: n.body, url: n.url, tag: n.kind, ...(badge !== undefined ? { badge } : {}) }),
       { vapidDetails: { subject: CONTACT, publicKey: keys.pub, privateKey: keys.priv }, TTL: 3600, urgency: "normal" },
     );
     return "ok";

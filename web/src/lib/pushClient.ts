@@ -59,6 +59,13 @@ export async function unsubscribePush(): Promise<void> {
   }
 }
 
+/** 앱 아이콘 숫자 = 오늘 남은 돌 (홈 화면 앱·되는 기기만, 0이면 지움) */
+export function showBadge(left: number): void {
+  const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+  if (!nav.setAppBadge || !nav.clearAppBadge) return;
+  void (left > 0 ? nav.setAppBadge(left) : nav.clearAppBadge()).catch(() => {});
+}
+
 /** 오늘 상황을 서버에 알려 둠 (알림 문구용). 같은 내용이면 다시 안 보냄. */
 export function reportToday(state: { day: string; done: number; total: number; behind: boolean; exam: string | null }): void {
   try {

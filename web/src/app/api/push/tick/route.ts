@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { chooseNotice, parseNotify, type NotifyState } from "@/lib/notify";
+import { chooseNotice, kstClock, parseNotify, type NotifyState } from "@/lib/notify";
 import { keysFor, send, type Sub } from "@/lib/server/push";
 import { supabaseEnv } from "@/lib/supabase/env";
 
@@ -52,9 +52,12 @@ export async function POST(request: Request) {
       rival: r.rival_name && r.rival_gap && r.rival_gap > 0 ? { name: r.rival_name, gap: r.rival_gap } : null,
     });
     if (!n) continue;
+    // 앱 아이콘 숫자 = 오늘 남은 돌 (오늘 기록이 있을 때만)
+    const st = parseState(r.state);
+    const badge = st && st.day === kstClock(now).day ? Math.max(0, st.total - st.done) : undefined;
     let any = false;
     for (const s of rows) {
-      const res = await send(keys, s, n);
+      const res = await send(keys, s, n, badge);
       if (res === "ok") any = true;
       if (res === "gone") await db.rpc("push_drop", { token, ep: s.endpoint });
     }
