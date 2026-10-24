@@ -77,3 +77,8 @@ export function MascotSays({ mood, buddy, children }: { mood?: Mood; buddy?: Bud
 export function useBuddyLine(moment: Moment): string {
   return getBuddy(useContext(BuddyContext)).lines[moment];
 }
+
+/** The chosen buddy's id (screens that keep their own lines per buddy, like the tour). */
+export function useBuddyId(): BuddyId {
+  return useContext(BuddyContext);
+}

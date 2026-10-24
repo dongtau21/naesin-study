@@ -54,6 +54,25 @@
   gap: var(--s1);
 }
 
+/* 💎 보석 → 상점 */
+.gems {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-btn);
+  font-size: 18px;
+  font-weight: 800;
+  color: #1899d6;
+  text-decoration: none;
+}
+
+.gems:active,
+.gems[data-pressed] {
+  background: var(--field);
+}
+
 /* Duolingo's streak chip: grey flame until today counts */
 .streak {
   display: flex;

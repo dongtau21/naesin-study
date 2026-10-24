@@ -1,0 +1,135 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100dvh;
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.head b {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.head span {
+  font-size: 14px;
+  font-weight: 800;
+  color: #8b95a1;
+}
+
+.progress {
+  display: flex;
+  gap: 5px;
+}
+.progress button {
+  flex: 1;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #e5e5e5;
+  transition: background 0.25s ease-out;
+  cursor: pointer;
+}
+.progress button[data-on] {
+  background: var(--green);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--ink);
+  animation: rise 0.35s var(--ease-out) both;
+}
+
+.stage {
+  height: 240px;
+}
+
+.says {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.says img {
+  flex: none;
+}
+.bubble {
+  position: relative;
+  flex: 1;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 18px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--text);
+  animation: rise 0.35s var(--ease-out) both;
+}
+
+.jump {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid #b8e6ff;
+  border-radius: 999px;
+  background: #f0faff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--blue-d);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.ghost,
+.primary {
+  min-height: 52px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ghost {
+  flex: 1;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: #777;
+}
+.primary {
+  flex: 2;
+  border: 0;
+  border-bottom: 4px solid var(--green-d);
+  background: var(--green);
+  color: #fff;
+}
+.primary:active {
+  border-bottom-width: 0;
+  transform: translateY(4px);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .bubble {
+    animation: none;
+  }
+}

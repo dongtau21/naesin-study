@@ -159,3 +159,15 @@
     animation: none;
   }
 }
+
+/* 휴식권 쓴 날: 하늘색 + 🎫 */
+.week li[data-mark="rest"] .dot {
+  background: #ddf4ff;
+  border: 2px solid #84d8ff;
+}
+
+.ticket {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1;
+}

@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { AppChrome } from "@/components/AppChrome";
 import { BuddyProvider } from "@/components/Mascot";
 import { SoundPref } from "@/components/SoundPref";
+import { TourGate } from "@/components/TourGate";
 import { StatusWatch } from "@/components/StatusWatch";
 import { LiteNotice } from "@/components/LiteNotice";
 import { PokeNotice } from "@/components/PokeNotice";
@@ -44,5 +45,11 @@ async function WithBuddy({ children }: { children: ReactNode }) {
 
 async function PrefsLoader() {
   const me = await getMyProfile();
-  return <SoundPref on={parsePrefs(me?.prefs).sound} />;
+  const prefs = parsePrefs(me?.prefs);
+  return (
+    <>
+      <SoundPref on={prefs.sound} wear={prefs.shop?.wear} />
+      {me && !prefs.tour && <TourGate />}
+    </>
+  );
 }

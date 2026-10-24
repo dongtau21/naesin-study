@@ -38,6 +38,9 @@ import styles from "./plan.module.css";
 import home from "./homePath.module.css";
 import { useRouter } from "next/navigation";
 import { pullProgress } from "@/lib/progressSync";
+import { Party } from "@/components/Party";
+import { RestDayCard, RestRow, useRestState } from "@/components/RestTicket";
+import { getWear } from "@/lib/wear";
 
 export { OPEN_PLAN };
 
@@ -167,6 +170,7 @@ export function TodayPlan({
     correct: number;
   } | null>(null);
   const [unfold, setUnfold] = useState(false);
+  const [restState, setRest] = useRestState();
   // 분량 시트는 과목별 개수만 보냄 → 미룬 돌 설정은 그대로 둔다
   const active = saved ? { ...saved, defer: saved.defer ?? plan?.defer } : plan;
   const openSheet = useMemo(() => () => setSheet(true), []);
@@ -237,9 +241,9 @@ export function TodayPlan({
     if (!today || !active || !day) return;
     const e = planEnds(q1, active.per, today);
     const behind = !!examDate && !!e.active && e.active > addDays(examDate, -14);
-    reportToday({ day: today, done: st.done, total: st.total, behind, exam: examDate });
-    showBadge(st.total - st.done);
-  }, [today, active, day, q1, examDate, st.done, st.total]);
+    reportToday({ day: today, done: st.done, total: st.total, behind, exam: examDate, ...(restState?.today ? { rest: true } : {}) });
+    showBadge(restState?.today ? 0 : st.total - st.done);
+  }, [today, active, day, q1, examDate, st.done, st.total, restState?.today]);
 
   const sheetEl = sheet && <PlanSheet plan={active} packs={packs} q={q1} total={total} examDate={examDate} onClose={() => setSheet(false)} onSaved={(p) => (setSaved(p), setSheet(false))} />;
 
@@ -345,6 +349,7 @@ export function TodayPlan({
     const minutes = stats?.minutes ? (stats.minutes >= 60 ? `${Math.floor(stats.minutes / 60)}시간${stats.minutes % 60 ? ` ${stats.minutes % 60}분` : ""}` : `${stats.minutes}분`) : null;
     return (
       <section className={styles.todo} aria-label="오늘 할 일">
+        <Party kind={getWear().party} />
         <div className={styles.summary} data-full>
           <svg className={styles.ring} viewBox="0 0 84 84" aria-hidden="true">
             <circle cx="42" cy="42" r="34" fill="none" stroke="#58cc02" strokeWidth="10" />
@@ -426,6 +431,7 @@ export function TodayPlan({
         </div>
       </div>
 
+      <RestDayCard state={restState} onChange={setRest} />
       {spacedCard}
 
       <b className={styles.label}>오늘 할 돌</b>
@@ -447,6 +453,8 @@ export function TodayPlan({
           </div>
         </div>
       )}
+
+      {stones.length > 0 && st.done < st.total && <RestRow state={restState} left={st.total - st.done} streak={null} onChange={setRest} />}
 
       <PushLink href={"/teacher?q=" + encodeURIComponent("오늘은 ")} className={styles.ask}>
         AI 탭에 &ldquo;오늘은 적게&rdquo;, &ldquo;한국사 위주로&rdquo;라고 해도 바뀌어요

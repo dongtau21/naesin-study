@@ -1,0 +1,186 @@
+.art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 14px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px dashed #c9c9c9;
+  border-radius: 14px;
+  background: #fff;
+}
+.row div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.row b {
+  font-size: 14px;
+}
+.row small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.ticket {
+  font-size: 24px;
+}
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f2f2f2;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  color: #555;
+  animation: tap 2.4s ease-in-out infinite;
+}
+.night {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff3d6, #fff);
+  text-align: center;
+  animation: rise 2.4s ease-in-out infinite alternate;
+}
+.night small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.night b {
+  font-size: 15px;
+}
+.night span {
+  font-size: 12px;
+  font-weight: 800;
+  color: #58a700;
+}
+.gems {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #1899d6;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.shelf span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 14px;
+  animation: bob 1.8s ease-in-out infinite;
+}
+.shelf i {
+  font-size: 26px;
+  font-style: normal;
+}
+.shelf small {
+  font-size: 10px;
+  font-weight: 800;
+  color: #3c3c3c;
+}
+.earn {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  color: #1899d6;
+}
+.big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.big small {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.big b {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.1;
+  color: #3b5bfd;
+}
+.univ {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 12px;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.univ em {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+  color: #fff;
+}
+.univ > i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eee;
+}
+.univ > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  animation: grow 1.6s ease-out infinite alternate;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes tap {
+  45%,
+  55% {
+    transform: scale(0.9);
+    background: #ddf4ff;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(6px);
+    opacity: 0.6;
+  }
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .night,
+  .shelf span,
+  .univ > i > i {
+    animation: none;
+  }
+}

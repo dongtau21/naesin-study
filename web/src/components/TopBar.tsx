@@ -9,6 +9,24 @@ export function schoolLine(school?: string | null, grade?: number | null) {
   return `${school.trim().replace(/\s*고등학교$/, "고")} ${grade}학년`;
 }
 
+/** 💎 (상점 보석) */
+export function Gem({ size = 22, mono }: { size?: number; mono?: boolean }) {
+  if (mono)
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 3.5h10l4.5 5.5L12 21 2.5 9z" fill="currentColor" />
+      </svg>
+    );
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 3.5h10l4.5 5.5L12 21 2.5 9z" fill="#1cb0f6" />
+      <path d="M7 3.5l2.5 5.5L12 21 14.5 9 17 3.5z" fill="#49c6ff" />
+      <path d="M2.5 9h19" stroke="#bfeaff" strokeWidth="1.2" />
+      <path d="M9.5 9L12 3.5 14.5 9" fill="#9ee2ff" />
+    </svg>
+  );
+}
+
 /** School line + settings. Without a readable profile the settings icon still shows (logout lives there). */
 export function TopBar({
   school,
@@ -20,7 +38,7 @@ export function TopBar({
   grade?: number | null;
   exam?: { name: string; dday: number } | null;
   /** 연속일 (grey until today counts) */
-  streak?: { count: number; today: boolean } | null;
+  streak?: { count: number; today: boolean; gems?: number; flame?: string } | null;
 }) {
   return (
     <header className={styles.bar}>
@@ -33,6 +51,12 @@ export function TopBar({
         )}
       </div>
       <div className={styles.right}>
+        {streak && typeof streak.gems === "number" && (
+          <PushLink href="/shop" className={styles.gems} aria-label={`보석 ${streak.gems}개, 상점`}>
+            <Gem />
+            <b>{streak.gems}</b>
+          </PushLink>
+        )}
         {streak && (
           <Link
             href="/records"
@@ -40,7 +64,7 @@ export function TopBar({
             data-lit={streak.today || undefined}
             aria-label={`${streak.count}일 연속${streak.today ? "" : ", 오늘 아직"}`}
           >
-            <Flame lit={streak.today} size={24} />
+            <Flame lit={streak.today} size={24} tint={streak.flame} />
             <b>{streak.count}</b>
           </Link>
         )}

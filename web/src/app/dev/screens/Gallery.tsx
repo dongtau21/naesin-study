@@ -1,5 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { ShopScreen } from "@/app/(app)/shop/ShopScreen";
+import { AdmissionScreen } from "@/app/(app)/admission/AdmissionScreen";
+import { RestScreen } from "@/app/(app)/rest/RestScreen";
+import { TourScreen } from "@/app/(app)/tour/TourScreen";
+import { EMPTY_SHOP } from "@/lib/shop";
+
 import { PageFrame } from "@/components/PageFrame";
 import { TabBar } from "@/components/TabBar";
 import { TopBar } from "@/components/TopBar";
@@ -136,8 +143,35 @@ const TODAY = "2026-10-18";
 
 const noop = () => {};
 
+/** 10-24 새 화면들은 서버에서 읽어 오니까, 갤러리에선 fetch를 견본 답으로 바꿔 끼운다 (개발용) */
+const MOCKS: Record<string, unknown> = {
+  "/api/shop": { ok: true, wallet: { earned: 1490, spent: 250, gems: 1240, parts: { stones: 980, days: 260, streak: 150, boost: 100 } }, shop: { ...EMPTY_SHOP, spent: 250, owned: ["f-blue", "t-hunter"], wear: { flame: "f-blue", title: "t-hunter" } }, deal: { id: "p-fireworks", price: 350 }, today: "2026-10-24", streak: 12, tickets: { free: 2, extra: 1, total: 3 }, boosted: false },
+  "/api/rest": { ok: true, today: false, free: 2, extra: 0, total: 2, block: null, streak: 12, studied: false, dday: 51 },
+  "/api/scores": { ok: true, scores: { terms: [{ id: "1-1", name: "1학년 1학기", rows: [{ subject: "공통국어1", units: 4, grade: 2 }, { subject: "공통영어1", units: 4, rank: 8, students: 120 }, { subject: "한국사1", units: 3, grade: 3 }, { subject: "통합과학1", units: 4, score: 88, mean: 64, sd: 16 }] }, { id: "t2", name: "1학년 2학기", rows: [{ subject: "공통영어2", units: 4, grade: 1 }, { subject: "통합사회2", units: 4, grade: 2 }] }], mid: [{ subject: "english", mid: 84, mean: 62, sd: 17 }, { subject: "social", mid: 72 }], target: 1, weights: { mid: 35, final: 35, perf: 30 }, likes: [{ univ: "부산대", dept: "수학교육과", type: "학생부교과", cut70: 2.28, year: "2025" }, { univ: "부경대", dept: "수학과", type: "학생부교과", cut70: 3.1, year: "2025" }] } },
+};
+function Mocked({ children }: { children: ReactNode }) {
+  if (typeof window !== "undefined" && !(window as { __mocked?: boolean }).__mocked) {
+    const real = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      const hit = Object.keys(MOCKS).find((k) => url.startsWith(k));
+      return hit && (!init?.method || init.method === "GET") ? new Response(JSON.stringify(MOCKS[hit]), { headers: { "content-type": "application/json" } }) : real(input, init);
+    };
+    (window as { __mocked?: boolean }).__mocked = true;
+  }
+  return <>{children}</>;
+}
+
 export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummary[] }) {
   switch (name) {
+    case "shop":
+      return <Mocked><PageFrame kind="pushed"><ShopScreen /></PageFrame></Mocked>;
+    case "admission":
+      return <Mocked><PageFrame kind="pushed" wide><AdmissionScreen /></PageFrame></Mocked>;
+    case "rest":
+      return <Mocked><PageFrame kind="pushed"><RestScreen /></PageFrame></Mocked>;
+    case "tour":
+      return <PageFrame kind="pushed"><TourScreen /></PageFrame>;
     case "setup-privacy":
       return <PageFrame kind="pushed"><PrivacyScreen /></PageFrame>;
     case "setup-key":
@@ -483,6 +517,9 @@ const SAMPLE_WEEK: WeekDay[] = weekOf(
 
 const SAMPLE_RECORDS: Records = {
   streak: { count: 3, today: true },
+  range: { pct: 38, done: 57, total: 150, bySubject: [{ subject: "english", done: 20, total: 36 }, { subject: "science", done: 12, total: 40 }], pace: 6, endAt: "2026-11-18", examDate: "2026-12-14", week: 78, lastWeek: 72, weakest: { packId: "soc-05", title: "사회 Ⅱ-05 정의관", subject: "social", accuracy: 52, wrongs: 9 } },
+  rest: { left: 2, free: 2, extra: 0, today: false, block: null },
+  plan: null,
   best: 5,
   week: SAMPLE_WEEK,
   today: { date: "2026-10-14", minutes: 16, done: 2, total: 4 },

@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     if (!res.ok || !res.data.text) return json({ ok: false, reason: res.ok ? "failed" : res.reason });
     const used = (res.data.used ?? []).filter((n) => hits[n - 1]);
     const list = (used.length ? used.map((n) => hits[n - 1]) : hits.slice(0, 3)).map((h) => `• ${h.title} — ${h.url}`).join("\n");
-    return json({ ok: true, text: `${res.data.text.trim()}\n\n출처:\n${list}`.slice(0, 4000) });
+    return json({ ok: true, text: `${res.data.text.trim()}\n\n출처:\n${list}\n\n학과별 50%·70% 컷·합격 가능성은 기록 → 성적·입시 → 대학 찾기에서 더 자세히 볼 수 있어요.`.slice(0, 4000) });
   }
 
   if (b.kind === "cram") {

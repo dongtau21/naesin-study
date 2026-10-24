@@ -8,7 +8,7 @@ export type TopInfo = {
   school: string | null;
   grade: number | null;
   exam: { name: string; exam_date: string } | null;
-  streak?: { count: number; today: boolean } | null;
+  streak?: { count: number; today: boolean; gems?: number; flame?: string } | null;
 };
 
 const KEY = "topbar:v1";

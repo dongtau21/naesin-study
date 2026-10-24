@@ -272,15 +272,15 @@ async function race<T>(opts: JsonCall): Promise<{ ok: true; data: T } | { ok: fa
     .then((r) => (r && good(r.data) ? r.data : null))
     .catch(() => null);
   const first = await Promise.race([gemini.then((r) => ({ from: "gemini" as const, r })), pooled.then((d) => ({ from: "pool" as const, d }))]);
-  const usePool = (d: T) => {
+  const takePool = (d: T) => {
     ctl.abort();
     opts.onText?.(JSON.stringify(d));
     return { ok: true as const, data: d };
   };
-  if (first.from === "pool") return first.d ? usePool(first.d) : gemini;
+  if (first.from === "pool") return first.d ? takePool(first.d) : gemini;
   if (first.r.ok && good(first.r.data)) return first.r;
   const d = await pooled;
-  return d ? usePool(d) : first.r;
+  return d ? takePool(d) : first.r;
 }
 
 /** Tell the app another model is answering, until Google refills the limit (midnight Pacific). */

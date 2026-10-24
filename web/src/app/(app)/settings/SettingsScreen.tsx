@@ -1,5 +1,6 @@
 "use client";
 
+import { TOUR } from "@/lib/tour";
 import { OPEN_EVENT, RELEASES } from "@/lib/whatsNew";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -204,6 +205,18 @@ export function SettingsScreen({
           도움말
         </h2>
         <div className={styles.rows}>
+          <PushLink href="/tour" className={styles.rowButton}>
+            <span>사용설명서 · 앱 둘러보기</span>
+            <span className={styles.value}>{TOUR.length}장</span>
+          </PushLink>
+          <PushLink href="/admission" className={styles.rowButton}>
+            <span>입시 · 대학 찾기</span>
+            <span className={styles.value}>내신 계산기 · 수시 · 정시</span>
+          </PushLink>
+          <PushLink href="/shop" className={styles.rowButton}>
+            <span>상점</span>
+            <span className={styles.value}>💎 휴식권 · 꾸미기</span>
+          </PushLink>
           <Row label="버전" value={version} />
         </div>
       </section>

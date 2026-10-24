@@ -1,0 +1,81 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.paper,
+.emoji {
+  position: absolute;
+  top: -40px;
+  animation-name: fall;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
+  animation-fill-mode: both;
+}
+
+.paper {
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.emoji {
+  font-size: 24px;
+  line-height: 1;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+.burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: show 1.4s ease-out both;
+}
+
+.burst i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  animation: pop 1.4s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  animation-delay: inherit;
+}
+
+@keyframes pop {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-90px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

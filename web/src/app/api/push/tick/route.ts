@@ -17,7 +17,7 @@ type Row = Sub & {
 
 function parseState(s: Row["state"]): NotifyState | null {
   if (!s || typeof s.day !== "string" || typeof s.done !== "number" || typeof s.total !== "number") return null;
-  return { day: s.day, done: s.done, total: s.total, behind: s.behind === true, exam: typeof s.exam === "string" ? s.exam : null };
+  return { day: s.day, done: s.done, total: s.total, behind: s.behind === true, exam: typeof s.exam === "string" ? s.exam : null, rest: s.rest === true };
 }
 
 /**

@@ -13,5 +13,5 @@ export async function POST(request: Request) {
   const total = n(b.total);
   if (typeof b.day !== "string" || !DAY.test(b.day) || done === null || total === null) return json({ ok: false, reason: "invalid" }, 400);
   const exam = typeof b.exam === "string" && DAY.test(b.exam) ? b.exam : null;
-  return json({ ok: await saveState(me, { day: b.day, done, total, behind: b.behind === true, exam }) });
+  return json({ ok: await saveState(me, { day: b.day, done, total, behind: b.behind === true, exam, ...(b.rest === true ? { rest: true } : {}) }) });
 }

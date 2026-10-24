@@ -9,6 +9,9 @@ let queue: Event[] = [];
 let packId = "";
 let last = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** 10분 넘게 나갔다 오면 '이어서 할까요?' (나간 시간은 공부 시간에서 뺀다) */
+export const AWAY_ASK_MS = 10 * 60_000;
+export const RESUME_EVENT = "pack-resume";
 
 function flush() {
   clearTimeout(timer);
@@ -23,8 +26,19 @@ export function startActivity(id: string): () => void {
   flush();
   packId = id;
   last = Date.now();
+  let hiddenAt = 0;
   const away = () => {
-    if (document.visibilityState === "hidden") flush();
+    if (document.visibilityState === "hidden") {
+      hiddenAt = Date.now();
+      flush();
+      return;
+    }
+    if (!hiddenAt) return;
+    const gone = Date.now() - hiddenAt;
+    hiddenAt = 0;
+    if (gone < AWAY_ASK_MS) return;
+    last += gone; // 나가 있던 시간은 다음 기록에 안 들어가게
+    window.dispatchEvent(new CustomEvent(RESUME_EVENT, { detail: { minutes: Math.round(gone / 60_000) } }));
   };
   document.addEventListener("visibilitychange", away);
   window.addEventListener("pagehide", flush);

@@ -42,6 +42,8 @@ export type NotifyState = {
   behind: boolean;
   /** 시험 날짜 (없으면 null) */
   exam: string | null;
+  /** 오늘 휴식권을 씀 → 그날은 독촉 안 함 */
+  rest?: boolean;
 };
 
 export type NotifyInput = {
@@ -146,6 +148,7 @@ export function chooseNotice(x: NotifyInput): Notice | null {
   const st = x.state && x.state.day === today ? x.state : null;
   const left = st ? Math.max(0, st.total - st.done) : 0;
   if (st && st.total > 0 && left === 0) return null; // 오늘 할 일 다 끝냄
+  if (st?.rest) return null; // 휴식권 쓴 날
   const N = left || (x.state?.total ?? 0) || 1;
   const D = x.state?.exam ? daysBetween(today, x.state.exam) : null;
   const sent = new Set(x.sentKinds);
@@ -166,7 +169,8 @@ export function chooseNotice(x: NotifyInput): Notice | null {
   if (!due) return null;
   const level = prefs.level;
   const body = fill(pick(COPY[due.kind][level], today), { N, M: x.rival?.gap ?? 0, D: D ?? 0, 친구: x.rival?.name ?? "친구" });
-  return { kind: due.kind, title: TITLE[level], body, url: "/" };
+  // 밤 마지막 한마디는 '5분만 하기 / 휴식권' 화면으로 (휴식권 B)
+  return { kind: due.kind, title: TITLE[level], body, url: due.kind === "last" ? "/rest" : "/" };
 }
 
 /** 설정의 '시험 알림 보내기' */

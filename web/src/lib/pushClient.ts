@@ -67,7 +67,7 @@ export function showBadge(left: number): void {
 }
 
 /** 오늘 상황을 서버에 알려 둠 (알림 문구용). 같은 내용이면 다시 안 보냄. */
-export function reportToday(state: { day: string; done: number; total: number; behind: boolean; exam: string | null }): void {
+export function reportToday(state: { day: string; done: number; total: number; behind: boolean; exam: string | null; rest?: boolean }): void {
   try {
     const sig = JSON.stringify(state);
     if (localStorage.getItem("push-state") === sig) return;

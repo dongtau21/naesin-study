@@ -1,16 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId, type CSSProperties } from "react";
 import { MascotSays, useBuddyLine } from "@/components/Mascot";
 import { Button } from "@/components/Button";
 import { playStreak } from "@/lib/sound";
+import { FLAME_COLORS } from "@/lib/shop";
 import type { WeekDay } from "@/lib/streak";
 import styles from "./Streak.module.css";
 
-/** Duolingo-style flame: lit (orange) once today counts, grey until then. */
-export function Flame({ lit, size = 24 }: { lit: boolean; size?: number }) {
+/** Duolingo-style flame: lit (orange) once today counts, grey until then. tint = 상점에서 산 불꽃 색 (id) */
+export function Flame({ lit, size = 24, tint }: { lit: boolean; size?: number; tint?: string }) {
+  const c = tint ? FLAME_COLORS[tint] : undefined;
+  const gid = useId();
+  const style = c === "rainbow" ? ({ "--flame": `url(#${gid})`, "--flame-in": "#fff6b0" } as CSSProperties) : c ? ({ "--flame": c.outer, "--flame-in": c.inner } as CSSProperties) : undefined;
   return (
-    <svg className={styles.flame} data-lit={lit || undefined} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={styles.flame} data-lit={lit || undefined} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={style}>
+      {c === "rainbow" && (
+        <defs>
+          <linearGradient id={gid} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stopColor="#ff4b4b" />
+            <stop offset="0.3" stopColor="#ff9600" />
+            <stop offset="0.55" stopColor="#58cc02" />
+            <stop offset="0.8" stopColor="#1cb0f6" />
+            <stop offset="1" stopColor="#ce82ff" />
+          </linearGradient>
+        </defs>
+      )}
       <path
         className={styles.outer}
         d="M12 2.5c.6 3.2-1.4 4.9-3 6.9-1.5 1.8-2.6 3.5-2.6 5.8A5.6 5.6 0 0 0 12 21a5.6 5.6 0 0 0 5.6-5.8c0-2.3-1-4.3-2.2-5.8-.4 1.3-1.1 2.2-2 2.6.6-3.4-.2-6.6-1.4-9.5z"
@@ -27,6 +42,7 @@ export function WeekDots({ week }: { week: WeekDay[] }) {
       {week.map((d) => (
         <li key={d.date} data-mark={d.future ? "future" : d.mark} data-today={d.today || undefined}>
           <span className={styles.dot} aria-hidden="true">
+            {d.mark === "rest" && <i className={styles.ticket}>🎫</i>}
             {d.mark === "complete" && (
               <svg viewBox="0 0 24 24">
                 <path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -34,7 +50,7 @@ export function WeekDots({ week }: { week: WeekDay[] }) {
             )}
           </span>
           <span className={styles.day}>{d.label}</span>
-          <span className="sr-only">{d.future ? "" : d.mark === "complete" ? "완주" : d.mark === "kept" ? "연속" : d.mark === "some" ? "조금" : "쉼"}</span>
+          <span className="sr-only">{d.future ? "" : d.mark === "complete" ? "완주" : d.mark === "kept" ? "연속" : d.mark === "rest" ? "휴식권" : d.mark === "some" ? "조금" : "쉼"}</span>
         </li>
       ))}
     </ol>

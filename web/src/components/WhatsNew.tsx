@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { OPEN_PLAN } from "@/lib/plan";
 import { OPEN_EVENT, RELEASES, SEEN_KEY, type DemoKind } from "@/lib/whatsNew";
 import styles from "./WhatsNew.module.css";
+import { AdmissionArt, RestArt, ShopArt } from "./FeatureArt";
 
 /**
  * "이번 업데이트" (10-21 시안 B): 위에 목차 칩(어디든 바로), 기능마다 한 장 + 쓰는 모습이 작은 화면에서 반복,
@@ -82,7 +83,7 @@ export function WhatsNew() {
 }
 
 /** A tiny phone screen acting the feature out on a loop (CSS animations; still frame when motion is reduced). */
-function Demo({ kind }: { kind: DemoKind }) {
+export function Demo({ kind }: { kind: DemoKind }) {
   const frames: Record<DemoKind, ReactNode> = {
     plan: (
       <div className={styles.planDemo}>
@@ -275,6 +276,9 @@ function Demo({ kind }: { kind: DemoKind }) {
         <span className={`${styles.tap} ${styles.a4}`} />
       </div>
     ),
+    rest: <RestArt />,
+    shop: <ShopArt />,
+    admission: <AdmissionArt />,
   };
   return frames[kind];
 }

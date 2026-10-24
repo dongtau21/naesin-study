@@ -15,7 +15,8 @@ import { MemorizeDrill, VocabDrill } from "./Memorize";
 import { Essence } from "./Essence";
 import { CIRCLED, QuestionText } from "./QuestionText";
 import { AskContext, MiniChat, useAsk } from "./MiniChat";
-import { logActivity, startActivity } from "@/lib/packActivity";
+import { logActivity, RESUME_EVENT, startActivity } from "@/lib/packActivity";
+import { ResumeSheet } from "@/components/ResumeSheet";
 import { pushProgress, pullProgress } from "@/lib/progressSync";
 import { studyDate } from "@/lib/setup";
 import { openWrongs, packKey, packStages, packSteps, partQuestions, reasonLine, type DrillKind, type PackResult, type QuizKey, type StepDef } from "@/lib/packSteps";
@@ -138,6 +139,13 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   }, []);
   // 공부 시간·푼 문제를 기록 (연속·기록·친구 화면)
   useEffect(() => startActivity(pack.id), [pack.id]);
+  // 10분 넘게 나갔다 오면 '이어서 할까요?'
+  const [away, setAway] = useState<number | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setAway((e as CustomEvent<{ minutes: number }>).detail.minutes);
+    window.addEventListener(RESUME_EVENT, on);
+    return () => window.removeEventListener(RESUME_EVENT, on);
+  }, []);
 
   function update(next: Partial<Saved>) {
     setState((s) => {
@@ -671,6 +679,15 @@ function Session({ pack, prev, startAt, mine = [] }: SessionProps) {
   return (
     <div className={lesson.screen} ref={top}>
       <Header progress={progress} onBack={() => (state.step ? go(state.step - 1) : router.push("/study"))} onReport={() => setReporting(true)} />
+      {away !== null && (
+        <ResumeSheet
+          minutes={away}
+          where={`${pack.title} · ${packStages(steps).find((st) => state.step >= st.from && state.step < st.to)?.name ?? label}`}
+          progress={progress}
+          onResume={() => setAway(null)}
+          onStop={() => router.push("/")}
+        />
+      )}
       <main className={lesson.body}>
         <p className={lesson.kind}>
           <span>{label}</span>

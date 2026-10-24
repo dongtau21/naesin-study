@@ -194,3 +194,421 @@
   font-weight: 600;
   color: var(--mute);
 }
+
+/* ── 10-24: 칭호 · 공부 기록/성적 탭 · 범위 진도 (기록 A+B) ── */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.titleTag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff6d6, #ffe3f0);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #eee;
+}
+.seg button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #8b95a1;
+  cursor: pointer;
+}
+.seg button[aria-selected="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.rangeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s5) var(--s4) var(--s4);
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: var(--r-card);
+  background: #fff;
+  text-align: center;
+}
+.rangeLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.rangePct {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1.05;
+  color: var(--green-d);
+}
+.rangeBar {
+  width: 100%;
+  height: 12px;
+  margin: 4px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--field);
+}
+.rangeBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 600ms var(--ease-out);
+}
+.rangeLine {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.rangeLine em {
+  font-style: normal;
+  color: var(--blue-d);
+}
+.rangeSub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.rangeSubjects {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
+.rangeSubjects div {
+  display: grid;
+  grid-template-columns: 52px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  color: var(--ink);
+}
+.rangeSubjects i {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--field);
+}
+.rangeSubjects i i {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--c);
+}
+.rangeSubjects b {
+  text-align: right;
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.duoCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s3);
+  border: 2px solid var(--line);
+  border-radius: var(--r-card);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+.duoCell[data-link]:active {
+  background: var(--field);
+}
+.duoCell span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.duoCell b {
+  font-size: 22px;
+  font-weight: 800;
+}
+.duoCell .weak {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.duoCell em {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--red-d);
+}
+.duoCell em[data-up] {
+  color: var(--green-d);
+}
+.duoCell small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+
+/* 상점 카드 배경 · 휴식권 줄 */
+.streakCard[data-card] {
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--t1), var(--t2));
+}
+.streakCard[data-card="c-night"] .streakCount,
+.streakCard[data-card="c-night"] .streakHint,
+.streakCard[data-card="c-night"] .best,
+.streakCard[data-card="c-night"] .tickets {
+  color: #fff;
+}
+.tickets {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.tickets a {
+  font-weight: 800;
+  color: var(--blue-d);
+  text-decoration: none;
+}
+
+/* 성적 탭 (기록 B) */
+.scoreTab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.scoreCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--s4);
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: var(--r-card);
+  background: #fff;
+}
+.scoreHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scoreHead b {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.scoreHead > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.midGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.midCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.midCol b {
+  padding-bottom: 2px;
+  border-bottom: 3px solid var(--c);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink);
+}
+.midCol input,
+.weights input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink);
+}
+.midCol input:first-of-type {
+  height: 44px;
+  font-size: 18px;
+}
+.midCol input::placeholder {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b8bfc8;
+}
+.midCol input:focus,
+.weights input:focus {
+  border-color: var(--blue);
+  outline: none;
+}
+.weights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}
+.weights label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.weights input {
+  width: 46px;
+  height: 32px;
+  font-size: 13px;
+}
+.targets {
+  display: flex;
+  gap: 4px;
+}
+.targets button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #555;
+  cursor: pointer;
+}
+.targets button[aria-checked="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+.needs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+.needs li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--c);
+  border-radius: 10px;
+  background: var(--field);
+  font-size: 13px;
+  font-weight: 700;
+}
+.needs li b {
+  flex: none;
+  width: 48px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.needs span[data-tone="red"] {
+  color: var(--red-d);
+}
+.needs span[data-tone="orange"] {
+  color: #e08600;
+}
+.needs span[data-tone="green"] {
+  color: var(--green-d);
+}
+.needs em {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 800;
+}
+.needMute {
+  color: #8b95a1;
+}
+.applyPlan,
+.undoPlan {
+  min-height: 50px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.applyPlan {
+  border: 0;
+  border-bottom: 4px solid var(--blue-d);
+  background: var(--blue);
+  color: #fff;
+}
+.applyPlan:active {
+  border-bottom-width: 0;
+  transform: translateY(4px);
+}
+.undoPlan {
+  border: 2px solid var(--line);
+  background: #fff;
+  color: #777;
+}
+.planMsg {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--blue-d);
+}
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border: 2px solid var(--line);
+  border-bottom: 4px solid var(--c);
+  border-radius: var(--r-card);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+.linkCard:active {
+  transform: translateY(2px);
+}
+.linkCard span {
+  font-size: 26px;
+}
+.linkCard b {
+  font-size: 16px;
+  font-weight: 800;
+}
+.linkCard small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}

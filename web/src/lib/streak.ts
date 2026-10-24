@@ -4,11 +4,12 @@
  */
 export const STREAK_MINUTES = 15;
 
-export type StudyDay = { date: string; minutes: number; done: number; total: number };
-export type DayMark = "complete" | "kept" | "some" | "none";
+/** rest = 휴식권을 쓴 날 (연속일로 쳐 줌) */
+export type StudyDay = { date: string; minutes: number; done: number; total: number; rest?: boolean };
+export type DayMark = "complete" | "kept" | "rest" | "some" | "none";
 
 /** Answers (hidden timer) + daily plans (stones done) → one entry per study day. */
-export function buildDays(answers: { study_date: string; ms: number }[], plans: { study_date: string; stones: unknown }[]): Map<string, StudyDay> {
+export function buildDays(answers: { study_date: string; ms: number }[], plans: { study_date: string; stones: unknown }[], restDays: string[] = []): Map<string, StudyDay> {
   const ms = new Map<string, number>();
   for (const a of answers) ms.set(a.study_date, (ms.get(a.study_date) ?? 0) + a.ms);
   const days = new Map<string, StudyDay>();
@@ -18,6 +19,7 @@ export function buildDays(answers: { study_date: string; ms: number }[], plans: 
     const d = days.get(p.study_date) ?? { date: p.study_date, minutes: 0, done: 0, total: 0 };
     days.set(p.study_date, { ...d, done: stones.filter((s) => s.status === "done").length, total: stones.length });
   }
+  for (const r of restDays) days.set(r, { ...(days.get(r) ?? { date: r, minutes: 0, done: 0, total: 0 }), rest: true });
   return days;
 }
 
@@ -25,10 +27,11 @@ export function dayMark(d: StudyDay | undefined): DayMark {
   if (!d) return "none";
   if (d.total > 0 && d.done >= d.total) return "complete";
   if (d.minutes >= STREAK_MINUTES) return "kept";
+  if (d.rest) return "rest";
   return d.minutes > 0 || d.done > 0 ? "some" : "none";
 }
 
-export const counts = (m: DayMark) => m === "complete" || m === "kept";
+export const counts = (m: DayMark) => m === "complete" || m === "kept" || m === "rest";
 
 export function shiftDay(day: string, n: number): string {
   const t = new Date(`${day}T00:00:00Z`);

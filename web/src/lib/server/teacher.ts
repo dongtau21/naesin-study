@@ -10,6 +10,7 @@ import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { recordChange, type ChangeKind, type Undo } from "./changes";
 import { fieldStream } from "@/lib/partialJson";
 import { averageGrade, rankFor, type GradeEntry } from "@/lib/grade";
+import { EMPTY_REST, REST_BLOCK_TEXT, restBlock, spendRest, ticketsLeft } from "@/lib/rest";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { listProgress, saveProgress } from "./packProgress";
 import { getPack, listPacks } from "./packs";
@@ -47,7 +48,7 @@ const SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order", "settings", "exam", "range", "reset", "grade", "univ"] },
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order", "settings", "exam", "range", "reset", "grade", "univ", "rest"] },
           pack_id: { type: "STRING" },
           stage: { type: "INTEGER" },
           wrongs: { type: "BOOLEAN" },
@@ -121,6 +122,7 @@ function system(buddy: BuddyId) {
     "- range: 과목 시험 범위 글 바꾸기 — subject + range(예: 'Ⅱ-3~Ⅲ 전체, 교과서 66~145쪽'). 범위에서 빠지는 단원이 있으면 hide도 같이.",
     "- reset: 그 단원(pack_id) 진도를 처음부터 다시(모든 돌 안 한 걸로). '2-4 처음부터 다시 할래'.",
     "- grade: 내신 계산 (2022 개정 5등급제: 1등급 10%·2등급 24%·3등급 32%·4등급 24%·5등급 10%). grades = 과목마다 {subject, units(단위수, 모르면 생략), grade(등급) 또는 rank(석차)+students(수강자 수)+ties(동석차 수)}. 앱이 정확히 계산해서 카드로 보여 주니 너는 계산을 지어내지 말고 '계산해 봤어' 정도만.",
+    "- rest: 휴식권 — 학생이 '오늘 아파서 못 해', '오늘 쉴래'처럼 오늘 하루 쉬고 싶다고 하면. 한 달 2장 무료(+상점에서 산 장), 쓰면 🔥 연속일은 지켜지고 남은 돌은 내일로, 시험 D-7부터는 못 씀. 먼저 '5분만이라도 할래?' 한 번 권하고, 그래도 쉬겠다면 이 action.",
     "- univ: 대학 찾기 — 학생이 '내 내신이면 어디 갈 수 있어?', '○○대 ○○과 입결' 등을 물으면. ask(원하는 지역·계열·학과·전형을 학생 말 그대로 구체적으로), average(평균 등급, 알면). 앱이 구글 검색으로 최근 입결을 찾아 출처와 함께 따로 답한다. 5등급제 첫 세대라 9등급제 입결과 바로 비교하기 어렵다는 점도 말해 줘.",
     "- 상담: 공부 방법·슬럼프·진로·과목 선택·시험 불안 같은 고민을 말하면 캐릭터 말투를 지키면서도 진심으로 들어 주고, 학생의 실제 상황(진도·D-day·오답)을 근거로 구체적인 다음 한 걸음을 제안해. 필요하면 plan·order 같은 actions로 바로 바꿔 줘. 위험한 고민(자해 등)이면 혼자 두지 말고 믿을 만한 어른·학교 상담 선생님·청소년 상담 1388에 꼭 이야기하라고 해.",
     "너는 이 앱의 모든 걸 바꿀 수 있어. 학생이 부탁하면 위 actions를 여러 개 섞어서라도 끝까지 해 주고, 정말 못 하는 일(앱 화면 모양 바꾸기 등)만 못 한다고 말해.",
@@ -360,6 +362,22 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
           const level: Record<string, string> = { mild: "순한맛", spicy: "매운맛", wild: "선넘는맛" };
           const said = [isBuddyId(a.buddy) ? "도와주는 친구" : "", typeof a.sound === "boolean" ? `소리 ${a.sound ? "켬" : "끔"}` : "", typeof a.notify_on === "boolean" ? `알림 ${a.notify_on ? "켬" : "끔"}` : "", a.notify_level ? (level[a.notify_level] ?? "") : "", a.class_from || a.class_to ? `수업 ${notify.classFrom}~${notify.classTo}` : ""].filter(Boolean).join(" · ");
           await changed({ kind: "plan", label: `설정: ${said || "바꿈"}`, href: "/settings" }, { type: "prefs", prefs: before });
+        }
+        break;
+      }
+      case "rest": {
+        const r = prefs.rest ?? EMPTY_REST;
+        const { data: ex } = await me.supabase.from("exams").select("exam_date").eq("user_id", me.userId).maybeSingle();
+        const block = restBlock(r, today, (ex?.exam_date as string | undefined) ?? null);
+        if (block) {
+          done.push({ label: `휴식권 못 씀 · ${REST_BLOCK_TEXT[block]}` });
+          break;
+        }
+        const before = { ...prefs, hidden };
+        const next = { ...prefs, hidden, rest: spendRest(r, today) };
+        if ((await savePrefs(me.supabase, next)).ok) {
+          Object.assign(prefs, next);
+          await changed({ kind: "plan", label: `🎫 휴식권 · 오늘은 쉬는 날 (🔥 유지 · 남은 돌은 내일로) · 이번 달 ${ticketsLeft(next.rest, today).total}장 남음`, href: "/plan" }, { type: "prefs", prefs: before });
         }
         break;
       }
