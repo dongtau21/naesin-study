@@ -149,16 +149,16 @@ const MOCKS: Record<string, unknown> = {
   "/api/rest": { ok: true, today: false, free: 2, extra: 0, total: 2, block: null, streak: 12, studied: false, dday: 51 },
   "/api/scores": { ok: true, scores: { terms: [{ id: "1-1", name: "1학년 1학기", rows: [{ subject: "공통국어1", units: 4, grade: 2 }, { subject: "공통영어1", units: 4, rank: 8, students: 120 }, { subject: "한국사1", units: 3, grade: 3 }, { subject: "통합과학1", units: 4, score: 88, mean: 64, sd: 16 }] }, { id: "t2", name: "1학년 2학기", rows: [{ subject: "공통영어2", units: 4, grade: 1 }, { subject: "통합사회2", units: 4, grade: 2 }] }], mid: [{ subject: "english", mid: 84, mean: 62, sd: 17 }, { subject: "social", mid: 72 }], target: 1, weights: { mid: 35, final: 35, perf: 30 }, likes: [{ univ: "부산대", dept: "수학교육과", type: "학생부교과", cut70: 2.28, year: "2025" }, { univ: "부경대", dept: "수학과", type: "학생부교과", cut70: 3.1, year: "2025" }] } },
 };
+// 갤러리를 불러올 때 한 번만 (화면 그리는 중에 바꾸지 않게)
+if (typeof window !== "undefined") {
+  const real = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const hit = Object.keys(MOCKS).find((k) => url.startsWith(k));
+    return hit && (!init?.method || init.method === "GET") ? new Response(JSON.stringify(MOCKS[hit]), { headers: { "content-type": "application/json" } }) : real(input, init);
+  };
+}
 function Mocked({ children }: { children: ReactNode }) {
-  if (typeof window !== "undefined" && !(window as { __mocked?: boolean }).__mocked) {
-    const real = window.fetch.bind(window);
-    window.fetch = async (input, init) => {
-      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      const hit = Object.keys(MOCKS).find((k) => url.startsWith(k));
-      return hit && (!init?.method || init.method === "GET") ? new Response(JSON.stringify(MOCKS[hit]), { headers: { "content-type": "application/json" } }) : real(input, init);
-    };
-    (window as { __mocked?: boolean }).__mocked = true;
-  }
   return <>{children}</>;
 }
 
