@@ -76,6 +76,7 @@
 - 새 표는 `web/supabase/migrations/00NN_*.sql`, RLS는 `is_approved()` + 본인. 실행된 것: 0001~0025 전부. **0026(알림) 아직**. 사용자에게 줄 땐 클립보드로(PowerShell Get-Content -Raw -Encoding UTF8 <파일> | Set-Clipboard).
 
 ## 8. 작업 습관 (한도·품질)
+- **고칠 때마다 `docs/CHANGELOG.md` 맨 위에 한 줄** (날짜 · 무엇 · 왜). 사용자 요청(10-24).
 - 세션 하나 = 작업 한 덩어리. 끝나면 feature-tree·HANDOFF 갱신 → push → "/clear 해도 돼요".
 - 큰 출력은 파일로 받고 필요한 부분만 읽기. 같은 파일 반복해서 통째로 읽지 않기.
 - 계획이 바뀌면 옛 계획을 문서에서 **지우거나 "폐기"라고 표시**(옛 계획이 남아 있으면 다음 세션이 헷갈림).
@@ -86,6 +87,7 @@
 | `HANDOFF.md` (이 문서) | ★ 현재 기준 |
 | `feature-tree.md` | ★ 기능 나무 (현재) |
 | `pack-progress.md` | ★ 팩 제작 진행표 (현재) |
+| `CHANGELOG.md` | ★ 바뀐 것 기록 (고칠 때마다 한 줄) |
 | `curriculum-v2.md` | ★ 공부 순서 절대 기준 |
 | `superpowers/specs/2026-10-20-daily-plan-design.md` | ★ 매일 커리큘럼 설계(확정) |
 | `meeting-2026-10-21.md` | ★ 회의 — 다시 손보기, 시안·컨펌 먼저, 요구서 정리 |

@@ -39,5 +39,6 @@
 - [x] 02 헌법의 역할과 시민 참여 (완자 044~105) — 10-23, make-soc-02.cjs(정답·해설은 tools/packs/soc-key.cjs로 정답지에서 번호로 자동: node make-soc-02.cjs <repo> <정답지 txt>)
 - [x] 03 인권 문제의 양상과 해결 + Ⅰ 도전 기출 (완자 106~158) — 10-23, make-soc-03.cjs (공통 tools/packs/soc-lib.cjs)
 - [x] 05 다양한 정의관의 비교 및 적용 (완자 210~245) — 10-23, make-soc-05.cjs
-- [ ] 06 · 11 · 12 · 14 (같은 방식). 다른 책 ilide.info-2--pr_2e89…pdf(264쪽, 스캔)는 개념 교재 — 차례 16강
+- [x] 06 불평등 해결과 정의의 실현 + Ⅱ 도전 기출 (완자 246~302) — 10-24, make-soc-06.cjs + make-soc-06-challenge.cjs
+- [ ] 11 · 12 · 14 (같은 방식). 다른 책 ilide.info-2--pr_2e89…pdf(264쪽, 스캔)는 개념 교재 — 차례 16강
 - [ ] 문제집 2권 반영
