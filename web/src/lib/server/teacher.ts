@@ -7,6 +7,7 @@ import { DEFAULT_PLAN, forecast, parsePlan, perDayOf, type PlanPrefs } from "@/l
 import { SUBJECTS, studyDate } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { recordChange, type ChangeKind, type Undo } from "./changes";
+import { fieldStream } from "@/lib/partialJson";
 import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { listProgress, saveProgress } from "./packProgress";
 import { getPack, listPacks } from "./packs";
@@ -68,6 +69,8 @@ const SCHEMA = {
     },
   },
   required: ["reply", "actions"],
+  // reply가 먼저 와야 글자가 오는 대로 보여 줄 수 있다
+  propertyOrdering: ["reply", "actions"],
 };
 type Action = {
   type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
@@ -113,18 +116,28 @@ export type TeacherResult =
   | { ok: false; reason: AiFailure | "nokey" | "empty" | "saved" };
 
 /** The student's whole situation in a few lines per pack: stones (✓ = done), next stone, open wrongs. */
-async function situation(me: Me, hidden: string[]) {
-  const [progress, projects] = await Promise.all([listProgress(me).catch(() => ({}) as Record<string, unknown>), listProjects(me).catch(() => [])]);
-  const lines = listPacks().map((p) => {
+const loadSituation = (me: Me) => Promise.all([listProgress(me).catch(() => ({}) as Record<string, unknown>), listProjects(me).catch(() => [])]);
+async function situation(loaded: ReturnType<typeof loadSituation>, hidden: string[]) {
+  const [progress, projects] = await loaded;
+  const packs = listPacks();
+  // 대부분 팩의 돌 순서가 같다: 한 번만 적고, 팩마다는 끝낸 돌 번호만 (글이 짧을수록 AI가 빨리 답한다)
+  const names = (p: (typeof packs)[number]) => p.stages.map((s, k) => `${k} ${s.name}`).join(", ");
+  const counts = new Map<string, number>();
+  packs.forEach((p) => counts.set(names(p), (counts.get(names(p)) ?? 0) + 1));
+  const common = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+  const lines = packs.map((p) => {
     const d = progress[p.id] as { stages?: string[]; done?: string; max?: number } | undefined;
     const isDone = (k: number) => !!d?.done || (d?.stages ? d.stages.includes(p.stages[k].key) : (d?.max ?? 0) >= p.stages[k].to);
-    const stones = p.stages.map((s, k) => `${k} ${s.name}${isDone(k) ? "✓" : ""}`).join(", ");
+    const done = p.stages.map((_, k) => k).filter(isDone);
+    const next = p.stages.findIndex((_, k) => !isDone(k));
+    const state = done.length === p.stages.length ? "전부 끝" : `끝낸 돌 ${done.length ? done.join(",") : "없음"} · 다음 ${next} ${p.stages[next].name}`;
+    const stones = names(p) === common ? state : p.stages.map((s, k) => `${k} ${s.name}${isDone(k) ? "✓" : ""}`).join(", ");
     const wrongs = openWrongs(d as Parameters<typeof openWrongs>[0]).length;
     const subject = SUBJECTS.find((s) => s.id === p.subject)?.name ?? p.subject;
     return `[${p.id}] ${subject} · ${p.title}${hidden.includes(p.id) ? " (숨김: 범위 아님)" : ""} · 문제 ${p.questions}개${wrongs ? ` · 못 고친 오답 ${wrongs}` : ""}\n  돌: ${stones}`;
   });
   const mine = projects.map((x) => `[${x.id}] ${x.kind === "cram" ? "벼락치기" : "문제 모음"} · ${x.title}${x.deadline ? ` · 마감 ${x.deadline}` : ""} · 문제 ${x.questions}개`);
-  return `공부 팩 (과목·단원 순):\n${lines.join("\n")}\n\n내 돌다리:\n${mine.join("\n") || "(없음)"}`;
+  return `공부 팩의 돌 (따로 적지 않은 팩은 모두 이 순서): ${common}\n\n공부 팩 (과목·단원 순):\n${lines.join("\n")}\n\n내 돌다리:\n${mine.join("\n") || "(없음)"}`;
 }
 
 /** 지금 매일 커리큘럼 한 줄 (AI가 분량 이야기를 할 수 있게). */
@@ -166,9 +179,10 @@ function planDiff(before: PlanPrefs | null, next: PlanPrefs) {
 }
 
 /** One turn: my message (+ a file I just gave) → the assistant's answer, and what it changed in my 돌다리. */
-export async function teacherTurn(me: Me, text: string, materialId: string | null): Promise<TeacherResult> {
+export async function teacherTurn(me: Me, text: string, materialId: string | null, onReply?: (soFar: string) => void): Promise<TeacherResult> {
   const body = text.trim().slice(0, 4000);
   if (!body && !materialId) return { ok: false, reason: "empty" };
+  const loaded = loadSituation(me); // 아래와 같이 (기다리는 시간 한 번)
   const [key, moreKeys, { data: profile }, { data: exam }, history] = await Promise.all([
     loadMyKey(me.supabase, me.userId),
     loadGroupKeys(me.supabase),
@@ -195,12 +209,12 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
   const prompt = [
     `오늘: ${today}${exam ? ` · 시험: ${exam.name} ${exam.exam_date} (D-${days})` : ""}`,
     planLine(prefs.plan, today, (exam?.exam_date as string | undefined) ?? null),
-    await situation(me, wasHidden),
+    await situation(loaded, wasHidden),
     `지난 대화:\n${history.slice(-HISTORY).map((h) => `${h.role === "me" ? "학생" : "나"}: ${h.body}`).join("\n") || "(처음)"}`,
     `학생: ${body || "(파일만 보냄)"}${materialNote}`,
   ].join("\n\n");
 
-  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low", hedgeMs: 5000, timeoutMs: 25_000, system: system(prefs.buddy), prompt, schema: SCHEMA, parts });
+  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, timeoutMs: 25_000, system: system(prefs.buddy), prompt, schema: SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
   if (!res.ok) return { ok: false, reason: res.reason };
 
   // do what it decided — each step checked against what really exists

@@ -55,4 +55,51 @@ describe("gemini ladder", () => {
     expect(String(fetchMock.mock.calls[1][0])).toContain(MAIN_LADDER[1]);
     expect((fetchMock.mock.calls[0][1] as { signal: AbortSignal }).signal.aborted).toBe(true);
   });
+
+  const slow = (_u: unknown, init: { signal: AbortSignal }) => new Promise<Response>((_r, rej) => init.signal.addEventListener("abort", () => rej(new Error("aborted"))));
+  const sse = (...texts: string[]) => new Response(texts.map((t) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] })}\n\n`).join(""), { status: 200 });
+
+  it("with hedgeMax 3, two hanging models don't hold the chat: the third answers", async () => {
+    const fetchMock = vi.fn().mockImplementationOnce(slow).mockImplementationOnce(slow).mockResolvedValueOnce(answer());
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await generateJson<{ a: number }>({ key: "k", model: MODEL_MAIN, system: "s", prompt: "p", schema: {}, hedgeMs: 20, hedgeMax: 3 })).toEqual({ ok: true, data: { a: 1 } });
+    expect(String(fetchMock.mock.calls[2][0])).toContain(MAIN_LADDER[2]);
+  });
+
+  it("streams: text arrives as it comes, the first model to speak leads and slower ones rest", async () => {
+    const fetchMock = vi.fn().mockImplementationOnce(slow).mockResolvedValueOnce(sse('{"reply": "와아', '…!"}'));
+    vi.stubGlobal("fetch", fetchMock);
+    const seen: string[] = [];
+    const res = await generateJson<{ reply: string }>({ key: "k", model: MODEL_MAIN, system: "s", prompt: "p", schema: {}, hedgeMs: 20, onText: (t) => seen.push(t) });
+    expect(res).toEqual({ ok: true, data: { reply: "와아…!" } });
+    expect(seen).toEqual(['{"reply": "와아', '{"reply": "와아…!"}']);
+    expect(String(fetchMock.mock.calls[1][0])).toContain("streamGenerateContent");
+    expect((fetchMock.mock.calls[0][1] as { signal: AbortSignal }).signal.aborted).toBe(true);
+    // the hanging model rests: the next chat starts with the one that answered
+    fetchMock.mockResolvedValueOnce(sse('{"reply": "또"}'));
+    await generateJson({ key: "k", model: MODEL_MAIN, system: "s", prompt: "p", schema: {}, onText: () => {} });
+    expect(String(fetchMock.mock.calls[2][0])).toContain(MAIN_LADDER[1]);
+  });
+
+  it("a model that has started thinking (thought summary arrived) is waited for, not hedged", async () => {
+    const enc = new TextEncoder();
+    const chunk = (part: object) => enc.encode(`data: ${JSON.stringify({ candidates: [{ content: { parts: [part] } }] })}\n\n`);
+    const thinking = () =>
+      new Response(
+        new ReadableStream({
+          async start(c) {
+            c.enqueue(chunk({ text: "생각 중", thought: true }));
+            await new Promise((r) => setTimeout(r, 120));
+            c.enqueue(chunk({ text: '{"a":1}' }));
+            c.close();
+          },
+        }),
+        { status: 200 },
+      );
+    const fetchMock = vi.fn().mockImplementationOnce(async () => thinking());
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await generateJson<{ a: number }>({ key: "k", model: MODEL_MAIN, system: "s", prompt: "p", schema: {}, thinking: "low", hedgeMs: 20 })).toEqual({ ok: true, data: { a: 1 } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body).generationConfig.thinkingConfig.includeThoughts).toBe(true);
+  });
 });

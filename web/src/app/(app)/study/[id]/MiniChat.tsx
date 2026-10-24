@@ -2,6 +2,7 @@
 
 import { PushLink } from "@/components/PushLink";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { streamTurn } from "@/lib/streamTurn";
 import styles from "./pack.module.css";
 
 type Link = { label: string; href?: string };
@@ -23,11 +24,13 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [working, setWorking] = useState("");
+  /** 지금 오고 있는 답 (스트리밍) */
+  const [live, setLive] = useState("");
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
-  }, [turns, busy]);
+  }, [turns, busy, live]);
 
   async function send(q: string) {
     const ask = q.trim();
@@ -38,9 +41,8 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
     setBusy(true);
     try {
       const body = { packId, topic, turns: next.map(({ role, text }) => ({ role, text })) };
-      const res = (await (await fetch("/api/study/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json()) as
-        | { ok: true; text: string; done?: Link[]; jobs?: Record<string, unknown>[] }
-        | { ok: false; reason: string };
+      const res = await streamTurn<{ ok: true; text: string; done?: Link[]; jobs?: Record<string, unknown>[] }>("/api/study/chat", body, setLive);
+      setLive("");
       const after = [...next, { role: "ai" as const, text: res.ok ? res.text : (FAIL[res.reason] ?? "지금은 대답을 못 했어. 다시 보내 줘."), links: res.ok ? res.done : undefined }];
       setTurns(after);
       // "이런 문제 더 만들어 줘" 같은 긴 일: 이어서 바로 하고 버튼으로 알려 준다
@@ -52,6 +54,7 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
     } catch {
       setTurns([...next, { role: "ai", text: "인터넷이 끊겼나 봐. 다시 보내 줘." }]);
     }
+    setLive("");
     setBusy(false);
     setWorking("");
   }
@@ -92,7 +95,7 @@ export function MiniChat({ packId, topic, open, onClose }: { packId: string; top
             )}
           </div>
         ))}
-        {busy && <p className={styles.chatAi}>{working || "생각하는 중…"}</p>}
+        {busy && <p className={styles.chatAi}>{live || working || "생각하는 중…"}</p>}
       </div>
       <form
         className={styles.chatForm}

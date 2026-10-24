@@ -79,6 +79,17 @@
   animation: blink 1.2s ease-in-out infinite;
 }
 
+/* 답이 오는 중: 글자 끝 깜빡이 */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: currentColor;
+  animation: blink 1s steps(2) infinite;
+}
+
 .marks {
   display: flex;
   flex-wrap: wrap;
@@ -270,7 +281,8 @@
 @media (prefers-reduced-motion: reduce) {
   .me,
   .buddy,
-  .typing {
+  .typing,
+  .caret {
     animation: none;
   }
 }

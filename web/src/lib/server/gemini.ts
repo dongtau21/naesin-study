@@ -87,17 +87,28 @@ type JsonCall = {
   moreKeys?: string[];
   /** wait this long for one answer (default 45s; health checks use less) */
   timeoutMs?: number;
-  /** 채팅처럼 빨라야 하는 일: 이 시간(ms) 안에 답이 없으면 다음 모델을 같이 부른다 */
+  /**
+   * 이 시간(ms) 안에 모델이 말을 시작하지 않으면(생각 요약·글자 둘 다 없음) 다음 모델을 같이 부른다.
+   * 기본 8초(사진·PDF 20초) — 요즘 3.8·3.7이 아무 말 없이 40~80초 붙잡는다(10-24 측정). 채팅은 1.5초.
+   */
   hedgeMs?: number;
+  /** hedgeMs마다 하나씩 더, 동시에 최대 몇 개까지 (기본 2) */
+  hedgeMax?: number;
+  /** 글자가 오는 대로 받기 (스트리밍): 지금까지 온 JSON 글자 전부. ""는 "처음부터 다시"(이끌던 모델이 중간에 멈춤) */
+  onText?: (raw: string) => void;
   signal?: AbortSignal;
 };
 /** 방금 503(사용자 많음)·시간 초과였던 모델은 잠깐(3분) 건너뛴다 — 매번 느린 모델부터 기다리지 않게 (서버가 살아 있는 동안만 기억) */
 const COOL_MS = 3 * 60_000;
+/** 더 먼저 불렀는데 다른 모델보다 늦게 말한 모델 (요즘 3.8·3.7이 40~80초 붙잡음, 10-24 측정): 10분 뒤로 */
+const SLOW_MS = 10 * 60_000;
 const coolUntil = new Map<string, number>();
 const cooling = (model: string) => (coolUntil.get(model) ?? 0) > Date.now();
 /** tests only */
 export const resetCooling = () => coolUntil.clear();
 
+/** 생각 요약·글자가 처음 오는 순간 = 이 모델은 살아 있다 */
+type Chunk = (raw: string | null) => void;
 type Once<T> = { ok: true; data: T } | { ok: false; reason: AiFailure | "missing"; perDay?: boolean; retryMs?: number; busy?: boolean };
 
 /** A 429 says which limit was hit: per minute (wait a little) or per day (this model is done for today). */
@@ -142,34 +153,65 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
   type Step = (typeof steps)[number];
   type Done = { step: Step; res: Once<T> };
   const pending = [...steps];
-  const active = new Map<Step, { p: Promise<Done>; ctl: AbortController }>();
+  const active = new Map<Step, { p: Promise<Done>; ctl: AbortController; at: number }>();
+  // 모든 호출은 스트리밍으로 받는다: 먼저 말을 시작한 모델(생각 요약이든 글자든)이 이끈다 —
+  // 나머지는 끊고, 더 먼저 불렀는데 아직 말이 없는 모델은 한동안 뒤로
+  let leader: Step | null = null;
+  const cut = new Set<Step>();
+  const onChunk = (step: Step, raw: string | null) => {
+    if (cut.has(step)) return;
+    if (!leader) {
+      leader = step;
+      const mine = active.get(step)?.at ?? Date.now();
+      active.forEach((r, s) => {
+        if (s === step) return;
+        cut.add(s);
+        r.ctl.abort();
+        if (r.at < mine) coolUntil.set(s.model, Date.now() + SLOW_MS);
+      });
+    }
+    if (leader === step && raw !== null) opts.onText?.(raw);
+  };
+  const hedgeMs = opts.hedgeMs ?? (opts.parts?.length ? 20_000 : 8_000);
   const launch = (otherModel: boolean) => {
     const models = new Set([...active.keys()].map((s) => s.model));
     const at = pending.findIndex((s) => !dead.has(s.key) && !busy.has(s.model) && !(otherModel && models.has(s.model)));
     if (at < 0) return false;
     const [step] = pending.splice(at, 1);
     const ctl = new AbortController();
-    const p = callOnce<T>({ ...opts, key: step.key, model: step.model, thinking: step.model.startsWith("gemini-2") ? undefined : opts.thinking, signal: ctl.signal }).then((res) => ({ step, res }));
-    active.set(step, { p, ctl });
+    const p = callOnce<T>({ ...opts, key: step.key, model: step.model, thinking: step.model.startsWith("gemini-2") ? undefined : opts.thinking, signal: ctl.signal }, (raw) => onChunk(step, raw)).then((res) => ({ step, res }));
+    active.set(step, { p, ctl, at: Date.now() });
     return true;
   };
   const stopAll = () => active.forEach((r) => r.ctl.abort());
   launch(false);
   while (active.size) {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const hedge = opts.hedgeMs && active.size < 2 ? new Promise<null>((r) => (timer = setTimeout(() => r(null), opts.hedgeMs))) : null;
-    const won = await Promise.race([...[...active.values()].map((r) => r.p), ...(hedge ? [hedge] : [])]);
+    const hedge: Promise<null> | null = hedgeMs && !leader && active.size < (opts.hedgeMax ?? 2) ? new Promise<null>((r) => (timer = setTimeout(() => r(null), hedgeMs))) : null;
+    const won: Done | null = await Promise.race([...[...active.values()].map((r) => r.p), ...(hedge ? [hedge] : [])]);
     clearTimeout(timer);
     if (!won) {
-      launch(true);
+      if (!leader) launch(true); // 기다리는 사이 누가 말을 시작했으면 그대로
       continue;
     }
+    const wonAt = active.get(won.step)?.at ?? 0;
     active.delete(won.step);
-    const { step, res } = won;
+    const { step, res }: Done = won;
+    // 우리가 끊은 것 (다른 모델이 먼저 말하기 시작함)
+    if (cut.has(step)) continue;
     if (res.ok) {
+      // 먼저 불렀는데 아직 답이 없는 모델은 한동안 뒤로
+      active.forEach((r, s) => r.at < wonAt && coolUntil.set(s.model, Date.now() + SLOW_MS));
       stopAll();
+      // 한꺼번에 끝까지 온 답(스트리밍이 아닌 모델)도 화면에 한 번은 보낸다
+      if (opts.onText && leader !== step) opts.onText(JSON.stringify(res.data));
       if (step.i > 0 && main) await markLite(LITE_LADDER.includes(step.model) ? "lite" : "backup");
       return res;
+    }
+    if (leader === step) {
+      // 이끌던 모델이 말하다 멈춤: 화면은 처음부터, 다음 모델로
+      leader = null;
+      opts.onText?.("");
     }
     if (res.reason === "invalid") {
       // a key Google refuses: try the next key (the shared one) instead of giving up
@@ -210,9 +252,11 @@ async function markLite(mode: LiteMode) {
   }
 }
 
-async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
+/** onChunk가 있으면 스트리밍(SSE)으로 받으며 생각 요약·글자가 올 때마다 알린다. */
+async function callOnce<T>(opts: JsonCall, onChunk?: Chunk): Promise<Once<T>> {
   try {
-    const res = await fetch(`${BASE}/models/${opts.model}:generateContent`, {
+    const stream = !!onChunk;
+    const res = await fetch(`${BASE}/models/${opts.model}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`, {
       method: "POST",
       headers: { "x-goog-api-key": opts.key, "content-type": "application/json" },
       body: JSON.stringify({
@@ -221,7 +265,8 @@ async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
         generationConfig: {
           responseMimeType: "application/json",
           responseSchema: opts.schema,
-          ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking } } : {}),
+          // includeThoughts: 생각하는 동안에도 요약이 먼저 와서 "살아 있음"을 바로 안다
+          ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking, ...(stream ? { includeThoughts: true } : {}) } } : {}),
         },
       }),
       signal: AbortSignal.any([AbortSignal.timeout(opts.timeoutMs ?? (opts.parts?.length ? MEDIA_TIMEOUT_MS : TIMEOUT_MS)), ...(opts.signal ? [opts.signal] : [])]),
@@ -233,16 +278,56 @@ async function callOnce<T>(opts: JsonCall): Promise<Once<T>> {
       const reason = classify(res.status, err);
       return reason === "quota" ? { ok: false, reason, ...quotaOf(err) } : { ok: false, reason };
     }
-    const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
-    const text = (body.candidates?.[0]?.content?.parts ?? [])
-      .filter((p) => typeof p.text === "string" && !p.thought)
-      .map((p) => p.text)
-      .join("");
+    const text = stream && res.body ? await readStream(res.body, onChunk!) : textOf(await res.json());
     if (!text) return { ok: false, reason: "failed" };
     return { ok: true, data: JSON.parse(text) as T };
   } catch {
     return { ok: false, reason: "failed" };
   }
+}
+
+type GenBody = { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+const textOf = (body: GenBody) =>
+  (body.candidates?.[0]?.content?.parts ?? [])
+    .filter((p) => typeof p.text === "string" && !p.thought)
+    .map((p) => p.text)
+    .join("");
+
+/** SSE("data: {...}" 줄들)를 읽으며 지금까지 온 글자를 계속 알려 준다 (생각 요약만 온 조각은 null). SSE가 아니면 통째 JSON. */
+async function readStream(body: ReadableStream<Uint8Array>, onChunk: Chunk) {
+  const reader = body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  let text = "";
+  let all = "";
+  let sse = false;
+  const line = (l: string) => {
+    if (!l.startsWith("data:")) return;
+    sse = true;
+    try {
+      const add = textOf(JSON.parse(l.slice(5)) as GenBody);
+      if (add) text += add;
+      onChunk(add ? text : null);
+    } catch {
+      // 반쪽 줄은 없음 (줄 단위로 자름); 깨진 줄은 건너뜀
+    }
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const piece = dec.decode(value, { stream: true });
+    if (all.length < 1_000_000) all += piece;
+    buf += piece;
+    const lines = buf.split("\n");
+    buf = lines.pop() ?? "";
+    lines.forEach((l) => line(l.trim()));
+  }
+  line(buf.trim());
+  if (sse) return text;
+  // 스트리밍이 아닌 답(통째 JSON)
+  const whole = textOf(JSON.parse(all) as GenBody);
+  if (whole) onChunk(whole);
+  return whole;
 }
 
 /**

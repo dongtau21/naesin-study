@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NoteStage, Pack, PackLine } from "@/lib/packs";
+import { fieldStream } from "@/lib/partialJson";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { generateJson, MODEL_MAIN, type AiFailure } from "./gemini";
 import { getPack } from "./packs";
@@ -45,6 +46,8 @@ const SCHEMA = {
     },
   },
   required: ["text", "actions"],
+  // text가 먼저 와야 글자가 오는 대로 보여 줄 수 있다
+  propertyOrdering: ["text", "actions"],
 };
 
 /**
@@ -52,7 +55,7 @@ const SCHEMA = {
  * 아직 안 푼 문제면 정답을 바로 말하지 않고 생각할 길부터 알려 준다. 말하면 이 단원을 바로 바꾼다:
  * 비슷한·어려운 문제 새로 만들어 넣기, 설명을 내 자료로 저장, 어려운 문제 모음, 오답 다시 풀기.
  */
-export async function packChat(me: Me, packId: string, topic: string, turns: ChatTurn[]): Promise<PackChatResult> {
+export async function packChat(me: Me, packId: string, topic: string, turns: ChatTurn[], onText?: (soFar: string) => void): Promise<PackChatResult> {
   const pack: Pack | null = getPack(packId) ?? (await getProject(me, packId)) ?? (await getReview(me, packId));
   if (!pack) return { ok: false, reason: "notfound" };
   const own = !pack.cram; // 내 돌다리엔 문제를 얹지 않는다 (공부 팩만)
@@ -65,7 +68,8 @@ export async function packChat(me: Me, packId: string, topic: string, turns: Cha
     model: MODEL_MAIN,
     fallback: true,
     thinking: "low",
-    hedgeMs: 6000,
+    hedgeMs: 2000,
+    hedgeMax: 3,
     timeoutMs: 25_000,
     system: [
       "너는 고등학생 내신 공부 앱 안의 과외 선생님이야. 학생이 공부하다가 막힌 걸 옆에서 바로 물어보는 미니 채팅이야. Claude처럼 정확하고 친절하게.",
@@ -95,6 +99,7 @@ export async function packChat(me: Me, packId: string, topic: string, turns: Cha
       "선생님의 다음 답을 text에 써.",
     ].join("\n\n"),
     schema: SCHEMA,
+    onText: onText && fieldStream("text", onText),
   });
   if (!res.ok) return { ok: false, reason: res.reason };
 

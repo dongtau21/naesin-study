@@ -10,6 +10,7 @@ import { SUBJECTS, type SubjectId } from "@/lib/setup";
 import { guessKind, guessSubject, kindsFor, materialTitle } from "@/lib/teacherIntent";
 import { uploadMaterial } from "@/lib/uploadClient";
 import { useKeyboardInset } from "@/lib/keyboard";
+import { streamTurn } from "@/lib/streamTurn";
 import styles from "./teacher.module.css";
 
 type Link = { label: string; href?: string; kind?: ChangeKind; id?: number };
@@ -85,6 +86,7 @@ async function call(url: string, body?: unknown, method?: string): Promise<Json 
     return null;
   }
 }
+type Turn = { ok: boolean; reason?: string; reply?: ChatMessage; done?: Link[]; jobs?: Record<string, unknown>[] };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -98,6 +100,8 @@ export function TeacherChat({ history, subjects, hasKey, ask, packs = [], todayC
   const [kind, setKind] = useState<MaterialKind | null>(null);
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  /** 지금 오고 있는 답 (스트리밍) */
+  const [live, setLive] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [changes, setChanges] = useState<Change[] | null>(todayChanges ?? null);
   const [allOpen, setAllOpen] = useState(false);
@@ -121,7 +125,7 @@ export function TeacherChat({ history, subjects, hasKey, ask, packs = [], todayC
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end", behavior: messages.length > history.length ? "smooth" : "instant" });
-  }, [messages.length, busy, history.length]);
+  }, [messages.length, busy, history.length, live]);
 
   // 오늘 AI가 바꾼 것 (SQL 0025 전이면 null → 띠·되돌리기 숨김)
   useEffect(() => {
@@ -230,9 +234,9 @@ export function TeacherChat({ history, subjects, hasKey, ask, packs = [], todayC
 
     setBusy("생각하는 중…");
     try {
-      const r = await fetch("/api/teacher", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: body, materialId }) });
-      const res = (await r.json()) as { ok: boolean; reason?: string; reply?: ChatMessage; done?: Link[]; jobs?: Record<string, unknown>[] };
+      const res = (await streamTurn<Turn>("/api/teacher", { text: body, materialId }, (v) => alive.current && setLive(v || null))) as Turn;
       if (!res.ok || !res.reply) throw Object.assign(new Error("ai"), { reason: res.reason ?? "failed" });
+      setLive(null);
       setMessages((m) => [...m, { ...res.reply!, links: res.done }]);
       // 노션 AI처럼: 오래 걸리는 일(벼락치기 만들기, 자료를 단원에 넣기)은 이어서 바로 한다
       for (const job of res.jobs ?? []) if (alive.current) await runJob(job);
@@ -244,6 +248,7 @@ export function TeacherChat({ history, subjects, hasKey, ask, packs = [], todayC
         { id: localId--, role: "buddy", body: FAILED[reason] ?? FAILED.failed, material_id: null, created_at: "", failed: reason, retry: reason === "nokey" || reason === "invalid" ? undefined : { text: body, materialId } },
       ]);
     } finally {
+      setLive(null);
       setBusy(null);
     }
   }
@@ -345,11 +350,23 @@ export function TeacherChat({ history, subjects, hasKey, ask, packs = [], todayC
             </li>
           ),
         )}
-        {busy && (
+        {live ? (
           <li className={styles.buddy} aria-live="polite">
-            <Mascot mood="think" size={36} />
-            <p className={styles.typing}>{busy}</p>
+            <Mascot mood="happy" size={36} />
+            <div>
+              <p>
+                {live}
+                <i className={styles.caret} aria-hidden="true" />
+              </p>
+            </div>
           </li>
+        ) : (
+          busy && (
+            <li className={styles.buddy} aria-live="polite">
+              <Mascot mood="think" size={36} />
+              <p className={styles.typing}>{busy}</p>
+            </li>
+          )
         )}
         <div ref={endRef} />
       </ol>
