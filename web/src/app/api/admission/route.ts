@@ -9,7 +9,7 @@ export const maxDuration = 120;
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const num = (v: unknown, lo: number, hi: number) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
-export type UnivRow = { univ: string; dept: string; type: string; year: string; cut50: number | null; cut70: number | null; scale: "9" | "5"; rate: string | null; src: number; fit?: Fit; chance?: number; gap?: number };
+export type UnivRow = { univ: string; dept: string; type: string; year: string; cut50: number | null; cut70: number | null; scale: "9" | "5"; rate: string | null; fill: string | null; src: number; fit?: Fit; chance?: number; gap?: number };
 export type Source = { n: number; title: string; url: string };
 
 /** 여러 검색어를 한꺼번에 → 주소 겹친 건 하나로 */
@@ -24,11 +24,17 @@ async function searchMany(queries: string[], per = 6): Promise<Hit[]> {
   });
 }
 
-/** 검색 결과 + 위쪽 몇 페이지 본문 → AI한테 줄 자료 묶음 */
-async function sourcePack(hits: Hit[], pages = 5, max = 6000) {
-  const bodies = await Promise.all(hits.slice(0, pages).map((h) => pageText(h.url, max)));
+const isPdf = (h: Hit) => /\.pdf($|\?)|download|file/i.test(h.url) || /pdf/i.test(h.title);
+
+/**
+ * 검색 결과 + 위쪽 몇 페이지 본문 → AI한테 줄 자료 묶음.
+ * 대학 입학처가 올린 입시결과 PDF(원본 숫자)를 먼저 읽고, focus(대학·학과 이름)가 나오는 쪽부터.
+ */
+async function sourcePack(found: Hit[], pages = 5, max = 6000, focus: string[] = []) {
+  const hits = [...found.filter(isPdf), ...found.filter((h) => !isPdf(h))];
+  const bodies = await Promise.all(hits.slice(0, pages).map((h) => pageText(h.url, max, focus)));
   const text = hits.map((h, i) => `[${i + 1}] ${h.title} (${h.url})\n요약: ${h.snippet}${bodies[i] ? `\n본문: ${bodies[i]}` : ""}`).join("\n\n");
-  return { text: text.slice(0, 30000), sources: hits.map((h, i) => ({ n: i + 1, title: h.title, url: h.url })) };
+  return { text: text.slice(0, 32000), sources: hits.map((h, i) => ({ n: i + 1, title: h.title, url: h.url })) };
 }
 
 const NO_MAKEUP = "자료에 없는 숫자는 절대 지어내지 마. 못 찾으면 비워 둬(null). 반말 말고 '~요' 체로 짧고 친근하게.";
@@ -45,7 +51,8 @@ export async function POST(request: Request) {
   if (!me) return json({ ok: false, reason: "signin" }, 401);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const [key, moreKeys] = await Promise.all([loadMyKey(me.supabase, me.userId), loadGroupKeys(me.supabase)]);
-  const ai = { key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, pool: "material" as const, thinking: "low" as const };
+  // 표 읽기·진단은 Gemini로 (빠른 공용 AI는 긴 자료에서 형식을 자주 틀림)
+  const ai = { key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low" as const };
 
   if (b.kind === "univ") {
     const univ = str(b.univ, 30);
@@ -57,18 +64,26 @@ export async function POST(request: Request) {
     const my9 = avg5 ? to9(avg5) : null;
     const target = [univ, dept].filter(Boolean).join(" ") || [region, field].filter(Boolean).join(" ");
     if (!target) return json({ ok: false, reason: "invalid" });
+    // 원본(입학처 PDF) 검색어 + 정리 글 검색어를 같이: 해마다 따로 찾아 3개년을 모은다
     const queries = univ
-      ? [`${univ} ${dept} ${type} 입시결과 70% 컷`, `${univ} ${type} 입결 학과별 2025 2024`, `${univ} 입학처 ${type} 전형결과 등급`, `adiga ${univ} ${dept} 입시결과`]
-      : [`${region} ${field} 학과 ${type} 입결 70% 컷 2025`, `${region} 대학 ${field} ${type} 입시결과 등급컷`, `${field} ${type} 입결 대학별 정리 ${region}`];
+      ? [
+          `${univ} 2025학년도 수시 입시결과 ${type} filetype:pdf`,
+          `${univ} 2024학년도 수시 입시결과 ${type} filetype:pdf`,
+          `${univ} 입학처 전형결과 ${type} 70% cut`,
+          `${univ} ${dept} ${type} 입결 70% 컷`,
+          `${univ} ${type} 입결 학과별 2025 2024 2023`,
+        ]
+      : [`${region} ${field} 학과 ${type} 입결 70% 컷 2025`, `${region} 대학 ${field} ${type} 입시결과 등급컷`, `${field} ${type} 입결 대학별 정리 ${region}`, `${region} 국립대 ${type} 입시결과 ${field} filetype:pdf`];
     const hits = await searchMany(queries);
     if (!hits.length) return json({ ok: false, reason: "nosearch" });
-    const { text, sources } = await sourcePack(hits, 6);
+    const { text, sources } = await sourcePack(hits, 7, 5500, [univ, dept, dept.replace(/과$|학과$|학부$/, ""), type, field].filter(Boolean));
     const res = await generateJson<{ rows?: Omit<UnivRow, "fit" | "chance" | "gap">[]; summary?: string; tips?: string[] }>({
       ...ai,
       system: [
         "너는 한국 고등학생의 대학 입시 결과(입결)를 정리하는 도우미야. 아래 [번호] 검색 자료에서 대학·학과·전형·연도별 등급 컷을 표로 뽑아.",
-        "rows: 학과 하나·연도 하나가 한 줄. cut50 = 50% 컷(또는 평균), cut70 = 70% 컷(등록자 70% 등급). 등급 숫자만(예 2.31). rate = 경쟁률(예 '8.2:1', 없으면 null). scale = 그 숫자가 9등급제면 '9', 5등급제면 '5' (지금 나온 입결은 거의 9등급제). src = 그 숫자가 나온 자료 번호.",
-        "여러 해가 자료에 있으면 해마다 따로 줄을 만들어. 최대 30줄, 요청과 관련 있는 학과 위주. " + NO_MAKEUP,
+        "rows: 학과 하나·연도 하나가 한 줄. cut50 = 50% 컷(또는 평균), cut70 = 70% 컷(등록자 70% 등급). 등급 숫자만(예 2.31). rate = 경쟁률(예 '8.2:1', 없으면 null). fill = 충원 합격 순위·충원율(예 '10' 또는 '120%', 없으면 null). scale = 그 숫자가 9등급제면 '9', 5등급제면 '5' (지금 나온 입결은 거의 9등급제). src = 그 숫자가 나온 자료 번호.",
+        "[PDF n쪽]이 붙은 자료는 대학 입학처가 낸 입시결과 원본이야 — 블로그·기사보다 원본 숫자를 먼저 써. 원본 표는 보통 '모집단위 모집인원 경쟁률 충원순위 50%cut 70%cut' 순서로 붙어 있으니 열 순서를 보고 정확히 읽어.",
+        "여러 해가 자료에 있으면 해마다 따로 줄을 만들어(3개년이면 3줄). 최대 40줄, 요청과 관련 있는 학과 위주. " + NO_MAKEUP,
         "summary: 2~3문장 요약(어느 정도 등급이면 되는지). tips: 지원 전략 조언 2~4개 (전형 특징, 수능 최저 있으면 말하기 등).",
       ].join("\n"),
       prompt: `요청: ${target} · 전형 ${type}${region && univ ? ` · 지역 ${region}` : ""}${field && univ ? ` · 계열 ${field}` : ""}\n\n검색 자료:\n${text}`,
@@ -79,7 +94,7 @@ export async function POST(request: Request) {
             type: "ARRAY",
             items: {
               type: "OBJECT",
-              properties: { univ: { type: "STRING" }, dept: { type: "STRING" }, type: { type: "STRING" }, year: { type: "STRING" }, cut50: { type: "NUMBER", nullable: true }, cut70: { type: "NUMBER", nullable: true }, scale: { type: "STRING" }, rate: { type: "STRING", nullable: true }, src: { type: "INTEGER" } },
+              properties: { univ: { type: "STRING" }, dept: { type: "STRING" }, type: { type: "STRING" }, year: { type: "STRING" }, cut50: { type: "NUMBER", nullable: true }, cut70: { type: "NUMBER", nullable: true }, scale: { type: "STRING" }, rate: { type: "STRING", nullable: true }, fill: { type: "STRING", nullable: true }, src: { type: "INTEGER" } },
               required: ["univ", "dept", "year", "src"],
             },
           },
@@ -92,12 +107,12 @@ export async function POST(request: Request) {
     if (!res.ok) return json({ ok: false, reason: res.reason });
     const rows: UnivRow[] = (res.data.rows ?? [])
       .filter((r) => r.univ && r.dept && sources[r.src - 1] && (num(r.cut70, 1, 9) || num(r.cut50, 1, 9)))
-      .slice(0, 30)
+      .slice(0, 40)
       .map((r) => {
         const cut50 = num(r.cut50, 1, 9);
         const cut70 = num(r.cut70, 1, 9);
         const scale = r.scale === "5" ? "5" : "9";
-        const row: UnivRow = { univ: str(r.univ, 30), dept: str(r.dept, 40), type: str(r.type, 30) || type, year: str(r.year, 10), cut50, cut70, scale, rate: r.rate ? str(r.rate, 20) : null, src: r.src };
+        const row: UnivRow = { univ: str(r.univ, 30), dept: str(r.dept, 40), type: str(r.type, 30) || type, year: str(r.year, 10), cut50, cut70, scale, rate: r.rate ? str(r.rate, 20) : null, fill: r.fill ? str(r.fill, 20) : null, src: r.src };
         const cut = cut70 ?? cut50;
         if (cut && avg5) Object.assign(row, fitOf(scale === "5" ? avg5 : my9!, cut));
         return row;

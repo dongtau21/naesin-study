@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { FIT_COLOR, to9, type Fit, type Scores } from "@/lib/admission";
+import { FIT_COLOR, predict, to9, type Fit, type Prediction, type Scores } from "@/lib/admission";
 import type { Source, UnivRow } from "@/app/api/admission/route";
 import styles from "./admission.module.css";
 
@@ -9,10 +9,10 @@ const REGIONS = ["부산·경남", "서울", "경기·인천", "대구·경북",
 const FIELDS = ["사범", "인문", "사회", "상경", "공학", "자연", "의약", "간호", "예체능"];
 const TYPES = ["학생부교과", "학생부종합", "지역인재", "논술"];
 const QUICK = ["부산대", "부경대", "동아대", "경북대", "부산교대", "서울대", "연세대", "고려대"];
-const STEPS = ["공개 입결 검색 중", "대학 입학처·대학어디가 자료 읽는 중", "학과·연도별로 정리 중", "내 성적이랑 비교 중"];
+const STEPS = ["입학처 입시결과 PDF 찾는 중", "원본 PDF·공개 자료 읽는 중", "학과·연도별 50%·70% 컷 정리 중", "3개년 추세로 내년 컷 예측 중"];
 
 type Result = { rows: UnivRow[]; summary: string; tips: string[]; sources: Source[]; my9: number | null };
-type Group = { key: string; univ: string; dept: string; type: string; rows: UnivRow[] };
+type Group = { key: string; univ: string; dept: string; type: string; rows: UnivRow[]; pred?: Prediction | null };
 
 /** 같은 대학·학과·전형은 한 카드로, 해마다 줄 (최근 해 먼저) */
 function groupRows(rows: UnivRow[]): Group[] {
@@ -90,13 +90,16 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
   const liked = (g: Group) => scores.likes.some((l) => l.univ === g.univ && l.dept === g.dept && l.type === g.type);
   function toggleLike(g: Group) {
     const top = g.rows[0];
-    const likes = liked(g) ? scores.likes.filter((l) => !(l.univ === g.univ && l.dept === g.dept && l.type === g.type)) : [...scores.likes, { univ: g.univ, dept: g.dept, type: g.type, cut70: (top.scale === "5" ? undefined : (top.cut70 ?? top.cut50)) ?? undefined, year: top.year }].slice(0, 30);
+    const likes = liked(g) ? scores.likes.filter((l) => !(l.univ === g.univ && l.dept === g.dept && l.type === g.type)) : [...scores.likes, { univ: g.univ, dept: g.dept, type: g.type, cut70: top.scale === "5" ? undefined : (groups.find((x) => x.key === g.key)?.pred?.est ?? top.cut70 ?? top.cut50 ?? undefined), year: top.year }].slice(0, 30);
     onChange({ ...scores, likes });
   }
 
-  const groups = result ? groupRows(result.rows) : [];
+  // 업체식 예측: 3개년 가중 평균 + 추세 → 내년 예상 70% 컷, 50→70 간격으로 폭 → 합격 가능성
+  const my9 = avg ? (result?.my9 ?? to9(avg)) : null;
+  const groups = (result ? groupRows(result.rows) : []).map((g) => ({ ...g, pred: avg ? predict(g.rows, g.rows[0].scale === "5" ? avg : my9!) : null }));
+  if (avg) groups.sort((a, b) => (b.pred?.chance ?? -1) - (a.pred?.chance ?? -1));
   const counts = groups.reduce<Record<string, number>>((m, g) => {
-    const f = g.rows[0].fit;
+    const f = g.pred?.fit;
     if (f) m[f] = (m[f] ?? 0) + 1;
     return m;
   }, {});
@@ -170,7 +173,7 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
               </li>
             ))}
           </ul>
-          <small>공개 자료를 여러 곳에서 모아서 20초쯤 걸려요</small>
+          <small>입학처 원본 PDF까지 읽어서 30~40초쯤 걸려요</small>
         </div>
       )}
 
@@ -214,7 +217,7 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
                         {g.dept} · {g.type}
                       </span>
                     </div>
-                    <FitBadge fit={g.rows[0].fit} chance={g.rows[0].chance} />
+                    <FitBadge fit={g.pred?.fit} chance={g.pred?.chance} />
                     <button type="button" className={styles.star} aria-pressed={liked(g)} aria-label="관심 대학" onClick={() => toggleLike(g)}>
                       {liked(g) ? "★" : "☆"}
                     </button>
@@ -226,6 +229,7 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
                         <th>50% 컷</th>
                         <th>70% 컷</th>
                         <th>경쟁률</th>
+                        <th>충원</th>
                         <th>출처</th>
                       </tr>
                     </thead>
@@ -239,6 +243,7 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
                             {r.scale === "5" && <small> (5등급)</small>}
                           </td>
                           <td>{r.rate ?? "—"}</td>
+                          <td>{r.fill ?? "—"}</td>
                           <td>
                             <a href={result.sources[r.src - 1]?.url} target="_blank" rel="noreferrer">
                               [{r.src}]
@@ -248,10 +253,16 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
                       ))}
                     </tbody>
                   </table>
-                  {typeof g.rows[0].gap === "number" && (
-                    <p className={styles.gap}>
-                      {g.rows[0].gap >= 0 ? `컷보다 ${g.rows[0].gap.toFixed(2)}등급 여유` : `컷까지 ${Math.abs(g.rows[0].gap).toFixed(2)}등급 더 올려야`} (9등급제 환산 기준)
-                    </p>
+                  {g.pred && (
+                    <div className={styles.predict}>
+                      <span>
+                        내년 예상 70% 컷 <b>{g.pred.est.toFixed(2)}</b>
+                        {g.pred.trend !== null && g.pred.trend !== 0 && <em data-up={g.pred.trend > 0 || undefined}>{g.pred.trend > 0 ? `▼ 쉬워지는 중 +${g.pred.trend.toFixed(2)}` : `▲ 어려워지는 중 ${g.pred.trend.toFixed(2)}`}</em>}
+                      </span>
+                      <small>
+                        {g.pred.gap >= 0 ? `예상 컷보다 ${g.pred.gap.toFixed(2)}등급 여유` : `예상 컷까지 ${Math.abs(g.pred.gap).toFixed(2)}등급 더`} · {g.pred.years}개년 · 폭 ±{g.pred.sd.toFixed(2)}
+                      </small>
+                    </div>
                   )}
                 </li>
               ))}
@@ -290,9 +301,10 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
         <section className={styles.how}>
           <b>이렇게 찾아 줘요</b>
           <ol>
-            <li>대학 입학처 입시 결과 · 대학어디가 공개 자료 · 입시 기사를 여러 검색어로 모아요</li>
-            <li>AI가 자료에 있는 숫자만 학과·연도별로 뽑아요 (없으면 비워 둬요)</li>
-            <li>내 평균을 9등급제로 바꿔서 70% 컷과 비교 → 안정 · 적정 · 소신 · 상향</li>
+            <li>대학 입학처가 올린 입시결과 PDF 원본을 해마다 찾아서 직접 읽어요 (+ 대학어디가 공개 자료 · 입시 기사)</li>
+            <li>AI가 원본에 있는 숫자만 학과·연도별로 뽑아요: 50%·70% 컷 · 경쟁률 · 충원 (없으면 비워 둬요)</li>
+            <li>3개년 가중 평균 + 추세로 내년 70% 컷을 예측하고, 50%→70% 간격으로 합격자 분포 폭을 잡아요</li>
+            <li>내 평균(9등급제 환산)을 그 분포에 넣어 합격 가능성 % → 안정 · 적정 · 소신 · 상향</li>
             <li>☆ 누르면 관심 대학에 모여서 한눈에 비교돼요</li>
           </ol>
         </section>

@@ -1175,3 +1175,41 @@
     animation: none;
   }
 }
+
+/* 내년 예상 컷 (3개년 추세) */
+.predict {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3f6ff;
+}
+.predict span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.predict b {
+  font-size: 17px;
+  font-weight: 800;
+  color: #3b5bfd;
+}
+.predict em {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--red-d);
+}
+.predict em[data-up] {
+  color: var(--green-d);
+}
+.predict small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b95a1;
+}

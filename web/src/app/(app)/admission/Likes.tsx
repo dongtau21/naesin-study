@@ -1,6 +1,6 @@
 "use client";
 
-import { fitOf, to9, type Fit, type Scores } from "@/lib/admission";
+import { predict, to9, type Fit, type Scores } from "@/lib/admission";
 import { FitBadge } from "./UnivFinder";
 import styles from "./admission.module.css";
 
@@ -13,7 +13,7 @@ type Liked = Scores["likes"][number] & { i: number; fit?: Fit; chance?: number; 
 export function Likes({ scores, average, onChange, onFind }: { scores: Scores; average: number | null; onChange: (s: Scores) => void; onFind: () => void }) {
   const my9 = average ? to9(average) : null;
   const list: Liked[] = scores.likes
-    .map((l, i) => ({ ...l, i, ...(my9 && l.cut70 ? fitOf(my9, l.cut70) : {}) }))
+    .map((l, i) => ({ ...l, i, ...(my9 && l.cut70 ? predict([{ year: l.year ?? "", cut50: null, cut70: l.cut70 }], my9) : {}) }))
     .sort((a, b) => (b.gap ?? -99) - (a.gap ?? -99));
 
   if (!list.length)

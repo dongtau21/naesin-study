@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { achievementOf, fitOf, grade9Of, neededFinal, normCdf, normInv, parseScores, rowGrade, scoreReport, to5, to9, topShare } from "@/lib/admission";
+import { achievementOf, fitOf, predict, grade9Of, neededFinal, normCdf, normInv, parseScores, rowGrade, scoreReport, to5, to9, topShare } from "@/lib/admission";
 import { cancelRest, parseRest, restBlock, spendRest, ticketsLeft } from "@/lib/rest";
 import { buy, dealOf, EMPTY_SHOP, parseShop, priceOf, walletOf, wear } from "@/lib/shop";
 import { buildDays, dayMark, streakOf } from "@/lib/streak";
@@ -131,5 +131,24 @@ describe("입시 계산 (admission.ts)", () => {
     expect(s.terms[0].rows[0].units).toBe(0);
     expect(s.target).toBe(1);
     expect(s.likes).toHaveLength(1);
+  });
+});
+
+describe("합격 예측 (3개년 + 추세)", () => {
+  it("예상 컷 = 0.5·0.3·0.2 가중 + 추세×0.3, 컷과 같으면 약 60%", () => {
+    const rows = [
+      { year: "2025", cut50: 2.0, cut70: 2.2 },
+      { year: "2024", cut50: 2.1, cut70: 2.3 },
+      { year: "2023", cut50: 2.2, cut70: 2.4 },
+    ];
+    const p = predict(rows, 2.0)!;
+    // (2.2×.5 + 2.3×.3 + 2.4×.2) = 2.27, 추세 −0.1 → −0.03
+    expect(p.est).toBe(2.24);
+    expect(p.trend).toBe(-0.1);
+    expect(p.sd).toBeCloseTo(0.2 / 0.52, 2);
+    expect(predict([{ year: "2025", cut50: null, cut70: 2.5 }], 2.5)!.chance).toBe(60);
+    expect(predict(rows, 1.5)!.fit).toBe("안정");
+    expect(predict(rows, 3.2)!.fit).toBe("상향");
+    expect(predict([{ year: "2025", cut50: null, cut70: null }], 2)).toBeNull();
   });
 });

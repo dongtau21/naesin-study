@@ -221,3 +221,35 @@ export function scoreReport(terms: Term[]): { all: number | null; byTerm: { id: 
     byGroup: groups.map((g) => ({ name: g.name, avg: avg(allRows.filter((r) => has(r, g.words))).avg })),
   };
 }
+
+// ── 합격 예측 (업체들이 쓰는 방식 따라: 3개년 가중 평균 + 추세 → 내년 예상 컷, 50%→70% 간격으로 분포 폭) ──
+export type YearCut = { year: string; cut50: number | null; cut70: number | null };
+export type Prediction = { est: number; trend: number | null; sd: number; chance: number; fit: Fit; gap: number; years: number };
+
+const yearNum = (y: string) => Number((y.match(/\d{4}/) ?? ["0"])[0]);
+
+/**
+ * 해마다 컷 → 내년 예상 70% 컷과 내 합격 가능성.
+ *  - 예상 컷 = 최근 해부터 0.5·0.3·0.2 가중 평균 + (최근 추세 × 0.3, ±0.3까지)
+ *  - 폭(표준편차) = 50%컷과 70%컷 사이 간격 ÷ 0.52 (정규분포에서 50→70% 거리), 없으면 0.25등급
+ *  - 가능성 = Φ((예상 컷 − 내 등급) / 폭 + 0.25) — 70% 컷과 같으면 약 60%
+ *  - 80% 이상 안정 · 55% 이상 적정 · 30% 이상 소신 · 그 아래 상향
+ */
+export function predict(rows: YearCut[], my: number): Prediction | null {
+  const ys = rows
+    .map((r) => ({ y: yearNum(r.year), c70: r.cut70 ?? (r.cut50 !== null ? r.cut50 + 0.15 : null), c50: r.cut50 }))
+    .filter((r): r is { y: number; c70: number; c50: number | null } => r.c70 !== null)
+    .sort((a, b) => b.y - a.y)
+    .slice(0, 3);
+  if (!ys.length) return null;
+  const w = [0.5, 0.3, 0.2].slice(0, ys.length);
+  const wsum = w.reduce((a, x) => a + x, 0);
+  let est = ys.reduce((a, r, i) => a + r.c70 * w[i], 0) / wsum;
+  const trend = ys.length >= 2 && ys[0].y !== ys[1].y ? round2(ys[0].c70 - ys[1].c70) : null;
+  if (trend !== null) est += Math.max(-0.3, Math.min(0.3, trend * 0.3));
+  const gaps = ys.filter((r) => r.c50 !== null && r.c70 > r.c50).map((r) => r.c70 - r.c50!);
+  const sd = gaps.length ? Math.max(0.12, gaps.reduce((a, x) => a + x, 0) / gaps.length / 0.52) : 0.25;
+  const chance = Math.round(Math.max(3, Math.min(97, normCdf((est - my) / sd + 0.25) * 100)));
+  const fit: Fit = chance >= 80 ? "안정" : chance >= 55 ? "적정" : chance >= 30 ? "소신" : "상향";
+  return { est: round2(est), trend, sd: round2(sd), chance, fit, gap: round2(est - my), years: ys.length };
+}
