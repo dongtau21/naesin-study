@@ -68,11 +68,13 @@ describe("science 09~17", () => {
   });
 });
 
-describe("science 01 (Ⅰ-1)", () => {
-  it("each of the 3 소단원 has a 바로 확인 with questions", () => {
-    const p = getPack("science-01")!;
-    const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
-    expect(parts).toBe(3);
-    for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `part ${i}`).toBeGreaterThan(0);
+describe("science Ⅰ-1 (01·02)", () => {
+  it("each 소단원 has a 바로 확인 with questions", () => {
+    for (const [id, n] of [["science-01", 3], ["science-02", 2]] as const) {
+      const p = getPack(id)!;
+      const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
+      expect(parts, id).toBe(n);
+      for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `${id} part ${i}`).toBeGreaterThan(0);
+    }
   });
 });
