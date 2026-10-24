@@ -59,7 +59,7 @@ export type NotifyInput = {
   rival: { name: string; gap: number } | null;
 };
 
-export type NotifyKind = "morning" | "start" | "rival" | "behind" | "remain" | "dday" | "last" | "test";
+export type NotifyKind = "morning" | "start" | "rival" | "behind" | "remain" | "dday" | "last" | "test" | "poke";
 export type Notice = { kind: NotifyKind; title: string; body: string; url: string };
 
 /** 한국 시각 (시·분, 요일 0=일) */
@@ -81,7 +81,7 @@ export function quietNow(now: Date, prefs: NotifyPrefs): boolean {
 }
 
 type Copy = Record<NotifyLevel, string[]>;
-const COPY: Record<Exclude<NotifyKind, "test">, Copy> = {
+const COPY: Record<Exclude<NotifyKind, "test" | "poke">, Copy> = {
   morning: {
     mild: ["어제는 쉬었네요. 오늘 다시 시작해요"],
     spicy: ["어제 0분. 오늘도 0분이면 나 진짜 화낸다"],
@@ -152,7 +152,7 @@ export function chooseNotice(x: NotifyInput): Notice | null {
   const school = weekday >= 1 && weekday <= 5;
   const afterClass = (school ? toMin(prefs.classTo) : 13 * 60) + 30;
 
-  const slots: { kind: Exclude<NotifyKind, "test">; at: number; ok: boolean }[] = [
+  const slots: { kind: keyof typeof COPY; at: number; ok: boolean }[] = [
     { kind: "morning", at: 7 * 60 + 30, ok: !x.studiedYesterday && !x.studiedToday && min < 9 * 60 },
     { kind: "start", at: afterClass, ok: !x.studiedToday },
     { kind: "rival", at: 19 * 60, ok: !x.studiedToday && !!x.rival && x.rival.gap > 0 },
@@ -170,6 +170,17 @@ export function chooseNotice(x: NotifyInput): Notice | null {
 }
 
 /** 설정의 '시험 알림 보내기' */
+/** 친구가 찔렀을 때 (받는 사람의 맛 단계로). 이름은 30자까지만. */
+export function pokeNotice(level: NotifyLevel, from: string): Notice {
+  const name = from.trim().slice(0, 30) || "친구";
+  const body = {
+    mild: `${name}이(가) 콕 찔렀어요. 같이 시작해 볼까요?`,
+    spicy: `${name}한테 찔림 👉 오늘 0분인 거 들켰다`,
+    wild: `${name}이(가) 너 찔렀음 👉 친구한테까지 걱정 듣는 중 ㅋ`,
+  }[level];
+  return { kind: "poke", title: TITLE[level], body, url: "/friends" };
+}
+
 export function testNotice(level: NotifyLevel): Notice {
   const body = { mild: "알림이 잘 와요! 이렇게 알려 줄게요", spicy: "알림 연결 끝. 이제 도망 못 감", wild: "알림 연결 완료 ㅋ 이제 매일 찾아간다" }[level];
   return { kind: "test", title: TITLE[level], body, url: "/settings" };

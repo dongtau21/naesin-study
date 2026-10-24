@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseNotice, DEFAULT_NOTIFY, MAX_PER_DAY, parseNotify, quietNow, testNotice, type NotifyInput } from "@/lib/notify";
+import { chooseNotice, DEFAULT_NOTIFY, MAX_PER_DAY, parseNotify, pokeNotice, quietNow, testNotice, type NotifyInput } from "@/lib/notify";
 
 // 한국 시각으로 시간 만들기 (2026-10-22는 목요일)
 const kst = (day: string, hhmm: string) => new Date(`${day}T${hhmm}:00+09:00`);
@@ -67,5 +67,16 @@ describe("notify", () => {
 
   it("test notice per level", () => {
     expect(testNotice("mild").kind).toBe("test");
+  });
+});
+
+describe("pokeNotice", () => {
+  it("names the friend in the receiver's spice level and opens the friends screen", () => {
+    const n = pokeNotice("wild", "민준");
+    expect(n.kind).toBe("poke");
+    expect(n.body).toContain("민준");
+    expect(n.url).toBe("/friends");
+    expect(pokeNotice("mild", "   ").body).toContain("친구");
+    expect(pokeNotice("spicy", "가".repeat(80)).body.length).toBeLessThan(80);
   });
 });

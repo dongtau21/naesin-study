@@ -39,6 +39,12 @@ export async function keysFor(supabase: SupabaseClient, token: string | null): P
   return error || !row?.pub || !row.priv ? null : row;
 }
 
+/** 내가 오늘 찌른 친구의 기기들 + 그 친구의 알림 설정 + 내 이름 (SQL 0027 전이면 빈 목록) */
+export async function pokeTargets(me: Me, friendId: string): Promise<(Sub & { notify: unknown; from_name: string })[]> {
+  const { data, error } = await me.supabase.rpc("push_poke_targets", { friend: friendId });
+  return error ? [] : ((data as (Sub & { notify: unknown; from_name: string })[] | null) ?? []);
+}
+
 /** 한 기기로 보내기. "gone" = 구독이 끊김(지워야 함) */
 /** badge = 앱 아이콘에 띄울 오늘 남은 돌 수 (모르면 안 바꿈) */
 export async function send(keys: Keys, sub: Sub, n: Notice, badge?: number): Promise<"ok" | "gone" | "failed"> {
