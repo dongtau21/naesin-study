@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PlanPrefs } from "@/lib/plan";
-import { loadPrefs, savePrefs } from "@/lib/prefs";
+import { loadPrefs, savePrefs, type Prefs } from "@/lib/prefs";
 import { studyDate } from "@/lib/setup";
 import { saveProgress } from "./packProgress";
 import { deleteProject } from "./projects";
@@ -14,7 +14,13 @@ export type Undo =
   | { type: "progress"; packId: string; data: unknown }
   | { type: "hidden"; hidden: string[] }
   | { type: "deleteNotes"; ids: string[] }
-  | { type: "plan"; plan: PlanPrefs | null };
+  | { type: "plan"; plan: PlanPrefs | null }
+  /** 설정(알림·도와주는 친구·소리) 통째로 이전 값 */
+  | { type: "prefs"; prefs: Prefs }
+  /** 시험 이름·날짜 */
+  | { type: "exam"; name: string; date: string }
+  /** 과목 범위 글 (null = 범위 칸 비움) */
+  | { type: "range"; subject: string; range: string | null };
 export type Change = { id: number; kind: ChangeKind; label: string; href: string | null; undoable: boolean; undone: boolean; created_at: string };
 
 /** 기록하고 id를 준다. 표가 아직 없거나(SQL 0025 전) 실패하면 null — 카드는 되돌리기 없이 보인다. */
@@ -52,6 +58,20 @@ export async function applyUndo(me: Me, id: number): Promise<"ok" | "gone" | "fa
     case "plan": {
       const prefs = await loadPrefs(me.supabase);
       ok = (await savePrefs(me.supabase, u.type === "hidden" ? { ...prefs, hidden: u.hidden } : { ...prefs, plan: u.plan ?? undefined })).ok;
+      break;
+    }
+    case "prefs":
+      ok = (await savePrefs(me.supabase, u.prefs)).ok;
+      break;
+    case "exam": {
+      const res = await me.supabase.from("exams").update({ name: u.name, exam_date: u.date }).eq("user_id", me.userId);
+      ok = !res.error;
+      break;
+    }
+    case "range": {
+      const { data: exam } = await me.supabase.from("exams").select("id").eq("user_id", me.userId).maybeSingle();
+      const res = exam ? await me.supabase.from("exam_subjects").update({ range_text: u.range }).eq("exam_id", exam.id).eq("subject", u.subject) : { error: true };
+      ok = !res.error;
       break;
     }
     case "deleteNotes": {

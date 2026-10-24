@@ -1,10 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getBuddy, type BuddyId } from "@/lib/buddies";
+import { getBuddy, isBuddyId, type BuddyId } from "@/lib/buddies";
 import type { NoteStage } from "@/lib/packs";
 import { openWrongs, packStages, packSteps, STAGE_NAMES } from "@/lib/packSteps";
 import { parsePrefs, savePrefs } from "@/lib/prefs";
 import { DEFAULT_PLAN, forecast, parsePlan, perDayOf, type PlanDefer, type PlanPrefs } from "@/lib/plan";
-import { SUBJECTS, studyDate } from "@/lib/setup";
+import { EXAM_NAMES, SUBJECTS, studyDate } from "@/lib/setup";
+import { DEFAULT_NOTIFY, parseNotify } from "@/lib/notify";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { recordChange, type ChangeKind, type Undo } from "./changes";
 import { fieldStream } from "@/lib/partialJson";
@@ -43,7 +44,7 @@ const SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order"] },
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order", "settings", "exam", "range", "reset"] },
           pack_id: { type: "STRING" },
           stage: { type: "INTEGER" },
           wrongs: { type: "BOOLEAN" },
@@ -66,6 +67,16 @@ const SCHEMA = {
           subject: { type: "STRING", enum: ["english", "korean_history", "social", "science"] },
           stage_name: { type: "STRING", enum: [...STAGE_NAMES] },
           to: { type: "STRING", enum: ["pack", "end", "reset"] },
+          upto: { type: "BOOLEAN" },
+          buddy: { type: "STRING", enum: ["chiikawa", "hachiware", "usagi", "momonga"] },
+          sound: { type: "BOOLEAN" },
+          notify_on: { type: "BOOLEAN" },
+          notify_level: { type: "STRING", enum: ["mild", "spicy", "wild"] },
+          class_from: { type: "STRING" },
+          class_to: { type: "STRING" },
+          exam_name: { type: "STRING", enum: [...EXAM_NAMES] },
+          exam_date: { type: "STRING" },
+          range: { type: "STRING" },
         },
         required: ["type"],
       },
@@ -77,7 +88,7 @@ const SCHEMA = {
 };
 type Action = {
   type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
-  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; subject?: string; stage_name?: string; to?: string; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
+  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; subject?: string; stage_name?: string; to?: string; upto?: boolean; buddy?: string; sound?: boolean; notify_on?: boolean; notify_level?: string; class_from?: string; class_to?: string; exam_name?: string; exam_date?: string; range?: string; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
 };
 
 function system(buddy: BuddyId) {
@@ -89,7 +100,7 @@ function system(buddy: BuddyId) {
     "앱 구조: 단원마다 '공부 팩'이 있고, 팩마다 돌(단계)이 순서대로 있어 (개념 몇 쪽씩 → 이해 확인 → 암기 → 서술형 → 실전 1·2·3 → 회독·심화 → 오답·마무리). 학생은 그 위에 '내 자료'를 얹고, '내 돌다리'(벼락치기·문제 모음)를 따로 가질 수 있어.",
     "actions (필요한 만큼, 없으면 빈 배열):",
     "- open: 공부 화면 버튼. pack_id + stage(돌 번호) 또는 wrongs=true(그 팩 오답 다시 풀기). '오늘 뭐 해?'엔 다음 돌을 open으로 줘.",
-    "- mark: 돌을 끝낸 걸로(done=true) / 다시 하기(done=false). pack_id + stage.",
+    "- mark: 돌을 끝낸 걸로(done=true) / 다시 하기(done=false). pack_id + stage. upto=true면 그 단원의 0번 돌부터 stage까지 한꺼번에 ('2-4 실전 1단계까지 학교에서 다 했어').",
     "- hide: 시험 범위가 아닌 팩을 숨기기(hidden=true) / 다시 보이기(false).",
     "- mix: 이미 있는 문제로 새 돌다리 (AI 한도 안 씀). pick=hard(실전 3·심화·실전 2 = 어려운 문제) | wrongs(못 고친 오답) | all | exam(시험 직전 모의고사: 오답 먼저 + 범위 전체 고르게, 시험 D-7부터 권해), pack_ids(비우면 전체, 과목만 말하면 그 과목 팩들), count(기본 20, exam은 40), title. '오늘 어려운 문제 많이', '오답만 모아서', '한국사 2단원 문제 30개', '모의고사 보고 싶어' 같은 요청.",
     "- make: 문제가 모자랄 때 AI가 새 문제를 만들어 팩에 넣기 ('2-4 서술형 더 만들어 줘', '변형 문제', '더 어려운 거'). pack_id, target(넣을 단계), ask(어떤 문제를 몇 개, 난이도까지 구체적으로). 있는 문제로 되면 mix가 먼저.",
@@ -97,6 +108,11 @@ function system(buddy: BuddyId) {
     "- note: 자료(첨부 사진·파일 또는 메시지의 글)를 특정 팩에 추가 ('이거 2-4에 넣어 줘', '쌤이 이거 나온대', 문제집·개념서 사진). target = 문제가 들어갈 단계: checks(이해 확인, 기본) | practice1 | practice2 | practice3 | deep(심화·어려운 것).",
     "- plan: 매일 커리큘럼(하루 돌 개수·과목 비율) 바꾸기. w_english·w_korean_history·w_social·w_science = 그 과목 하루 돌 개수(0~8, 0은 빼기, 안 바꿀 과목은 생략). '오늘은 적게', '하루 10돌로', '한국사 위주로', '과학 빼고' 같은 요청. 바꾸면 1회독 끝 예상이 어떻게 바뀌는지 말해 줘.",
     "- delete: 내 돌다리 지우기 (pack_id에 p-로 시작하는 id).",
+    "- settings: 설정 바꾸기 — buddy(도와주는 친구), sound(소리), notify_on(알림 켜기/끄기), notify_level(mild 순한맛·spicy 매운맛·wild 선넘는맛), class_from·class_to(평일 수업 시간 \"HH:MM\", 이때는 알림 안 옴). 바꿀 것만.",
+    "- exam: 시험 바꾸기 — exam_name(1학기 중간고사·1학기 기말고사·2학기 중간고사·2학기 기말고사), exam_date(YYYY-MM-DD). 바꿀 것만.",
+    "- range: 과목 시험 범위 글 바꾸기 — subject + range(예: 'Ⅱ-3~Ⅲ 전체, 교과서 66~145쪽'). 범위에서 빠지는 단원이 있으면 hide도 같이.",
+    "- reset: 그 단원(pack_id) 진도를 처음부터 다시(모든 돌 안 한 걸로). '2-4 처음부터 다시 할래'.",
+    "너는 이 앱의 모든 걸 바꿀 수 있어. 학생이 부탁하면 위 actions를 여러 개 섞어서라도 끝까지 해 주고, 정말 못 하는 일(앱 화면 모양 바꾸기 등)만 못 한다고 말해.",
     "- order: 돌 순서 미루기/되돌리기. subject + stage_name(돌 이름: 개념 설명·이해 확인·암기(빈칸 쓰기·순서)·서술형 설명·실전 1~3단계·회독·내신 심화) + to: pack(그 과목 단원마다 그 돌을 단원 맨 뒤로) | end(그 과목 1회독을 다 돈 뒤로) | reset(원래 순서로). '한국사 빈칸 너무 어려워 나중에 할래' → korean_history·암기·pack (애매하면 pack). 진도는 그대로고 오늘 할 일 순서만 바뀐다고 말해 줘.",
     "학생이 문제 사진을 보내고 모르겠다고 하면: 문제를 그대로 읽고 → 정답 → 왜(근거) → 보기마다 ○/✗ 이유 → 헷갈리는 개념 → 시험 포인트로 길게 풀어 줘. 관련 팩이 있으면 open으로 그 돌을 주고, 이 문제를 단원에 넣고 싶어 하면 note.",
     "자료를 받았는데 어디에 넣을지(어느 팩) 또는 벼락치기인지 애매하면 actions 없이 짧게 물어봐. 첨부 자료가 있는데 단원과 상관없는 암기거리면 cram.",
@@ -243,6 +259,15 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
         break;
       }
       case "mark": {
+        if (pack && typeof a.stage === "number" && a.upto && a.done !== false) {
+          // 처음부터 그 돌까지 한꺼번에 (되돌리면 처음 상태로)
+          const { data: first } = await me.supabase.from("pack_progress").select("data").eq("pack_id", pack.id).maybeSingle();
+          const last = Math.min(a.stage, packStages(packSteps(pack)).length - 1);
+          let name = "";
+          for (let k = 0; k <= last; k++) name = (await markStage(me, pack.id, k, true))?.name ?? name;
+          if (name) await changed({ kind: "done", label: `끝낸 걸로 · ${pack.title} 처음 ~ ${name.split(" · ").pop()}`, href: "/" }, { type: "progress", packId: pack.id, data: first?.data ?? null });
+          break;
+        }
         const r = pack && typeof a.stage === "number" ? await markStage(me, pack.id, a.stage, a.done !== false) : null;
         if (r && pack)
           await changed(
@@ -304,6 +329,44 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
           const where = a.to === "reset" ? "원래 순서로" : a.to === "end" ? "1회독 맨 뒤로" : "단원마다 맨 뒤로";
           await changed({ kind: "plan", label: `순서: ${SUBJECT_NAME[subject]} ${stage} → ${where}`, href: "/plan" }, { type: "plan", plan: before });
         }
+        break;
+      }
+      case "settings": {
+        const before = { ...prefs, hidden };
+        const notify = parseNotify({ ...(prefs.notify ?? DEFAULT_NOTIFY), ...(typeof a.notify_on === "boolean" ? { on: a.notify_on } : {}), ...(a.notify_level ? { level: a.notify_level } : {}), ...(a.class_from ? { classFrom: a.class_from } : {}), ...(a.class_to ? { classTo: a.class_to } : {}) });
+        const next = { ...prefs, hidden, notify, ...(isBuddyId(a.buddy) ? { buddy: a.buddy } : {}), ...(typeof a.sound === "boolean" ? { sound: a.sound } : {}) };
+        if ((await savePrefs(me.supabase, next)).ok) {
+          Object.assign(prefs, next);
+          const level: Record<string, string> = { mild: "순한맛", spicy: "매운맛", wild: "선넘는맛" };
+          const said = [isBuddyId(a.buddy) ? "도와주는 친구" : "", typeof a.sound === "boolean" ? `소리 ${a.sound ? "켬" : "끔"}` : "", typeof a.notify_on === "boolean" ? `알림 ${a.notify_on ? "켬" : "끔"}` : "", a.notify_level ? (level[a.notify_level] ?? "") : "", a.class_from || a.class_to ? `수업 ${notify.classFrom}~${notify.classTo}` : ""].filter(Boolean).join(" · ");
+          await changed({ kind: "plan", label: `설정: ${said || "바꿈"}`, href: "/settings" }, { type: "prefs", prefs: before });
+        }
+        break;
+      }
+      case "exam": {
+        const { data: cur } = await me.supabase.from("exams").select("name, exam_date").eq("user_id", me.userId).maybeSingle();
+        if (!cur) break;
+        const name = (EXAM_NAMES as readonly string[]).includes(a.exam_name ?? "") ? a.exam_name! : (cur.name as string);
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(a.exam_date ?? "") && a.exam_date! >= today ? a.exam_date! : (cur.exam_date as string);
+        const res = await me.supabase.from("exams").update({ name, exam_date: date }).eq("user_id", me.userId);
+        if (!res.error) await changed({ kind: "plan", label: `시험: ${name} ${date}`, href: "/plan" }, { type: "exam", name: cur.name as string, date: cur.exam_date as string });
+        break;
+      }
+      case "range": {
+        const subject = SUBJECTS.find((x) => x.id === a.subject);
+        const { data: ex } = await me.supabase.from("exams").select("id").eq("user_id", me.userId).maybeSingle();
+        if (!subject || !ex) break;
+        const { data: row } = await me.supabase.from("exam_subjects").select("range_text").eq("exam_id", ex.id).eq("subject", subject.id).maybeSingle();
+        const text = (a.range ?? "").trim().slice(0, 500) || null;
+        const res = await me.supabase.from("exam_subjects").upsert({ exam_id: ex.id, subject: subject.id, range_text: text });
+        if (!res.error) await changed({ kind: "plan", label: `범위: ${subject.name} ${text ?? "(비움)"}`.slice(0, 120), href: "/settings" }, { type: "range", subject: subject.id, range: (row?.range_text as string | null) ?? null });
+        break;
+      }
+      case "reset": {
+        if (!pack) break;
+        const { data: cur } = await me.supabase.from("pack_progress").select("data").eq("pack_id", pack.id).maybeSingle();
+        if ((await saveProgress(me, pack.id, { step: 0, results: [], marked: [], started: Date.now(), stages: [], t: Date.now() })) === "ok")
+          await changed({ kind: "redo", label: `처음부터 다시 · ${pack.title}`, href: `/study/${pack.id}` }, { type: "progress", packId: pack.id, data: cur?.data ?? null });
         break;
       }
       case "delete":
