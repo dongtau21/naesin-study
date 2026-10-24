@@ -103,3 +103,21 @@ describe("gemini ladder", () => {
     expect(JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body).generationConfig.thinkingConfig.includeThoughts).toBe(true);
   });
 });
+
+describe("cooling memory handed to the device", () => {
+  it("gives back only resting models, and takes back only known models within 10 minutes", async () => {
+    const { adoptCooling, coolingNow } = await import("@/lib/server/gemini");
+    const now = Date.now();
+    adoptCooling({ [MAIN_LADDER[0]]: now + 60_000, "evil-model": now + 60_000, [MAIN_LADDER[1]]: now + 99 * 60_000, [MAIN_LADDER[2]]: now - 1 });
+    const c = coolingNow();
+    expect(Object.keys(c).sort()).toEqual([MAIN_LADDER[0], MAIN_LADDER[1]].sort());
+    expect(c[MAIN_LADDER[1]]).toBeLessThanOrEqual(Date.now() + 10 * 60_000);
+    adoptCooling("junk");
+    adoptCooling(null);
+    // the resting model is tried last on the next call
+    const fetchMock = vi.fn().mockImplementation(async () => answer());
+    vi.stubGlobal("fetch", fetchMock);
+    await call();
+    expect(String(fetchMock.mock.calls[0][0])).toContain(MAIN_LADDER[2]);
+  });
+});

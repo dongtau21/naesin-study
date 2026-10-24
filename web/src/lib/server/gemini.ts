@@ -106,6 +106,20 @@ const coolUntil = new Map<string, number>();
 const cooling = (model: string) => (coolUntil.get(model) ?? 0) > Date.now();
 /** tests only */
 export const resetCooling = () => coolUntil.clear();
+/**
+ * 서버는 자주 새로 뜨면 쉬는 모델을 잊는다 → 채팅 답에 실어 기기에 맡겼다가 다음 채팅 때 돌려받는다.
+ * 지금 쉬는 모델 → 언제까지(ms). 아는 모델만, 최대 10분 뒤까지만 받는다.
+ */
+export function coolingNow(): Record<string, number> {
+  const now = Date.now();
+  return Object.fromEntries([...coolUntil].filter(([, t]) => t > now));
+}
+export function adoptCooling(raw: unknown): void {
+  if (!raw || typeof raw !== "object") return;
+  const now = Date.now();
+  for (const [m, t] of Object.entries(raw as Record<string, unknown>))
+    if ([...MAIN_LADDER, ...LITE_LADDER].includes(m) && typeof t === "number" && t > now) coolUntil.set(m, Math.max(coolUntil.get(m) ?? 0, Math.min(t, now + SLOW_MS)));
+}
 
 /** 생각 요약·글자가 처음 오는 순간 = 이 모델은 살아 있다 */
 type Chunk = (raw: string | null) => void;

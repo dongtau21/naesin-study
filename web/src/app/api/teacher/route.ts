@@ -1,3 +1,4 @@
+import { adoptCooling, coolingNow } from "@/lib/server/gemini";
 import { ndjson } from "@/lib/server/ndjson";
 import { teacherTurn } from "@/lib/server/teacher";
 
@@ -16,11 +17,12 @@ export async function DELETE() {
 export async function POST(request: Request) {
   const me = await apiUser();
   if (!me) return json({ ok: false, reason: "signin" }, 401);
-  const b = (await request.json().catch(() => ({}))) as { text?: unknown; materialId?: unknown; stream?: unknown };
+  const b = (await request.json().catch(() => ({}))) as { text?: unknown; materialId?: unknown; stream?: unknown; cool?: unknown };
   const text = typeof b.text === "string" ? b.text : "";
   const materialId = typeof b.materialId === "string" && /^[0-9a-f-]{36}$/.test(b.materialId) ? b.materialId : null;
+  adoptCooling(b.cool); // 기기가 맡아 둔 "지금 느린 모델"
   // stream: 답 글자가 오는 대로 (lib/server/ndjson)
-  if (b.stream === true) return ndjson((onText) => teacherTurn(me, text, materialId, onText));
+  if (b.stream === true) return ndjson(async (onText) => ({ ...(await teacherTurn(me, text, materialId, onText)), cool: coolingNow() }));
   const res = await teacherTurn(me, text, materialId);
   return json(res, res.ok ? 200 : res.reason === "empty" ? 400 : 200);
 }
