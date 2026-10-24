@@ -31,6 +31,8 @@ function socLib(keyTxt) {
   const BLANK = (n, sentence, choices, a) => ({ type: "choice", prompt: `[개념 확인] 빈칸에 들어갈 알맞은 말은? ${sentence}`, choices, answer: a, explanation: `정답 ${CIRC[a]} ${choices[a]}.`, source: K(n) });
   /** 개념 확인 '밑줄 친 부분을 옳게 고치시오' (전부 틀린 문장) */
   const FIX = (n, sentence, right) => ({ type: "ox", prompt: `[개념 확인 — 밑줄 친 부분이 옳은가?] ${sentence}`, answer: false, explanation: `✗ → ${right}`, source: K(n) });
+  /** 정답지 글자가 섞여 나온 문항(쪽 순서가 뒤엉킨 PDF): 해설을 직접 넣거나 고친다 */
+  const TEXT = (n, t) => (key.text[no(n)] = typeof t === "function" ? t(key.text[no(n)] ?? "") : t);
   const L = (section, heading, text, meaning, cloze, extra = {}) => ({ section, ...(heading ? { heading } : {}), text, meaning, cloze, ...extra });
 
   function write(repo, file, p, { hard = [], mid = [] } = {}) {
@@ -47,7 +49,7 @@ function socLib(keyTxt) {
     fs.writeFileSync(path.join(dir, file), JSON.stringify(p, null, 2) + "\n");
     console.log(p.id, "lines", p.lines.length, "checks", p.checks.length, "p1", p.practice1.length, "p2", p.practice2.length, "p3", p.practice3.length, "deep", p.deep.questions.length);
   }
-  return { Q, MULTI, E, BLANK, FIX, L, K, write, CIRC };
+  return { Q, MULTI, E, BLANK, FIX, L, K, TEXT, write, CIRC };
 }
 
 const B4 = ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"];
