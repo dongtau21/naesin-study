@@ -18,6 +18,7 @@ import kh27 from "../../../content/packs/korean_history/2-7.json";
 import kh31 from "../../../content/packs/korean_history/3-1.json";
 import kh32 from "../../../content/packs/korean_history/3-2.json";
 import kh33 from "../../../content/packs/korean_history/3-3.json";
+import sci01 from "../../../content/packs/science/01.json";
 import sci04 from "../../../content/packs/science/04.json";
 import sci05 from "../../../content/packs/science/05.json";
 import sci06 from "../../../content/packs/science/06.json";
@@ -41,7 +42,7 @@ import soc11 from "../../../content/packs/social/11.json";
 import soc12 from "../../../content/packs/social/12.json";
 import soc14 from "../../../content/packs/social/14.json";
 
-const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26, kh27, kh31, kh32, kh33, sci04, sci05, sci06, sci07, sci08, sci09, sci10, sci11, sci12, sci13, sci14, sci15, sci16, sci17, soc01, soc02, soc03, soc05, soc06, soc11, soc12, soc14] as unknown as Pack[];
+const ALL = [enL31, enL32, enL33, enL41, enL42, enL43, kh21, kh22, kh23, kh24, kh25, kh26, kh27, kh31, kh32, kh33, sci04, sci05, sci06, sci07, sci08, sci09, sci10, sci11, sci12, sci13, sci14, sci15, sci16, sci17, sci01, soc01, soc02, soc03, soc05, soc06, soc11, soc12, soc14] as unknown as Pack[];
 
 export type PackSummary = Pick<Pack, "id" | "subject" | "book" | "title" | "order" | "pages"> & { lines: number; questions: number; stages: { name: string; key: string; from: number; to: number }[] };
 

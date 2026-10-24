@@ -67,3 +67,12 @@ describe("science 09~17", () => {
     }
   });
 });
+
+describe("science 01 (Ⅰ-1)", () => {
+  it("each of the 3 소단원 has a 바로 확인 with questions", () => {
+    const p = getPack("science-01")!;
+    const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
+    expect(parts).toBe(3);
+    for (let i = 0; i < parts; i++) expect(partQuestions(p, i).length, `part ${i}`).toBeGreaterThan(0);
+  });
+});
