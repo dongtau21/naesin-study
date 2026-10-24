@@ -70,7 +70,7 @@ describe("science 09~17", () => {
 
 describe("science Ⅰ-1 (01·02)", () => {
   it("each 소단원 has a 바로 확인 with questions", () => {
-    for (const [id, n] of [["science-01", 3], ["science-02", 2]] as const) {
+    for (const [id, n] of [["science-01", 3], ["science-02", 2], ["science-03", 2]] as const) {
       const p = getPack(id)!;
       const parts = packSteps(p).filter((s) => s.kind === "partQuiz").length;
       expect(parts, id).toBe(n);
