@@ -45,11 +45,32 @@ async function getRound(me: Me, id: string): Promise<Pack | null> {
 }
 const blanks = (l: PackLine) => (l.cloze.match(/\[\[/g) ?? []).length;
 
-function wrongQuestions(pack: Pack, p: Progress): PackQuestion[] {
+/**
+ * 틀린 문제 다시 낼 때 (원 §7 변형 재출제): 객관식은 보기 순서를 섞어(정답 번호도 바뀜) 번호를 외워서 맞히지 못하게.
+ * 같은 날·같은 문제면 늘 같은 순서.
+ */
+export function variantOf(q: PackQuestion, seed: string): PackQuestion {
+  if (q.type !== "choice" || q.choices.length < 3) return q;
+  let h = 7;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const order = q.choices.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) >>> 0;
+    const j = h % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  // ㄱㄴㄷ 조합 보기(①ㄱ ②ㄴ …)는 순서가 의미라 그대로
+  if (q.choices.every((c) => /^[ㄱ-ㅎ](, [ㄱ-ㅎ])*$/.test(c))) return q;
+  return { ...q, choices: order.map((i) => q.choices[i]), answer: order.indexOf(q.answer), explanation: `[다시 · 보기 순서 바뀜] ${q.explanation.replace(/^정답 [①-⑤]/, `정답 ${"①②③④⑤"[order.indexOf(q.answer)]}`)}` };
+}
+
+function wrongQuestions(pack: Pack, p: Progress, seed = ""): PackQuestion[] {
   const list: Record<string, PackQuestion[]> = { checks: pack.checks, practice1: pack.practice1, practice2: pack.practice2, practice3: pack.practice3, deep: pack.deep.questions };
   return openWrongs(p as Parameters<typeof openWrongs>[0]).flatMap((r) => {
     const q = list[r.key]?.[r.i];
-    return q ? [{ ...q, source: [pack.title, q.source].filter(Boolean).join(" · ") } as PackQuestion] : [];
+    if (!q) return [];
+    const tagged = { ...q, source: [pack.title, q.source].filter(Boolean).join(" · ") } as PackQuestion;
+    return [seed ? variantOf(tagged, `${seed}:${r.key}:${r.i}`) : tagged];
   });
 }
 
@@ -90,9 +111,15 @@ export async function getReview(me: Me, id: string): Promise<Pack | null> {
       .map(({ l }, j) => (j === 0 ? { ...l, heading: `${pack.title} · ${key.replace(/^개념:/, "")}` } : l));
     lines.push(...best);
   }
-  // 오늘 복습엔 오늘 손댄 팩의 못 고친 오답도
-  if (kind === "today") for (const [packId, p] of Object.entries(progress)) if (p?.t && new Date(p.t).toISOString().slice(0, 10) >= day && getPack(packId)) touched.add(packId);
-  const wrongs = [...touched].flatMap((pid) => wrongQuestions(getPack(pid)!, progress[pid] ?? {})).slice(0, kind === "spaced" ? 5 : 12);
+  // 오늘 복습엔 오늘 손댄 팩의 못 고친 오답도, 기억 지키기엔 1·3일 전에 손댄 팩의 못 고친 오답도 (다음 날·3일 뒤 다시)
+  const touchedOn = (p: Progress) => (p?.t ? new Date(p.t + 9 * 3600_000 - 4 * 3600_000).toISOString().slice(0, 10) : "");
+  const back = (n: number) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+  for (const [packId, p] of Object.entries(progress)) {
+    if (!getPack(packId)) continue;
+    const on = touchedOn(p);
+    if (kind === "today" ? on >= day : on === back(1) || on === back(3)) touched.add(packId);
+  }
+  const wrongs = [...touched].flatMap((pid) => wrongQuestions(getPack(pid)!, progress[pid] ?? {}, day)).slice(0, kind === "spaced" ? 8 : 12);
 
   const first = getPack(picks[0]?.packId ?? [...touched][0] ?? "");
   const pack = blankPack(id, first?.subject ?? "korean_history", kind === "spaced" ? "🔁 기억 지키기" : "📚 오늘 꺼 복습");
