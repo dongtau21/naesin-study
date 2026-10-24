@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBuddy, type BuddyId } from "@/lib/buddies";
 import type { NoteStage } from "@/lib/packs";
-import { openWrongs, packStages, packSteps } from "@/lib/packSteps";
+import { openWrongs, packStages, packSteps, STAGE_NAMES } from "@/lib/packSteps";
 import { parsePrefs, savePrefs } from "@/lib/prefs";
-import { DEFAULT_PLAN, forecast, parsePlan, perDayOf, type PlanPrefs } from "@/lib/plan";
+import { DEFAULT_PLAN, forecast, parsePlan, perDayOf, type PlanDefer, type PlanPrefs } from "@/lib/plan";
 import { SUBJECTS, studyDate } from "@/lib/setup";
 import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { recordChange, type ChangeKind, type Undo } from "./changes";
@@ -43,7 +43,7 @@ const SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan"] },
+          type: { type: "STRING", enum: ["open", "mark", "hide", "mix", "cram", "note", "make", "delete", "plan", "order"] },
           pack_id: { type: "STRING" },
           stage: { type: "INTEGER" },
           wrongs: { type: "BOOLEAN" },
@@ -63,6 +63,9 @@ const SCHEMA = {
           deadline: { type: "STRING" },
           verbatim: { type: "BOOLEAN" },
           target: { type: "STRING", enum: STAGES },
+          subject: { type: "STRING", enum: ["english", "korean_history", "social", "science"] },
+          stage_name: { type: "STRING", enum: [...STAGE_NAMES] },
+          to: { type: "STRING", enum: ["pack", "end", "reset"] },
         },
         required: ["type"],
       },
@@ -74,7 +77,7 @@ const SCHEMA = {
 };
 type Action = {
   type?: string; pack_id?: string; stage?: number; wrongs?: boolean; done?: boolean; hidden?: boolean; pack_ids?: string[]; pick?: string; count?: number;
-  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
+  title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; subject?: string; stage_name?: string; to?: string; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
 };
 
 function system(buddy: BuddyId) {
@@ -94,6 +97,7 @@ function system(buddy: BuddyId) {
     "- note: 자료(첨부 사진·파일 또는 메시지의 글)를 특정 팩에 추가 ('이거 2-4에 넣어 줘', '쌤이 이거 나온대', 문제집·개념서 사진). target = 문제가 들어갈 단계: checks(이해 확인, 기본) | practice1 | practice2 | practice3 | deep(심화·어려운 것).",
     "- plan: 매일 커리큘럼(하루 돌 개수·과목 비율) 바꾸기. w_english·w_korean_history·w_social·w_science = 그 과목 하루 돌 개수(0~8, 0은 빼기, 안 바꿀 과목은 생략). '오늘은 적게', '하루 10돌로', '한국사 위주로', '과학 빼고' 같은 요청. 바꾸면 1회독 끝 예상이 어떻게 바뀌는지 말해 줘.",
     "- delete: 내 돌다리 지우기 (pack_id에 p-로 시작하는 id).",
+    "- order: 돌 순서 미루기/되돌리기. subject + stage_name(돌 이름: 개념 설명·이해 확인·암기(빈칸 쓰기·순서)·서술형 설명·실전 1~3단계·회독·내신 심화) + to: pack(그 과목 단원마다 그 돌을 단원 맨 뒤로) | end(그 과목 1회독을 다 돈 뒤로) | reset(원래 순서로). '한국사 빈칸 너무 어려워 나중에 할래' → korean_history·암기·pack (애매하면 pack). 진도는 그대로고 오늘 할 일 순서만 바뀐다고 말해 줘.",
     "학생이 문제 사진을 보내고 모르겠다고 하면: 문제를 그대로 읽고 → 정답 → 왜(근거) → 보기마다 ○/✗ 이유 → 헷갈리는 개념 → 시험 포인트로 길게 풀어 줘. 관련 팩이 있으면 open으로 그 돌을 주고, 이 문제를 단원에 넣고 싶어 하면 note.",
     "자료를 받았는데 어디에 넣을지(어느 팩) 또는 벼락치기인지 애매하면 actions 없이 짧게 물어봐. 첨부 자료가 있는데 단원과 상관없는 암기거리면 cram.",
     "pack_id·stage는 아래 목록에 있는 것만 써. 지어내지 마.",
@@ -146,7 +150,8 @@ function planLine(plan: PlanLike, today: string, exam: string | null) {
   const packs = listPacks();
   const total = packs.reduce((n, p) => n + p.stages.length, 0);
   const f = forecast(total, total, Math.max(1, perDayOf(plan)), today, exam);
-  return `매일 커리큘럼: 과목마다 하루 돌 개수 ${JSON.stringify(plan.per)} (총 ${perDayOf(plan)}돌), 처음부터 하면 1회독 끝 ${f.r1End}${f.late ? " (시험 2주 전 넘김 — 늦음)" : ""}`;
+  const late = (plan.defer ?? []).map((d) => `${SUBJECT_NAME[d.subject]} ${d.stage} → ${d.to === "pack" ? "단원 맨 뒤" : "1회독 맨 뒤"}`).join(", ");
+  return `매일 커리큘럼: 과목마다 하루 돌 개수 ${JSON.stringify(plan.per)} (총 ${perDayOf(plan)}돌), 처음부터 하면 1회독 끝 ${f.r1End}${f.late ? " (시험 2주 전 넘김 — 늦음)" : ""}${late ? ` · 미룬 돌: ${late}` : ""}`;
 }
 type PlanLike = ReturnType<typeof parsePlan> | undefined;
 
@@ -282,6 +287,22 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
         if (next && (await savePrefs(me.supabase, { ...prefs, hidden, plan: next })).ok) {
           prefs.plan = next;
           await changed({ kind: "plan", label: `분량: ${planDiff(before, next)}`, href: "/plan" }, { type: "plan", plan: before });
+        }
+        break;
+      }
+      case "order": {
+        const subject = (["english", "korean_history", "social", "science"] as const).find((x) => x === a.subject);
+        const stage = STAGE_NAMES.find((x) => x === a.stage_name);
+        if (!subject || !stage || stage === "오답·마무리") break;
+        const before = prefs.plan ?? null;
+        const base = before ?? DEFAULT_PLAN;
+        const rest = (base.defer ?? []).filter((d) => !(d.subject === subject && d.stage === stage));
+        const defer: PlanDefer[] = a.to === "reset" ? rest : [...rest, { subject, stage, to: a.to === "end" ? "end" : "pack" }];
+        const next: PlanPrefs = defer.length ? { per: base.per, defer } : { per: base.per };
+        if ((await savePrefs(me.supabase, { ...prefs, hidden, plan: next })).ok) {
+          prefs.plan = next;
+          const where = a.to === "reset" ? "원래 순서로" : a.to === "end" ? "1회독 맨 뒤로" : "단원마다 맨 뒤로";
+          await changed({ kind: "plan", label: `순서: ${SUBJECT_NAME[subject]} ${stage} → ${where}`, href: "/plan" }, { type: "plan", plan: before });
         }
         break;
       }

@@ -9,5 +9,7 @@ export async function PUT(request: Request) {
   const plan = parsePlan(await request.json().catch(() => null));
   if (!plan) return json({ ok: false, reason: "invalid" }, 400);
   const prefs = await loadPrefs(me.supabase);
-  return json(await savePrefs(me.supabase, { ...prefs, plan }));
+  // 분량 시트는 과목별 개수만 보낸다 → AI가 정한 돌 미루기는 그대로
+  const defer = plan.defer ?? prefs.plan?.defer;
+  return json(await savePrefs(me.supabase, { ...prefs, plan: defer ? { ...plan, defer } : plan }));
 }

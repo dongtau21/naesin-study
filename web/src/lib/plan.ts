@@ -2,8 +2,13 @@
 // 규칙으로만 계산한다 (AI 한도 0). 홈·분량 막대기·AI 어시스턴트·서버가 같이 쓴다.
 import type { PackSubject } from "@/lib/packs";
 
+/**
+ * 돌 순서 미루기 (AI 어시스턴트 "한국사 빈칸은 나중에"): 그 과목 팩마다 이 이름으로 시작하는 돌을
+ * 그 단원 맨 뒤(pack) 또는 그 과목 1회독 맨 뒤(end)로. 팩 안의 단계 순서·진도는 그대로 — 오늘 할 일 줄만 바뀐다.
+ */
+export type PlanDefer = { subject: PackSubject; stage: string; to: "pack" | "end" };
 /** 과목마다 하루 몇 돌 (0 = 그 과목은 오늘 목록에서 뺌) */
-export type PlanPrefs = { per: Partial<Record<PackSubject, number>> };
+export type PlanPrefs = { per: Partial<Record<PackSubject, number>>; defer?: PlanDefer[] };
 /** 분량 막대기 열기 (홈의 📅 분량·업데이트 공지가 보냄) */
 export const OPEN_PLAN = "open-plan";
 export const DEFAULT_PLAN: PlanPrefs = { per: { english: 2, korean_history: 2, social: 2, science: 2 } };
@@ -36,7 +41,9 @@ export function parsePlan(raw: unknown): PlanPrefs | null {
       const v = (r.per as Record<string, unknown>)[s];
       if (typeof v === "number") per[s] = Math.max(0, Math.min(PER_SUBJECT_MAX, Math.round(v)));
     }
-    return Object.keys(per).length ? { per } : null;
+    if (!Object.keys(per).length) return null;
+    const defer = parseDefer((r as { defer?: unknown }).defer);
+    return defer.length ? { per, defer } : { per };
   }
   // 예전 형식 { perDay, weights } → 과목마다 나눔
   if (typeof r.perDay !== "number") return null;
@@ -46,23 +53,48 @@ export function parsePlan(raw: unknown): PlanPrefs | null {
   return { per };
 }
 
+function parseDefer(raw: unknown): PlanDefer[] {
+  if (!Array.isArray(raw)) return [];
+  const subjects: PackSubject[] = ["english", "korean_history", "social", "science"];
+  return raw
+    .filter((d): d is PlanDefer => !!d && subjects.includes(d.subject) && typeof d.stage === "string" && d.stage.length > 0 && d.stage.length <= 30 && (d.to === "pack" || d.to === "end"))
+    .map((d) => ({ subject: d.subject, stage: d.stage, to: d.to }))
+    .slice(0, 12);
+}
+
 /** round = 2·3회독 돌 (lib/rounds.ts) — 1회독 남은 돌 셈에선 빠진다 */
 export type PlanStone = { packId: string; title: string; subject: PackSubject; k: number; name: string; key: string; round?: 2 | 3 };
 type PackLike = { id: string; title: string; subject: PackSubject; stages: { name: string; key: string }[]; round?: 2 | 3; after?: string[] };
 
-/** 과목마다 아직 안 끝낸 돌 (단원 순서·돌 순서 그대로). 회독 돌은 앞 팩(after)을 다 끝내야 줄을 선다. */
-export function queues(packs: PackLike[], isDone: (packId: string, k: number) => boolean): Partial<Record<PackSubject, PlanStone[]>> {
+/**
+ * 과목마다 아직 안 끝낸 돌 (단원 순서·돌 순서 그대로). 회독 돌은 앞 팩(after)을 다 끝내야 줄을 선다.
+ * defer: 미룬 돌은 그 단원 맨 뒤(pack) 또는 그 과목 1회독 맨 뒤·회독 돌 앞(end)으로.
+ */
+export function queues(packs: PackLike[], isDone: (packId: string, k: number) => boolean, defer: PlanDefer[] = []): Partial<Record<PackSubject, PlanStone[]>> {
   const out: Partial<Record<PackSubject, PlanStone[]>> = {};
   const complete = (id: string) => {
     const p = packs.find((x) => x.id === id);
     return !!p && p.stages.every((_, k) => isDone(id, k));
   };
+  const late: Partial<Record<PackSubject, PlanStone[]>> = {};
   for (const p of packs) {
     if (p.after && !p.after.every(complete)) continue;
+    const rule = (name: string) => (p.round ? undefined : defer.find((d) => d.subject === p.subject && name.startsWith(d.stage)));
+    const tail: PlanStone[] = [];
     p.stages.forEach((s, k) => {
       if (isDone(p.id, k)) return;
-      (out[p.subject] ??= []).push({ packId: p.id, title: p.title, subject: p.subject, k, name: s.name, key: s.key, ...(p.round ? { round: p.round } : {}) });
+      const stone: PlanStone = { packId: p.id, title: p.title, subject: p.subject, k, name: s.name, key: s.key, ...(p.round ? { round: p.round } : {}) };
+      const d = rule(s.name);
+      if (d?.to === "pack") tail.push(stone);
+      else if (d?.to === "end") (late[p.subject] ??= []).push(stone);
+      else (out[p.subject] ??= []).push(stone);
     });
+    if (tail.length) (out[p.subject] ??= []).push(...tail);
+  }
+  for (const s of Object.keys(late) as PackSubject[]) {
+    const list = (out[s] ??= []);
+    const at = list.findIndex((x) => x.round);
+    list.splice(at < 0 ? list.length : at, 0, ...late[s]!);
   }
   return out;
 }

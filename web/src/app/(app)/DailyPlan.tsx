@@ -44,7 +44,7 @@ export { OPEN_PLAN };
 const DAY_KEY = "plan-day";
 type Day = { date: string; sig: string; keys: string[]; extra: string[] };
 type Queues = ReturnType<typeof queues>;
-const sigOf = (p: PlanPrefs) => JSON.stringify(p.per);
+const sigOf = (p: PlanPrefs) => JSON.stringify([p.per, p.defer ?? []]);
 const keyOf = (s: { packId: string; k: number }) => `${s.packId}#${s.k}`;
 const color = (s: string) => SUBJECTS.find((x) => x.id === s)?.color ?? "#777";
 const subjectName = (s: string) => SUBJECTS.find((x) => x.id === s)?.name ?? s;
@@ -167,12 +167,13 @@ export function TodayPlan({
     correct: number;
   } | null>(null);
   const [unfold, setUnfold] = useState(false);
-  const active = saved ?? plan;
+  // 분량 시트는 과목별 개수만 보냄 → 미룬 돌 설정은 그대로 둔다
+  const active = saved ? { ...saved, defer: saved.defer ?? plan?.defer } : plan;
   const openSheet = useMemo(() => () => setSheet(true), []);
   useSheetEvent(openSheet);
 
   const all = useMemo(() => withRounds(packs), [packs]);
-  const q = useMemo(() => queues(all, isDone), [all, isDone]);
+  const q = useMemo(() => queues(all, isDone, active?.defer), [all, isDone, active?.defer]);
   const q1 = useMemo(() => firstRound(q), [q]);
   const remaining = remainingOf(q1);
   const total = packs.reduce((n, p) => n + p.stages.length, 0);
@@ -866,9 +867,10 @@ export function TodayRow({
   const [day, setDay] = useState<Day | null>(null);
   const [sheet, setSheet] = useState(false);
   const [saved, setSaved] = useState<PlanPrefs | null>(null);
-  const active = saved ?? plan;
+  // 분량 시트는 과목별 개수만 보냄 → 미룬 돌 설정은 그대로 둔다
+  const active = saved ? { ...saved, defer: saved.defer ?? plan?.defer } : plan;
   const all = useMemo(() => withRounds(packs), [packs]);
-  const q = useMemo(() => queues(all, isDone), [all, isDone]);
+  const q = useMemo(() => queues(all, isDone, active?.defer), [all, isDone, active?.defer]);
   const q1 = useMemo(() => firstRound(q), [q]);
   const total = packs.reduce((n, p) => n + p.stages.length, 0);
   const openSheet = useMemo(() => () => setSheet(true), []);
