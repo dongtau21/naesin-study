@@ -519,6 +519,48 @@
       ],
       "answer": 1,
       "explanation": "recording videos of individuals speaking these languages and making mother-tongue resources more accessible"
+    },
+    {
+      "type": "choice",
+      "prompt": "'returned more than five million works of art … to their places of origin'에서 places of origin의 뜻으로 알맞은 것은?",
+      "choices": [
+        "원래 있던 곳",
+        "새로 지은 박물관",
+        "전쟁터",
+        "나치의 창고",
+        "연합군 본부"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① 원래 있던 곳\norigin = 기원·출처. places of origin = 그 작품들이 원래 있던 곳(도난당한 곳). 모뉴먼츠 맨은 어디서 훔쳐 왔는지 밝혀내서 돌려보냈다.\n• ① ○ origin = 원래 나온 곳\n• ② ✗ 새 박물관으로 옮긴 게 아니라 '돌려보냈다'\n• ③ ✗ 전쟁터가 아님\n• ④ ✗ 나치가 숨긴 곳에서 꺼내 원래 자리로\n• ⑤ ✗ 연합군 본부가 아님",
+      "source": "보충 · l3-3 어휘"
+    },
+    {
+      "type": "ox",
+      "prompt": "'Without this determined group, the search for stolen works of art might never have begun.'은 '이 단체가 없었다면 수색이 시작되지 않았을지도 모른다'는 뜻의 가정법 과거완료이다.",
+      "answer": true,
+      "explanation": "○ Without ~ = If it had not been for ~(~이 없었다면). 뒤의 might have p.p.가 과거 사실의 반대를 상상하는 가정법 과거완료 — 실제로는 이 단체가 있었고 수색이 시작되었다.",
+      "source": "보충 · l3-3 구문"
+    },
+    {
+      "type": "ox",
+      "prompt": "'It is worth remembering the Monuments Men’s contribution'은 '모뉴먼츠 맨의 공헌은 기억할 가치가 있다'는 뜻이다.",
+      "answer": true,
+      "explanation": "○ be worth -ing = ~할 가치가 있다. worth 뒤에는 동명사가 온다(to remember ✗).",
+      "source": "보충 · l3-3 구문"
+    },
+    {
+      "type": "choice",
+      "prompt": "'making mother-tongue resources more accessible'에서 mother-tongue resources의 뜻으로 알맞은 것은?",
+      "choices": [
+        "모국어로 된 자료",
+        "엄마가 만든 자료",
+        "외국어 교재",
+        "번역 프로그램",
+        "영어로 된 자료"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① 모국어로 된 자료\nmother tongue = 모국어(태어나서 처음 배운 말). Wikitongues는 사라질 위기의 언어로 된 자료를 사람들이 더 쉽게 쓸 수 있게 만든다.\n• ① ○ mother tongue = 모국어\n• ② ✗ 글자 그대로의 '엄마'가 아님\n• ③ ✗ 외국어가 아니라 그 언어를 쓰는 사람들의 모국어\n• ④ ✗ 번역 프로그램 이야기는 본문에 없음\n• ⑤ ✗ 영어 자료가 아니라 소멸 위기 언어의 자료",
+      "source": "보충 · l3-3 어휘"
     }
   ],
   "explain": [
@@ -1261,6 +1303,76 @@
           }
         ],
         "model": "본문은 전쟁 속에서 예술품과 건축물 같은 문화유산을 지켜 낸 모뉴먼츠 맨의 이야기이다. Culture Notes는 정체성과 문화를 잇는 언어 역시 사라지지 않게 보존해야 할 유산이라고 말한다."
+      },
+      {
+        "type": "choice",
+        "prompt": "주어진 문장 다음에 이어질 글의 순서로 가장 알맞은 것은?\nThe efforts of the Monuments Men did not end with the war.\n(A) Not everything that was stolen by the Nazis has been found, but what the Monuments Men accomplished is truly amazing. Without this determined group, the search for stolen works of art might never have begun.\n(B) For several years, they continued the work of recovering cultural treasures and identifying where they had been stolen from.\n(C) In the end, the Monuments Men returned more than five million works of art and objects of cultural importance to their places of origin.",
+        "choices": [
+          "(A) – (C) – (B)",
+          "(B) – (A) – (C)",
+          "(B) – (C) – (A)",
+          "(C) – (A) – (B)",
+          "(C) – (B) – (A)"
+        ],
+        "answer": 2,
+        "explanation": "정답 ③ (B) – (C) – (A)\n전쟁 뒤에도 끝나지 않음 → (B) 몇 년 동안 되찾고 출처를 밝히는 일을 계속함 → (C) 결국(In the end) 500만 점 넘게 돌려보냄 → (A) 다 찾지는 못했지만 해낸 일은 놀랍다(평가).\n• ① ✗ (A)의 평가가 실제로 한 일(B·C)보다 먼저 나오면 어색\n• ② ✗ (A) 평가가 (C)의 '결국 돌려보냄'보다 먼저 나옴\n• ③ ○ (B) 계속한 일 → (C) In the end 결과 → (A) 평가\n• ④ ✗ (C) In the end가 첫 문장 바로 뒤면 과정 없이 결과부터\n• ⑤ ✗ (C) 결과 → (B) 과정 순서가 거꾸로",
+        "source": "보충 · l3-3 순서 배열"
+      },
+      {
+        "type": "choice",
+        "prompt": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 알맞은 곳은?\nThis would be a great loss because language plays a big role in connecting people’s identity to their culture.\nDid you know that there are over 7,000 languages currently being used around the world? ( ① ) Most of these languages are spoken by very small groups of people, and half of them could disappear within the next generation. ( ② ) This is why some organizations work to preserve them. ( ③ ) For example, a nonprofit organization called Wikitongues has set the goal of preserving all languages that are in danger of being lost. ( ④ ) The organization works to achieve this by recording videos of individuals speaking these languages and making mother-tongue resources more accessible. ( ⑤ )",
+        "choices": [
+          "①",
+          "②",
+          "③",
+          "④",
+          "⑤"
+        ],
+        "answer": 1,
+        "explanation": "정답 ② ②\n주어진 문장의 This = '절반의 언어가 다음 세대 안에 사라질 수 있다'는 것. 그 바로 뒤(②)에 '큰 손실'이 오고, 다음 문장 'This is why(그래서) 보존하려 한다'가 손실을 이유로 받는다.\n• ① ✗ 아직 사라진다는 말이 없어 '손실'이 가리킬 것이 없음\n• ② ○ 사라질 수 있음 → 큰 손실(이유: 언어와 정체성) → 그래서 보존 노력\n• ③ ✗ 'This is why'가 이미 보존 이유를 말한 뒤라 늦음\n• ④ ✗ 예시(Wikitongues) 한가운데 — 흐름이 끊김\n• ⑤ ✗ 방법 설명 뒤 — 손실 이야기가 너무 늦음",
+        "source": "보충 · l3-3 문장 삽입"
+      },
+      {
+        "type": "choice",
+        "prompt": "(A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 알맞은 것은?\nWhat the Monuments Men accomplished (A) [is / are] truly amazing. … countless historical and cultural landmarks would have (B) [been lost / lost] forever due to the destruction of war. It is worth (C) [remembering / to remember] the Monuments Men’s contribution to the preservation of cultural heritage.",
+        "choices": [
+          "is – been lost – remembering",
+          "is – lost – remembering",
+          "is – been lost – to remember",
+          "are – been lost – remembering",
+          "are – lost – to remember"
+        ],
+        "answer": 0,
+        "explanation": "정답 ① is – been lost – remembering\n(A) what절이 주어면 단수 취급 → is. (B) 명소는 '잃어지는' 대상 → would have been lost(수동). (C) be worth -ing → remembering.\n• ① ○ what절 단수 · 수동 · worth -ing 모두 맞음\n• ② ✗ (B) 명소가 무엇을 잃는 게 아니라 '사라지는' 것 — 수동\n• ③ ✗ (C) worth 뒤에는 동명사\n• ④ ✗ (A) what절 주어는 단수 — are ✗\n• ⑤ ✗ (A)(B)(C) 모두 틀림",
+        "source": "보충 · l3-3 어법"
+      },
+      {
+        "type": "choice",
+        "prompt": "밑줄 친 문장이 뜻하는 바로 가장 알맞은 것은?\nIn addition, countless historical and cultural landmarks would have been lost forever due to the destruction of war.",
+        "choices": [
+          "실제로 수많은 명소가 전쟁으로 영원히 사라졌다.",
+          "모뉴먼츠 맨이 있었기에 수많은 명소가 사라지지 않았다.",
+          "앞으로 전쟁이 나면 명소가 사라질 것이다.",
+          "전쟁은 명소를 하나도 파괴하지 않았다.",
+          "모뉴먼츠 맨이 오히려 명소를 파괴했다."
+        ],
+        "answer": 1,
+        "explanation": "정답 ② 모뉴먼츠 맨이 있었기에 수많은 명소가 사라지지 않았다.\nwould have been p.p. = (그렇지 않았다면) ~되었을 것이다 — 앞 문장 'Without this determined group'의 가정이 이어진다. 실제로는 모뉴먼츠 맨 덕분에 많은 명소가 남았다(뒤 문장 Thanks to their efforts …).\n• ① ✗ 가정법 — 실제로는 남아 있다\n• ② ○ '그들이 없었다면 사라졌을 것' = 그들 덕분에 남았다\n• ③ ✗ 미래 예측이 아님\n• ④ ✗ 전쟁으로 파괴된 곳은 있었다 — 그들이 복원했다\n• ⑤ ✗ 그들은 보호·복원했다",
+        "source": "보충 · l3-3 함축"
+      },
+      {
+        "type": "choice",
+        "prompt": "Culture Notes 글(사라지는 언어)의 제목으로 가장 알맞은 것은?",
+        "choices": [
+          "How to Learn 7,000 Languages",
+          "Why and How Endangered Languages Are Being Preserved",
+          "The Danger of Speaking Too Many Languages",
+          "Making Videos Just for Fun",
+          "Languages Spoken by Large Groups"
+        ],
+        "answer": 1,
+        "explanation": "정답 ② Why and How Endangered Languages Are Being Preserved\n언어 절반이 사라질 수 있음 → 언어는 정체성과 문화를 잇기 때문에 큰 손실 → 그래서 Wikitongues 같은 단체가 영상 기록·모국어 자료로 보존한다 = 왜, 어떻게 보존하는가.\n• ① ✗ 언어를 배우는 방법이 아님\n• ② ○ 왜(정체성·문화) + 어떻게(영상 기록·자료) 보존하는지\n• ③ ✗ 여러 언어를 말하는 게 위험하다는 말은 없음\n• ④ ✗ 영상은 보존 수단 — 재미로 찍는 게 아님\n• ⑤ ✗ 대부분 아주 작은 집단이 쓰는 언어",
+        "source": "보충 · l3-3 제목"
       }
     ]
   }

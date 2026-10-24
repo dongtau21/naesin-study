@@ -601,6 +601,48 @@
       ],
       "answer": 1,
       "explanation": "Here are some common features of accessible websites."
+    },
+    {
+      "type": "choice",
+      "prompt": "'using a computer mouse … with your left hand would be awkward'에서 awkward의 뜻으로 알맞은 것은?",
+      "choices": [
+        "어색하고 불편한",
+        "아주 쉬운",
+        "재미있는",
+        "위험한",
+        "비싼"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① 어색하고 불편한\nawkward = 어색한, 다루기 불편한. 오른손잡이가 왼손으로 마우스를 쓰면 서툴고 시간이 오래 걸린다.\n• ① ○ awkward = 어색한·불편한\n• ② ✗ 반대\n• ③ ✗ funny/interesting\n• ④ ✗ dangerous\n• ⑤ ✗ expensive",
+      "source": "보충 · l4-1 어휘"
+    },
+    {
+      "type": "ox",
+      "prompt": "'this is a minor challenge compared to what some of us face on the Internet'은 팔을 다쳐 생기는 불편이 일부 사람들이 인터넷에서 겪는 어려움보다 작다는 뜻이다.",
+      "answer": true,
+      "explanation": "○ minor = 작은, compared to = ~에 비하면. 장애가 있는 사람들에게 많은 웹사이트는 거의 쓸 수 없을 만큼 어렵다.",
+      "source": "보충 · l4-1 내용"
+    },
+    {
+      "type": "ox",
+      "prompt": "스크린 리더는 웹사이트의 이미지도 그대로 읽어 준다.",
+      "answer": false,
+      "explanation": "✗ these programs cannot “read” images — 스크린 리더는 글자만 소리 내어 읽는다. 그래서 이미지를 글로 설명한 대체 텍스트(alt text)가 필요하다.",
+      "source": "보충 · l4-1 내용"
+    },
+    {
+      "type": "choice",
+      "prompt": "'Alt text is a brief description of non-textual information.'에서 non-textual information의 뜻으로 알맞은 것은?",
+      "choices": [
+        "글자가 아닌 정보(이미지 등)",
+        "글자로 된 정보",
+        "틀린 정보",
+        "비밀 정보",
+        "긴 글"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① 글자가 아닌 정보(이미지 등)\nnon- = 아닌, textual = 글자의. 이미지처럼 글자가 아닌 정보를 짧게(brief) 글로 설명한 것이 대체 텍스트.\n• ① ○ non-textual = 글자가 아닌\n• ② ✗ 반대\n• ③ ✗ wrong이 아님\n• ④ ✗ secret이 아님\n• ⑤ ✗ brief(짧은) 설명",
+      "source": "보충 · l4-1 어휘"
     }
   ],
   "explain": [
@@ -1335,6 +1377,76 @@
           }
         ],
         "model": "시각 장애인은 글을 소리로 읽어 주는 스크린 리더를 쓰는데, 스크린 리더는 이미지를 읽지 못한다. 이미지를 설명하는 대체 텍스트가 있으면 스크린 리더가 그것을 읽어 주어 이미지에 담긴 정보에도 접근할 수 있다."
+      },
+      {
+        "type": "choice",
+        "prompt": "주어진 문장 다음에 이어질 글의 순서로 가장 알맞은 것은?\nImagine you have fallen down and broken your right arm.\n(A) There are some things that would be difficult to do with your injured arm. For example, you might not be able to carry heavy boxes or ride your bike.\n(B) However, this is a minor challenge compared to what some of us face on the Internet. For people with certain disabilities, many websites can be nearly impossible to use.\n(C) What about accessing the Internet? If you are right-handed, using a computer mouse or touchscreen with your left hand would be awkward and take a lot of time.",
+        "choices": [
+          "(A) – (C) – (B)",
+          "(B) – (A) – (C)",
+          "(B) – (C) – (A)",
+          "(C) – (A) – (B)",
+          "(C) – (B) – (A)"
+        ],
+        "answer": 0,
+        "explanation": "정답 ① (A) – (C) – (B)\n팔이 부러졌다고 상상 → (A) 다친 팔로 하기 어려운 일들(일상) → (C) 그럼 인터넷은?(왼손 마우스는 불편) → (B) However, 그건(this = 왼손 마우스의 불편) 장애인이 겪는 어려움에 비하면 작다.\n• ① ○ (A) 일상의 어려움 → (C) 인터넷은? → (B) this = (C)의 불편\n• ② ✗ (B)의 this가 가리킬 '인터넷 사용의 불편'이 아직 없음\n• ③ ✗ (B)가 (C)보다 먼저라 this가 가리킬 말이 없음\n• ④ ✗ (C) What about ~?(그럼 ~는?)은 앞에 다른 예가 나온 뒤에 온다\n• ⑤ ✗ (C)가 (A)보다 먼저라 What about의 비교 대상이 없음",
+        "source": "보충 · l4-1 순서 배열"
+      },
+      {
+        "type": "choice",
+        "prompt": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 알맞은 곳은?\nHowever, these programs cannot “read” images.\nThis is a problem for users with visual disabilities. ( ① ) When they go on a website, they often use programs called “screen readers,” which read online text aloud. ( ② ) Accessible websites solve this problem by providing alternative text, also known as “alt text.” ( ③ ) Alt text is a brief description of non-textual information. ( ④ ) For instance, if an image shows a group of students, its alt text would explain how many students are in the image and what they are doing. ( ⑤ ) Screen readers can detect this alt text and read it aloud.",
+        "choices": [
+          "①",
+          "②",
+          "③",
+          "④",
+          "⑤"
+        ],
+        "answer": 1,
+        "explanation": "정답 ② ②\nthese programs = 바로 앞의 screen readers. '글을 읽어 준다 → 그러나 이미지는 못 읽는다(②) → 이 문제를 대체 텍스트로 해결'로 이어진다.\n• ① ✗ 아직 스크린 리더가 나오기 전이라 these programs가 가리킬 말이 없음\n• ② ○ 스크린 리더 소개 → 그러나 이미지는 못 읽음 → this problem 해결\n• ③ ✗ 이미 '이 문제를 해결'한 뒤라 늦음\n• ④ ✗ 대체 텍스트 정의 한가운데 — 흐름이 끊김\n• ⑤ ✗ '읽어 줄 수 있다'는 결론 바로 앞이라 모순",
+        "source": "보충 · l4-1 문장 삽입"
+      },
+      {
+        "type": "choice",
+        "prompt": "(A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 알맞은 것은?\nUsing a computer mouse with your left hand would be awkward and (A) [take / takes] a lot of time. … they often use programs called “screen readers,” (B) [which / that] read online text aloud. … Web accessibility is the practice of making sure that websites can (C) [be used / use] by everyone.",
+        "choices": [
+          "take – which – be used",
+          "take – that – be used",
+          "takes – which – use",
+          "takes – that – be used",
+          "take – which – use"
+        ],
+        "answer": 0,
+        "explanation": "정답 ① take – which – be used\n(A) would be와 and로 나란히 → would take → 원형 take. (B) 콤마 뒤 계속적 용법에는 that을 못 쓴다 → which. (C) 웹사이트는 '사용되는' 대상 → can be used.\n• ① ○ would (be … and) take · , which · can be used 모두 맞음\n• ② ✗ (B) 콤마 뒤에 that ✗\n• ③ ✗ (A) would 뒤라 원형 / (C) 수동이어야 함\n• ④ ✗ (A) takes ✗ / (B) that ✗\n• ⑤ ✗ (C) 웹사이트가 무엇을 쓰는 게 아니라 쓰이는 것",
+        "source": "보충 · l4-1 어법"
+      },
+      {
+        "type": "choice",
+        "prompt": "빈칸에 들어갈 말로 가장 알맞은 것은?\nWhen people with visual disabilities go on a website, they often use screen readers, which read online text aloud. However, these programs cannot “read” images. Accessible websites solve this problem by providing ________.",
+        "choices": [
+          "bigger images",
+          "alternative text",
+          "faster screen readers",
+          "fewer pictures",
+          "a left-handed mouse"
+        ],
+        "answer": 1,
+        "explanation": "정답 ② alternative text\n이미지를 못 읽는 문제를 → 이미지를 글로 설명한 대체 텍스트(alternative text, alt text)로 해결한다. 스크린 리더가 그 글을 읽어 준다.\n• ① ✗ 이미지를 키워도 스크린 리더는 못 읽는다\n• ② ○ alt text = 이미지를 설명한 짧은 글\n• ③ ✗ 속도는 문제가 아님\n• ④ ✗ 그림을 줄이는 게 아니라 설명을 단다\n• ⑤ ✗ 마우스는 팔 다친 예시 이야기",
+        "source": "보충 · l4-1 빈칸"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 글의 내용을 한 문장으로 요약할 때, 빈칸 (A), (B)에 들어갈 말로 가장 알맞은 것은?\n[4과 ① 본문 전체]\n→ Web accessibility means making websites usable by ___(A)___, and alt text helps people with ___(B)___ disabilities access information in images.",
+        "choices": [
+          "everyone – visual",
+          "experts – visual",
+          "everyone – hearing",
+          "right-handed people – physical",
+          "developers – hearing"
+        ],
+        "answer": 0,
+        "explanation": "정답 ① everyone – visual\nwebsites can be used by everyone, including people with disabilities → (A) everyone. alt text ensures that people with visual disabilities can access more of the information → (B) visual.\n• ① ○ 모든 사람 / 시각\n• ② ✗ (A) 전문가만이 아니라 모든 사람\n• ③ ✗ (B) 이미지를 못 보는 건 시각 장애 — 청각은 4과 ②의 자막 이야기\n• ④ ✗ (A) 오른손잡이는 예시일 뿐\n• ⑤ ✗ (A)(B) 모두 다름",
+        "source": "보충 · l4-1 요약문"
       }
     ]
   }

@@ -477,6 +477,48 @@
       ],
       "answer": 0,
       "explanation": "Therefore = 그러므로"
+    },
+    {
+      "type": "choice",
+      "prompt": "본문에서 transcripts의 설명으로 알맞은 것은?",
+      "choices": [
+        "오디오 내용 전체를 글로 옮긴 것",
+        "영상이 재생될 때 화면에 뜨는 글",
+        "배경 음악의 소리 크기",
+        "글자와 대비되는 배경색",
+        "화면을 읽어 주는 프로그램"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① 오디오 내용 전체를 글로 옮긴 것\nTranscripts are text versions of the entire audio content — 대본 = 오디오 전체를 글로. 영상이 나오는 동안 화면에 뜨는 것은 captions(자막).\n• ① ○ 대본 = 오디오 전체의 글\n• ② ✗ 그건 captions(자막)\n• ③ ✗ 볼륨 조절 이야기\n• ④ ✗ 배경색 대비 이야기\n• ⑤ ✗ screen reader(4과 ①)",
+      "source": "보충 · l4-2 어휘"
+    },
+    {
+      "type": "ox",
+      "prompt": "자막(captions)에는 말한 내용뿐 아니라 음악과 다른 소리에 대한 설명도 들어간다.",
+      "answer": true,
+      "explanation": "○ Captions include not only the text version of the spoken words but also descriptions of the music and other sounds — not only A but also B.",
+      "source": "보충 · l4-2 내용"
+    },
+    {
+      "type": "ox",
+      "prompt": "'Having a visual disability doesn’t necessarily mean a person can’t see at all.'은 시각 장애가 있으면 전혀 볼 수 없다는 뜻이다.",
+      "answer": false,
+      "explanation": "✗ not necessarily = 반드시 ~인 것은 아니다(부분 부정). 시각 장애가 있어도 전혀 못 보는 것은 아니고, 그냥 시력이 나쁜 사람(노인 등)도 많다.",
+      "source": "보충 · l4-2 구문"
+    },
+    {
+      "type": "choice",
+      "prompt": "'a background color that contrasts with the color of their text'에서 contrasts with의 뜻으로 알맞은 것은?",
+      "choices": [
+        "~와 뚜렷이 대비되다",
+        "~와 똑같다",
+        "~를 숨기다",
+        "~를 바꾸다",
+        "~를 읽어 주다"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① ~와 뚜렷이 대비되다\ncontrast with = ~와 대조를 이루다. 글자색과 확 다른 배경색이라 시력이 나쁜 사람도 글자가 또렷이 보인다.\n• ① ○ contrast = 대비\n• ② ✗ 반대 — 같으면 안 보인다\n• ③ ✗ hide\n• ④ ✗ change\n• ⑤ ✗ read aloud",
+      "source": "보충 · l4-2 어휘"
     }
   ],
   "explain": [
@@ -1210,6 +1252,76 @@
           }
         ],
         "model": "조용한 도서관처럼 소리를 켤 수 없는 곳에 있는 사람도 대본이나 자막으로 정보를 얻을 수 있다. 또 배경음 음량을 조절하거나 끄는 기능은 청각에 어려움이 없는 사용자에게도 사이트 경험을 더 통제할 수 있게 해 준다."
+      },
+      {
+        "type": "choice",
+        "prompt": "주어진 문장 다음에 이어질 글의 순서로 가장 알맞은 것은?\nIn some cases, audio content cannot be accessed or understood.\n(A) Therefore, accessible websites often offer other ways to access information that is presented in audio form.\n(B) For example, they may provide transcripts or captions that can help users access this information.\n(C) Some people may have hearing disabilities, while others might be in places where they can’t listen to audio, such as a quiet library.",
+        "choices": [
+          "(A) – (C) – (B)",
+          "(B) – (A) – (C)",
+          "(B) – (C) – (A)",
+          "(C) – (A) – (B)",
+          "(C) – (B) – (A)"
+        ],
+        "answer": 3,
+        "explanation": "정답 ④ (C) – (A) – (B)\n오디오를 쓸 수 없는 경우가 있다 → (C) 어떤 경우인지(청각 장애·조용한 도서관) → (A) Therefore 다른 방법을 준다 → (B) For example 대본·자막.\n• ① ✗ (A) Therefore의 이유((C))가 아직 없음\n• ② ✗ (B) 예시가 (A) 방법 말하기보다 먼저 나옴\n• ③ ✗ (B)가 (C)보다 먼저 — 예시가 원인보다 앞섬\n• ④ ○ (C) 원인 → (A) 그래서 다른 방법 → (B) 예: 대본·자막\n• ⑤ ✗ (B)가 (A)보다 먼저 — 예시가 앞섬",
+        "source": "보충 · l4-2 순서 배열"
+      },
+      {
+        "type": "choice",
+        "prompt": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 알맞은 곳은?\nThis makes it difficult for them to read.\nHaving a visual disability doesn’t necessarily mean a person can’t see at all. ( ① ) Some people, including many elderly people, simply have poor eyesight. ( ② ) For this reason, accessible websites have a background color that contrasts with the color of their text. ( ③ ) This makes the text clear enough for most people to see. ( ④ ) As for audio content, accessible websites allow users to adjust the volume of background sound or to turn it off altogether. ( ⑤ )",
+        "choices": [
+          "①",
+          "②",
+          "③",
+          "④",
+          "⑤"
+        ],
+        "answer": 1,
+        "explanation": "정답 ② ②\nThis = '시력이 나쁨', them = 노인 등 시력이 나쁜 사람들. 시력이 나쁨 → 그래서 읽기 어렵다(②) → For this reason(이 이유로) 대비되는 배경색.\n• ① ✗ them이 가리킬 '시력 나쁜 사람들'이 아직 없음\n• ② ○ 시력이 나쁨 → 읽기 어려움 → 그래서(For this reason) 배경색\n• ③ ✗ 이미 '이 이유로' 해결책이 나온 뒤라 늦음\n• ④ ✗ 글자가 또렷해졌다는 말 뒤에 '읽기 어렵다'는 모순\n• ⑤ ✗ 오디오 이야기로 넘어간 뒤 — 엉뚱함",
+        "source": "보충 · l4-2 문장 삽입"
+      },
+      {
+        "type": "choice",
+        "prompt": "(A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 알맞은 것은?\nAccessible websites often offer other ways to access information that (A) [is / are] presented in audio form. … This makes the text clear enough for most people (B) [to see / seeing]. … accessible websites allow users (C) [to adjust / adjusting] the volume of background sound.",
+        "choices": [
+          "is – seeing – to adjust",
+          "are – to see – adjusting",
+          "is – to see – to adjust",
+          "are – seeing – to adjust",
+          "is – to see – adjusting"
+        ],
+        "answer": 2,
+        "explanation": "정답 ③ is – to see – to adjust\n(A) 선행사 information은 셀 수 없는 명사 → 단수 is. (B) 형용사 + enough + to부정사 → clear enough to see. (C) allow + 목적어 + to부정사 → to adjust.\n• ① ✗ (B) enough 뒤에는 to부정사\n• ② ✗ (A) information은 단수 / (C) allow O to-v\n• ③ ○ is · to see · to adjust 모두 맞음\n• ④ ✗ (A) are ✗ / (B) seeing ✗\n• ⑤ ✗ (C) allow 뒤 목적격 보어는 to부정사",
+        "source": "보충 · l4-2 어법"
+      },
+      {
+        "type": "choice",
+        "prompt": "밑줄 친 문장이 뜻하는 바로 가장 알맞은 것은?\nHaving a visual disability doesn’t necessarily mean a person can’t see at all.",
+        "choices": [
+          "시각 장애가 있는 사람은 모두 전혀 볼 수 없다.",
+          "시각 장애가 있어도 어느 정도는 볼 수 있는 사람이 있다.",
+          "시각 장애가 있는 사람은 볼 필요가 없다.",
+          "노인에게는 시각 장애가 없다.",
+          "시각 장애가 있는 사람은 글을 읽지 않는다."
+        ],
+        "answer": 1,
+        "explanation": "정답 ② 시각 장애가 있어도 어느 정도는 볼 수 있는 사람이 있다.\nnot necessarily(반드시 ~는 아니다) = 부분 부정. 바로 뒤 '많은 노인처럼 그냥 시력이 나쁜 사람도 있다'가 이를 보여 준다.\n• ① ✗ 부분 부정을 전체 부정으로 잘못 읽음\n• ② ○ 전혀 못 보는 건 아니고 시력이 나쁜 경우도 있다\n• ③ ✗ 본문에 없는 말\n• ④ ✗ 오히려 노인 중 시력이 나쁜 사람이 많다\n• ⑤ ✗ 읽기 어려울 뿐 — 그래서 배경색을 대비시킨다",
+        "source": "보충 · l4-2 함축"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 글의 내용을 한 문장으로 요약할 때, 빈칸 (A), (B)에 들어갈 말로 가장 알맞은 것은?\n[4과 ② 본문 전체]\n→ Accessible websites provide transcripts and captions for people who can’t ___(A)___ audio, and use ___(B)___ colors so that people with poor eyesight can read the text.",
+        "choices": [
+          "hear – contrasting",
+          "see – similar",
+          "hear – similar",
+          "see – contrasting",
+          "read – bright"
+        ],
+        "answer": 0,
+        "explanation": "정답 ① hear – contrasting\n청각 장애나 조용한 장소 때문에 오디오를 못 듣는 사람 → (A) hear. 글자색과 대비되는 배경색 → (B) contrasting.\n• ① ○ 듣다 / 대비되는\n• ② ✗ (A) 오디오는 듣는 것 (B) 비슷하면 안 보임\n• ③ ✗ (B) 비슷한 색이면 글자가 묻힌다\n• ④ ✗ (A) 오디오는 '보는' 게 아님\n• ⑤ ✗ (A)(B) 모두 다름 — 밝기가 아니라 대비",
+        "source": "보충 · l4-2 요약문"
       }
     ]
   }

@@ -600,6 +600,48 @@
       ],
       "answer": 1,
       "explanation": "search button is on the left and the logo is on the right"
+    },
+    {
+      "type": "choice",
+      "prompt": "'They rely on their keyboards, rather than a mouse, to navigate websites.'에서 rely on의 뜻으로 알맞은 것은?",
+      "choices": [
+        "~에 의존하다",
+        "~를 고치다",
+        "~를 거절하다",
+        "~를 사다",
+        "~를 숨기다"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① ~에 의존하다\nrely on = ~에 의지하다. 손을 움직이기 어려운 사람들은 마우스 대신(rather than) 키보드로 웹사이트를 돌아다닌다.\n• ① ○ rely on = 의존하다\n• ② ✗ fix\n• ③ ✗ refuse\n• ④ ✗ buy\n• ⑤ ✗ hide",
+      "source": "보충 · l4-3 어휘"
+    },
+    {
+      "type": "ox",
+      "prompt": "본문의 fields는 '정보를 입력하는 칸'을 뜻한다.",
+      "answer": true,
+      "explanation": "○ fields, which are spaces where information is entered — 콤마 뒤 which절이 fields를 직접 설명한다(밭·분야의 뜻이 아님).",
+      "source": "보충 · l4-3 어휘"
+    },
+    {
+      "type": "ox",
+      "prompt": "색맹이 있는 사람은 모든 색을 전혀 구별하지 못한다.",
+      "answer": false,
+      "explanation": "✗ find it difficult to tell some colors apart — '어떤(some)' 색들을 구별하기 어려울 뿐이다.",
+      "source": "보충 · l4-3 내용"
+    },
+    {
+      "type": "choice",
+      "prompt": "'regardless of abilities or situations'의 뜻으로 알맞은 것은?",
+      "choices": [
+        "능력이나 상황에 관계없이",
+        "능력이나 상황에 따라",
+        "능력이나 상황 때문에",
+        "능력이나 상황 대신에",
+        "능력이나 상황을 위해"
+      ],
+      "answer": 0,
+      "explanation": "정답 ① 능력이나 상황에 관계없이\nregardless of = ~에 상관없이. 접근성 기능은 장애가 있든 없든, 어떤 상황이든 모두에게 온라인 경험을 쉽게 만든다.\n• ① ○ regardless of = 상관없이\n• ② ✗ depending on의 뜻\n• ③ ✗ because of의 뜻\n• ④ ✗ instead of의 뜻\n• ⑤ ✗ for의 뜻",
+      "source": "보충 · l4-3 어휘"
     }
   ],
   "explain": [
@@ -1356,6 +1398,76 @@
           }
         ],
         "model": "alt text - people with visual disabilities / transcripts and captions - people with hearing disabilities or people in places like a quiet library / contrasting background colors and volume control - people with poor eyesight, users with and without hearing difficulties / keyboard navigation - people with disabilities that limit hand movement / indicators other than color - people with color blindness"
+      },
+      {
+        "type": "choice",
+        "prompt": "주어진 문장 다음에 이어질 글의 순서로 가장 알맞은 것은?\nColor blindness is a common visual disability.\n(A) This ensures that everyone can tell the two lines apart.\n(B) People with color blindness find it difficult to tell some colors apart. This can cause problems, especially when graphs and charts only use colors to show the differences between sets of information.\n(C) Accessible websites use other indicators along with the colors. For example, a line in green may also be dotted, while a line in blue is solid.",
+        "choices": [
+          "(A) – (C) – (B)",
+          "(B) – (A) – (C)",
+          "(B) – (C) – (A)",
+          "(C) – (A) – (B)",
+          "(C) – (B) – (A)"
+        ],
+        "answer": 2,
+        "explanation": "정답 ③ (B) – (C) – (A)\n색맹은 흔한 시각 장애 → (B) 일부 색 구별이 어려워 색만 쓴 그래프가 문제 → (C) 그래서 색과 함께 다른 표시(점선·실선) → (A) This(= 점선·실선)로 두 선을 구별할 수 있다.\n• ① ✗ (A)의 the two lines가 (C)의 선 예시보다 먼저 나옴\n• ② ✗ (A)가 (C)보다 먼저 — the two lines가 가리킬 말이 없음\n• ③ ○ (B) 문제 → (C) 해결(다른 표시) → (A) 결과\n• ④ ✗ (C) 해결이 (B) 문제보다 먼저\n• ⑤ ✗ (C)가 첫 문장 바로 뒤면 왜 다른 표시가 필요한지 모름",
+        "source": "보충 · l4-3 순서 배열"
+      },
+      {
+        "type": "choice",
+        "prompt": "글의 흐름으로 보아, 주어진 문장이 들어가기에 가장 알맞은 곳은?\nFor example, they can use the tab key to jump from one part of a web page to another.\nOn accessible websites, users can access everything on the site using only a keyboard. ( ① ) This means that links, buttons, and fields, which are spaces where information is entered, can be accessed through keyboard navigation. ( ② ) Users navigate the websites by making use of keys such as the space bar, the arrow keys, the enter key, and the tab key. ( ③ ) Both users with disabilities and those with temporarily injured hands can benefit from this kind of navigation. ( ④ ) Color blindness is a common visual disability. ( ⑤ )",
+        "choices": [
+          "①",
+          "②",
+          "③",
+          "④",
+          "⑤"
+        ],
+        "answer": 2,
+        "explanation": "정답 ③ ③\n키 목록(space bar, arrow, enter, tab) 바로 뒤(③)에 'For example, tab 키로 …'가 와서 그중 하나를 예로 든다. 그다음 '이런 탐색은 모두에게 도움'으로 정리.\n• ① ✗ 아직 tab 키가 나오기 전\n• ② ✗ 키 목록보다 먼저라 tab key가 갑자기 나옴\n• ③ ○ 키 목록 → 예: tab 키 → 이런 탐색의 이점\n• ④ ✗ 이미 '이런 탐색' 정리 뒤라 늦음\n• ⑤ ✗ 색맹 이야기로 넘어간 뒤 — 엉뚱함",
+        "source": "보충 · l4-3 문장 삽입"
+      },
+      {
+        "type": "choice",
+        "prompt": "(A), (B), (C)의 각 네모 안에서 어법에 맞는 표현으로 가장 알맞은 것은?\nOn accessible websites, users can access everything on the site (A) [using / used] only a keyboard. This means that links, buttons, and fields, (B) [which / what] are spaces where information is entered, can be accessed through keyboard navigation. … People with color blindness find (C) [it / them] difficult to tell some colors apart.",
+        "choices": [
+          "using – what – it",
+          "used – which – it",
+          "using – which – them",
+          "using – which – it",
+          "used – what – them"
+        ],
+        "answer": 3,
+        "explanation": "정답 ④ using – which – it\n(A) 사용자가 키보드를 '사용하면서' — 능동 분사구문 → using. (B) 콤마 뒤 선행사(fields)를 받는 계속적 용법 → which(what은 선행사를 포함하므로 ✗). (C) 진목적어 to tell ~을 대신하는 가목적어 → it.\n• ① ✗ (B) 선행사 fields가 있으므로 what ✗\n• ② ✗ (A) 사용자가 키보드를 쓰는 능동 — used ✗\n• ③ ✗ (C) 가목적어는 it\n• ④ ○ using · which · it 모두 맞음\n• ⑤ ✗ (A)(B)(C) 모두 틀림",
+        "source": "보충 · l4-3 어법"
+      },
+      {
+        "type": "choice",
+        "prompt": "Culture Notes 글(읽기·쓰기 방향)의 주제로 가장 알맞은 것은?",
+        "choices": [
+          "모든 나라의 웹사이트는 같은 형식이다.",
+          "문화마다 다른 읽기·쓰기 방향을 고려해 웹사이트 배치를 바꾼다.",
+          "서양 사람들은 위에서 아래로 읽는다.",
+          "검색 버튼은 언제나 화면 오른쪽에 있다.",
+          "일본 웹사이트는 오른쪽에서 왼쪽으로 쓴다."
+        ],
+        "answer": 1,
+        "explanation": "정답 ② 문화마다 다른 읽기·쓰기 방향을 고려해 웹사이트 배치를 바꾼다.\n읽기·쓰기 방향이 문화마다 다르다(서양 →, 일부 중동 ←, 일본 ↓) → 일부 글로벌 웹사이트는 이를 고려해 지역마다 배치(검색 버튼·로고 위치)를 바꾼다.\n• ① ✗ 언어 설정을 바꾸면 다른 형식이 보인다\n• ② ○ 차이 + 웹사이트가 이를 고려해 바꿈\n• ③ ✗ 서양은 왼쪽 → 오른쪽\n• ④ ✗ 오른쪽 → 왼쪽으로 읽는 나라에서는 검색 버튼이 왼쪽\n• ⑤ ✗ 일본은 위에서 아래로",
+        "source": "보충 · l4-3 주제"
+      },
+      {
+        "type": "choice",
+        "prompt": "다음 글의 내용을 한 문장으로 요약할 때, 빈칸 (A), (B)에 들어갈 말로 가장 알맞은 것은?\nThe accessibility features of websites don’t just help people with disabilities. They can make online experiences easier for everyone, regardless of abilities or situations. When websites are easy to navigate and understand, we can all benefit from a more inclusive online experience.\n→ Accessibility features benefit not only people with ___(A)___ but everyone, creating a more ___(B)___ online experience.",
+        "choices": [
+          "skills – inclusive",
+          "disabilities – exclusive",
+          "computers – expensive",
+          "keyboards – limited",
+          "disabilities – inclusive"
+        ],
+        "answer": 4,
+        "explanation": "정답 ⑤ disabilities – inclusive\ndon’t just help people with disabilities → (A) disabilities. a more inclusive online experience → (B) inclusive(모두를 포함하는).\n• ① ✗ (A) 능력 있는 사람이 아니라 장애가 있는 사람\n• ② ✗ (B) exclusive(배타적인)는 반대\n• ③ ✗ 본문과 무관\n• ④ ✗ 본문과 무관\n• ⑤ ○ 장애 / 포용적인",
+        "source": "보충 · l4-3 요약문"
       }
     ]
   }
