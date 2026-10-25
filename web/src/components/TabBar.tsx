@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import styles from "./TabBar.module.css";
 
-export const TAB_PATHS = ["/", "/cards", "/teacher", "/notes", "/records"] as const;
+export const TAB_PATHS = ["/", "/cards", "/teacher", "/notes", "/admission", "/records"] as const;
 
 const TABS = [
   {
@@ -46,6 +46,18 @@ const TABS = [
         strokeLinejoin="round"
         d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"
       />
+    ),
+  },
+  {
+    // 입시 센터 (10-25 사용자: "밑에 메뉴바에 새 칸 — 수시 관련 다 넣어 두기")
+    href: "/admission",
+    label: "입시",
+    icon: (
+      <g fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M2 9.5 12 4.5l10 5-10 5z" />
+        <path d="M6 11.6v4.6c3 2.6 9 2.6 12 0v-4.6" />
+        <path d="M22 9.5v5.5" />
+      </g>
     ),
   },
   {

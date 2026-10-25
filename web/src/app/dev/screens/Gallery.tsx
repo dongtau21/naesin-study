@@ -173,7 +173,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
     case "shop":
       return <Mocked><PageFrame kind="pushed"><ShopScreen /></PageFrame></Mocked>;
     case "admission":
-      return <Mocked><PageFrame kind="pushed" wide><AdmissionScreen /></PageFrame></Mocked>;
+      return <Mocked><PageFrame kind="tab" wide><AdmissionScreen /></PageFrame><TabBar current="/admission" /></Mocked>;
     case "rest":
       return <Mocked><PageFrame kind="pushed"><RestScreen /></PageFrame></Mocked>;
     case "tour":

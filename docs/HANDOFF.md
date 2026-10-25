@@ -29,6 +29,7 @@
 
 ## 2.5 다음 세션 바로 할 일 (10-25 새벽)
 - **AI 채팅 (10-25 고침)**: 캐릭터 말투 쓰는 AI(teacher·lessonTeacher)는 Gemini만 (CHAT_LADDER 3.5부터, stallMs, JSON 다 오면 바로). Groq 등 pool은 말투 지키지 못함 — 말투 있는 곳에 pool/race 다시 붙이지 말 것. 채점(check/say/recall)은 pool 그대로.
+- **입시 = 아래 탭바 새 칸 (10-25)**: TAB_PATHS에 /admission, PageFrame kind=tab, 메뉴 열 때 Prep 준비 화면.
 - **입시 센터 v3 (10-25) 1차 구현됨** (시안 docs/drafts/2026-10-25-ipsi-sian-v3.html, 사용자: "거의 이대로, 더 세련되게"): 홈 · 대학 찾기 · 예측 리포트 · 관심 대학 · 입시 AI 버튼 · 5단계 판정. 코드 web/src/app/(app)/admission (ipsi.module.css, IpsiHome, UnivFinder, UnivReport, Likes, AskAi, tools.ts). 6 생기부 리포트도 됨(10-25, SusiCheck.tsx · lib/sgb.ts · lib/server/sgb.ts, 실측 36초). 5 수시 6장(SixCards.tsx) · 정시 3군(JeongsiCheck.tsx, 진학사 모의지원)도 됨(10-25). **남은 것**: 내 성적(GradeCalc)만 예전 모양(.legacy) · 생기부 친구 공개(사용자가 원함: 친구 생기부도 보기, 주인이 "친구 공개" 켤 때만) · 학교알리미 학업성취로 정밀 보정.
 - **입시 센터: 사용자 고름(10-25) 1A · 2 A+B · 3 A+B · 4A · 5 A+B · 6 A 중심+B · 9 A+B, 7·8·10은 v1 그대로. 디자인은 v2(docs/drafts/2026-10-25-ipsi-sian-v2.html, 토스·바이브온·대입닷컴·이대로 실측 값 섞음) 확인 대기 → 확인되면 구현**
 - 남은 학습(선택): 대입닷컴 대학 상세·계산기 안쪽, 어디가 하위 메뉴(접속 차단), 이대로 실제 진단 화면. 관찰 자료는 C:Usersdongtprojectswebsite-clonerdocsesearchstudy (앱 저장소엔 안 넣음).
