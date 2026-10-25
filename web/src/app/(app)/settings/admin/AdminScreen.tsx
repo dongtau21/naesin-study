@@ -118,7 +118,7 @@ export function AdminScreen({ waiting, activity, materials, reports: initial }: 
         <h2 id="a-reports" className={base.groupTitle}>
           신고 {reports.length > 0 && <span className={styles.warnCount}>{reports.length}개</span>}
         </h2>
-        <p className={styles.lead}>친구들이 공부 화면에서 보낸 "범위 아니에요 · 빠졌어요 · 틀렸어요"와 "이 문제 이상해요"예요. 고친 뒤 처리함을 누르면 목록에서 빠져요.</p>
+        <p className={styles.lead}>친구들이 공부 화면에서 보낸 ‘범위 아니에요 · 빠졌어요 · 틀렸어요’와 ‘이 문제 이상해요’예요. 고친 뒤 처리함을 누르면 목록에서 빠져요.</p>
         {clearFailed && (
           <p className={base.error} role="alert">
             {clearFailed}
