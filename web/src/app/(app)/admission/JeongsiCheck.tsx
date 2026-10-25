@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { FIT_COLOR, type Fit } from "@/lib/admission";
+import { FIT_COLOR, FITS, type Fit } from "@/lib/admission";
 import type { Source } from "@/app/api/admission/route";
-import styles from "./admission.module.css";
+import ipsi from "./ipsi.module.css";
 
-type Result = { avg: number; rows: { univ: string; dept: string; cut: number | null; fit: Fit; src: number | null }[]; summary: string; tips: string[]; sources: Source[] };
+type Row = { univ: string; dept: string; gun: "가" | "나" | "다" | null; cut: number | null; fit: Fit; chance: number | null; kan: number | null; src: number | null };
+type Result = { avg: number; rows: Row[]; summary: string; tips: string[]; sources: Source[] };
 
 const FIELDS = ["인문", "자연", "사범", "상경", "의약"];
 const REGIONS = ["", "부산·경남", "서울", "경기·인천", "대구·경북"];
@@ -17,10 +18,11 @@ const RATIO: Record<"인문" | "자연", { ko: number; ma: number; en: number; t
   자연: { ko: 25, ma: 35, en: 20, tam: 20 },
 };
 const STEPS = ["배치 자료 검색 중", "대학별 백분위 컷 읽는 중", "내 점수랑 비교 중"];
+const GUNS = ["전체", "가", "나", "다"] as const;
 
 /**
- * 정시 예측 (이대로·스카이트랙식): 모의고사 백분위(국·수·탐1·탐2) + 영어 등급 →
- * 국수탐 평균 · 인문형/자연형 대표 환산 점수(1000점) — 앱이 계산 · 공개 배치 자료로 대략 위치(안정~위험) + 출처.
+ * 정시 예측 (시안 v3 섹션 5 B · 진학사 모의지원 리포트): 하늘색 머리에 "국 + 수 + 탐 = 평균" 숫자 줄,
+ * 가·나·다군 탭, "01 내 합격 예측 결과" 문장 상자, 칸수 막대 표. 판정 · 가능성 · 칸은 컷이 있으면 앱이 규칙으로 (lib/admission jeongsiFit).
  */
 export function JeongsiCheck() {
   const [s, setS] = useState({ korean: "", math: "", tam1: "", tam2: "", english: "2" });
@@ -30,6 +32,7 @@ export function JeongsiCheck() {
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [gun, setGun] = useState<(typeof GUNS)[number]>("전체");
 
   useEffect(() => {
     if (!busy) return;
@@ -61,147 +64,199 @@ export function JeongsiCheck() {
     try {
       const body = { kind: "jeongsi", field, region, scores: { korean: ko, math: ma, tam1: t1, tam2: t2, english: en } };
       const r = (await (await fetch("/api/admission", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json()) as { ok: boolean } & Result;
-      if (r.ok) setResult(r);
-      else setError("AI가 바빠요. 잠시 뒤 다시 눌러 주세요.");
+      if (r.ok) {
+        setResult(r);
+        setGun("전체");
+      } else setError("AI가 바빠요. 잠시 뒤 다시 눌러 주세요.");
     } catch {
       setError("인터넷이 끊겼어요. 다시 눌러 주세요.");
     }
     setBusy(false);
   }
 
-  const field2 = (k: keyof typeof s, label: string) => (
-    <label className={styles.pct}>
-      {label}
+  const box = (k: keyof typeof s, label: string) => (
+    <label className={ipsi.pctBox}>
+      <small>{label}</small>
       <input inputMode="numeric" value={s[k]} placeholder={k === "english" ? "등급" : "백분위"} onChange={(e) => setS({ ...s, [k]: e.target.value.replace(/\D/g, "").slice(0, k === "english" ? 1 : 3) })} />
     </label>
   );
 
+  const rows = (result?.rows ?? []).filter((r) => gun === "전체" || r.gun === gun).sort((a, b) => (b.chance ?? -1) - (a.chance ?? -1));
+  const hasGun = (g: string) => g === "전체" || (result?.rows ?? []).some((r) => r.gun === g);
+  const counts = FITS.map((f) => [f, rows.filter((r) => r.fit === f).length] as const).filter(([, c]) => c);
+
   return (
-    <div className={styles.panel}>
-      <section className={styles.searchCard}>
-        <b className={styles.searchTitle}>모의고사 성적</b>
-        <div className={styles.pcts}>
-          {field2("korean", "국어")}
-          {field2("math", "수학")}
-          {field2("english", "영어")}
-          {field2("tam1", "탐구1")}
-          {field2("tam2", "탐구2")}
+    <>
+      <section className={ipsi.sky}>
+        <h2>정시 모의지원</h2>
+        <div className={`${ipsi.eq} ${ipsi.num}`}>
+          <div>
+            <small>국어</small>
+            <b>{ko ?? "-"}</b>
+          </div>
+          <span>+</span>
+          <div>
+            <small>수학</small>
+            <b>{ma ?? "-"}</b>
+          </div>
+          <span>+</span>
+          <div>
+            <small>탐구</small>
+            <b>{tam ?? "-"}</b>
+          </div>
+          <span>=</span>
+          <div>
+            <small>평균 백분위</small>
+            <b>{avg ?? "-"}</b>
+          </div>
         </div>
-        <p className={styles.hint}>성적표의 백분위를 넣어요 (영어는 등급). 고1은 통합사회·통합과학 백분위를 탐구에 넣어요.</p>
-        <div className={styles.chips} role="radiogroup" aria-label="계열">
+        <div className={`${ipsi.eq2} ${ipsi.num}`}>
+          <span>영어 {en}등급</span>
+          <span>인문형 {conv("인문") ?? "—"}</span>
+          <span>자연형 {conv("자연") ?? "—"}</span>
+        </div>
+      </section>
+
+      <section className={ipsi.jhBody}>
+        <div className={ipsi.pcts}>
+          {box("korean", "국어")}
+          {box("math", "수학")}
+          {box("english", "영어")}
+          {box("tam1", "탐구1")}
+          {box("tam2", "탐구2")}
+        </div>
+        <p className={ipsi.jhHint}>성적표의 백분위를 넣어요 (영어는 등급). 고1은 통합사회 · 통합과학 백분위를 탐구에. 환산(1000점)은 대표 비율로 계산한 예시예요.</p>
+        <div className={ipsi.pills} role="radiogroup" aria-label="계열" style={{ marginTop: 12 }}>
           {FIELDS.map((f) => (
-            <button key={f} type="button" role="radio" aria-checked={field === f} onClick={() => setField(f)}>
+            <button key={f} type="button" role="radio" aria-checked={field === f} data-jh onClick={() => setField(f)}>
               {f}
             </button>
           ))}
         </div>
-        <div className={styles.chips} role="radiogroup" aria-label="지역">
+        <div className={ipsi.pills} role="radiogroup" aria-label="지역" style={{ marginTop: 8 }}>
           {REGIONS.map((r) => (
-            <button key={r || "all"} type="button" role="radio" aria-checked={region === r} onClick={() => setRegion(r)}>
+            <button key={r || "all"} type="button" role="radio" aria-checked={region === r} data-jh onClick={() => setRegion(r)}>
               {r || "전국"}
             </button>
           ))}
         </div>
+        <button type="button" className={ipsi.jhGo} onClick={run} disabled={busy}>
+          모의지원 결과 보기
+        </button>
       </section>
-
-      <section className={styles.summary}>
-        <div className={styles.bigNum}>
-          <small>국수탐 백분위 평균</small>
-          <b>{avg ?? "—"}</b>
-          <span>영어 {en}등급</span>
-        </div>
-        <div className={styles.convs}>
-          {(["인문", "자연"] as const).map((k) => (
-            <div key={k}>
-              <small>{k}형 환산 (1000점)</small>
-              <b>{conv(k) ?? "—"}</b>
-              <span>
-                국{RATIO[k].ko}·수{RATIO[k].ma}·영{RATIO[k].en}·탐{RATIO[k].tam}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className={styles.hint}>대표 비율로 계산한 예시예요. 대학마다 반영 비율·영어 점수가 달라요.</p>
-      </section>
-
-      <button type="button" className={styles.go} onClick={run} disabled={busy}>
-        📝 갈 수 있는 대학 보기
-      </button>
 
       {busy && (
-        <div className={styles.working} aria-live="polite">
-          <span className={styles.spinner} aria-hidden="true" />
-          <ul>
+        <div className={ipsi.working} aria-live="polite">
+          <b>
+            {field} · {region || "전국"} 배치 찾는 중
+          </b>
+          <ol>
             {STEPS.map((x, i) => (
               <li key={x} data-on={i === step || undefined} data-done={i < step || undefined}>
-                {i < step ? "✓ " : ""}
                 {x}
                 {i === step ? "…" : ""}
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       )}
       {error && (
-        <p className={styles.error} role="alert">
+        <p className={ipsi.error} role="alert">
           {error}
         </p>
       )}
 
       {result && (
         <>
-          <section className={styles.resultHead}>
-            <b>
-              {field} · {region || "전국"} · 평균 백분위 {result.avg}
-            </b>
-            <p>{result.summary}</p>
-          </section>
-          {result.rows.length === 0 ? (
-            <p className={styles.empty}>공개 배치 자료에서 숫자를 못 찾았어요. 지역이나 계열을 바꿔 봐요.</p>
-          ) : (
-            <ul className={styles.univList}>
-              {result.rows.map((r, k) => (
-                <li key={k} className={styles.univ}>
-                  <div className={styles.univHead}>
-                    <div>
-                      <b>{r.univ}</b>
-                      <span>{r.dept}</span>
-                    </div>
-                    <span className={styles.fit} style={{ "--c": FIT_COLOR[r.fit] } as CSSProperties}>
-                      <b>{r.fit}</b>
-                    </span>
-                  </div>
-                  <p className={styles.gap}>
-                    백분위 컷 {r.cut ?? "—"}
-                    {r.src ? (
-                      <>
-                        {" · "}
-                        <a href={result.sources[r.src - 1]?.url} target="_blank" rel="noreferrer">
-                          출처 [{r.src}]
-                        </a>
-                      </>
-                    ) : (
-                      " · 자료 없음(대략)"
-                    )}
-                  </p>
-                </li>
+          <nav className={ipsi.jhTabs} role="tablist" aria-label="모집군">
+            {GUNS.filter(hasGun).map((g) => (
+              <button key={g} type="button" role="tab" aria-selected={gun === g} onClick={() => setGun(g)}>
+                {g === "전체" ? "전체" : `${g}군`}
+              </button>
+            ))}
+          </nav>
+          <section className={ipsi.jhBody}>
+            <h3 className={ipsi.jhH}>
+              <i>01</i>내 합격 예측 결과
+            </h3>
+            <p className={ipsi.jhBox}>
+              {field} · {region || "전국"} 국수탐 평균 백분위 <b>{result.avg}</b>로 찾은 {rows.length}곳 중{" "}
+              {counts.map(([f, c], i) => (
+                <span key={f}>
+                  {i ? " · " : ""}
+                  <em style={{ color: FIT_COLOR[f] }}>{f}</em> {c}곳
+                </span>
               ))}
-            </ul>
-          )}
-          {result.tips.length > 0 && (
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <b>💡 점수 올리기</b>
-              </div>
-              <ul className={styles.bullets}>
-                {result.tips.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </section>
-          )}
+              {counts.length ? "이에요." : "판정이 없어요."}
+            </p>
+            {rows.length === 0 ? (
+              <p className={ipsi.jhHint}>공개 배치 자료에서 숫자를 못 찾았어요. 지역이나 계열을 바꿔 봐요.</p>
+            ) : (
+              <table className={ipsi.jhTable}>
+                <thead>
+                  <tr>
+                    <th>대학 · 학과</th>
+                    <th>백분위 컷</th>
+                    <th>합격 안정성</th>
+                    <th>판정</th>
+                  </tr>
+                </thead>
+                <tbody className={ipsi.num}>
+                  {rows.map((r, k) => (
+                    <tr key={k}>
+                      <td>
+                        <b>{r.univ}</b>
+                        <small>
+                          {r.dept}
+                          {r.gun ? ` · ${r.gun}군` : ""}
+                          {r.src ? (
+                            <>
+                              {" "}
+                              <a href={result.sources[r.src - 1]?.url} target="_blank" rel="noreferrer">
+                                [{r.src}]
+                              </a>
+                            </>
+                          ) : null}
+                        </small>
+                      </td>
+                      <td>{r.cut ?? "—"}</td>
+                      <td>
+                        {r.kan ? (
+                          <span className={ipsi.kan} aria-label={`${r.kan}칸`}>
+                            {Array.from({ length: 9 }, (_, i) => (
+                              <i key={i} data-on={i < r.kan! || undefined} />
+                            ))}
+                            <small>{r.kan}칸</small>
+                          </span>
+                        ) : (
+                          <small>자료 없음</small>
+                        )}
+                      </td>
+                      <td>
+                        <span className={ipsi.fit} style={{ "--c": FIT_COLOR[r.fit] } as CSSProperties}>
+                          {r.fit}
+                          {r.chance !== null && <span>{r.chance}%</span>}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <div className={ipsi.jhTip}>
+              <b>💡 해석 유의사항</b>
+              <p>{result.summary}</p>
+              {result.tips.length > 0 && (
+                <ul>
+                  {result.tips.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
           {result.sources.length > 0 && (
-            <section className={styles.sources}>
+            <section className={ipsi.sources}>
               <b>출처</b>
               <ol>
                 {result.sources.map((x) => (
@@ -216,6 +271,6 @@ export function JeongsiCheck() {
           )}
         </>
       )}
-    </div>
+    </>
   );
 }

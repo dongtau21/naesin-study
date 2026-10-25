@@ -143,6 +143,15 @@ export function fitOf(my9: number, cut70: number): { fit: Fit; chance: number; g
   return { fit: fitByChance(chance), chance, gap };
 }
 
+/**
+ * 정시: 내 국수탐 평균 백분위 vs 대학 백분위 컷 → 합격 가능성 % (백분위 2점 차이가 대략 표준편차 하나, 컷이 70% 컷이라 +0.5점 보정).
+ * 진학사식 칸수(1~9칸)도 같이: 가능성 11%마다 한 칸.
+ */
+export function jeongsiFit(avg: number, cut: number): { fit: Fit; chance: number; kan: number } {
+  const chance = Math.round(Math.max(3, Math.min(97, normCdf((avg - cut + 0.5) / 2) * 100)));
+  return { fit: fitByChance(chance), chance, kan: Math.max(1, Math.min(9, Math.ceil(chance / 11.2))) };
+}
+
 /** 시안 v3 스펙트럼 (위험 빨강 → 안정 초록) */
 export const FIT_COLOR: Record<Fit, string> = { 안정: "#14B89A", 적정: "#2F8CFF", 소신: "#F2B705", 도전: "#FF8A3D", 위험: "#F2546B" };
 
@@ -158,6 +167,8 @@ export type Scores = {
   weights: Weights;
   /** 관심 대학 (대학 찾기에서 ☆) */
   likes: { univ: string; dept: string; type: string; cut70?: number; year?: string }[];
+  /** 수시 6장으로 고른 관심 대학 ("대학|학과|전형") */
+  six?: string[];
   /** 수시 진단에 쓰는 내 활동 (진로·동아리·세특 등) + 마지막 생기부 리포트 */
   profile?: { dream: string; acts: string; report?: SgbReport };
 };
@@ -190,7 +201,8 @@ export function parseScores(raw: unknown): Scores | undefined {
     ? r.likes.slice(0, 30).map((l: Record<string, unknown>) => ({ univ: str(l.univ, 30), dept: str(l.dept, 40), type: str(l.type, 30), cut70: num(l.cut70, 1, 9), year: str(l.year, 10) || undefined })).filter((l) => l.univ)
     : [];
   const p = r.profile as Record<string, unknown> | undefined;
-  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined } : undefined };
+  const six = Array.isArray(r.six) ? [...new Set(r.six.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 110)))].slice(0, 6) : undefined;
+  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, six, profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined } : undefined };
 }
 
 /** 학기 한 줄의 등급: 등급 칸 → 석차 → 점수·평균·표준편차 순서로 */

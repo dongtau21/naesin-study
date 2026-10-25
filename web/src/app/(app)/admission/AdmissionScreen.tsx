@@ -9,6 +9,7 @@ import { GradeCalc } from "./GradeCalc";
 import { IpsiHome } from "./IpsiHome";
 import { JeongsiCheck } from "./JeongsiCheck";
 import { Likes } from "./Likes";
+import { SixCards } from "./SixCards";
 import { SusiCheck } from "./SusiCheck";
 import { UnivFinder } from "./UnivFinder";
 import ipsi from "./ipsi.module.css";
@@ -86,11 +87,15 @@ export function AdmissionScreen() {
         <UnivFinder scores={scores} average={avg} onChange={update} onCalc={() => open("calc")} />
       ) : tab === "susi" ? (
         <SusiCheck scores={scores} average={avg} onChange={update} />
+      ) : tab === "six" ? (
+        <SixCards scores={scores} average={avg} onChange={update} onFind={() => open("univ")} />
+      ) : tab === "jeongsi" ? (
+        <JeongsiCheck />
       ) : tab === "likes" ? (
         <Likes scores={scores} average={avg} onChange={update} onFind={() => open("univ")} />
       ) : (
         <div className={ipsi.legacy}>
-          {tab === "calc" ? <GradeCalc scores={scores} onChange={update} /> : <JeongsiCheck />}
+          <GradeCalc scores={scores} onChange={update} />
         </div>
       )}
 
