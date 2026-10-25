@@ -2169,3 +2169,345 @@
     animation: none;
   }
 }
+
+/* ── 내 성적 (내신 계산기) — 이대로 큰 평균 카드 + 진학사 학기 탭 ── */
+.gcTrend {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 92px;
+  margin-top: 14px;
+}
+.gcTrend div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.gcTrend em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+.gcTrend i {
+  width: 100%;
+  max-width: 40px;
+  min-height: 4px;
+  border-radius: 8px 8px 3px 3px;
+  background: #cbd5e1;
+}
+.gcTrend small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.gcTrend div[data-on] em {
+  color: var(--blue);
+}
+.gcTrend div[data-on] i {
+  background: linear-gradient(#60a5fa, var(--blue));
+}
+.gcGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.gcGroups span {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+}
+.gcGroups b {
+  color: #0f172a;
+}
+.jhTabs button[data-add] {
+  flex: none;
+  padding: 0 14px;
+  color: #0069e2;
+  font-weight: 700;
+}
+.jhTabs button {
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.gcCard {
+  margin: 12px 16px 0;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+}
+.gcHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gcHead > b {
+  font-size: 16px;
+  font-weight: 800;
+}
+.gcHead > span {
+  font-size: 13px;
+  color: #64748b;
+}
+.gcPreset {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1.5px dashed #93c5fd;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gcRows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  list-style: none;
+}
+.gcRow {
+  padding: 12px;
+  border-left: 4px solid var(--c);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 6%, #f8fafc);
+}
+.gcRowTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gcSubject {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gcUnits {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+.gcUnits input {
+  width: 36px;
+  height: 38px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gcPill {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: var(--c);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.gcRemove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+}
+.gcModes {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #e2e8f0;
+}
+.gcModes button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gcModes button[aria-checked="true"] {
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+}
+.gcInputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.gcInputs label {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  color: #64748b;
+}
+.gcInputs input {
+  width: 72px;
+  height: 38px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gcInputs > span {
+  padding-bottom: 9px;
+  color: #94a3b8;
+}
+.gcInputs small {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.gcGrades {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.gcGrades button {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gcGrades button[aria-pressed="true"] {
+  border-color: var(--c);
+  background: var(--c);
+  color: #fff;
+}
+.gcAdd {
+  width: 100%;
+  height: 44px;
+  margin-top: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gcGains {
+  display: grid;
+  gap: 6px;
+  margin: 0 12px;
+  list-style: none;
+}
+.gcGains li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--wash);
+  font-size: 14px;
+}
+.gcGains em {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+.gcGains span {
+  flex: 1;
+}
+.gcGains b {
+  color: #0f9f84;
+  font-size: 16px;
+}
+.gcHint {
+  margin: 8px 16px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+.gcCard .gcHint {
+  margin: 10px 0 0;
+}
+.gcInline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+.gcInline input {
+  width: 64px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gcCuts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.gcCuts div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 2px;
+  border-top: 3px solid var(--c);
+  border-radius: 10px;
+  background: #f8fafc;
+  text-align: center;
+}
+.gcCuts b {
+  font-size: 13px;
+  color: var(--c);
+}
+.gcCuts span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.gcCuts small {
+  font-size: 11px;
+  color: #94a3b8;
+}

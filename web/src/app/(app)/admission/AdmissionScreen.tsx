@@ -109,9 +109,7 @@ export function AdmissionScreen() {
       ) : tab === "likes" ? (
         <Likes scores={scores} average={avg} onChange={update} onFind={() => open("univ")} />
       ) : (
-        <div className={ipsi.legacy}>
-          <GradeCalc scores={scores} onChange={update} />
-        </div>
+        <GradeCalc scores={scores} onChange={update} />
       )}
 
       {!prep && (
