@@ -1,0 +1,9 @@
+/** 입시 센터 메뉴 (홈 목록 · 머리 제목 · ?tab= 바로 열기) */
+export type Tab = "home" | "calc" | "univ" | "susi" | "jeongsi" | "likes";
+export const TOOLS: { id: Exclude<Tab, "home">; name: string; icon: string; line: string }[] = [
+  { id: "univ", name: "대학 찾기", icon: "🎓", line: "입학처 입결로 합격 가능성까지" },
+  { id: "likes", name: "관심 대학", icon: "⭐", line: "색으로 보는 내 합격 가능성" },
+  { id: "calc", name: "내 성적", icon: "📊", line: "학기별 등급 넣고 5등급 · 9등급 평균" },
+  { id: "susi", name: "수시 진단", icon: "🧭", line: "생기부로 학종 역량 · 어울리는 학과" },
+  { id: "jeongsi", name: "정시 예측", icon: "📝", line: "모의고사 백분위로 가 · 나 · 다군" },
+];

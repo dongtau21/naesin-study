@@ -119,20 +119,30 @@ export function neededFinal(x: NeedInput): Need {
   };
 }
 
-export type Fit = "안정" | "적정" | "소신" | "상향";
+/** 판정 5단계 (10-25 사용자 고름: 시안 4 A "5단계 + %") — 바이브온·스나이퍼식 구간 */
+export const FITS = ["안정", "적정", "소신", "도전", "위험"] as const;
+export type Fit = (typeof FITS)[number];
+
+/** 합격 가능성 % → 판정: 안정 ≥80 · 적정 60~80 · 소신 30~60 · 도전 10~30 · 위험 <10 */
+export function fitByChance(chance: number): Fit {
+  return chance >= 80 ? "안정" : chance >= 60 ? "적정" : chance >= 30 ? "소신" : chance >= 10 ? "도전" : "위험";
+}
+
+/** 판정마다 % 구간 (리포트 막대에 적는 글) */
+export const FIT_RANGE: Record<Fit, string> = { 안정: "80% 이상", 적정: "60~80%", 소신: "30~60%", 도전: "10~30%", 위험: "10% 미만" };
 
 /**
- * 내 9등급 환산 vs 입결(70% 컷, 9등급) → 안정·적정·소신·상향 + 대략 합격 가능성 %.
+ * 내 9등급 환산 vs 입결(70% 컷, 9등급) → 5단계 판정 + 대략 합격 가능성 %.
  * 숫자가 작을수록 좋은 등급이라, 컷 − 나 가 클수록 여유.
  */
 export function fitOf(my9: number, cut70: number): { fit: Fit; chance: number; gap: number } {
   const gap = round2(cut70 - my9);
-  const fit: Fit = gap >= 0.3 ? "안정" : gap >= -0.1 ? "적정" : gap >= -0.5 ? "소신" : "상향";
-  const chance = Math.round(Math.max(5, Math.min(95, 100 / (1 + Math.exp(-5 * (gap + 0.05))))));
-  return { fit, chance, gap };
+  const chance = Math.round(Math.max(3, Math.min(97, 100 / (1 + Math.exp(-5 * (gap + 0.05))))));
+  return { fit: fitByChance(chance), chance, gap };
 }
 
-export const FIT_COLOR: Record<Fit, string> = { 안정: "#58cc02", 적정: "#1cb0f6", 소신: "#ff9600", 상향: "#ff4b4b" };
+/** 시안 v3 스펙트럼 (위험 빨강 → 안정 초록) */
+export const FIT_COLOR: Record<Fit, string> = { 안정: "#14B89A", 적정: "#2F8CFF", 소신: "#F2B705", 도전: "#FF8A3D", 위험: "#F2546B" };
 
 // ── 성적표 (계산기 화면이 저장하는 것: prefs.scores) ──
 export type ScoreRow = { subject: string; units: number; rank?: number; students?: number; grade?: number; score?: number; mean?: number; sd?: number };
@@ -233,7 +243,7 @@ const yearNum = (y: string) => Number((y.match(/\d{4}/) ?? ["0"])[0]);
  *  - 예상 컷 = 최근 해부터 0.5·0.3·0.2 가중 평균 + (최근 추세 × 0.3, ±0.3까지)
  *  - 폭(표준편차) = 50%컷과 70%컷 사이 간격 ÷ 0.52 (정규분포에서 50→70% 거리), 없으면 0.25등급
  *  - 가능성 = Φ((예상 컷 − 내 등급) / 폭 + 0.25) — 70% 컷과 같으면 약 60%
- *  - 80% 이상 안정 · 55% 이상 적정 · 30% 이상 소신 · 그 아래 상향
+ *  - fitByChance: 80% 이상 안정 · 60% 이상 적정 · 30% 이상 소신 · 10% 이상 도전 · 그 아래 위험
  */
 export function predict(rows: YearCut[], my: number): Prediction | null {
   const ys = rows
@@ -250,6 +260,5 @@ export function predict(rows: YearCut[], my: number): Prediction | null {
   const gaps = ys.filter((r) => r.c50 !== null && r.c70 > r.c50).map((r) => r.c70 - r.c50!);
   const sd = gaps.length ? Math.max(0.12, gaps.reduce((a, x) => a + x, 0) / gaps.length / 0.52) : 0.25;
   const chance = Math.round(Math.max(3, Math.min(97, normCdf((est - my) / sd + 0.25) * 100)));
-  const fit: Fit = chance >= 80 ? "안정" : chance >= 55 ? "적정" : chance >= 30 ? "소신" : "상향";
-  return { est: round2(est), trend, sd: round2(sd), chance, fit, gap: round2(est - my), years: ys.length };
+  return { est: round2(est), trend, sd: round2(sd), chance, fit: fitByChance(chance), gap: round2(est - my), years: ys.length };
 }

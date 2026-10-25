@@ -1,4 +1,4 @@
-import { fitOf, to9, type Fit } from "@/lib/admission";
+import { FITS, fitOf, to9, type Fit } from "@/lib/admission";
 import { loadGroupKeys, loadMyKey } from "@/lib/server/aiKey";
 import { generateJson, MODEL_MAIN } from "@/lib/server/gemini";
 import { pageText, webSearch, type Hit } from "@/lib/server/search";
@@ -41,7 +41,7 @@ const NO_MAKEUP = "자료에 없는 숫자는 절대 지어내지 마. 못 찾�
 
 /**
  * 입시 화면(/admission)의 AI 부분. 공개된 자료(대학 입학처 발표·대학어디가 공개 페이지·입시 기사)를 무료 검색으로 모아
- * 숫자는 자료에 있는 것만, 출처 번호와 함께. 내 성적과의 비교(안정·적정·소신·상향)는 서버가 규칙으로 계산한다.
+ * 숫자는 자료에 있는 것만, 출처 번호와 함께. 내 성적과의 비교(안정·적정·소신·도전·위험)는 서버가 규칙으로 계산한다.
  *  univ    = 대학 찾기 (대학어디가·대입닷컴식: 학과별 50%·70% 컷, 여러 해, 합격 가능성)
  *  susi    = 수시 진단 (바이브온 생기부ON·학종경쟁력진단식: 계열 추천·역량 점수·보완점)
  *  jeongsi = 정시 예측 (이대로·스카이트랙식: 모의고사 백분위로 대략 위치)
@@ -185,7 +185,7 @@ export async function POST(request: Request) {
       ...ai,
       system: [
         "너는 한국 고등학생의 정시(수능) 지원 가능 대학을 대략 알려 주는 도우미야. 학생 모의고사 백분위와 아래 [번호] 검색 자료를 보고 정리해.",
-        "rows: 자료에 나온 대학·학과(또는 학과군)와 그 백분위 컷(cut, 자료에 있을 때만 숫자), fit(안정/적정/소신/상향 — 학생 평균 백분위와 컷 비교), src(자료 번호, 자료 없으면 null). 최대 15줄.",
+        "rows: 자료에 나온 대학·학과(또는 학과군)와 그 백분위 컷(cut, 자료에 있을 때만 숫자), fit(안정/적정/소신/도전/위험 — 학생 평균 백분위와 컷 비교), src(자료 번호, 자료 없으면 null). 최대 15줄.",
         "고1·고2 모의고사는 실제 수능과 다르고 대학마다 반영 비율·영어 등급 점수가 달라 참고용이라는 걸 summary에 한 번 말해. tips: 올리면 좋은 과목 등 조언 2~4개. " + NO_MAKEUP,
       ].join("\n"),
       prompt: `계열 ${field}${region ? ` · 지역 ${region}` : ""}\n백분위: 국어 ${ko ?? "-"} · 수학 ${ma ?? "-"} · 탐구1 ${t1 ?? "-"} · 탐구2 ${t2 ?? "-"} (국수탐 평균 ${avg}) · 영어 ${en ?? "-"}등급\n\n검색 자료:\n${text}`,
@@ -200,11 +200,10 @@ export async function POST(request: Request) {
       },
     });
     if (!res.ok) return json({ ok: false, reason: res.reason });
-    const fits = ["안정", "적정", "소신", "상향"];
     return json({
       ok: true,
       avg,
-      rows: (res.data.rows ?? []).slice(0, 15).map((r) => ({ univ: str(r.univ, 30), dept: str(r.dept, 40), cut: num(r.cut, 0, 100), fit: fits.includes(r.fit) ? r.fit : "적정", src: r.src && sources[r.src - 1] ? r.src : null })),
+      rows: (res.data.rows ?? []).slice(0, 15).map((r) => ({ univ: str(r.univ, 30), dept: str(r.dept, 40), cut: num(r.cut, 0, 100), fit: (FITS as readonly string[]).includes(r.fit) ? r.fit : "소신", src: r.src && sources[r.src - 1] ? r.src : null })),
       summary: str(res.data.summary, 500),
       tips: (res.data.tips ?? []).map((t) => str(t, 200)).slice(0, 4),
       sources,

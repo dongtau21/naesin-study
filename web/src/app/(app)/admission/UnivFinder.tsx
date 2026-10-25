@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { FIT_COLOR, predict, to9, type Fit, type Prediction, type Scores } from "@/lib/admission";
+import { FIT_COLOR, FITS, predict, to9, type Fit, type Prediction, type Scores } from "@/lib/admission";
 import type { Source, UnivRow } from "@/app/api/admission/route";
-import styles from "./admission.module.css";
+import { UnivReport } from "./UnivReport";
+import ipsi from "./ipsi.module.css";
 
 const REGIONS = ["부산·경남", "서울", "경기·인천", "대구·경북", "대전·충청", "광주·전라", "강원", "제주"];
 const FIELDS = ["사범", "인문", "사회", "상경", "공학", "자연", "의약", "간호", "예체능"];
@@ -12,7 +13,7 @@ const QUICK = ["부산대", "부경대", "동아대", "경북대", "부산교대
 const STEPS = ["입학처 입시결과 PDF 찾는 중", "원본 PDF·공개 자료 읽는 중", "학과·연도별 50%·70% 컷 정리 중", "3개년 추세로 내년 컷 예측 중"];
 
 type Result = { rows: UnivRow[]; summary: string; tips: string[]; sources: Source[]; my9: number | null };
-type Group = { key: string; univ: string; dept: string; type: string; rows: UnivRow[]; pred?: Prediction | null };
+export type Group = { key: string; univ: string; dept: string; type: string; rows: UnivRow[]; pred?: Prediction | null };
 
 /** 같은 대학·학과·전형은 한 카드로, 해마다 줄 (최근 해 먼저) */
 function groupRows(rows: UnivRow[]): Group[] {
@@ -29,36 +30,31 @@ function groupRows(rows: UnivRow[]): Group[] {
 export function FitBadge({ fit, chance }: { fit?: Fit; chance?: number }) {
   if (!fit) return null;
   return (
-    <span className={styles.fit} style={{ "--c": FIT_COLOR[fit] } as CSSProperties}>
-      <b>{fit}</b>
-      {typeof chance === "number" && (
-        <>
-          <i aria-hidden="true">
-            <i style={{ width: `${chance}%` }} />
-          </i>
-          <small>{chance}%</small>
-        </>
-      )}
+    <span className={ipsi.fit} style={{ "--c": FIT_COLOR[fit] } as CSSProperties}>
+      {fit}
+      {typeof chance === "number" && <span className={ipsi.num}>{chance}%</span>}
     </span>
   );
 }
 
 /**
- * 대학 찾기 (대학어디가 입결 + 대입닷컴 합격 가능성 + 학과 비교): 대학·학과로 찾거나 지역·계열 칩으로 둘러보기.
- * 결과: 학과 카드마다 해마다 50%·70% 컷·경쟁률, 내 성적과 비교한 안정/적정/소신/상향 + 대략 합격 가능성, [n] 출처, ☆ 관심 대학.
+ * 대학 찾기 (시안 v3 · 대입닷컴 통합검색): 남색 머리 카드 → 1·2·3단계(전형 · 대학 · 학과) → 세부 필터(지역 · 계열로 둘러보기).
+ * 결과 카드: 예상 70% 컷 · 최근 컷 · 경쟁률 · 충원 + 5단계 판정 %, 누르면 예측 리포트(UnivReport).
  */
-export function UnivFinder({ scores, average, onChange }: { scores: Scores; average: number | null; onChange: (s: Scores) => void }) {
+export function UnivFinder({ scores, average, onChange, onCalc }: { scores: Scores; average: number | null; onChange: (s: Scores) => void; onCalc: () => void }) {
   const [univ, setUniv] = useState("");
   const [dept, setDept] = useState("");
   const [region, setRegion] = useState("부산·경남");
   const [field, setField] = useState("사범");
   const [type, setType] = useState("학생부교과");
+  const [filters, setFilters] = useState(false);
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [asked, setAsked] = useState("");
+  const [report, setReport] = useState<string | null>(null);
 
   const avg = average ?? (manual && Number(manual) >= 1 && Number(manual) <= 5 ? Number(manual) : null);
 
@@ -70,7 +66,7 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
 
   async function search(by: "name" | "browse", name?: string) {
     const u = name ?? univ;
-    if (by === "name" && !u.trim()) return setError("대학 이름을 넣어요 (예: 부산대)");
+    if (by === "name" && !u.trim()) return setError("2단계에 대학 이름을 넣어요 (예: 부산대)");
     setBusy(true);
     setStep(0);
     setError(null);
@@ -87,113 +83,145 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
     setBusy(false);
   }
 
-  const liked = (g: Group) => scores.likes.some((l) => l.univ === g.univ && l.dept === g.dept && l.type === g.type);
-  function toggleLike(g: Group) {
-    const top = g.rows[0];
-    const likes = liked(g) ? scores.likes.filter((l) => !(l.univ === g.univ && l.dept === g.dept && l.type === g.type)) : [...scores.likes, { univ: g.univ, dept: g.dept, type: g.type, cut70: top.scale === "5" ? undefined : (groups.find((x) => x.key === g.key)?.pred?.est ?? top.cut70 ?? top.cut50 ?? undefined), year: top.year }].slice(0, 30);
-    onChange({ ...scores, likes });
-  }
-
   // 업체식 예측: 3개년 가중 평균 + 추세 → 내년 예상 70% 컷, 50→70 간격으로 폭 → 합격 가능성
-  const my9 = avg ? (result?.my9 ?? to9(avg)) : null;
+  const my9 = avg ? to9(avg) : null; // 리포트 시나리오와 같은 환산 (서버 my9도 같은 식)
   const groups = (result ? groupRows(result.rows) : []).map((g) => ({ ...g, pred: avg ? predict(g.rows, g.rows[0].scale === "5" ? avg : my9!) : null }));
   if (avg) groups.sort((a, b) => (b.pred?.chance ?? -1) - (a.pred?.chance ?? -1));
-  const counts = groups.reduce<Record<string, number>>((m, g) => {
+  const counts = groups.reduce<Partial<Record<Fit, number>>>((m, g) => {
     const f = g.pred?.fit;
     if (f) m[f] = (m[f] ?? 0) + 1;
     return m;
   }, {});
 
+  const liked = (g: Group) => scores.likes.some((l) => l.univ === g.univ && l.dept === g.dept && l.type === g.type);
+  function toggleLike(g: Group) {
+    const top = g.rows[0];
+    const likes = liked(g) ? scores.likes.filter((l) => !(l.univ === g.univ && l.dept === g.dept && l.type === g.type)) : [...scores.likes, { univ: g.univ, dept: g.dept, type: g.type, cut70: top.scale === "5" ? undefined : (g.pred?.est ?? top.cut70 ?? top.cut50 ?? undefined), year: top.year }].slice(0, 30);
+    onChange({ ...scores, likes });
+  }
+  const open = groups.find((g) => g.key === report);
+
   return (
-    <div className={styles.panel}>
-      <section className={styles.searchCard}>
-        <b className={styles.searchTitle}>대학·학과로 찾기</b>
-        <div className={styles.searchRow}>
-          <input value={univ} onChange={(e) => setUniv(e.target.value.slice(0, 30))} placeholder="대학 (예: 부산대)" aria-label="대학" onKeyDown={(e) => e.key === "Enter" && search("name")} />
-          <input value={dept} onChange={(e) => setDept(e.target.value.slice(0, 40))} placeholder="학과 (예: 수학교육과, 비워도 돼요)" aria-label="학과" onKeyDown={(e) => e.key === "Enter" && search("name")} />
+    <>
+      <section className={ipsi.navy}>
+        <span className={ipsi.goldIc} aria-hidden="true">
+          🎓
+        </span>
+        <div>
+          <small>입학처 입시결과 · 모집단위별</small>
+          <h2>대학 통합 검색</h2>
         </div>
-        <div className={styles.chips} role="radiogroup" aria-label="전형">
-          {TYPES.map((t) => (
-            <button key={t} type="button" role="radio" aria-checked={type === t} onClick={() => setType(t)}>
-              {t}
-            </button>
-          ))}
-        </div>
-        <button type="button" className={styles.go} onClick={() => search("name")} disabled={busy}>
-          🔎 입결 찾기
-        </button>
-        <div className={styles.quick}>
-          {QUICK.map((q) => (
-            <button key={q} type="button" onClick={() => (setUniv(q), search("name", q))} disabled={busy}>
-              {q}
-            </button>
-          ))}
-        </div>
+        <p>대학 입학처가 올린 입시결과 PDF 원본을 찾아 읽어요. 아래 3단계를 채우고 검색을 눌러 보세요.</p>
       </section>
 
-      <section className={styles.searchCard}>
-        <b className={styles.searchTitle}>지역·계열로 둘러보기</b>
-        <div className={styles.chips} role="radiogroup" aria-label="지역">
-          {REGIONS.map((r) => (
-            <button key={r} type="button" role="radio" aria-checked={region === r} onClick={() => setRegion(r)}>
-              {r}
-            </button>
-          ))}
+      <div className={ipsi.steps}>
+        <label className={ipsi.field} data-select>
+          <select value={type} onChange={(e) => setType(e.target.value)} aria-label="1단계 전형">
+            {TYPES.map((t) => (
+              <option key={t} value={t}>
+                1단계: {t}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={ipsi.field}>
+          <input value={univ} onChange={(e) => setUniv(e.target.value.slice(0, 30))} placeholder="2단계: 대학 (예: 부산대)" aria-label="2단계 대학" onKeyDown={(e) => e.key === "Enter" && search("name")} />
+        </label>
+        <div className={ipsi.wideRow}>
+          <label className={ipsi.field}>
+            <input value={dept} onChange={(e) => setDept(e.target.value.slice(0, 40))} placeholder="3단계: 학과 (예: 수학교육, 비워도 돼요)" aria-label="3단계 학과" onKeyDown={(e) => e.key === "Enter" && search("name")} />
+          </label>
+          <button type="button" className={ipsi.go} onClick={() => search("name")} disabled={busy}>
+            검색
+          </button>
         </div>
-        <div className={styles.chips} role="radiogroup" aria-label="계열">
-          {FIELDS.map((f) => (
-            <button key={f} type="button" role="radio" aria-checked={field === f} onClick={() => setField(f)}>
-              {f}
-            </button>
-          ))}
+      </div>
+
+      <div className={ipsi.quick}>
+        {QUICK.map((q) => (
+          <button key={q} type="button" onClick={() => (setUniv(q), search("name", q))} disabled={busy}>
+            {q}
+          </button>
+        ))}
+      </div>
+
+      <button type="button" className={ipsi.filterTog} aria-expanded={filters} onClick={() => setFilters(!filters)}>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M3 5h18l-7 8v6l-4-2v-4z" />
+        </svg>
+        지역 · 계열로 둘러보기
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style={{ transform: filters ? "rotate(180deg)" : undefined }}>
+          <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {filters && (
+        <div className={ipsi.filters}>
+          <div>
+            <small>지역</small>
+            <div className={ipsi.pills} role="radiogroup" aria-label="지역">
+              {REGIONS.map((r) => (
+                <button key={r} type="button" role="radio" aria-checked={region === r} onClick={() => setRegion(r)}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <small>계열</small>
+            <div className={ipsi.pills} role="radiogroup" aria-label="계열">
+              {FIELDS.map((f) => (
+                <button key={f} type="button" role="radio" aria-checked={field === f} onClick={() => setField(f)}>
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button type="button" className={ipsi.ghost} onClick={() => search("browse")} disabled={busy}>
+            {region} {field} · {type} 입결 보기
+          </button>
         </div>
-        <button type="button" className={styles.goGhost} onClick={() => search("browse")} disabled={busy}>
-          {region} {field} 입결 보기
-        </button>
-      </section>
+      )}
 
       {average === null && (
-        <label className={styles.manual}>
+        <label className={ipsi.manual}>
           내 평균 등급 (5등급제)
-          <input inputMode="decimal" value={manual} placeholder="예 1.86" onChange={(e) => setManual(e.target.value.replace(/[^\d.]/g, "").slice(0, 4))} />
-          <small>내신 계산기에 넣으면 자동 · 넣으면 합격 가능성이 떠요</small>
+          <input inputMode="decimal" value={manual} placeholder="1.86" onChange={(e) => setManual(e.target.value.replace(/[^\d.]/g, "").slice(0, 4))} />
+          <small>넣으면 합격 가능성이 떠요</small>
         </label>
       )}
 
       {busy && (
-        <div className={styles.working} aria-live="polite">
-          <span className={styles.spinner} aria-hidden="true" />
+        <div className={ipsi.working} aria-live="polite">
           <b>{asked}</b>
-          <ul>
+          <ol>
             {STEPS.map((s, i) => (
               <li key={s} data-on={i === step || undefined} data-done={i < step || undefined}>
-                {i < step ? "✓ " : ""}
                 {s}
                 {i === step ? "…" : ""}
               </li>
             ))}
-          </ul>
+          </ol>
           <small>입학처 원본 PDF까지 읽어서 30~40초쯤 걸려요</small>
         </div>
       )}
 
       {error && (
-        <p className={styles.error} role="alert">
+        <p className={ipsi.error} role="alert">
           {error}
         </p>
       )}
 
       {result && (
         <>
-          <section className={styles.resultHead}>
+          <section className={ipsi.sumHead}>
             <b>{asked}</b>
             <p>{result.summary}</p>
             {avg && (
-              <div className={styles.fitCounts}>
+              <div className={ipsi.counts}>
                 <span>
-                  내 성적 {avg} → 9등급제 약 <b>{result.my9 ?? to9(avg)}</b>
+                  내 성적 {avg} → 9등급제 약 <b className={ipsi.num}>{my9}</b>
                 </span>
-                {(["안정", "적정", "소신", "상향"] as Fit[]).map((f) =>
+                {FITS.map((f) =>
                   counts[f] ? (
                     <em key={f} style={{ "--c": FIT_COLOR[f] } as CSSProperties}>
                       {f} {counts[f]}
@@ -205,76 +233,59 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
           </section>
 
           {groups.length === 0 ? (
-            <p className={styles.empty}>공개 자료에서 숫자를 못 찾았어요. 학과 이름을 바꾸거나 전형을 바꿔서 다시 찾아봐요.</p>
+            <p className={ipsi.error}>공개 자료에서 숫자를 못 찾았어요. 학과 이름이나 전형을 바꿔서 다시 찾아봐요.</p>
           ) : (
-            <ul className={styles.univList}>
-              {groups.map((g) => (
-                <li key={g.key} className={styles.univ}>
-                  <div className={styles.univHead}>
-                    <div>
-                      <b>{g.univ}</b>
-                      <span>
-                        {g.dept} · {g.type}
-                      </span>
+            <ul className={ipsi.cards}>
+              {groups.map((g) => {
+                const top = g.rows[0];
+                return (
+                  <li key={g.key} className={ipsi.card}>
+                    <div className={ipsi.cardHead}>
+                      <div>
+                        <b>
+                          {g.univ} {g.dept}
+                        </b>
+                        <span>
+                          {g.type}
+                          {top.scale === "5" ? " · 5등급제 입결" : ""}
+                        </span>
+                      </div>
+                      <FitBadge fit={g.pred?.fit} chance={g.pred?.chance} />
+                      <button type="button" className={ipsi.star} aria-pressed={liked(g)} aria-label="관심 대학" onClick={() => toggleLike(g)}>
+                        {liked(g) ? "★" : "☆"}
+                      </button>
                     </div>
-                    <FitBadge fit={g.pred?.fit} chance={g.pred?.chance} />
-                    <button type="button" className={styles.star} aria-pressed={liked(g)} aria-label="관심 대학" onClick={() => toggleLike(g)}>
-                      {liked(g) ? "★" : "☆"}
+                    <div className={`${ipsi.kv} ${ipsi.num}`}>
+                      <div>
+                        <small>예상 70%컷</small>
+                        <b>{g.pred ? g.pred.est.toFixed(2) : "—"}</b>
+                      </div>
+                      <div>
+                        <small>{top.year || "최근"} 70%컷</small>
+                        <b>{top.cut70 ?? top.cut50 ?? "—"}</b>
+                      </div>
+                      <div>
+                        <small>경쟁률</small>
+                        <b>{top.rate ?? "—"}</b>
+                      </div>
+                      <div>
+                        <small>충원</small>
+                        <b>{top.fill ?? "—"}</b>
+                      </div>
+                    </div>
+                    <button type="button" className={ipsi.open} onClick={() => setReport(g.key)}>
+                      {g.rows.length}개년 예측 리포트 보기 <span aria-hidden="true">›</span>
                     </button>
-                  </div>
-                  <table className={styles.years}>
-                    <thead>
-                      <tr>
-                        <th>연도</th>
-                        <th>50% 컷</th>
-                        <th>70% 컷</th>
-                        <th>경쟁률</th>
-                        <th>충원</th>
-                        <th>출처</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {g.rows.map((r, k) => (
-                        <tr key={k}>
-                          <td>{r.year || "—"}</td>
-                          <td>{r.cut50 ?? "—"}</td>
-                          <td>
-                            <b>{r.cut70 ?? "—"}</b>
-                            {r.scale === "5" && <small> (5등급)</small>}
-                          </td>
-                          <td>{r.rate ?? "—"}</td>
-                          <td>{r.fill ?? "—"}</td>
-                          <td>
-                            <a href={result.sources[r.src - 1]?.url} target="_blank" rel="noreferrer">
-                              [{r.src}]
-                            </a>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {g.pred && (
-                    <div className={styles.predict}>
-                      <span>
-                        내년 예상 70% 컷 <b>{g.pred.est.toFixed(2)}</b>
-                        {g.pred.trend !== null && g.pred.trend !== 0 && <em data-up={g.pred.trend > 0 || undefined}>{g.pred.trend > 0 ? `▼ 쉬워지는 중 +${g.pred.trend.toFixed(2)}` : `▲ 어려워지는 중 ${g.pred.trend.toFixed(2)}`}</em>}
-                      </span>
-                      <small>
-                        {g.pred.gap >= 0 ? `예상 컷보다 ${g.pred.gap.toFixed(2)}등급 여유` : `예상 컷까지 ${Math.abs(g.pred.gap).toFixed(2)}등급 더`} · {g.pred.years}개년 · 폭 ±{g.pred.sd.toFixed(2)}
-                      </small>
-                    </div>
-                  )}
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
 
           {result.tips.length > 0 && (
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <b>💡 지원 전략</b>
-              </div>
-              <ul className={styles.bullets}>
+            <section className={ipsi.tips}>
+              <b>💡 지원 전략</b>
+              <ul>
                 {result.tips.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
@@ -282,7 +293,7 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
             </section>
           )}
 
-          <section className={styles.sources}>
+          <section className={ipsi.sources}>
             <b>출처</b>
             <ol>
               {result.sources.map((s) => (
@@ -298,17 +309,38 @@ export function UnivFinder({ scores, average, onChange }: { scores: Scores; aver
       )}
 
       {!result && !busy && (
-        <section className={styles.how}>
+        <section className={ipsi.how}>
           <b>이렇게 찾아 줘요</b>
           <ol>
             <li>대학 입학처가 올린 입시결과 PDF 원본을 해마다 찾아서 직접 읽어요 (+ 대학어디가 공개 자료 · 입시 기사)</li>
-            <li>AI가 원본에 있는 숫자만 학과·연도별로 뽑아요: 50%·70% 컷 · 경쟁률 · 충원 (없으면 비워 둬요)</li>
-            <li>3개년 가중 평균 + 추세로 내년 70% 컷을 예측하고, 50%→70% 간격으로 합격자 분포 폭을 잡아요</li>
-            <li>내 평균(9등급제 환산)을 그 분포에 넣어 합격 가능성 % → 안정 · 적정 · 소신 · 상향</li>
-            <li>☆ 누르면 관심 대학에 모여서 한눈에 비교돼요</li>
+            <li>원본에 있는 숫자만 학과 · 연도별로 뽑아요: 50% · 70% 컷 · 경쟁률 · 충원</li>
+            <li>3개년 가중 평균 + 추세로 내년 70% 컷을 예측해요</li>
+            <li>내 평균을 넣어 합격 가능성 % → 안정 · 적정 · 소신 · 도전 · 위험</li>
           </ol>
         </section>
       )}
-    </div>
+
+      {!avg && (
+        <section className={ipsi.cta}>
+          <div className={ipsi.ctaRow}>
+            <span className={ipsi.ring} aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M4 16a8 8 0 1 1 16 0M12 16l4-5" />
+              </svg>
+            </span>
+            <div>
+              <small>이 대학, 넣어 볼까요?</small>
+              <h3>내 성적으로 합격 가능?</h3>
+              <p>학기별 등급을 넣으면 대학마다 합격 가능성을 바로 계산해 줘요.</p>
+            </div>
+          </div>
+          <button type="button" onClick={onCalc}>
+            내 성적 넣으러 가기 →
+          </button>
+        </section>
+      )}
+
+      {open && <UnivReport group={open} avg={open.pred ? avg : null} sources={result?.sources ?? []} onClose={() => setReport(null)} />}
+    </>
   );
 }

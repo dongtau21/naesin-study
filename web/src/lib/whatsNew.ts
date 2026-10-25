@@ -10,6 +10,18 @@ export type Release = { id: string; date: string; title: string; announce?: bool
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-10-25-ipsi-center",
+    date: "10월 25일",
+    title: "입시 센터 새 단장 · AI 말투 · 속도",
+    items: [
+      { demo: "admission", chip: "입시 센터", title: "입시 센터 새 디자인", body: "입시 화면이 홈부터 새로 바뀌었어요. 메뉴에서 대학 찾기 · 관심 대학 · 내 성적 · 수시 진단 · 정시 예측을 골라요. 판정은 이제 5단계예요: 안정 · 적정 · 소신 · 도전 · 위험 (합격 가능성 %와 같이)." },
+      { demo: "admission", chip: "예측 리포트", title: "대학마다 예측 리포트", body: "대학 찾기 결과 카드에서 '예측 리포트 보기'를 누르면 예상 70%·50% 컷, 내 등급, 바늘 게이지, 해마다 입결, 기말에서 평균이 0.2 오르거나 내리면 판정이 어떻게 바뀌는지까지 보여요." },
+      { demo: "admission", chip: "만약에", title: "관심 대학 색 목록 · 만약에 막대", body: "☆ 한 대학이 판정 색으로 줄 서요. 아래 막대를 밀면 평균이 바뀔 때 어느 대학 판정이 올라오는지 바로 보여요." },
+      { demo: "assistant", chip: "입시 AI", title: "입시 AI 상담", body: "입시 화면 오른쪽 아래 '입시 AI'를 누르고 질문을 고르면 AI 탭이 열려요. AI가 내 내신 평균과 관심 대학을 알고 답해요." },
+      { demo: "assistant", chip: "AI 말투·속도", title: "AI 말투 원래대로 · 더 빠르게", body: "하치와레 · 우사기 · 치이카와 · 모몽가 말투가 다시 원래대로예요. 답도 대부분 2~3초 안에 와요." },
+    ],
+  },
+  {
     id: "2026-10-24-fast-ai",
     date: "10월 24일",
     title: "입시 · 휴식권 · 상점 · 바로 대답하는 AI",

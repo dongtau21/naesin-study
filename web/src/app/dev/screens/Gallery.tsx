@@ -146,6 +146,7 @@ const noop = () => {};
 /** 10-24 새 화면들은 서버에서 읽어 오니까, 갤러리에선 fetch를 견본 답으로 바꿔 끼운다 (개발용) */
 const MOCKS: Record<string, unknown> = {
   "/api/shop": { ok: true, wallet: { earned: 1490, spent: 250, gems: 1240, parts: { stones: 980, days: 260, streak: 150, boost: 100 } }, shop: { ...EMPTY_SHOP, spent: 250, owned: ["f-blue", "t-hunter"], wear: { flame: "f-blue", title: "t-hunter" } }, deal: { id: "p-fireworks", price: 350 }, today: "2026-10-24", streak: 12, tickets: { free: 2, extra: 1, total: 3 }, boosted: false },
+  "/api/admission": {"ok":true,"my9":2.4,"summary":"부산대 수학교육과는 최근 3년 70% 컷이 2.1~2.3 사이, 부경대 수학과는 3점대 초반이에요.","tips":["교과 전형은 남은 기말 등급이 제일 커요","안정 2 · 적정 2 · 소신 1 · 도전 1 로 나눠 써요"],"sources":[{"n":1,"title":"부산대학교 입학처 2025 수시 입시결과","url":"https://go.pusan.ac.kr"},{"n":2,"title":"부경대학교 입학처 입시결과","url":"https://ipsi.pknu.ac.kr"}],"rows":[{"univ":"부산대","dept":"수학교육과","type":"학생부교과","year":"2025","cut50":2.08,"cut70":2.28,"scale":"9","rate":"8.9:1","fill":"11","src":1},{"univ":"부산대","dept":"수학교육과","type":"학생부교과","year":"2024","cut50":2.15,"cut70":2.35,"scale":"9","rate":"7.4:1","fill":"9","src":1},{"univ":"부산대","dept":"수학교육과","type":"학생부교과","year":"2023","cut50":2.02,"cut70":2.2,"scale":"9","rate":"10.1:1","fill":"13","src":1},{"univ":"부경대","dept":"수학과","type":"학생부교과","year":"2025","cut50":2.9,"cut70":3.1,"scale":"9","rate":"6.2:1","fill":"21","src":2},{"univ":"부경대","dept":"수학과","type":"학생부교과","year":"2024","cut50":3,"cut70":3.2,"scale":"9","rate":"5.8:1","fill":"18","src":2},{"univ":"부산대","dept":"수학과","type":"학생부교과","year":"2025","cut50":2.3,"cut70":2.52,"scale":"9","rate":"7.0:1","fill":"15","src":1}]},
   "/api/rest": { ok: true, today: false, free: 2, extra: 0, total: 2, block: null, streak: 12, studied: false, dday: 51 },
   "/api/scores": { ok: true, scores: { terms: [{ id: "1-1", name: "1학년 1학기", rows: [{ subject: "공통국어1", units: 4, grade: 2 }, { subject: "공통영어1", units: 4, rank: 8, students: 120 }, { subject: "한국사1", units: 3, grade: 3 }, { subject: "통합과학1", units: 4, score: 88, mean: 64, sd: 16 }] }, { id: "t2", name: "1학년 2학기", rows: [{ subject: "공통영어2", units: 4, grade: 1 }, { subject: "통합사회2", units: 4, grade: 2 }] }], mid: [{ subject: "english", mid: 84, mean: 62, sd: 17 }, { subject: "social", mid: 72 }], target: 1, weights: { mid: 35, final: 35, perf: 30 }, likes: [{ univ: "부산대", dept: "수학교육과", type: "학생부교과", cut70: 2.28, year: "2025" }, { univ: "부경대", dept: "수학과", type: "학생부교과", cut70: 3.1, year: "2025" }] } },
 };
@@ -155,7 +156,7 @@ if (typeof window !== "undefined") {
   window.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const hit = Object.keys(MOCKS).find((k) => url.startsWith(k));
-    return hit && (!init?.method || init.method === "GET") ? new Response(JSON.stringify(MOCKS[hit]), { headers: { "content-type": "application/json" } }) : real(input, init);
+    return hit && (!init?.method || init.method === "GET" || hit === "/api/admission") ? new Response(JSON.stringify(MOCKS[hit]), { headers: { "content-type": "application/json" } }) : real(input, init);
   };
 }
 function Mocked({ children }: { children: ReactNode }) {

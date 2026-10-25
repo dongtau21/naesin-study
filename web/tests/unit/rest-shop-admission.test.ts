@@ -112,11 +112,12 @@ describe("입시 계산 (admission.ts)", () => {
     expect(g.now.grade5).toBe(2); // Z 0.67 → 위에서 25%
     expect(neededFinal({ mid: 20, target: 1 }).possible).toBe(false);
   });
-  it("안정·적정·소신·상향", () => {
+  it("안정·적정·소신·도전·위험", () => {
     expect(fitOf(2.0, 2.5).fit).toBe("안정");
     expect(fitOf(2.4, 2.45).fit).toBe("적정");
-    expect(fitOf(2.8, 2.5).fit).toBe("소신");
-    expect(fitOf(3.5, 2.5).fit).toBe("상향");
+    expect(fitOf(2.6, 2.5).fit).toBe("소신");
+    expect(fitOf(2.8, 2.5).fit).toBe("도전");
+    expect(fitOf(3.5, 2.5).fit).toBe("위험");
     expect(fitOf(2.0, 2.5).chance).toBeGreaterThan(fitOf(3.5, 2.5).chance);
   });
   it("학기 성적표: 등급 · 석차 · 점수로, 단위 가중 평균 + 교과 묶음", () => {
@@ -148,7 +149,8 @@ describe("합격 예측 (3개년 + 추세)", () => {
     expect(p.sd).toBeCloseTo(0.2 / 0.52, 2);
     expect(predict([{ year: "2025", cut50: null, cut70: 2.5 }], 2.5)!.chance).toBe(60);
     expect(predict(rows, 1.5)!.fit).toBe("안정");
-    expect(predict(rows, 3.2)!.fit).toBe("상향");
+    expect(predict(rows, 2.6)!.fit).toBe("도전");
+    expect(predict(rows, 3.2)!.fit).toBe("위험");
     expect(predict([{ year: "2025", cut50: null, cut70: null }], 2)).toBeNull();
   });
 });

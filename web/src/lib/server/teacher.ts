@@ -10,6 +10,7 @@ import { loadGroupKeys, loadMyKey } from "./aiKey";
 import { recordChange, type ChangeKind, type Undo } from "./changes";
 import { fieldStream } from "@/lib/partialJson";
 import { averageGrade, rankFor, type GradeEntry } from "@/lib/grade";
+import { scoreReport, to9 } from "@/lib/admission";
 import { EMPTY_REST, REST_BLOCK_TEXT, restBlock, spendRest, ticketsLeft } from "@/lib/rest";
 import { CHAT_LADDER, generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
 import { poolJson } from "./pool";
@@ -174,6 +175,14 @@ async function situation(loaded: ReturnType<typeof loadSituation>, hidden: strin
   return `공부 팩의 돌 (따로 적지 않은 팩은 모두 이 순서): ${common}\n\n공부 팩 (과목·단원 순):\n${lines.join("\n")}\n\n내 돌다리:\n${mine.join("\n") || "(없음)"}`;
 }
 
+/** 입시 센터에 넣은 내 성적·관심 대학 한 줄 (입시 AI 상담: 입시 화면 💬 → 여기로). 없으면 빈 줄. */
+function ipsiLine(scores: ReturnType<typeof parsePrefs>["scores"]) {
+  const avg = scores ? scoreReport(scores.terms).all : null;
+  const likes = (scores?.likes ?? []).slice(0, 8).map((l) => `${l.univ} ${l.dept}(${l.type}${l.cut70 ? `, 예상 70%컷 ${l.cut70}` : ""})`);
+  if (!avg && !likes.length) return "";
+  return `입시 센터: ${avg ? `내신 평균 ${avg}등급(5등급제, 9등급제 약 ${to9(avg)})` : "내신 아직 안 넣음"}${likes.length ? ` · 관심 대학 ${likes.join(", ")}` : ""}`;
+}
+
 /** 지금 매일 커리큘럼 한 줄 (AI가 분량 이야기를 할 수 있게). */
 function planLine(plan: PlanLike, today: string, exam: string | null) {
   if (!plan) return "매일 커리큘럼: 아직 분량 안 정함 (홈 '분량' 또는 plan action으로 정해 줄 수 있어)";
@@ -269,10 +278,13 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
   const prompt = [
     `오늘: ${today}${exam ? ` · 시험: ${exam.name} ${exam.exam_date} (D-${days})` : ""}`,
     planLine(prefs.plan, today, (exam?.exam_date as string | undefined) ?? null),
+    ipsiLine(prefs.scores),
     await situation(loaded, wasHidden),
     `지난 대화:\n${history.slice(-HISTORY).map((h) => `${h.role === "me" ? "학생" : "나"}: ${h.body}`).join("\n") || "(처음)"}`,
     `학생: ${body || "(파일만 보냄)"}${materialNote}`,
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
   // 캐릭터 말투는 Gemini만 지킨다: 빠른 3.5부터 (CHAT_LADDER), 1.5초 안에 말이 없으면 다음 모델도 같이.
   // 공용 무료 AI는 Gemini가 다 안 될 때만, 말투·id 검사를 통과해야 쓴다.
