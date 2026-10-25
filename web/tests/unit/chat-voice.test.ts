@@ -41,3 +41,19 @@ describe("글이 다 오면 연결이 닫히길 기다리지 않음", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("AI가 빼먹은 것 채우기 (10-25 채점에서 실제로 빼먹음)", () => {
+  it("과목 빼기 말 → 그 과목", async () => {
+    const { droppedSubjects } = await import("@/lib/server/teacher");
+    expect(droppedSubjects("과학 빼고 한국사 위주로 해줘")).toEqual(["science"]);
+    expect(droppedSubjects("사회는 안 할래, 영어 말고")).toEqual(["social", "english"]);
+    expect(droppedSubjects("한국사 위주로 해줘")).toEqual([]);
+  });
+  it("말 속 날짜 → YYYY-MM-DD (연도 없으면 다가오는 날)", async () => {
+    const { dateFromText } = await import("@/lib/server/teacher");
+    expect(dateFromText("시험 날짜 12월 15일로 바뀌었어", "2026-10-25")).toBe("2026-12-15");
+    expect(dateFromText("3/10 시험이야", "2026-10-25")).toBe("2027-03-10");
+    expect(dateFromText("2026-12-14", "2026-10-25")).toBe("2026-12-14");
+    expect(dateFromText("내일 시험이야", "2026-10-25")).toBeNull();
+  });
+});

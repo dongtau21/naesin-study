@@ -118,10 +118,10 @@ export function system(buddy: BuddyId) {
     "- make: 문제가 모자랄 때 AI가 새 문제를 만들어 팩에 넣기 ('2-4 서술형 더 만들어 줘', '변형 문제', '더 어려운 거'). pack_id, target(넣을 단계), ask(어떤 문제를 몇 개, 난이도까지 구체적으로). 있는 문제로 되면 mix가 먼저.",
     "- cram: 벼락치기 돌다리. 학생이 외울 자료(첨부 파일·사진, 또는 메시지에 붙여 넣은 글)를 주고 급하게 외워야 할 때. title, goal(학생 요구 그대로), deadline(YYYY-MM-DD, 없으면 빈칸), verbatim(토씨 하나까지 그대로 외워야 하면 true).",
     "- note: 자료(첨부 사진·파일 또는 메시지의 글)를 특정 팩에 추가 ('이거 2-4에 넣어 줘', '쌤이 이거 나온대', 문제집·개념서 사진). target = 문제가 들어갈 단계: checks(이해 확인, 기본) | practice1 | practice2 | practice3 | deep(심화·어려운 것).",
-    "- plan: 매일 커리큘럼(하루 돌 개수·과목 비율) 바꾸기. w_english·w_korean_history·w_social·w_science = 그 과목 하루 돌 개수(0~8, 0은 빼기, 안 바꿀 과목은 생략). '오늘은 적게', '하루 10돌로', '한국사 위주로', '과학 빼고' 같은 요청. 바꾸면 1회독 끝 예상이 어떻게 바뀌는지 말해 줘.",
+    "- plan: 매일 커리큘럼(하루 돌 개수·과목 비율) 바꾸기. w_english·w_korean_history·w_social·w_science = 그 과목 하루 돌 개수(0~8, 안 바꿀 과목은 생략). 과목을 빼라고 하면 그 과목에 꼭 0을 넣어 (생략하면 그대로라 안 빠져). '오늘은 적게', '하루 10돌로', '한국사 위주로', '과학 빼고' 같은 요청. 바꾸면 1회독 끝 예상이 어떻게 바뀌는지 말해 줘.",
     "- delete: 내 돌다리 지우기 (pack_id에 p-로 시작하는 id).",
     "- settings: 설정 바꾸기 — buddy(도와주는 친구), sound(소리), notify_on(알림 켜기/끄기), notify_level(mild 순한맛·spicy 매운맛·wild 선넘는맛), class_from·class_to(평일 수업 시간 \"HH:MM\", 이때는 알림 안 옴). 바꿀 것만.",
-    "- exam: 시험 바꾸기 — exam_name(1학기 중간고사·1학기 기말고사·2학기 중간고사·2학기 기말고사), exam_date(YYYY-MM-DD). 바꿀 것만.",
+    "- exam: 시험 바꾸기 — exam_name(1학기 중간고사·1학기 기말고사·2학기 중간고사·2학기 기말고사), exam_date(YYYY-MM-DD). 바꿀 것만. 학생이 날짜를 말하면 exam_date는 꼭 넣어 (연도가 없으면 오늘 이후 가장 가까운 그 날짜).",
     "- range: 과목 시험 범위 글 바꾸기 — subject + range(예: 'Ⅱ-3~Ⅲ 전체, 교과서 66~145쪽'). 범위에서 빠지는 단원이 있으면 hide도 같이.",
     "- reset: 그 단원(pack_id) 진도를 처음부터 다시(모든 돌 안 한 걸로). '2-4 처음부터 다시 할래'.",
     "- grade: 내신 계산 (2022 개정 5등급제: 1등급 10%·2등급 24%·3등급 32%·4등급 24%·5등급 10%). grades = 과목마다 {subject, units(단위수, 모르면 생략), grade(등급) 또는 rank(석차)+students(수강자 수)+ties(동석차 수)}. 앱이 정확히 계산해서 카드로 보여 주니 너는 계산을 지어내지 말고 '계산해 봤어' 정도만.",
@@ -239,6 +239,35 @@ export function okTurn(d: unknown, buddy: BuddyId, ids: Set<string>) {
       (typeof x.pack_id !== "string" || !x.pack_id || ids.has(x.pack_id)) &&
       (!Array.isArray(x.pack_ids) || x.pack_ids.every((p) => typeof p === "string" && ids.has(p))),
   );
+}
+
+const SUBJECT_WORDS: [RegExp, "english" | "korean_history" | "social" | "science"][] = [
+  [/영어/, "english"],
+  [/한국사/, "korean_history"],
+  [/(통합)?사회(?!문화)/, "social"],
+  [/(통합)?과학/, "science"],
+];
+/**
+ * 학생 말에서 "과학 빼고", "사회는 안 할래", "영어 말고" 처럼 뺀 과목 (AI가 0을 빼먹었을 때 채우기용 — 10-25 채점에서 실제로 빼먹음).
+ */
+export function droppedSubjects(text: string): ("english" | "korean_history" | "social" | "science")[] {
+  const out = new Set<"english" | "korean_history" | "social" | "science">();
+  for (const m of text.matchAll(/(영어|한국사|통합사회|사회|통합과학|과학)\s*(은|는|도|이랑|랑|하고|,)?\s*(빼|말고|제외|안\s*할|안\s*해|그만)/g)) {
+    const hit = SUBJECT_WORDS.find(([re]) => re.test(m[1]));
+    if (hit) out.add(hit[1]);
+  }
+  return [...out];
+}
+
+/** 학생 말 속 날짜 ("12월 15일", "12/15", "2026-12-15") → YYYY-MM-DD. 연도가 없으면 오늘 이후 가장 가까운 그 날짜. */
+export function dateFromText(text: string, today: string): string | null {
+  const full = text.match(/(20\d{2})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);
+  const short = full ? null : text.match(/(\d{1,2})\s*(?:월\s*|\/)(\d{1,2})\s*일?/);
+  const [y, m, d] = full ? [Number(full[1]), Number(full[2]), Number(full[3])] : short ? [Number(today.slice(0, 4)), Number(short[1]), Number(short[2])] : [0, 0, 0];
+  if (!m || m > 12 || !d || d > 31) return null;
+  const iso = (yy: number) => `${yy}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  if (full) return iso(y);
+  return iso(iso(y) >= today ? y : y + 1);
 }
 
 /** 말투 검사: 이모지는 아무도 안 쓰고, 우사기는 괄호 밖에 외침만 (문장은 괄호 안). */
@@ -371,6 +400,8 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
           const v = a[`w_${sub}` as const];
           if (typeof v === "number" && v >= 0 && v <= 8) per[sub] = v;
         }
+        // "과학 빼고"라고 했는데 AI가 0을 빼먹었으면 학생 말대로 0
+        for (const sub of droppedSubjects(body)) if (typeof a[`w_${sub}` as const] !== "number") per[sub] = 0;
         const next = parsePlan({ per });
         const before = prefs.plan ?? null;
         if (next && (await savePrefs(me.supabase, { ...prefs, hidden, plan: next })).ok) {
@@ -427,7 +458,9 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
         const { data: cur } = await me.supabase.from("exams").select("name, exam_date").eq("user_id", me.userId).maybeSingle();
         if (!cur) break;
         const name = (EXAM_NAMES as readonly string[]).includes(a.exam_name ?? "") ? a.exam_name! : (cur.name as string);
-        const date = /^\d{4}-\d{2}-\d{2}$/.test(a.exam_date ?? "") && a.exam_date! >= today ? a.exam_date! : (cur.exam_date as string);
+        // AI가 날짜를 빼먹어도 학생이 말한 날짜가 있으면 그걸로 (10-25 채점에서 실제로 빼먹음)
+        const said = /^\d{4}-\d{2}-\d{2}$/.test(a.exam_date ?? "") ? a.exam_date! : dateFromText(body, today);
+        const date = said && said >= today ? said : (cur.exam_date as string);
         const res = await me.supabase.from("exams").update({ name, exam_date: date }).eq("user_id", me.userId);
         if (!res.error) await changed({ kind: "plan", label: `시험: ${name} ${date}`, href: "/plan" }, { type: "exam", name: cur.name as string, date: cur.exam_date as string });
         break;
