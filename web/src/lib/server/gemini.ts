@@ -11,6 +11,11 @@ export const MODEL_LITE = "gemini-3.5-flash-lite";
  */
 export const MAIN_LADDER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview"];
 export const LITE_LADDER = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+/**
+ * 채팅(캐릭터 말투)용 순서: 실제 크기 질문(팩 41개 상황 + 지난 대화 12줄)으로 잰 첫 글자까지 시간 (10-25) —
+ * 3.5 1.1~1.4초, 3.7 1.2~9.6초, 3.6 1.4~2.4초, 3.8 5~17초. 말투는 넷 다 맞음 (Groq 등 공용 AI는 말투가 틀려 예비로만).
+ */
+export const CHAT_LADDER = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-3-flash-preview"];
 
 const ROOT = "https://generativelanguage.googleapis.com";
 const BASE = `${ROOT}/v1beta`;
@@ -89,6 +94,8 @@ type JsonCall = {
    */
   race?: boolean;
   accept?: (data: unknown) => boolean;
+  /** 이 순서로 모델을 부른다 (model 대신; 채팅은 CHAT_LADDER). fallback이면 뒤에 LITE_LADDER */
+  models?: string[];
   /** Group work only: friends' keys they agreed to share (after the person's own key, before the app's). */
   moreKeys?: string[];
   /** wait this long for one answer (default 45s; health checks use less) */
@@ -98,6 +105,11 @@ type JsonCall = {
    * 기본 8초(사진·PDF 20초) — 요즘 3.8·3.7이 아무 말 없이 40~80초 붙잡는다(10-24 측정). 채팅은 1.5초.
    */
   hedgeMs?: number;
+  /**
+   * 말을 시작한 모델이 이 시간(ms) 동안 글자를 안 보내면 (말하다 멈춤) 다음 모델도 같이 불러 먼저 끝난 답을 쓴다.
+   * 화면엔 하던 말이 그대로 남는다. 채팅 3.5가 첫 글자 2초 뒤 26초 멈춘 적 있음 (10-25 측정).
+   */
+  stallMs?: number;
   /** hedgeMs마다 하나씩 더, 동시에 최대 몇 개까지 (기본 2) */
   hedgeMax?: number;
   /** 글자가 오는 대로 받기 (스트리밍): 지금까지 온 JSON 글자 전부. ""는 "처음부터 다시"(이끌던 모델이 중간에 멈춤) */
@@ -155,7 +167,9 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
     if (pooled) return { ok: true, data: pooled.data };
   }
   const main = MAIN_LADDER.includes(opts.model);
-  const ladder = [...(main ? MAIN_LADDER.slice(MAIN_LADDER.indexOf(opts.model)) : []), ...(!main || opts.fallback ? LITE_LADDER : [])];
+  const ladder = opts.models?.length
+    ? [...opts.models, ...(opts.fallback ? LITE_LADDER : [])]
+    : [...(main ? MAIN_LADDER.slice(MAIN_LADDER.indexOf(opts.model)) : []), ...(!main || opts.fallback ? LITE_LADDER : [])];
   if (!ladder.length) ladder.push(opts.model);
   // own key, then friends' shared keys, then the app's; the best model on every key before a lesser one
   const keys = [...new Set([opts.key, ...(opts.moreKeys ?? []), process.env.GEMINI_API_KEY ?? ""].filter(Boolean))];
@@ -178,9 +192,11 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
   // 모든 호출은 스트리밍으로 받는다: 먼저 말을 시작한 모델(생각 요약이든 글자든)이 이끈다 —
   // 나머지는 끊고, 더 먼저 불렀는데 아직 말이 없는 모델은 한동안 뒤로
   let leader: Step | null = null;
+  let lastAt = 0;
   const cut = new Set<Step>();
   const onChunk = (step: Step, raw: string | null) => {
     if (cut.has(step)) return;
+    if (!leader || leader === step) lastAt = Date.now();
     if (!leader) {
       leader = step;
       const mine = active.get(step)?.at ?? Date.now();
@@ -191,8 +207,20 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
         if (r.at < mine) coolUntil.set(s.model, Date.now() + SLOW_MS);
       });
     }
-    if (leader === step && raw !== null) opts.onText?.(raw);
+    if (leader === step && raw !== null) {
+      opts.onText?.(raw);
+      // JSON이 다 왔으면 연결이 닫히길 기다리지 않는다 (글은 다 왔는데 끝 신호가 20초 넘게 늦은 적 있음, 10-25 측정)
+      if (raw.trimEnd().endsWith("}")) {
+        try {
+          finish?.({ step, res: { ok: true, data: JSON.parse(raw) as T } });
+        } catch {
+          // 아직 덜 옴
+        }
+      }
+    }
   };
+  let finish: ((d: Done) => void) | null = null;
+  const early = new Promise<Done>((r) => (finish = r));
   const hedgeMs = opts.hedgeMs ?? (opts.parts?.length ? 20_000 : 8_000);
   const launch = (otherModel: boolean) => {
     const models = new Set([...active.keys()].map((s) => s.model));
@@ -208,9 +236,16 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
   launch(false);
   while (active.size) {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const hedge: Promise<null> | null = hedgeMs && !leader && active.size < (opts.hedgeMax ?? 2) ? new Promise<null>((r) => (timer = setTimeout(() => r(null), hedgeMs))) : null;
-    const won: Done | null = await Promise.race([...[...active.values()].map((r) => r.p), ...(hedge ? [hedge] : [])]);
+    const room = active.size < (opts.hedgeMax ?? 2);
+    const hedge: Promise<null> | null =
+      hedgeMs && !leader && room
+        ? new Promise<null>((r) => (timer = setTimeout(() => r(null), hedgeMs)))
+        : opts.stallMs && leader && room
+          ? new Promise<null>((r) => (timer = setInterval(() => Date.now() - lastAt > opts.stallMs! && r(null), 250)))
+          : null;
+    const won: Done | null = await Promise.race([...[...active.values()].map((r) => r.p), early, ...(hedge ? [hedge] : [])]);
     clearTimeout(timer);
+    clearInterval(timer);
     // 바깥에서 끊음(같이 출발한 무료 AI가 먼저 답함) — 느린 모델로 치지 않는다
     if (opts.signal?.aborted) {
       stopAll();
@@ -218,6 +253,10 @@ export async function generateJson<T>(opts: JsonCall): Promise<{ ok: true; data:
     }
     if (!won) {
       if (!leader) launch(true); // 기다리는 사이 누가 말을 시작했으면 그대로
+      else if (opts.stallMs) {
+        launch(true); // 말하다 멈춤: 뒤에서 한 모델 더 (화면은 그대로)
+        lastAt = Date.now();
+      }
       continue;
     }
     const wonAt = active.get(won.step)?.at ?? 0;

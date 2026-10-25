@@ -11,7 +11,8 @@ import { recordChange, type ChangeKind, type Undo } from "./changes";
 import { fieldStream } from "@/lib/partialJson";
 import { averageGrade, rankFor, type GradeEntry } from "@/lib/grade";
 import { EMPTY_REST, REST_BLOCK_TEXT, restBlock, spendRest, ticketsLeft } from "@/lib/rest";
-import { generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
+import { CHAT_LADDER, generateJson, MODEL_MAIN, type AiFailure, type MediaPart } from "./gemini";
+import { poolJson } from "./pool";
 import { listProgress, saveProgress } from "./packProgress";
 import { getPack, listPacks } from "./packs";
 import { composeMix, deleteProject, listProjects, materialSource, PROJECT_ID, type MixPick } from "./projects";
@@ -34,7 +35,7 @@ const MAX_PHOTOS = 4;
 const VOICE: Record<BuddyId, string> = {
   chiikawa: "치이카와: 수줍고 말이 짧아요. '와아…', '후!', '…!' 같은 소리를 먼저 내고, 뜻은 괄호 안에 짧게 적어요. 예: '와아…! (그거 꼭 외우자…!)'",
   hachiware: "하치와레: 수다스럽고 긍정적이에요. 반말, 물결(~)을 자주 써요. '어떻게든 될 거야~', '같이 하자!' 같은 말투.",
-  usagi: "우사기: '야하!', '우라!', '하아?', '후웅' 같은 외침만 해요. 뜻은 괄호 안에 짧게 적어요. 예: '야하!! (사진 줘!)'",
+  usagi: "우사기: '야하!', '우라!', '하아?', '후웅' 같은 외침만 해요. 뜻은 괄호 안에 짧게 적어요 — 괄호 밖에 보통 문장은 절대 안 써요. 예: '야하!! (사진 줘!)'",
   momonga: "모몽가: 제멋대로에 귀여운 척, 반말로 재촉해요. '빨리!', '싫어 싫어', '나 칭찬해!' 같은 말투.",
 };
 
@@ -212,13 +213,29 @@ function planDiff(before: PlanPrefs | null, next: PlanPrefs) {
   return diffs.length ? diffs.join(", ") : `하루 ${perDayOf(next)}돌`;
 }
 
-/** 같이 출발한 무료 AI 답을 써도 되는지: 답 글이 있고, 행동은 전부 아는 종류여야 (아니면 Gemini 답을 기다림) */
+/**
+ * Gemini가 다 안 될 때만 쓰는 공용 무료 AI(Groq 등) 답을 써도 되는지: 답 글이 있고, 행동은 전부 아는 종류,
+ * 팩·돌다리 id는 진짜 있는 것 ("current"·"p-eng-1" 같은 지어낸 id 실측 10-25), 말투가 그 친구 말투여야.
+ */
 const ACTION_TYPES: string[] = (SCHEMA.properties.actions.items.properties.type as { enum: string[] }).enum;
-function okTurn(d: unknown) {
+export function okTurn(d: unknown, buddy: BuddyId, ids: Set<string>) {
   const t = d as { reply?: unknown; actions?: unknown };
-  if (typeof t?.reply !== "string" || !t.reply.trim()) return false;
-  const acts = Array.isArray(t.actions) ? (t.actions as { type?: unknown }[]) : [];
-  return acts.every((x) => typeof x?.type === "string" && ACTION_TYPES.includes(x.type));
+  if (typeof t?.reply !== "string" || !t.reply.trim() || !voiceOk(buddy, t.reply)) return false;
+  const acts = Array.isArray(t.actions) ? (t.actions as { type?: unknown; pack_id?: unknown; pack_ids?: unknown }[]) : [];
+  return acts.every(
+    (x) =>
+      typeof x?.type === "string" &&
+      ACTION_TYPES.includes(x.type) &&
+      (typeof x.pack_id !== "string" || !x.pack_id || ids.has(x.pack_id)) &&
+      (!Array.isArray(x.pack_ids) || x.pack_ids.every((p) => typeof p === "string" && ids.has(p))),
+  );
+}
+
+/** 말투 검사: 이모지는 아무도 안 쓰고, 우사기는 괄호 밖에 외침만 (문장은 괄호 안). */
+export function voiceOk(buddy: BuddyId, reply: string) {
+  if (/\p{Extended_Pictographic}/u.test(reply)) return false;
+  if (buddy === "usagi") return /^[야하우라후웅아이잉에?!~….,\s]*$/.test(reply.replace(/\([^)]*\)/g, ""));
+  return true;
 }
 
 /** One turn: my message (+ a file I just gave) → the assistant's answer, and what it changed in my 돌다리. */
@@ -257,7 +274,19 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
     `학생: ${body || "(파일만 보냄)"}${materialNote}`,
   ].join("\n\n");
 
-  const res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, pool: "chat", race: true, accept: okTurn, timeoutMs: 25_000, system: system(prefs.buddy), prompt, schema: SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
+  // 캐릭터 말투는 Gemini만 지킨다: 빠른 3.5부터 (CHAT_LADDER), 1.5초 안에 말이 없으면 다음 모델도 같이.
+  // 공용 무료 AI는 Gemini가 다 안 될 때만, 말투·id 검사를 통과해야 쓴다.
+  const sys = system(prefs.buddy);
+  let res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, models: CHAT_LADDER, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, stallMs: 3000, timeoutMs: 25_000, system: sys, prompt, schema: SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
+  if (!res.ok && !parts.length) {
+    const [, projects] = await loaded;
+    const ids = new Set([...listPacks().map((p) => p.id), ...projects.map((x) => x.id)]);
+    const pooled = await poolJson<{ reply?: string; actions?: Action[] }>({ kind: "chat", system: sys, prompt, schema: SCHEMA, timeoutMs: 15_000, budgetMs: 20_000 }).catch(() => null);
+    if (pooled && okTurn(pooled.data, prefs.buddy, ids)) {
+      onReply?.(pooled.data.reply ?? "");
+      res = { ok: true, data: pooled.data };
+    }
+  }
   if (!res.ok) return { ok: false, reason: res.reason };
 
   // do what it decided — each step checked against what really exists

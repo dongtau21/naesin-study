@@ -28,6 +28,8 @@
 7. 보안: Supabase service_role 키·사용자 이메일·`web/.env.local`의 키들(AI_KEY_SECRET, 제공자 키)·채팅에 키 붙여넣기 전부 금지. `materials-in/`(교재 원본, 저작권)은 절대 커밋 금지. 치이카와 그림은 친구끼리만.
 
 ## 2.5 다음 세션 바로 할 일 (10-25 새벽)
+- **AI 채팅 (10-25 고침)**: 캐릭터 말투 쓰는 AI(teacher·lessonTeacher)는 Gemini만 (CHAT_LADDER 3.5부터, stallMs, JSON 다 오면 바로). Groq 등 pool은 말투 지키지 못함 — 말투 있는 곳에 pool/race 다시 붙이지 말 것. 채점(check/say/recall)은 pool 그대로.
+- **시안 v3 요청 (10-25)**: 사용자 "상위 사이트 부분부분 진짜 똑같은 거 따와서 조합" — 섹션마다 출처 사이트의 실제 화면 구성·배치·값을 그대로 따라 (로고·브랜드 이름·문구는 우리 것), 섹션별 출처 표기.
 - **입시 센터: 사용자 고름(10-25) 1A · 2 A+B · 3 A+B · 4A · 5 A+B · 6 A 중심+B · 9 A+B, 7·8·10은 v1 그대로. 디자인은 v2(docs/drafts/2026-10-25-ipsi-sian-v2.html, 토스·바이브온·대입닷컴·이대로 실측 값 섞음) 확인 대기 → 확인되면 구현**
 - 남은 학습(선택): 대입닷컴 대학 상세·계산기 안쪽, 어디가 하위 메뉴(접속 차단), 이대로 실제 진단 화면. 관찰 자료는 C:Usersdongtprojectswebsite-clonerdocsesearchstudy (앱 저장소엔 안 넣음).
 
