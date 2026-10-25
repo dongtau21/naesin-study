@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>입시 센터 디자인 v2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap">
+<style>
+  :root {
+    /* 실측 섞기: 글자·선·바탕 = 토스/바이브온 회색 단계, 주색 = 바이브온 보라와 이대로 인디고 사이, 프리미엄 = 대입닷컴 금색 */
+    --ink: #191f28; --ink2: #4e5968; --ink3: #8b95a1;
+    --indigo: #5b3df5; --indigo-d: #4527d8; --indigo-s: #ece8ff;
+    --bg: #f2f4f6; --mist: #e5e8eb; --white: #fff; --lilac: #ece8ff;
+    --gold: #dcc179; --gold-s: #fbf8f1; --navy: #1f4e79;
+    --shadow: 0 5px 24px rgba(2, 32, 71, .05);
+    --signature: linear-gradient(110deg, #191f28 0%, #6b1de4 72%, #8753ff 100%);
+    --wh: #f2546b; --dj: #ff8a3d; --ss: #f2b705; --jj: #2f8cff; --an: #14b89a;
+    --num: "Archivo", "Pretendard Variable", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 20px 100px; background: #dfe3ec; font-family: "Pretendard Variable", Pretendard, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .doc { max-width: 1320px; margin: 0 auto; }
+  .doc > h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .doc > p { margin: 0 0 32px; max-width: 760px; color: #4a5272; font-size: 15px; line-height: 1.7; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+  .sw { width: 128px; border-radius: 12px; overflow: hidden; background: #fff; font-size: 12px; font-weight: 600; }
+  .sw i { display: block; height: 48px; }
+  .sw span { display: block; padding: 6px 8px; color: var(--ink2); }
+  section { margin-bottom: 64px; }
+  section > h2 { font-size: 20px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.01em; }
+  section > p { margin: 0 0 18px; color: var(--ink2); font-size: 14px; max-width: 760px; line-height: 1.6; }
+  .row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .cap { font-size: 13px; font-weight: 700; color: var(--ink2); margin: 0 0 8px; }
+
+  /* phone */
+  .ph { width: 390px; background: var(--bg); border-radius: 34px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(18,26,58,.35); display: flex; flex-direction: column; min-height: 844px; }
+  .nav { background: var(--white); padding: 14px 18px 0; border-bottom: 1px solid var(--mist); }
+  .nav-top { display: flex; align-items: center; gap: 10px; height: 36px; }
+  .nav-top h3 { flex: 1; margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .bk { width: 22px; height: 22px; }
+  .tabsU { display: flex; gap: 18px; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--ink3); overflow: hidden; white-space: nowrap; }
+  .tabsU span { padding: 10px 0 11px; border-bottom: 2.5px solid transparent; }
+  .tabsU span.on { color: var(--ink); border-color: var(--ink); }
+  .pg { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ph, .ph * { letter-spacing: -0.4px; }
+  .blk { background: var(--white); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); }
+  .blk.hero { background: var(--signature); color: #fff; }
+  .blk.hero .sub, .blk.hero .kv span { color: rgba(255,255,255,.7); }
+  .blk.hero .kv { border-color: rgba(255,255,255,.18); }
+  .blk.hero .kv div + div { border-color: rgba(255,255,255,.18); }
+  .gold { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--gold-s); color: #8a6d1e; border: 1px solid var(--gold); }
+  .blk.flat { border: 0; }
+  .h { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+  .sub { font-size: 12.5px; color: var(--ink3); font-weight: 500; }
+  .n { font-family: var(--num); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .big { font-family: var(--num); font-weight: 800; font-size: 52px; line-height: .95; letter-spacing: -0.04em; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--bg); color: var(--ink2); }
+  .pill.on { background: var(--ink); color: #fff; }
+  .v { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800; color: #fff; }
+  .v-wh { background: var(--wh); } .v-dj { background: var(--dj); } .v-ss { background: var(--ss); color: #4a3a00; } .v-jj { background: var(--jj); } .v-an { background: var(--an); }
+  .spec { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--wh), var(--dj) 25%, var(--ss) 50%, var(--jj) 75%, var(--an)); position: relative; }
+  .spec b { position: absolute; top: -5px; width: 4px; height: 16px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+  .stack { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .ai { background: var(--lilac); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; color: #2b2560; }
+  .ai strong { color: var(--indigo); }
+  .ai .who { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--indigo); margin-bottom: 4px; }
+  .ai .who img { width: 22px; height: 22px; object-fit: contain; }
+  .cta { display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: var(--indigo); color: #fff; font-weight: 800; font-size: 16px; }
+  .cta.ghost { background: var(--indigo-s); color: var(--indigo); }
+  .kv { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--mist); margin-top: 14px; }
+  .kv div { padding: 12px 0 0; }
+  .kv div + div { border-left: 1px solid var(--mist); padding-left: 10px; }
+  .kv b { display: block; font-family: var(--num); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .kv span { font-size: 11.5px; color: var(--ink3); font-weight: 600; }
+  table.tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.tb th { font-size: 11.5px; color: var(--ink3); font-weight: 600; text-align: right; padding: 0 0 8px; }
+  table.tb th:first-child, table.tb td:first-child { text-align: left; }
+  table.tb td { padding: 10px 0; border-top: 1px solid var(--mist); text-align: right; font-weight: 600; }
+  table.tb td.n { font-weight: 700; }
+  .secno { display: flex; align-items: baseline; gap: 8px; }
+  .secno em { font-style: normal; font-family: var(--num); font-weight: 800; font-size: 13px; color: var(--indigo); }
+  .mini { font-size: 11.5px; color: var(--ink3); font-weight: 600; }
+  .list { display: flex; flex-direction: column; }
+  .li { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--mist); }
+  .li:first-child { border-top: 0; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; flex: none; }
+  .tag { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--indigo); }
+  .tb2 { position: sticky; bottom: 0; margin-top: auto; display: flex; justify-content: space-around; padding: 10px 0 18px; background: #fff; border-top: 1px solid var(--mist); font-size: 10.5px; font-weight: 700; color: var(--ink3); }
+  .tb2 span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tb2 span.on { color: var(--indigo); }
+  .tb2 i { width: 22px; height: 22px; border-radius: 7px; background: currentColor; opacity: .18; }
+  .tb2 span.on i { opacity: 1; }
+  .note { max-width: 390px; margin-top: 10px; font-size: 13px; line-height: 1.65; color: var(--ink2); }
+</style>
+</head>
+<body>
+<div class="doc">
+<h1>입시 센터 · 디자인 v2</h1>
+<p>website-cloner 스킬로 바이브온·대입닷컴·진학사·이대로·토스 화면의 실제 값(글꼴·색·선·모서리·그림자·글자 간격)을 뽑아서 섞었어요: 회색 단계와 그림자는 토스·바이브온, 홈 맨 위 띠는 바이브온 그라데이션, '정밀' 금색 표시는 대입닷컴, 판정 색은 이대로. 고른 것(1A · 2 A+B · 3 A+B · 4A · 5 A+B · 6 A 중심+B · 9 A+B)을 새 옷으로. 바이브온의 라벤더 AI 패널, 진학사의 숫자 띠와 번호 섹션, 대입닷컴의 반원 게이지, 이대로의 판정 색, 토스의 큰 숫자와 여백을 섞었어요. 내신 공부 화면(듀오링고풍)과는 분리된, 리포트를 읽는 공간이에요. 숫자는 예시.</p>
+
+<div class="tokens">
+  <div class="sw"><i style="background:#121a3a"></i><span>Ink #121A3A</span></div>
+  <div class="sw"><i style="background:#4b3bff"></i><span>Indigo #4B3BFF</span></div>
+  <div class="sw"><i style="background:#f3f5fa"></i><span>Porcelain #F3F5FA</span></div>
+  <div class="sw"><i style="background:#efebff"></i><span>Lilac (AI) #EFEBFF</span></div>
+  <div class="sw"><i style="background:linear-gradient(90deg,#f2546b,#ff8a3d,#f2b705,#2f8cff,#14b89a)"></i><span>판정 스펙트럼 5색</span></div>
+  <div class="sw" style="width:260px"><i style="background:#fff;display:flex;align-items:center;padding:0 10px;font-family:Archivo;font-weight:800;font-size:30px;letter-spacing:-.04em">1.86 68%</i><span>숫자 Archivo · 글 Pretendard</span></div>
+</div>
+
+<!-- 1 -->
+<section>
+  <h2>1 · 입시 센터 홈 (A)</h2>
+  <p>맨 위 큰 숫자 하나 + 판정 스펙트럼 위 내 자리. 그 아래 목표 대학 한 줄, 8개 입구는 아이콘 목록이 아니라 두 줄 그리드로 조용하게.</p>
+  <div class="row">
+    <div>
+      <p class="cap">홈</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><h3>입시</h3><span class="pill">고1 2학기</span></div></div>
+        <div class="pg">
+          <div class="blk hero">
+            <div class="sub">내 내신 평균, 5등급제</div>
+            <div style="display:flex;align-items:flex-end;gap:12px;margin-top:6px">
+              <span class="big">1.86</span>
+              <div style="padding-bottom:4px"><div class="n" style="font-weight:800;font-size:15px">전국 상위 13%</div><div class="sub">9등급 환산 2.41 · 학교 5그룹</div></div>
+            </div>
+            <div class="kv">
+              <div><b>6</b><span>관심 대학</span></div><div><b style="color:#5ee6c8">2</b><span>안정</span></div><div><b style="color:#8cc3ff">2</b><span>적정</span></div><div><b style="color:#ffd84d">2</b><span>소신</span></div>
+            </div>
+          </div>
+          <div class="blk">
+            <div style="display:flex;justify-content:space-between;align-items:center"><p class="h">부산대 수학교육과</p><span class="v v-ss">소신 41%</span></div>
+            <div class="sub" style="margin-top:2px">학생부교과 목표</div>
+            <div class="spec" style="margin:14px 0 8px"><b style="left:44%"></b></div>
+            <div style="display:flex;justify-content:space-between" class="mini"><span>위험</span><span>도전</span><span>소신</span><span>적정</span><span>안정</span></div>
+            <div class="ai" style="margin-top:12px"><div class="who"><img src="../../web/src/assets/buddies/hachiware/happy.png" alt="">하치와레</div>수학을 <strong>1등급으로 올리면 적정(58%)</strong>까지 올라가~ 다음 시험은 수학부터!</div>
+          </div>
+          <div class="blk" style="display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px 16px">
+            <div class="li" style="border:0"><div><b style="font-size:14px">내 성적</b><div class="mini">내신 · 모의고사 · 위치</div></div></div>
+            <div class="li" style="border:0"><div><b style="font-size:14px">대학 찾기</b><div class="mini">입결 5개년 · 추천</div></div></div>
+            <div class="li"><div><b style="font-size:14px">지원 전략</b><div class="mini">수시 6장 · 정시 3군</div></div></div>
+            <div class="li"><div><b style="font-size:14px">생기부</b><div class="mini">진단 리포트 · 친구</div></div></div>
+            <div class="li"><div><b style="font-size:14px">탐구</b><div class="mini">주제 · 목차 · 흔함</div></div></div>
+            <div class="li"><div><b style="font-size:14px">면접</b><div class="mini">질문 · 말로 연습</div></div></div>
+            <div class="li"><div><b style="font-size:14px">진로·학과</b><div class="mini">검사 · 학과 · 과목</div></div></div>
+            <div class="li"><div><b style="font-size:14px">입시 정보</b><div class="mini">용어 · 자료 · 상담</div></div></div>
+          </div>
+        </div>
+        <div class="tb2"><span><i></i>홈</span><span><i></i>공부</span><span><i></i>AI</span><span class="on"><i></i>입시</span><span><i></i>친구</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2>2 · 대학 찾기 (A+B)</h2>
+  <p>대학 목록에서 학과 분포 띠로 훑고(이대로), 누르면 같은 화면 아래로 학과 표가 펼쳐지고, 학과를 누르면 5개년(대입닷컴).</p>
+  <div class="row">
+    <div>
+      <p class="cap">대학 목록</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>대학 찾기</h3></div>
+          <div class="tabsU"><span class="on">학생부교과</span><span>학생부종합</span><span>정시</span><span>논술</span></div></div>
+        <div class="pg">
+          <div class="blk flat" style="padding:12px 14px;display:flex;gap:8px;align-items:center;color:var(--ink3);font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="#8a91ab" stroke-width="2"/><path d="M20 20l-4-4" stroke="#8a91ab" stroke-width="2" stroke-linecap="round"/></svg>대학이나 학과 이름</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill on">부산·울산·경남</span><span class="pill">국립</span><span class="pill">사범</span><span class="pill">최저 없음</span><span class="pill">+ 조건</span></div>
+          <div class="blk" style="padding:4px 16px">
+            <div class="list">
+              <div class="li"><div class="logo" style="background:#1d3f8f">부산</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">부산대학교</b><span class="mini">112개 학과</span></div><div class="stack" style="margin-top:8px"><i style="flex:31;background:var(--an)"></i><i style="flex:28;background:var(--jj)"></i><i style="flex:35;background:var(--ss)"></i><i style="flex:12;background:var(--dj)"></i><i style="flex:6;background:var(--wh)"></i></div><div class="mini" style="margin-top:5px">안정 31 적정 28 소신 35 도전 12 위험 6</div></div></div>
+              <div class="li"><div class="logo" style="background:#0f6d8c">부경</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">국립부경대학교</b><span class="mini">89개</span></div><div class="stack" style="margin-top:8px"><i style="flex:52;background:var(--an)"></i><i style="flex:21;background:var(--jj)"></i><i style="flex:12;background:var(--ss)"></i><i style="flex:4;background:var(--dj)"></i></div><div class="mini" style="margin-top:5px">안정 52 적정 21 소신 12 도전 4</div></div></div>
+              <div class="li"><div class="logo" style="background:#8a1d2c">경북</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">경북대학교</b><span class="mini">104개</span></div><div class="stack" style="margin-top:8px"><i style="flex:18;background:var(--an)"></i><i style="flex:30;background:var(--jj)"></i><i style="flex:33;background:var(--ss)"></i><i style="flex:16;background:var(--dj)"></i><i style="flex:7;background:var(--wh)"></i></div><div class="mini" style="margin-top:5px">안정 18 적정 30 소신 33 도전 16 위험 7</div></div></div>
+              <div class="li"><div class="logo" style="background:#2c6b3f">동아</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">동아대학교</b><span class="mini">82개</span></div><div class="stack" style="margin-top:8px"><i style="flex:70;background:var(--an)"></i><i style="flex:9;background:var(--jj)"></i><i style="flex:3;background:var(--ss)"></i></div><div class="mini" style="margin-top:5px">안정 70 적정 9 소신 3</div></div></div>
+            </div>
+          </div>
+          <div class="mini">테마로 보기: 같은 성적대 인기 대학, 경쟁률 낮은 곳, 지방거점국립</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">학과 표 + 5개년</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>부산대학교</h3><span class="pill">☆ 관심</span></div>
+          <div class="tabsU"><span class="on">2026</span><span>2025</span><span>2024</span><span>2023</span><span>2022</span></div></div>
+        <div class="pg">
+          <div class="blk">
+            <div style="display:flex;justify-content:space-between;align-items:center"><p class="h">학과</p><span class="mini">내 여유 많은 순 ▾</span></div>
+            <table class="tb" style="margin-top:10px"><tr><th>학과</th><th>70%컷</th><th>경쟁</th><th>추합</th><th></th></tr>
+              <tr><td>지구과학교육</td><td class="n">2.67</td><td class="n">6.1</td><td class="n">11</td><td><span class="v v-an">안정</span></td></tr>
+              <tr><td>국어교육</td><td class="n">2.21</td><td class="n">8.4</td><td class="n">9</td><td><span class="v v-jj">적정</span></td></tr>
+              <tr style="background:#f7f6ff"><td><b>수학교육</b></td><td class="n">1.98</td><td class="n">10.8</td><td class="n">6</td><td><span class="v v-ss">소신</span></td></tr></table>
+          </div>
+          <div class="blk">
+            <p class="h">수학교육과 5개년</p>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px;text-align:center" class="mini">
+              <div>22<br><b class="n" style="font-size:15px;color:var(--ink)">1.84</b><br>7.9</div><div>23<br><b class="n" style="font-size:15px;color:var(--ink)">1.91</b><br>9.2</div><div>24<br><b class="n" style="font-size:15px;color:var(--ink)">1.98</b><br>10.8</div><div>25<br><b class="n" style="font-size:15px;color:var(--ink)">2.06</b><br>9.3</div><div>26<br><b class="n" style="font-size:15px;color:var(--indigo)">1.95</b><br>11.1</div>
+            </div>
+            <svg viewBox="0 0 330 120" width="100%" style="margin-top:8px">
+              <g fill="#e3e7f1"><rect x="18" y="80" width="26" height="30" rx="4"/><rect x="84" y="72" width="26" height="38" rx="4"/><rect x="150" y="62" width="26" height="48" rx="4"/><rect x="216" y="70" width="26" height="40" rx="4"/><rect x="282" y="58" width="26" height="52" rx="4"/></g>
+              <line x1="0" y1="74" x2="330" y2="74" stroke="#f2546b" stroke-width="1.5" stroke-dasharray="4 4"/><text x="246" y="68" font-size="10" fill="#f2546b" font-weight="700">내 성적 2.41</text>
+              <polyline points="31,22 97,30 163,38 229,47 295,35" fill="none" stroke="#4b3bff" stroke-width="2.5"/>
+              <g fill="#fff" stroke="#4b3bff" stroke-width="2.5"><circle cx="31" cy="22" r="4"/><circle cx="97" cy="30" r="4"/><circle cx="163" cy="38" r="4"/><circle cx="229" cy="47" r="4"/><circle cx="295" cy="35" r="4"/></g>
+            </svg>
+            <div style="display:flex;gap:14px" class="mini"><span><i style="display:inline-block;width:10px;height:3px;background:var(--indigo);vertical-align:middle"></i> 70%컷</span><span><i style="display:inline-block;width:10px;height:8px;background:#e3e7f1;vertical-align:middle"></i> 경쟁률</span></div>
+            <div class="mini" style="margin-top:10px">출처: 부산대 입학처 전형결과 2022~2026</div>
+          </div>
+          <div class="cta">합격 예측 리포트 보기</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 + 4 -->
+<section>
+  <h2>3 · 합격 예측 리포트 (A+B 탭) · 4 · 판정은 5단계 + %</h2>
+  <p>탭 하나에 게이지 리포트(대입닷컴·바이브온), 다른 탭에 경쟁자 분포(진학사). 판정 표시는 앱 전체가 5단계 + % 하나로.</p>
+  <div class="row">
+    <div>
+      <p class="cap">예측 탭</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>수학교육과 · 학생부교과</h3></div>
+          <div class="tabsU"><span class="on">예측</span><span>경쟁자 분포</span><span>5개년</span><span>산출 내역</span></div></div>
+        <div class="pg">
+          <div class="blk" style="text-align:center;padding-top:20px">
+            <svg viewBox="0 0 240 132" width="260">
+              <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#f2546b"/><stop offset=".25" stop-color="#ff8a3d"/><stop offset=".5" stop-color="#f2b705"/><stop offset=".75" stop-color="#2f8cff"/><stop offset="1" stop-color="#14b89a"/></linearGradient></defs>
+              <path d="M24 120 A96 96 0 0 1 216 120" fill="none" stroke="url(#g1)" stroke-width="22" stroke-linecap="round"/>
+              <g transform="rotate(-16 120 120)"><path d="M120 120 L120 40" stroke="#121a3a" stroke-width="5" stroke-linecap="round"/></g>
+              <circle cx="120" cy="120" r="9" fill="#121a3a"/><circle cx="120" cy="120" r="3.5" fill="#fff"/>
+            </svg>
+            <div style="display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:4px"><span class="v v-ss" style="height:28px;font-size:14px;padding:0 12px">소신</span><span class="big" style="font-size:44px">41<span style="font-size:24px">%</span></span></div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-top:8px"><span class="gold">정밀 예측</span><span class="pill">5개년 · 오차 ±0.10</span></div>
+            <div class="kv" style="text-align:left">
+              <div><b>2.04</b><span>예상 70%컷</span></div><div><b>1.91</b><span>예상 50%컷</span></div><div><b style="color:var(--indigo)">2.41</b><span>내 성적</span></div><div><b>중</b><span>정성평가</span></div>
+            </div>
+          </div>
+          <div class="ai"><div class="who"><img src="../../web/src/assets/buddies/hachiware/happy.png" alt="">AI 분석</div>컷보다 <strong>0.37등급</strong> 아래야. 3년 동안 오르던 경쟁률이 올해 꺾여서 컷이 조금 내려올 수 있어. 수능최저가 없고 서류 20%가 있으니까 수학 세특이 좋으면 뒤집을 수 있어!</div>
+          <div class="blk">
+            <div class="secno"><em>01</em><p class="h">대학 환산점수</p></div>
+            <div style="display:flex;gap:6px;margin:10px 0"><span class="pill">국</span><span class="pill">수</span><span class="pill">영</span><span class="pill">사</span><span class="pill">과</span><span class="pill">한</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr)"><div><b class="n" style="font-size:22px;color:var(--indigo)">697.9</b><div class="mini">내 점수 /700</div></div><div><b class="n" style="font-size:22px">698.0</b><div class="mini">환산 70%</div></div><div><b class="n" style="font-size:22px">698.2</b><div class="mini">환산 50%</div></div></div>
+          </div>
+          <div class="blk">
+            <div class="secno"><em>02</em><p class="h">정성평가 수준별</p></div>
+            <table class="tb" style="margin-top:8px"><tr><th>수준</th><th>가능성</th><th>변동</th><th></th></tr>
+              <tr><td>상</td><td class="n">50%</td><td class="n" style="color:var(--an)">+9.0</td><td><span class="v v-jj">적정</span></td></tr>
+              <tr style="background:#f7f6ff"><td><b>중, 지금</b></td><td class="n">41%</td><td class="n">0</td><td><span class="v v-ss">소신</span></td></tr>
+              <tr><td>하</td><td class="n">30%</td><td class="n" style="color:var(--wh)">-11.0</td><td><span class="v v-ss">소신</span></td></tr></table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">경쟁자 분포 탭</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>수학교육과 · 학생부교과</h3></div>
+          <div class="tabsU"><span>예측</span><span class="on">경쟁자 분포</span><span>5개년</span><span>산출 내역</span></div></div>
+        <div class="pg">
+          <div class="blk" style="display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0;text-align:center">
+            <div><b class="n" style="font-size:20px">8</b><div class="mini">모집</div></div><div style="border-left:1px solid var(--mist)"><b class="n" style="font-size:20px">10.8</b><div class="mini">작년 경쟁</div></div><div style="border-left:1px solid var(--mist)"><b class="n" style="font-size:20px">23</b><div class="mini">친구 지원</div></div><div style="border-left:1px solid var(--mist)"><b class="n" style="font-size:20px">6</b><div class="mini">작년 추합</div></div>
+          </div>
+          <div class="blk">
+            <div style="display:flex;justify-content:space-between;align-items:center"><p class="h">23명 중 15등</p><span class="v v-ss">소신 41%</span></div>
+            <svg viewBox="0 0 330 140" width="100%" style="margin-top:10px">
+              <defs><linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4b3bff" stop-opacity=".22"/><stop offset="1" stop-color="#4b3bff" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 128 C60 126 95 104 135 60 C165 26 195 24 228 54 C258 86 290 122 330 126 L330 130 L0 130Z" fill="url(#g2)"/>
+              <path d="M0 128 C60 126 95 104 135 60 C165 26 195 24 228 54 C258 86 290 122 330 126" fill="none" stroke="#4b3bff" stroke-width="2"/>
+              <line x1="155" y1="14" x2="155" y2="130" stroke="#14b89a" stroke-width="1.5" stroke-dasharray="3 3"/><text x="159" y="22" font-size="10" fill="#0f8f78" font-weight="700">최종 합격선</text>
+              <line x1="192" y1="30" x2="192" y2="130" stroke="#2f8cff" stroke-width="1.5" stroke-dasharray="3 3"/><text x="196" y="38" font-size="10" fill="#1f6fd6" font-weight="700">최초</text>
+              <line x1="122" y1="44" x2="122" y2="130" stroke="#121a3a" stroke-width="2.5"/><circle cx="122" cy="44" r="5" fill="#121a3a"/><text x="76" y="40" font-size="11" font-weight="800" fill="#121a3a">나 2.41</text>
+            </svg>
+            <div class="mini">친구 모의지원 + 작년 공개 입결로 만든 분포, 친구가 늘수록 정확</div>
+          </div>
+          <div class="blk">
+            <p class="h">판정별 과거 합격률</p>
+            <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px;font-size:13px;font-weight:700">
+              <div style="display:flex;align-items:center;gap:10px"><span class="v v-an" style="width:44px;justify-content:center">안정</span><div style="flex:1;height:8px;border-radius:99px;background:#eef0f6"><div style="width:97%;height:100%;border-radius:99px;background:var(--an)"></div></div><span class="n" style="width:34px;text-align:right">97%</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span class="v v-jj" style="width:44px;justify-content:center">적정</span><div style="flex:1;height:8px;border-radius:99px;background:#eef0f6"><div style="width:78%;height:100%;border-radius:99px;background:var(--jj)"></div></div><span class="n" style="width:34px;text-align:right">78%</span></div>
+              <div style="display:flex;align-items:center;gap:10px;background:#f7f6ff;margin:0 -8px;padding:4px 8px;border-radius:8px"><span class="v v-ss" style="width:44px;justify-content:center">소신</span><div style="flex:1;height:8px;border-radius:99px;background:#eef0f6"><div style="width:47%;height:100%;border-radius:99px;background:var(--ss)"></div></div><span class="n" style="width:34px;text-align:right">47%</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span class="v v-dj" style="width:44px;justify-content:center">도전</span><div style="flex:1;height:8px;border-radius:99px;background:#eef0f6"><div style="width:18%;height:100%;border-radius:99px;background:var(--dj)"></div></div><span class="n" style="width:34px;text-align:right">18%</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span class="v v-wh" style="width:44px;justify-content:center">위험</span><div style="flex:1;height:8px;border-radius:99px;background:#eef0f6"><div style="width:4%;height:100%;border-radius:99px;background:var(--wh)"></div></div><span class="n" style="width:34px;text-align:right">4%</span></div>
+            </div>
+          </div>
+          <div class="blk" style="display:flex;justify-content:space-between;align-items:center"><div><p class="h">반영 방법 유불리</p><div class="sub">대학 환산 상위 31%, 전교과 상위 35%</div></div><span class="v v-an">조금 유리</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>5 · 수시 6장 · 정시 3군 (A+B)</h2>
+  <p>위에 6칸 덱이 늘 고정, 아래 후보를 담으면 덱이 채워지고(바이브온 수시ON), 덱 탭하면 한 장 의사결정 카드(이대로·진학사).</p>
+  <div class="row">
+    <div>
+      <p class="cap">덱 짜기</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>수시 6장</h3><span class="pill">조합 2 / 3</span></div>
+          <div class="tabsU"><span class="on">수시</span><span>정시</span></div></div>
+        <div class="pg">
+          <div class="blk">
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">
+              <div style="height:62px;border-radius:10px;background:var(--wh);color:#fff;font-size:10.5px;font-weight:800;padding:6px;line-height:1.3">연세<br>생화학</div>
+              <div style="height:62px;border-radius:10px;background:var(--ss);color:#4a3a00;font-size:10.5px;font-weight:800;padding:6px;line-height:1.3">부산<br>수교</div>
+              <div style="height:62px;border-radius:10px;background:var(--ss);color:#4a3a00;font-size:10.5px;font-weight:800;padding:6px;line-height:1.3">경북<br>수교</div>
+              <div style="height:62px;border-radius:10px;background:var(--jj);color:#fff;font-size:10.5px;font-weight:800;padding:6px;line-height:1.3">부산<br>국교</div>
+              <div style="height:62px;border-radius:10px;background:var(--an);color:#fff;font-size:10.5px;font-weight:800;padding:6px;line-height:1.3">부경<br>수학</div>
+              <div style="height:62px;border-radius:10px;border:1.5px dashed #c5cbdc;display:grid;place-items:center;color:var(--ink3);font-weight:800">+</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:700"><span>1곳 이상 합격</span><span class="n" style="color:var(--an)">96.4%</span></div>
+            <div class="mini" style="margin-top:4px;color:var(--dj)">안정이 1장이에요. 11월 16일에 시험 2개가 겹쳐요.</div>
+          </div>
+          <div style="display:flex;gap:6px"><span class="pill on">AI 추천</span><span class="pill">합격 우선</span><span class="pill">상향 도전</span><span class="pill">부산 안에서</span></div>
+          <div class="blk">
+            <div style="display:flex;gap:12px;align-items:center"><div class="logo" style="background:#8b0029">고려</div><div style="flex:1"><b style="font-size:15px">고려대 스마트모빌리티학부</b><div class="sub">학생부종합 학업우수, 12명</div></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><div style="background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>1단계</span><span class="v v-dj">도전 22%</span></div><div style="background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>최종</span><span class="v v-dj">도전 14%</span></div></div>
+            <table class="tb" style="margin-top:8px"><tr><td>내 내신 전교과</td><td class="n">1.78</td></tr><tr><td>입결 50 / 70</td><td class="n">1.65 / 1.82</td></tr><tr><td>수능최저 · 면접</td><td>있음 · 없음</td></tr><tr><td>시험일</td><td class="n">11.16</td></tr></table>
+            <div class="cta" style="margin-top:12px;height:46px">덱에 담기</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">한 장 의사결정 카드</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>내 원서</h3><span class="pill">공유</span></div></div>
+        <div class="pg">
+          <div class="blk" style="padding:20px 16px">
+            <div class="sub">수시 6장으로 1곳 이상 붙을 확률</div>
+            <div class="big" style="margin-top:6px;color:var(--an)">99.1<span style="font-size:28px">%</span></div>
+            <div class="kv"><div><b>2.3</b><span>예상 합격</span></div><div><b>2</b><span>안정</span></div><div><b>1</b><span>적정</span></div><div><b style="color:var(--wh)">0.9%</b><span>전부 불합</span></div></div>
+          </div>
+          <div class="blk" style="padding:4px 16px">
+            <div class="list">
+              <div class="li"><span class="v v-wh" style="width:40px;justify-content:center">상향</span><div style="flex:1"><b style="font-size:14px">연세 생화학</b><div class="mini">종합, 11.16</div></div><span class="n" style="font-weight:800">9%</span></div>
+              <div class="li"><span class="v v-ss" style="width:40px;justify-content:center">소신</span><div style="flex:1"><b style="font-size:14px">부산 수학교육</b><div class="mini">교과</div></div><span class="n" style="font-weight:800">41%</span></div>
+              <div class="li"><span class="v v-ss" style="width:40px;justify-content:center">소신</span><div style="flex:1"><b style="font-size:14px">경북 수학교육</b><div class="mini">종합, 11.22</div></div><span class="n" style="font-weight:800">38%</span></div>
+              <div class="li"><span class="v v-jj" style="width:40px;justify-content:center">적정</span><div style="flex:1"><b style="font-size:14px">부산 국어교육</b><div class="mini">교과</div></div><span class="n" style="font-weight:800">66%</span></div>
+              <div class="li"><span class="v v-an" style="width:40px;justify-content:center">안정</span><div style="flex:1"><b style="font-size:14px">부경 수학</b><div class="mini">교과</div></div><span class="n" style="font-weight:800">88%</span></div>
+              <div class="li"><span class="v v-an" style="width:40px;justify-content:center">안정</span><div style="flex:1"><b style="font-size:14px">동아 수학교육</b><div class="mini">교과</div></div><span class="n" style="font-weight:800">92%</span></div>
+            </div>
+          </div>
+          <div class="blk">
+            <p class="h">정시 3군, 모의고사 기준</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center">
+              <div style="background:var(--bg);border-radius:10px;padding:10px 0"><div class="mini">가군</div><b class="n" style="font-size:18px">5칸</b><div class="mini" style="color:var(--ss)">소신</div></div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px 0"><div class="mini">나군</div><b class="n" style="font-size:18px">6칸</b><div class="mini" style="color:var(--jj)">적정</div></div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px 0"><div class="mini">다군</div><b class="n" style="font-size:18px">7칸</b><div class="mini" style="color:var(--jj)">적정</div></div>
+            </div>
+          </div>
+          <div class="ai"><div class="who">AI 정리</div>안정이 2장 있으니까 정시는 상향으로 써도 돼. 연세는 수능최저를 못 맞추면 1장이 날아가니 수학 2등급은 꼭!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2>6 · 생기부 리포트 (A 중심 + B)</h2>
+  <p>맨 위는 B의 점수 대시보드(진학사), 아래로 A의 긴 리포트(바이브온 3부 29항목)가 이어져요. 항목마다 근거 문장과 학·진·공 표시.</p>
+  <div class="row">
+    <div>
+      <p class="cap">리포트 첫 화면</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>생기부 리포트</h3><span class="pill">친구 공개</span></div>
+          <div class="tabsU"><span class="on">진단</span><span>항목 분석</span><span>보완점</span><span>원문</span></div></div>
+        <div class="pg">
+          <div class="blk">
+            <div style="display:flex;justify-content:space-between">
+              <div><div class="sub">생기부 점수</div><div style="display:flex;align-items:baseline;gap:4px;margin-top:4px"><span class="big" style="color:var(--indigo)">239</span><span class="n" style="color:var(--ink3);font-weight:700">/300</span></div></div>
+              <svg viewBox="0 0 100 100" width="104"><polygon points="50,6 90,29 90,71 50,94 10,71 10,29" fill="none" stroke="#e3e7f1"/><polygon points="50,28 71,40 71,60 50,72 29,60 29,40" fill="none" stroke="#e3e7f1"/><polygon points="50,12 85,33 80,70 50,83 22,65 24,35" fill="#4b3bff22" stroke="#4b3bff" stroke-width="2"/><g font-size="8" fill="#8a91ab" font-weight="600"><text x="44" y="5">성적</text><text x="88" y="27">전공</text><text x="88" y="78">출결</text><text x="40" y="100">리더십</text><text x="-1" y="78">창체</text><text x="-1" y="27">세특</text></g></svg>
+            </div>
+            <div class="kv"><div><b>상위 9%</b><span>전체</span></div><div><b>34%</b><span>같은 내신대</span></div><div><b>3등</b><span>친구 중</span></div><div><b style="color:var(--an)">둘 다</b><span>교과·종합</span></div></div>
+          </div>
+          <div class="blk">
+            <div class="sub">생기부 유형</div>
+            <p class="h" style="font-size:18px;margin-top:4px">앞장서는 탐구가형</p>
+            <div class="mini" style="margin-top:4px">성적이 고르고, 임원 활동이 많고, 과학 탐구가 깊어요.</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span><span class="tag">학</span> 학업역량</span><span class="n">77.8</span></div><div style="height:8px;border-radius:99px;background:#eef0f6;margin-top:6px;position:relative"><div style="width:77.8%;height:100%;border-radius:99px;background:var(--indigo)"></div><i style="position:absolute;left:79%;top:-3px;width:2px;height:14px;background:var(--ink3)"></i></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span><span class="tag">진</span> 진로역량</span><span class="n">82.8</span></div><div style="height:8px;border-radius:99px;background:#eef0f6;margin-top:6px;position:relative"><div style="width:82.8%;height:100%;border-radius:99px;background:var(--indigo)"></div><i style="position:absolute;left:79%;top:-3px;width:2px;height:14px;background:var(--ink3)"></i></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span><span class="tag">공</span> 공동체역량</span><span class="n">78.4</span></div><div style="height:8px;border-radius:99px;background:#eef0f6;margin-top:6px;position:relative"><div style="width:78.4%;height:100%;border-radius:99px;background:var(--indigo)"></div><i style="position:absolute;left:71%;top:-3px;width:2px;height:14px;background:var(--ink3)"></i></div></div>
+              <div class="mini">회색 눈금은 같은 내신대 평균</div>
+            </div>
+          </div>
+          <div class="blk">
+            <p class="h">목표 대학 진단</p>
+            <div class="sub" style="margin-top:2px">부산대 수학교육, 학생부종합</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+              <div style="background:var(--bg);border-radius:12px;padding:12px"><div class="mini">1단계 서류</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><span class="v v-jj">적정</span><b class="n" style="font-size:22px">65%</b></div></div>
+              <div style="background:var(--bg);border-radius:12px;padding:12px"><div class="mini">최종</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><span class="v v-ss">소신</span><b class="n" style="font-size:22px">52%</b></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">항목 분석 (스크롤)</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>생기부 리포트</h3></div>
+          <div class="tabsU"><span>진단</span><span class="on">항목 분석</span><span>보완점</span><span>원문</span></div></div>
+        <div class="pg">
+          <div style="display:flex;gap:6px;overflow:hidden"><span class="pill">자율</span><span class="pill on">동아리</span><span class="pill">진로</span><span class="pill">세특</span><span class="pill">행특</span><span class="pill">출결</span></div>
+          <div class="blk">
+            <div class="secno"><em>17</em><p class="h">동아리활동</p><span style="margin-left:auto;display:flex;gap:4px"><span class="tag">학</span><span class="tag">진</span><span class="tag">공</span></span></div>
+            <div style="display:flex;gap:12px;align-items:center;margin-top:14px">
+              <img src="../../web/src/assets/buddies/hachiware/cheer.png" alt="" style="width:64px;height:64px;object-fit:contain">
+              <div><div class="mini">이 항목의 별명</div><p class="h" style="font-size:17px;color:var(--indigo)">실험실의 반장님</p></div>
+            </div>
+            <table class="tb" style="margin-top:12px"><tr><td>기록 충실성</td><td><span class="v v-an">우수</span></td></tr><tr><td>학업역량</td><td><span class="v v-jj">양호</span></td></tr><tr><td>진로역량</td><td><span class="v v-jj">양호</span></td></tr><tr><td>공동체역량</td><td><span class="v v-an">우수</span></td></tr></table>
+            <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:12px;text-align:center;border-top:1px solid var(--mist);padding-top:12px"><div><b class="n" style="font-size:22px">100%</b><div class="mini">쓸 수 있는 분량 대비</div></div><div style="border-left:1px solid var(--mist)"><b class="n" style="font-size:22px">86%</b><div class="mini">나만의 기록 비율</div></div></div>
+          </div>
+          <div class="blk">
+            <p class="h">좋게 평가된 문장</p>
+            <div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);font-size:13px;line-height:1.6;font-weight:500">2학년 과학실험탐구반 부반장으로 실험 계획부터 보고서까지 모든 활동을 주도적으로 이끌고, 조원이 놓친 변인을 다시 짚어 줌.<div style="display:flex;gap:4px;margin-top:8px"><span class="tag">학</span><span class="tag">진</span><span class="tag">공</span><span class="mini" style="margin-left:6px">2학년</span></div></div>
+            <div style="margin-top:8px;padding:12px;border-radius:12px;background:var(--bg);font-size:13px;line-height:1.6;font-weight:500">1인 1과학탐구 주제로 시스템 반도체와 메모리 반도체의 차이를 조사함.<div style="display:flex;gap:4px;margin-top:8px"><span class="tag">학</span><span class="tag">진</span><span class="mini" style="margin-left:6px">3학년</span></div></div>
+          </div>
+          <div class="ai"><div class="who"><img src="../../web/src/assets/buddies/hachiware/happy.png" alt="">보완하면 좋아</div>동아리에서 <strong>내가 직접 바꾼 결과</strong>가 한 줄 더 있으면 진로역량이 우수까지 올라가~</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2>9 · 내 성적 (A+B)</h2>
+  <p>위는 내 위치(B), 아래 탭으로 모의고사 채점·분석(A). 과목 우선순위는 목표 대학 반영비율 기준(커트패스).</p>
+  <div class="row">
+    <div>
+      <p class="cap">내 위치</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>내 성적</h3></div>
+          <div class="tabsU"><span class="on">내 위치</span><span>내신</span><span>모의고사</span><span>수시 vs 정시</span></div></div>
+        <div class="pg">
+          <div class="blk">
+            <div class="sub">전국에서 내 자리, 추정</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="big">13<span style="font-size:26px">%</span></span><span class="sub">상위</span></div>
+            <svg viewBox="0 0 330 70" width="100%" style="margin-top:10px"><path d="M0 66 C70 64 110 50 150 22 C180 4 210 6 240 26 C270 48 300 62 330 64" fill="none" stroke="#c9cff0" stroke-width="2"/><path d="M262 40 C280 52 304 62 330 64 L330 66 L262 66Z" fill="#4b3bff33"/><line x1="262" y1="10" x2="262" y2="66" stroke="#4b3bff" stroke-width="2.5"/><text x="226" y="10" font-size="11" font-weight="800" fill="#4b3bff">나</text></svg>
+            <div class="mini">교내 상위 18%에 우리 학교 그룹 보정</div>
+          </div>
+          <div class="blk">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><p class="h">우리 학교는 5그룹</p><span class="mini">11그룹 중</span></div>
+            <div style="display:flex;gap:3px;margin-top:12px;align-items:flex-end;height:56px">
+              <i style="flex:1;height:8%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:14%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:22%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:30%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:56%;background:var(--indigo);border-radius:3px"></i><i style="flex:1;height:44%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:100%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:66%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:36%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:20%;background:#e3e7f1;border-radius:3px"></i><i style="flex:1;height:10%;background:#e3e7f1;border-radius:3px"></i>
+            </div>
+            <div class="mini" style="margin-top:8px">국영수사과 성취도 A 비율 31%, 전국 평균 18%</div>
+          </div>
+          <div class="blk">
+            <p class="h">과목별 교내 위치</p>
+            <table class="tb" style="margin-top:8px"><tr><th>과목</th><th>석차</th><th>Z</th><th>등급</th></tr><tr><td>영어</td><td class="n">8/120</td><td class="n">1.6</td><td class="n" style="color:var(--an)">1</td></tr><tr><td>통합사회</td><td class="n">30/120</td><td class="n">0.8</td><td class="n" style="color:var(--jj)">2</td></tr><tr><td>한국사</td><td class="n">50/120</td><td class="n">0.2</td><td class="n" style="color:var(--ss)">3</td></tr></table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="cap">모의고사</p>
+      <div class="ph">
+        <div class="nav"><div class="nav-top"><svg class="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#121a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>내 성적</h3></div>
+          <div class="tabsU"><span>내 위치</span><span>내신</span><span class="on">모의고사</span><span>수시 vs 정시</span></div></div>
+        <div class="pg">
+          <div style="display:flex;gap:6px"><span class="pill on">10월 학평</span><span class="pill">9월</span><span class="pill">6월</span><span class="pill">3월</span></div>
+          <div class="blk">
+            <div style="display:flex;justify-content:space-between"><p class="h">채점 결과</p><span class="mini">답 넣기 ›</span></div>
+            <table class="tb" style="margin-top:8px"><tr><th>과목</th><th>원점</th><th>표준</th><th>백분위</th><th>등급</th></tr><tr><td>국어</td><td class="n">88</td><td class="n">129</td><td class="n">94</td><td class="n">2</td></tr><tr><td>수학</td><td class="n">84</td><td class="n">131</td><td class="n">96</td><td class="n" style="color:var(--an)">1</td></tr><tr><td>영어</td><td class="n">91</td><td>-</td><td>-</td><td class="n" style="color:var(--an)">1</td></tr><tr><td>통합사회</td><td class="n">45</td><td class="n">66</td><td class="n">92</td><td class="n">2</td></tr></table>
+          </div>
+          <div class="blk">
+            <p class="h">무엇을 올리면 좋을까</p>
+            <div class="sub" style="margin-top:2px">부산대 수학교육 반영비율 기준</div>
+            <div class="list" style="margin-top:6px">
+              <div class="li"><b class="n" style="color:var(--indigo);width:18px">1</b><div style="flex:1;font-size:14px;font-weight:700">국어 2등급에서 1등급으로</div><span class="n" style="font-weight:800;color:var(--an)">+3.5</span></div>
+              <div class="li"><b class="n" style="color:var(--indigo);width:18px">2</b><div style="flex:1;font-size:14px;font-weight:700">통합사회 백분위 +4</div><span class="n" style="font-weight:800;color:var(--an)">+1.2</span></div>
+              <div class="li"><b class="n" style="color:var(--indigo);width:18px">3</b><div style="flex:1;font-size:14px;font-weight:700">수학은 지금 유지</div><span class="n" style="font-weight:800;color:var(--ink3)">0</span></div>
+            </div>
+          </div>
+          <div class="blk">
+            <p class="h">수시와 정시 중 어디가 나을까</p>
+            <div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px"><i style="flex:62;background:var(--indigo)"></i><i style="flex:38;background:#c9cff0"></i></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:13px;font-weight:700"><span style="color:var(--indigo)">수시 62</span><span style="color:var(--ink3)">정시 38</span></div>
+            <div class="mini" style="margin-top:6px">내신이 모의고사보다 강해요</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
