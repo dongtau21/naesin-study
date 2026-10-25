@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Scores } from "@/lib/admission";
+import { shrink, toBase64 } from "@/lib/imageFile";
 import { hexPoints, SGB_CRIT_LINE, type SgbReport } from "@/lib/sgb";
 import ipsi from "./ipsi.module.css";
 
@@ -12,24 +13,6 @@ const LEVEL: Record<string, string> = { 추천: "#14B89A", 가능: "#2F8CFF", �
 const MAX_RAW = 3_000_000;
 
 type Upload = { name: string; mime: string; data: string; size: number };
-
-const toBase64 = (blob: Blob) =>
-  new Promise<string>((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(String(r.result).split(",")[1] ?? "");
-    r.onerror = rej;
-    r.readAsDataURL(blob);
-  });
-
-async function shrink(file: File): Promise<Blob> {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * k);
-  c.height = Math.round(img.height * k);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return new Promise((res) => c.toBlob((b) => res(b ?? file), "image/jpeg", 0.82));
-}
 
 /**
  * 생기부 리포트 (시안 v3 섹션 6: A 바이브온 생기부ON 중심 + B 진학사 학생부 AI 진단).

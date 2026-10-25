@@ -160,6 +160,7 @@ if (typeof window !== "undefined") {
   window.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const hit = Object.keys(MOCKS).find((k) => url.startsWith(k));
+    if (url.startsWith("/api/scores/import")) return new Response(JSON.stringify({"ok":true,"kind":"term","year":1,"semester":2,"note":"1학년 2학기 학기말 성적 3과목을 읽었어요.","rows":[{"subject":"공통국어2","subjectId":null,"units":4,"score":88,"mean":71.2,"sd":14.3,"grade":2,"rank":null,"students":212,"ach":"A"},{"subject":"공통영어2","subjectId":"english","units":4,"score":94,"mean":68,"sd":16,"grade":1,"rank":null,"students":212,"ach":"A"},{"subject":"통합과학2","subjectId":"science","units":4,"score":79,"mean":63.8,"sd":17.4,"grade":3,"rank":null,"students":212,"ach":"C"}]}), { headers: { "content-type": "application/json" } });
     if (hit === "/api/admission" && typeof init?.body === "string" && init.body.includes('"jeongsi"')) return new Response(JSON.stringify(JEONGSI), { headers: { "content-type": "application/json" } });
     return hit && (!init?.method || init.method === "GET" || hit === "/api/admission") ? new Response(JSON.stringify(MOCKS[hit]), { headers: { "content-type": "application/json" } }) : real(input, init);
   };

@@ -158,7 +158,17 @@ export const FIT_COLOR: Record<Fit, string> = { 안정: "#14B89A", 적정: "#2F8
 // ── 성적표 (계산기 화면이 저장하는 것: prefs.scores) ──
 export type ScoreRow = { subject: string; units: number; rank?: number; students?: number; grade?: number; score?: number; mean?: number; sd?: number };
 export type Term = { id: string; name: string; rows: ScoreRow[] };
-export type MidScore = { subject: string; mid?: number; perf?: number; mean?: number; sd?: number };
+/** 과목 하나의 이번 학기 시험 점수 (중간 · 기말 · 수행). subject = 앱 과목 id 또는 학교 과목 이름 */
+export type MidScore = { subject: string; mid?: number; final?: number; perf?: number; mean?: number; sd?: number };
+
+/** 중간 · 기말(· 수행)이 다 있으면 학기 점수와 그 자리 (평균·표준편차 있으면 5등급, 없으면 성취도) */
+export function semesterOf(m: MidScore, w: Weights = DEFAULT_WEIGHTS): { score: number; grade5: number | null; ach: ReturnType<typeof achievementOf> } | null {
+  if (typeof m.mid !== "number" || typeof m.final !== "number") return null;
+  const sum = w.mid + w.final + w.perf || 1;
+  const score = Math.round(((m.mid * w.mid + m.final * w.final + (m.perf ?? (m.mid + m.final) / 2) * w.perf) / sum) * 10) / 10;
+  const top = typeof m.mean === "number" && m.sd ? topShare(score, m.mean, m.sd) : null;
+  return { score, grade5: top === null ? null : grade5Of(top), ach: achievementOf(score) };
+}
 export type Scores = {
   terms: Term[];
   /** 기록 탭 '성적': 중간고사 점수 (과목 id → 점수) */
@@ -194,7 +204,7 @@ export function parseScores(raw: unknown): Scores | undefined {
   const terms = Array.isArray(r.terms)
     ? r.terms.slice(0, 8).map((t: Record<string, unknown>) => ({ id: str(t.id, 10), name: str(t.name, 20), rows: Array.isArray(t.rows) ? t.rows.slice(0, 20).map(row) : [] }))
     : EMPTY_SCORES.terms;
-  const mid = Array.isArray(r.mid) ? r.mid.slice(0, 12).map((m: Record<string, unknown>) => ({ subject: str(m.subject, 30), mid: num(m.mid, 0, 100), perf: num(m.perf, 0, 100), mean: num(m.mean, 0, 100), sd: num(m.sd, 0.1, 60) })) : [];
+  const mid = Array.isArray(r.mid) ? r.mid.slice(0, 24).map((m: Record<string, unknown>) => ({ subject: str(m.subject, 30), mid: num(m.mid, 0, 100), final: num(m.final, 0, 100), perf: num(m.perf, 0, 100), mean: num(m.mean, 0, 100), sd: num(m.sd, 0.1, 60) })) : [];
   const w = (r.weights ?? {}) as Record<string, unknown>;
   const weights = { mid: num(w.mid, 0, 100) ?? DEFAULT_WEIGHTS.mid, final: num(w.final, 0, 100) ?? DEFAULT_WEIGHTS.final, perf: num(w.perf, 0, 100) ?? DEFAULT_WEIGHTS.perf };
   const likes = Array.isArray(r.likes)

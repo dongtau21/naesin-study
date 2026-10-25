@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { achievementOf, rowGrade, scoreReport, to9, topShare, type ScoreRow, type Scores, type Term } from "@/lib/admission";
+import { ScoreImport } from "@/components/ScoreImport";
 import { rankFor } from "@/lib/grade";
 import ipsi from "./ipsi.module.css";
 
@@ -32,6 +33,7 @@ const modeOf = (r: ScoreRow): Mode => (r.grade && !r.rank ? "grade" : r.score !=
 export function GradeCalc({ scores, onChange }: { scores: Scores; onChange: (s: Scores) => void }) {
   const [at, setAt] = useState(scores.terms.length - 1);
   const [students, setStudents] = useState("120");
+  const [importing, setImporting] = useState(false);
   const term = scores.terms[Math.min(at, scores.terms.length - 1)];
   const report = scoreReport(scores.terms);
   const termReport = report.byTerm.find((t) => t.id === term.id);
@@ -73,8 +75,26 @@ export function GradeCalc({ scores, onChange }: { scores: Scores; onChange: (s: 
           <br />
           평균이 바로 나와요
         </h2>
-        <p>석차 · 등급 · 원점수 중 아는 걸로 넣어요. 고칠 때마다 저장돼요.</p>
+        <p>학교 앱 성적 화면을 올리면 자동으로, 아니면 아래에서 손으로 넣어요.</p>
       </header>
+      <button type="button" className={ipsi.importBtn} onClick={() => setImporting(true)}>
+        <span aria-hidden="true">📸</span>
+        <span>
+          <b>학교 앱 성적 가져오기</b>
+          <small>리로스쿨 · 나이스 캡처 → 학기 성적 · 중간 · 기말 자동 구분</small>
+        </span>
+      </button>
+      {importing && (
+        <ScoreImport
+          scores={scores}
+          onApply={(next) => {
+            onChange(next);
+            const last = next.terms.findIndex((t) => !scores.terms.some((x) => x.id === t.id && x.rows === t.rows));
+            if (last >= 0) setAt(last);
+          }}
+          onClose={() => setImporting(false)}
+        />
+      )}
       <section className={ipsi.grade}>
         <h3>전 학기 평균 (단위수 가중)</h3>
         <div className={`${ipsi.big} ${ipsi.num}`}>

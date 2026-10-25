@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PushLink } from "@/components/PushLink";
-import { DEFAULT_WEIGHTS, EMPTY_SCORES, neededFinal, type MidScore, type Scores } from "@/lib/admission";
+import { ScoreImport } from "@/components/ScoreImport";
+import { DEFAULT_WEIGHTS, EMPTY_SCORES, neededFinal, semesterOf, type MidScore, type Scores } from "@/lib/admission";
 import { DEFAULT_PLAN, PER_SUBJECT_MAX, type PlanPrefs } from "@/lib/plan";
 import type { PackSubject } from "@/lib/packs";
 import { SUBJECTS } from "@/lib/setup";
@@ -19,6 +20,7 @@ export function ScoreTab({ plan }: { plan: PlanPrefs | null }) {
   const [applied, setApplied] = useState<PlanPrefs | null>(null);
   const [current, setCurrent] = useState<PlanPrefs>(plan ?? DEFAULT_PLAN);
   const [msg, setMsg] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function ScoreTab({ plan }: { plan: PlanPrefs | null }) {
 
   const results = SUBJECTS.map((s) => {
     const m = midOf(s.id);
-    return { s, m, need: typeof m.mid === "number" ? neededFinal({ mid: m.mid, perf: m.perf, mean: m.mean, sd: m.sd, target: scores.target, weights: w }) : null };
+    return { s, m, sem: semesterOf(m, w), need: typeof m.mid === "number" ? neededFinal({ mid: m.mid, perf: m.perf, mean: m.mean, sd: m.sd, target: scores.target, weights: w }) : null };
   });
   // 기말에 90점 넘게 필요하면 하루 +1돌, 70 아래면 그대로
   const suggest = results.map((r) => ({ id: r.s.id as PackSubject, name: r.s.name, plus: r.need?.score !== null && r.need?.score !== undefined && r.need.score >= 85 ? 1 : 0 }));
@@ -77,6 +79,14 @@ export function ScoreTab({ plan }: { plan: PlanPrefs | null }) {
 
   return (
     <div className={styles.scoreTab}>
+      <button type="button" className={styles.importBtn} onClick={() => setImporting(true)}>
+        <span aria-hidden="true">📸</span>
+        <span>
+          <b>학교 앱 성적 가져오기</b>
+          <small>리로스쿨 · 나이스 캡처로 중간 · 기말 점수 자동 입력</small>
+        </span>
+      </button>
+      {importing && <ScoreImport scores={scores} onApply={save} onClose={() => setImporting(false)} />}
       <section className={styles.scoreCard}>
         <div className={styles.scoreHead}>
           <b>중간고사 점수</b>
@@ -116,10 +126,14 @@ export function ScoreTab({ plan }: { plan: PlanPrefs | null }) {
           </div>
         </div>
         <ul className={styles.needs}>
-          {results.map(({ s, need }) => (
+          {results.map(({ s, need, sem, m }) => (
             <li key={s.id} style={{ "--c": s.color } as CSSProperties}>
               <b>{s.name}</b>
-              {!need ? (
+              {sem ? (
+                <span data-tone={sem.grade5 === null ? "green" : sem.grade5 <= scores.target ? "green" : "orange"}>
+                  기말 <em>{m.final}점</em> · 학기 {sem.score}점 → {sem.grade5 ? `약 ${sem.grade5}등급` : `성취도 ${sem.ach}`}
+                </span>
+              ) : !need ? (
                 <span className={styles.needMute}>중간 점수를 넣어요</span>
               ) : !need.possible ? (
                 <span data-tone="red">기말 100점으로도 어려워요 · 수행 챙기기</span>

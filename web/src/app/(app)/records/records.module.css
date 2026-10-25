@@ -612,3 +612,41 @@
   font-weight: 700;
   color: #8b95a1;
 }
+
+/* 학교 앱 성적 가져오기 버튼 */
+.importBtn {
+  display: flex;
+  font: inherit;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #2563eb, #4f46e5);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(37 99 235 / 0.25);
+}
+.importBtn > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.18);
+  font-size: 20px;
+}
+.importBtn b {
+  display: block;
+  font-size: 15px;
+}
+.importBtn small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.85;
+}
