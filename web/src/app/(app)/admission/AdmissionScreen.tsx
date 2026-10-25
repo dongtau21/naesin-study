@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EMPTY_SCORES, scoreReport, to9, type Scores } from "@/lib/admission";
 import { AskAi } from "./AskAi";
 import { GradeCalc } from "./GradeCalc";
+import { Interview } from "./Interview";
 import { IpsiHome } from "./IpsiHome";
 import { JeongsiCheck } from "./JeongsiCheck";
 import { Prep } from "./Prep";
@@ -102,6 +103,8 @@ export function AdmissionScreen() {
         <UnivFinder scores={scores} average={avg} onChange={update} onCalc={() => open("calc")} />
       ) : tab === "susi" ? (
         <SusiCheck scores={scores} average={avg} onChange={update} />
+      ) : tab === "interview" ? (
+        <Interview scores={scores} onChange={update} />
       ) : tab === "six" ? (
         <SixCards scores={scores} average={avg} onChange={update} onFind={() => open("univ")} />
       ) : tab === "jeongsi" ? (

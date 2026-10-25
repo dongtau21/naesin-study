@@ -3,6 +3,8 @@ import { loadGroupKeys, loadMyKey } from "@/lib/server/aiKey";
 import { generateJson, MODEL_MAIN, type MediaPart } from "@/lib/server/gemini";
 import { INSEOUL_SOURCE, searchInseoul, type InseoulKind } from "@/lib/server/inseoul";
 import { sgbReport } from "@/lib/server/sgb";
+import { gradeAnswer, makeQuestions, sgbBrief } from "@/lib/server/interview";
+import { parseSgb } from "@/lib/sgb";
 import { pageText, webSearch, type Hit } from "@/lib/server/search";
 import { apiUser, json } from "@/lib/server/session";
 
@@ -48,6 +50,7 @@ const NO_MAKEUP = "자료에 없는 숫자는 절대 지어내지 마. 못 찾�
  *  susi    = 수시 진단 (바이브온 생기부ON·학종경쟁력진단식: 계열 추천·역량 점수·보완점)
  *  sgb     = 생기부 리포트 (바이브온 생기부ON + 진학사 학생부 AI 진단식): 생기부 PDF·사진(또는 적은 활동) → 유형 · 육각형 · 역량 · 행동특성 · AI 점수
  *  inseoul = 인서울 41개 대학 2026 입결 + 5등급 환산 (자료집, AI 없이 바로)
+ *  interview = 면접 예상 질문 (생기부 기반 · 대학 공통 · 전공 · 선배 기출) / interview_grade = AI 면접관 채점
  *  jeongsi = 정시 예측 (이대로·스카이트랙식: 모의고사 백분위로 대략 위치)
  */
 export async function POST(request: Request) {
@@ -191,6 +194,20 @@ export async function POST(request: Request) {
     if (!parts.length && !acts && !dream) return json({ ok: false, reason: "invalid" });
     const res = await sgbReport(ai, { dream, acts, avg5, parts, pdf: parts.length === 1 && files[0].mime === "application/pdf" });
     return res.ok ? json({ ok: true, report: res.report }) : json({ ok: false, reason: res.reason });
+  }
+
+  if (b.kind === "interview") {
+    const report = parseSgb(b.report);
+    const res = await makeQuestions(ai, { target: str(b.target, 60), report, acts: str(b.acts, 2000), dream: str(b.dream, 200), withSeniors: b.seniors === true });
+    return res.ok ? json({ ok: true, qs: res.qs }) : json({ ok: false, reason: res.reason });
+  }
+
+  if (b.kind === "interview_grade") {
+    const answer = str(b.answer, 3000);
+    const q = str(b.q, 300);
+    if (!answer || !q) return json({ ok: false, reason: "invalid" });
+    const res = await gradeAnswer(ai, { target: str(b.target, 60), q, why: str(b.why, 200), answer, seconds: num(b.seconds, 0, 600) ?? 0, fillers: num(b.fillers, 0, 200) ?? 0, brief: sgbBrief(parseSgb(b.report), str(b.acts, 1200)) });
+    return res.ok ? json({ ok: true, grade: res.grade }) : json({ ok: false, reason: res.reason });
   }
 
   if (b.kind === "jeongsi") {

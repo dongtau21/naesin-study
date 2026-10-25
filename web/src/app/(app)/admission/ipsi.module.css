@@ -2653,3 +2653,282 @@
   font-size: 12px;
   opacity: 0.85;
 }
+
+/* ── 면접 연습 (바이브온 면접ON + 진학사 AI 모의면접) ── */
+.ivHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 22px 16px 0;
+}
+.ivHead b {
+  font-size: 17px;
+  font-weight: 800;
+}
+.ivHead span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--violet);
+}
+.ivList {
+  display: grid;
+  gap: 8px;
+  margin: 10px 12px 0;
+  list-style: none;
+}
+.ivList button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--c);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ivList b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ivList small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.ivList em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c);
+}
+.ivSrc {
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--c) 13%, #fff);
+  color: var(--c);
+  font-size: 11px;
+  font-weight: 800;
+}
+.ivTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 16px 0;
+}
+.ivQ {
+  margin: 10px 16px 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #191f28 0%, #6b1de4 72%, #8753ff 100%);
+  color: #fff;
+}
+.ivQ small {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.ivQ h3 {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.ivQ p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+.ivQ a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ivMic {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 16px 16px 0;
+}
+.micBtn {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lav);
+  color: var(--violet);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.micBtn svg {
+  width: 36px;
+  height: 36px;
+}
+.micBtn[data-on] {
+  background: #f2546b;
+  color: #fff;
+  box-shadow: 0 0 0 10px rgb(242 84 107 / 0.15);
+  animation: micPulse 1.4s ease-in-out infinite;
+}
+@keyframes micPulse {
+  50% {
+    box-shadow: 0 0 0 16px rgb(242 84 107 / 0.08);
+  }
+}
+.ivTime {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  text-align: center;
+}
+.ivTime b {
+  font-size: 26px;
+  font-weight: 800;
+}
+.ivTime span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.ivTime[data-over] b,
+.ivTime[data-over] span {
+  color: #e5484d;
+}
+.ivTime > i {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--wash);
+  overflow: hidden;
+}
+.ivTime > i i {
+  display: block;
+  height: 100%;
+  background: var(--violet);
+  transition: width 0.25s linear;
+}
+.ivTime[data-over] > i i {
+  background: #e5484d;
+}
+.ivMic .area {
+  margin-top: 0;
+}
+.ivMic .jhHint {
+  justify-self: start;
+  margin: 0;
+}
+.ivGrade {
+  display: grid;
+  gap: 8px;
+  margin: 16px 12px 0;
+}
+.ivTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--lav);
+}
+.ivTotal small {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--violet);
+}
+.ivTotal b {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--violet);
+}
+.ivBars {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.ivBars div {
+  display: grid;
+  grid-template-columns: 70px 1fr 24px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.ivBars i {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--wash);
+  overflow: hidden;
+}
+.ivBars i i {
+  display: block;
+  height: 100%;
+  background: var(--violet);
+}
+.ivBars b {
+  color: var(--ink);
+  text-align: right;
+}
+.ivNote {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--wash);
+}
+.ivNote[data-tone="good"] {
+  background: #eefbf4;
+}
+.ivNote[data-tone="fix"] {
+  background: #fff6ec;
+}
+.ivNote[data-tone="follow"] {
+  background: #f4f8fd;
+}
+.ivNote b {
+  font-size: 14px;
+}
+.ivNote p {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ivNote small {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.ivMine {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.ivMine summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.ivMine p {
+  margin-top: 8px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .micBtn[data-on] {
+    animation: none;
+  }
+}
