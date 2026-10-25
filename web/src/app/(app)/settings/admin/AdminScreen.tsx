@@ -7,6 +7,7 @@ import { PushLink } from "@/components/PushLink";
 import { KIND_META, type MaterialKind } from "@/lib/materials";
 import { goBack } from "@/lib/nav";
 import type { Activity, MaterialRow } from "@/lib/server/admin";
+import type { Report } from "@/lib/server/reports";
 import base from "../settings.module.css";
 import styles from "./admin.module.css";
 
@@ -29,9 +30,31 @@ function day(d: string | null) {
   return `${date.getMonth() + 1}/${date.getDate()}`;
 }
 
-/** 관리자 패널: friends waiting, AI health right now, each friend's week, every material's progress. */
-export function AdminScreen({ waiting, activity, materials }: { waiting: number; activity: Activity[] | null; materials: MaterialRow[] | null }) {
+const ago = (iso: string) => {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  return m < 60 ? `${Math.max(1, m)}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+};
+
+/** 관리자 패널: friends waiting, 신고(공부 팩 · AI 문제), AI health right now, each friend's week, every material's progress. */
+export function AdminScreen({ waiting, activity, materials, reports: initial }: { waiting: number; activity: Activity[] | null; materials: MaterialRow[] | null; reports: Report[] }) {
   const router = useRouter();
+  const [reports, setReports] = useState(initial);
+  const [clearing, setClearing] = useState<string | null>(null);
+  const [clearFailed, setClearFailed] = useState<string | null>(null);
+
+  async function clear(r: Report) {
+    setClearing(r.key);
+    setClearFailed(null);
+    try {
+      const res = (await (await fetch("/api/admin/reports", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ table: r.table, id: r.id }) })).json()) as { ok: boolean; reason?: string };
+      if (res.ok) setReports((list) => list.filter((x) => x.key !== r.key));
+      else setClearFailed(res.reason === "sql" ? "Supabase에서 SQL 0029를 실행하면 처리(지우기)할 수 있어요." : "처리하지 못했어요. 다시 시도해 주세요.");
+    } catch {
+      setClearFailed("처리하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      setClearing(null);
+    }
+  }
   const [health, setHealth] = useState<{ pool: PoolHealth[]; gemini: GeminiHealth[] } | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);
@@ -89,6 +112,46 @@ export function AdminScreen({ waiting, activity, materials }: { waiting: number;
             <span className={base.value}>{waiting ? `${waiting}명 기다려요` : "초대하기"}</span>
           </PushLink>
         </div>
+      </section>
+
+      <section className={base.group} aria-labelledby="a-reports">
+        <h2 id="a-reports" className={base.groupTitle}>
+          신고 {reports.length > 0 && <span className={styles.warnCount}>{reports.length}개</span>}
+        </h2>
+        <p className={styles.lead}>친구들이 공부 화면에서 보낸 "범위 아니에요 · 빠졌어요 · 틀렸어요"와 "이 문제 이상해요"예요. 고친 뒤 처리함을 누르면 목록에서 빠져요.</p>
+        {clearFailed && (
+          <p className={base.error} role="alert">
+            {clearFailed}
+          </p>
+        )}
+        <ul className={styles.list}>
+          {reports.length === 0 && <li className={styles.empty}>들어온 신고가 없어요</li>}
+          {reports.map((r) => (
+            <li key={r.key} className={styles.card}>
+              <div className={styles.cardTop}>
+                <span className={styles.chip} data-tone={r.kind.includes("틀") ? "bad" : "warn"}>
+                  {r.kind}
+                </span>
+                {r.href ? (
+                  <PushLink href={r.href} className={styles.link}>
+                    {r.where}
+                  </PushLink>
+                ) : (
+                  <b className={styles.name}>{r.where}</b>
+                )}
+              </div>
+              {r.note && <p className={styles.note}>“{r.note}”</p>}
+              <div className={styles.reportFoot}>
+                <span className={styles.stats}>
+                  {r.who} · {ago(r.at)} · {r.table === "pack_reports" ? "공부 팩" : "AI 문제"}
+                </span>
+                <button type="button" className={styles.clear} onClick={() => clear(r)} disabled={clearing === r.key}>
+                  {clearing === r.key ? "처리 중…" : "처리함"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {needsSql && <p className={styles.sql}>친구 활동과 자료 현황은 Supabase에서 SQL 0016을 실행하면 보여요.</p>}

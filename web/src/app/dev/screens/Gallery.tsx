@@ -315,6 +315,7 @@ export function Gallery({ name, packs = [] }: { name: string; packs?: PackSummar
       return (
         <PageFrame kind="pushed">
           <AdminScreen
+            reports={[{"key":"p1","table":"pack_reports","id":1,"kind":"범위 아님","where":"Ⅱ-06 불평등 해결과 정의의 실현","href":"/study/social-06","note":"우리 학교는 적극적 평등 실현 조치 부분 안 배웠어요","who":"김민준","at":"2026-10-25T11:07:27.808Z"},{"key":"p2","table":"pack_reports","id":2,"kind":"내용 틀림","where":"Ⅰ-2 04 산화와 환원","href":"/study/science-04","note":"실전 2단계 7번 정답이 ③ 같아요","who":"이서연","at":"2026-10-24T12:07:27.808Z"},{"key":"q3","table":"question_reports","id":3,"kind":"애매함","where":"다음 중 연대권에 해당하는 것은?","href":null,"note":null,"who":"박지호","at":"2026-10-21T14:07:27.808Z"}]}
             waiting={1}
             activity={[
               { id: "a1", name: "김민준", status: "approved", joined_at: "2026-10-10T00:00:00Z", has_key: true, key_shared: true, materials: 3, answers_7d: 84, minutes_7d: 126, correct_7d: 66, last_study: "2026-10-18" },

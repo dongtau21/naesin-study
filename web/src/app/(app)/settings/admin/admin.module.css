@@ -155,3 +155,38 @@
   font-weight: 600;
   color: var(--mute);
 }
+
+/* 신고 */
+.note {
+  margin-top: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.reportFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.clear {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.clear:disabled {
+  opacity: 0.5;
+}
