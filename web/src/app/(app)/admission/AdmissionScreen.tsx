@@ -84,11 +84,13 @@ export function AdmissionScreen() {
         <IpsiHome avg={avg} nine={avg ? to9(avg) : null} likes={scores.likes.length} onOpen={open} onAsk={() => setAsking(true)} />
       ) : tab === "univ" ? (
         <UnivFinder scores={scores} average={avg} onChange={update} onCalc={() => open("calc")} />
+      ) : tab === "susi" ? (
+        <SusiCheck scores={scores} average={avg} onChange={update} />
       ) : tab === "likes" ? (
         <Likes scores={scores} average={avg} onChange={update} onFind={() => open("univ")} />
       ) : (
         <div className={ipsi.legacy}>
-          {tab === "calc" ? <GradeCalc scores={scores} onChange={update} /> : tab === "susi" ? <SusiCheck scores={scores} average={avg} onChange={update} /> : <JeongsiCheck />}
+          {tab === "calc" ? <GradeCalc scores={scores} onChange={update} /> : <JeongsiCheck />}
         </div>
       )}
 

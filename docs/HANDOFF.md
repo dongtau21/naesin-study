@@ -29,7 +29,7 @@
 
 ## 2.5 다음 세션 바로 할 일 (10-25 새벽)
 - **AI 채팅 (10-25 고침)**: 캐릭터 말투 쓰는 AI(teacher·lessonTeacher)는 Gemini만 (CHAT_LADDER 3.5부터, stallMs, JSON 다 오면 바로). Groq 등 pool은 말투 지키지 못함 — 말투 있는 곳에 pool/race 다시 붙이지 말 것. 채점(check/say/recall)은 pool 그대로.
-- **입시 센터 v3 (10-25) 1차 구현됨** (시안 docs/drafts/2026-10-25-ipsi-sian-v3.html, 사용자: "거의 이대로, 더 세련되게"): 홈 · 대학 찾기 · 예측 리포트 · 관심 대학 · 입시 AI 버튼 · 5단계 판정. 코드 web/src/app/(app)/admission (ipsi.module.css, IpsiHome, UnivFinder, UnivReport, Likes, AskAi, tools.ts). **남은 것**: 6 생기부 리포트(바이브온 생기부ON + 진학사 AI 진단 — 생기부 올리기·AI 분석 필요), 5 수시 6장 카드(바이브온 합격권 막대) · 정시 3군(진학사 모의지원 칸수), 내 성적(GradeCalc)·수시 진단·정시 예측은 아직 예전 모양(.legacy).
+- **입시 센터 v3 (10-25) 1차 구현됨** (시안 docs/drafts/2026-10-25-ipsi-sian-v3.html, 사용자: "거의 이대로, 더 세련되게"): 홈 · 대학 찾기 · 예측 리포트 · 관심 대학 · 입시 AI 버튼 · 5단계 판정. 코드 web/src/app/(app)/admission (ipsi.module.css, IpsiHome, UnivFinder, UnivReport, Likes, AskAi, tools.ts). 6 생기부 리포트도 됨(10-25, SusiCheck.tsx · lib/sgb.ts · lib/server/sgb.ts, 실측 36초). **남은 것**: 5 수시 6장 카드(바이브온 합격권 막대) · 정시 3군(진학사 모의지원 칸수), 내 성적(GradeCalc)·수시 진단·정시 예측은 아직 예전 모양(.legacy).
 - **입시 센터: 사용자 고름(10-25) 1A · 2 A+B · 3 A+B · 4A · 5 A+B · 6 A 중심+B · 9 A+B, 7·8·10은 v1 그대로. 디자인은 v2(docs/drafts/2026-10-25-ipsi-sian-v2.html, 토스·바이브온·대입닷컴·이대로 실측 값 섞음) 확인 대기 → 확인되면 구현**
 - 남은 학습(선택): 대입닷컴 대학 상세·계산기 안쪽, 어디가 하위 메뉴(접속 차단), 이대로 실제 진단 화면. 관찰 자료는 C:Usersdongtprojectswebsite-clonerdocsesearchstudy (앱 저장소엔 안 넣음).
 

@@ -1,6 +1,8 @@
 // 입시 계산 (친구 요청 + 10-24 "대학어디가·대입닷컴·이대로·스카이트랙·바이브온 다 따라 하자").
 // 규칙으로만 계산한다: 점수→백분위(정규분포), 5등급·9등급·성취도, 기말 필요 점수, 5등급↔9등급 대략 환산, 합격 가능성.
 // 입결 숫자 자체는 공개 자료 검색(api/admission)으로, 여기는 그 숫자와 내 성적을 비교만 한다.
+
+import { parseSgb, type SgbReport } from "./sgb";
 import { GRADE_CUTS } from "./grade";
 
 /** 9등급제 누적 비율 (4·11·23·40·60·77·89·96·100%) — 지금 대학 입결이 이 기준 */
@@ -156,8 +158,8 @@ export type Scores = {
   weights: Weights;
   /** 관심 대학 (대학 찾기에서 ☆) */
   likes: { univ: string; dept: string; type: string; cut70?: number; year?: string }[];
-  /** 수시 진단에 쓰는 내 활동 (진로·동아리·세특 등) */
-  profile?: { dream: string; acts: string };
+  /** 수시 진단에 쓰는 내 활동 (진로·동아리·세특 등) + 마지막 생기부 리포트 */
+  profile?: { dream: string; acts: string; report?: SgbReport };
 };
 
 export const EMPTY_SCORES: Scores = { terms: [{ id: "1-1", name: "1학년 1학기", rows: [] }], mid: [], target: 1, weights: DEFAULT_WEIGHTS, likes: [] };
@@ -188,7 +190,7 @@ export function parseScores(raw: unknown): Scores | undefined {
     ? r.likes.slice(0, 30).map((l: Record<string, unknown>) => ({ univ: str(l.univ, 30), dept: str(l.dept, 40), type: str(l.type, 30), cut70: num(l.cut70, 1, 9), year: str(l.year, 10) || undefined })).filter((l) => l.univ)
     : [];
   const p = r.profile as Record<string, unknown> | undefined;
-  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000) } : undefined };
+  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined } : undefined };
 }
 
 /** 학기 한 줄의 등급: 등급 칸 → 석차 → 점수·평균·표준편차 순서로 */

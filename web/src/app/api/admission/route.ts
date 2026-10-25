@@ -1,6 +1,7 @@
 import { FITS, fitOf, to9, type Fit } from "@/lib/admission";
 import { loadGroupKeys, loadMyKey } from "@/lib/server/aiKey";
-import { generateJson, MODEL_MAIN } from "@/lib/server/gemini";
+import { generateJson, MODEL_MAIN, type MediaPart } from "@/lib/server/gemini";
+import { sgbReport } from "@/lib/server/sgb";
 import { pageText, webSearch, type Hit } from "@/lib/server/search";
 import { apiUser, json } from "@/lib/server/session";
 
@@ -44,6 +45,7 @@ const NO_MAKEUP = "자료에 없는 숫자는 절대 지어내지 마. 못 찾�
  * 숫자는 자료에 있는 것만, 출처 번호와 함께. 내 성적과의 비교(안정·적정·소신·도전·위험)는 서버가 규칙으로 계산한다.
  *  univ    = 대학 찾기 (대학어디가·대입닷컴식: 학과별 50%·70% 컷, 여러 해, 합격 가능성)
  *  susi    = 수시 진단 (바이브온 생기부ON·학종경쟁력진단식: 계열 추천·역량 점수·보완점)
+ *  sgb     = 생기부 리포트 (바이브온 생기부ON + 진학사 학생부 AI 진단식): 생기부 PDF·사진(또는 적은 활동) → 유형 · 육각형 · 역량 · 행동특성 · AI 점수
  *  jeongsi = 정시 예측 (이대로·스카이트랙식: 모의고사 백분위로 대략 위치)
  */
 export async function POST(request: Request) {
@@ -164,6 +166,21 @@ export async function POST(request: Request) {
       plans: (d.plans ?? []).slice(0, 3).map((p) => ({ type: str(p.type, 20), level: str(p.level, 10), why: str(p.why, 200) })),
       summary: str(d.summary, 500),
     });
+  }
+
+  if (b.kind === "sgb") {
+    const dream = str(b.dream, 200);
+    const acts = str(b.acts, 4000);
+    const avg5 = num(b.average, 1, 5);
+    // 생기부 파일: PDF 하나 또는 사진 최대 6장 (base64, 합쳐 4MB 안 — Vercel 요청 한도). 파일은 AI에게만 보내고 저장하지 않는다.
+    const OK = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+    const files = (Array.isArray(b.files) ? (b.files as { mime?: unknown; data?: unknown }[]) : [])
+      .filter((f) => typeof f?.mime === "string" && OK.includes(f.mime) && typeof f.data === "string" && f.data.length < 5_500_000)
+      .slice(0, 6);
+    const parts: MediaPart[] = files.map((f) => ({ inline: { mime: f.mime as string, base64: f.data as string } }));
+    if (!parts.length && !acts && !dream) return json({ ok: false, reason: "invalid" });
+    const res = await sgbReport(ai, { dream, acts, avg5, parts, pdf: parts.length === 1 && files[0].mime === "application/pdf" });
+    return res.ok ? json({ ok: true, report: res.report }) : json({ ok: false, reason: res.reason });
   }
 
   if (b.kind === "jeongsi") {

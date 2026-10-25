@@ -1225,3 +1225,509 @@
     animation: none;
   }
 }
+
+/* ── 생기부 리포트: 머리 = 진학사 학생부 AI 진단 (연파랑 #F4F8FD · 파랑 #0069E2 · 글자 #272727/#555/#999) ── */
+.jhCard {
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: #f4f8fd;
+  color: #272727;
+  letter-spacing: -0.35px;
+}
+.jhCard h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.jhLine {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #555;
+}
+.drop {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 20px 14px;
+  border: 1.5px dashed #8fb7f5;
+  border-radius: 14px;
+  background: #fff;
+  color: #272727;
+  text-align: center;
+  cursor: pointer;
+}
+.drop b {
+  font-size: 15px;
+  color: #0069e2;
+}
+.drop span {
+  font-size: 12px;
+  color: #999;
+}
+.fileList {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  list-style: none;
+}
+.fileList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+  overflow: hidden;
+}
+.fileList small {
+  margin-left: auto;
+  color: #999;
+}
+.fileList button {
+  border: 0;
+  background: none;
+  color: #999;
+  cursor: pointer;
+}
+.lab {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #555;
+}
+.lab .field {
+  background: #fff;
+}
+.linkBtn {
+  display: block;
+  margin: 12px auto 0;
+  border: 0;
+  background: none;
+  color: #0069e2;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.area {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.violetBtn {
+  width: 100%;
+  height: 50px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #6b1de4, #8753ff);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.violetBtn:disabled {
+  opacity: 0.6;
+}
+.meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+  padding: 12px 0;
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+  font-size: 12px;
+}
+.meta div + div {
+  border-left: 1px solid #e9e9e9;
+}
+.meta small {
+  display: block;
+  margin-bottom: 4px;
+  color: #999;
+  font-size: 11px;
+}
+.meta button {
+  display: block;
+  margin: 6px auto 0;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: #8fc3ee;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.aiRow {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+  margin: 10px 16px 0;
+}
+.aiScore,
+.critBars {
+  padding: 12px 10px;
+  border: 1px solid #e9e9e9;
+  border-radius: 12px;
+}
+.aiScore {
+  text-align: center;
+}
+.aiScore svg {
+  width: 110px;
+}
+.aiScore strong {
+  display: block;
+  margin-top: -4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #272727;
+}
+.aiScore small {
+  font-size: 11px;
+  color: #999;
+}
+.critBars {
+  display: grid;
+  align-content: center;
+  gap: 9px;
+}
+.critBars div {
+  display: grid;
+  grid-template-columns: 66px 1fr 24px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #555;
+}
+.critBars i {
+  height: 8px;
+  border-radius: 8px;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+.critBars i i {
+  display: block;
+  height: 100%;
+  background: #8fb7f5;
+}
+.critBars b {
+  font-size: 12px;
+  color: #272727;
+  text-align: right;
+}
+.feedback {
+  margin: 8px 16px 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f4f8fd;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #555;
+}
+.feedback b {
+  color: #272727;
+}
+.feedback p {
+  margin-top: 4px;
+}
+
+/* ── 생기부 리포트 본문 = 바이브온 생기부ON (보라 #782EF8 · 회색 #F2F4F6 · 민트 #EEFBF4) ── */
+.vbNum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 26px 16px 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.vbNum i {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--violet);
+  color: #fff;
+  font-style: normal;
+  font-size: 13px;
+}
+.vbNum i[data-ring] {
+  padding: 0 7px;
+  border: 2px solid var(--ink);
+  background: none;
+  color: var(--ink);
+}
+.vbType {
+  padding: 0 16px;
+}
+.vbType h4 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.6px;
+}
+.vbType h4 em {
+  font-style: normal;
+  color: var(--violet);
+}
+.vbTags {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--violet);
+}
+.hex {
+  display: block;
+  width: 230px;
+  margin: 8px auto 0;
+}
+.vbDesc {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.vbChip {
+  display: inline-block;
+  margin: 20px 16px 0;
+  padding: 6px 14px;
+  border-radius: 10px 10px 0 0;
+  background: var(--wash);
+  font-size: 14px;
+  font-weight: 700;
+}
+.vbChip[data-mint] {
+  background: #c9f0dd;
+}
+.vbGray {
+  margin: 0 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--wash);
+}
+.vbGray[data-mint] {
+  background: #eefbf4;
+}
+.vbGray h5 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.vbGray h5 em {
+  font-style: normal;
+  color: #4350e8;
+}
+.vbGray > p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.vbCards {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vbCards div {
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff;
+}
+.vbCards b {
+  font-size: 15px;
+}
+.vbCards p {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sub);
+}
+.vbFields {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  list-style: none;
+}
+.vbFields div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.vbFields em {
+  font-style: normal;
+  font-weight: 700;
+  color: #0f9f84;
+}
+.vbFields i {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.vbFields i i {
+  height: 100%;
+  margin: 0;
+  background: #14b89a;
+}
+.vbFields small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--sub);
+}
+.vbQuote {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  margin: 8px 12px 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--wash);
+}
+.vbQuote b {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.vbQuote b::before {
+  content: "\275D";
+  display: block;
+  margin-bottom: 4px;
+  color: var(--violet);
+  font-size: 18px;
+  line-height: 1;
+}
+.vbQuote p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.vbCrit {
+  display: grid;
+  gap: 12px;
+  margin: 0 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.vbCrit div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.vbCrit span {
+  flex: none;
+  width: 92px;
+  padding: 5px 0;
+  border: 1px solid #d1d6db;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.vbCrit p {
+  padding-top: 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sub);
+}
+.vbCrit p b {
+  color: var(--violet);
+}
+.vbTwo {
+  display: grid;
+  gap: 8px;
+  margin: 16px 12px 0;
+}
+@media (min-width: 560px) {
+  .vbTwo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.vbTwo section {
+  padding: 16px;
+  border-radius: 16px;
+  background: #eefbf4;
+}
+.vbTwo section[data-warn] {
+  background: #fff6ec;
+}
+.vbTwo b {
+  font-size: 15px;
+}
+.vbTwo ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vbChecks {
+  display: grid;
+  gap: 6px;
+  margin: 0 12px;
+  list-style: none;
+}
+.vbChecks label {
+  display: flex;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--wash);
+  font-size: 14px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.vbChecks input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--violet);
+}
+.vbChecks input:checked + span {
+  color: var(--mute);
+  text-decoration: line-through;
+}
+.vbPlans {
+  display: grid;
+  gap: 8px;
+  margin: 0 12px;
+  list-style: none;
+}
+.vbPlans li {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.vbPlans em {
+  flex: none;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  color: color-mix(in srgb, var(--c) 85%, #000);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+}
+.vbPlans b {
+  font-size: 15px;
+}
+.vbPlans small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sub);
+}
