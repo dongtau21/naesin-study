@@ -2,6 +2,7 @@
 // 규칙으로만 계산한다: 점수→백분위(정규분포), 5등급·9등급·성취도, 기말 필요 점수, 5등급↔9등급 대략 환산, 합격 가능성.
 // 입결 숫자 자체는 공개 자료 검색(api/admission)으로, 여기는 그 숫자와 내 성적을 비교만 한다.
 
+import { parseTopics, type Topic } from "./explore";
 import { parseInterview, type Interview } from "./interview";
 import { parseSgb, type SgbReport } from "./sgb";
 import { GRADE_CUTS } from "./grade";
@@ -205,6 +206,8 @@ export type Scores = {
   profile?: { dream: string; acts: string; report?: SgbReport; /** 같은 학교·학년 친구에게 리포트 공개 (SQL 0028) */ share?: boolean };
   /** 면접 연습: 지원 대학·학과, 예상 질문, 연습 기록 (lib/interview) */
   interview?: Interview;
+  /** 탐구 설계에서 ☆ 저장한 주제 (lib/explore) */
+  topics?: Topic[];
 };
 
 export const EMPTY_SCORES: Scores = { terms: [{ id: "1-1", name: "1학년 1학기", rows: [] }], mid: [], target: 1, weights: DEFAULT_WEIGHTS, likes: [] };
@@ -237,7 +240,8 @@ export function parseScores(raw: unknown): Scores | undefined {
   const p = r.profile as Record<string, unknown> | undefined;
   const six = Array.isArray(r.six) ? [...new Set(r.six.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 110)))].slice(0, 6) : undefined;
   const interview = parseInterview(r.interview);
-  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, six, ...(interview ? { interview } : {}), profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined, share: p.share === true || undefined } : undefined };
+  const topics = parseTopics(r.topics);
+  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, six, ...(interview ? { interview } : {}), ...(topics?.length ? { topics } : {}), profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined, share: p.share === true || undefined } : undefined };
 }
 
 /** 학기 한 줄의 등급: 등급 칸 → 석차 → 점수·평균·표준편차 순서로 */

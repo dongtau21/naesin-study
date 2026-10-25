@@ -2932,3 +2932,185 @@
     animation: none;
   }
 }
+
+/* ── 탐구 설계 (바이브온 탐구ON) ── */
+.exFrom {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+.exFrom button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 4px;
+  border: 1.5px solid #e9e9e9;
+  border-radius: 14px;
+  background: #fff;
+  color: #555;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.exFrom button span {
+  font-size: 22px;
+}
+.exFrom button[aria-checked="true"] {
+  border-color: var(--violet);
+  background: var(--lav);
+  color: var(--violet);
+}
+.exFrom button:disabled {
+  opacity: 0.4;
+}
+.exLines {
+  display: grid;
+  gap: 6px;
+  max-height: 240px;
+  margin-top: 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+.exLines label {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.exLines input {
+  flex: none;
+  margin-top: 3px;
+  accent-color: var(--violet);
+}
+.exMode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 12px;
+}
+.exMode button {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border: 1.5px solid #e9e9e9;
+  border-radius: 14px;
+  background: #fff;
+  color: #555;
+  text-align: left;
+  cursor: pointer;
+}
+.exMode b {
+  font-size: 15px;
+  color: #272727;
+}
+.exMode span {
+  font-size: 12px;
+}
+.exMode button[aria-checked="true"] {
+  border-color: var(--violet);
+  background: var(--lav);
+}
+.exMode button[aria-checked="true"] b {
+  color: var(--violet);
+}
+.exCards {
+  display: grid;
+  gap: 8px;
+  margin: 10px 12px 0;
+  list-style: none;
+}
+.exCard {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.exTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.exTop small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--violet);
+}
+.exTitle {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+.exChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.exChips span {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: var(--wash);
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+.exChips span[data-fusion] {
+  background: var(--lav);
+  color: var(--violet);
+}
+.exChips span[data-common] {
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  color: color-mix(in srgb, var(--c) 80%, #000);
+}
+.exMore {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--wash);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.exMore b {
+  font-size: 14px;
+}
+.exMore ol,
+.exMore ul {
+  padding-left: 18px;
+}
+.exWhy {
+  color: var(--sub);
+}
+.exDiag {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f4f8fd;
+}
+.exDiag p {
+  margin-top: 4px;
+}
+.exDiag em {
+  font-style: normal;
+  font-weight: 800;
+}
+.exBooks {
+  color: var(--sub);
+}
+
+.pills button[data-vb][aria-checked="true"] {
+  border-color: var(--violet);
+  background: var(--violet);
+}

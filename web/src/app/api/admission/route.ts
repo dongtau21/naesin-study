@@ -4,6 +4,7 @@ import { generateJson, MODEL_MAIN, type MediaPart } from "@/lib/server/gemini";
 import { INSEOUL_SOURCE, searchInseoul, type InseoulKind } from "@/lib/server/inseoul";
 import { sgbReport } from "@/lib/server/sgb";
 import { gradeAnswer, makeQuestions, sgbBrief } from "@/lib/server/interview";
+import { makeTopics } from "@/lib/server/explore";
 import { parseSgb } from "@/lib/sgb";
 import { pageText, webSearch, type Hit } from "@/lib/server/search";
 import { apiUser, json } from "@/lib/server/session";
@@ -194,6 +195,11 @@ export async function POST(request: Request) {
     if (!parts.length && !acts && !dream) return json({ ok: false, reason: "invalid" });
     const res = await sgbReport(ai, { dream, acts, avg5, parts, pdf: parts.length === 1 && files[0].mime === "application/pdf" });
     return res.ok ? json({ ok: true, report: res.report }) : json({ ok: false, reason: res.reason });
+  }
+
+  if (b.kind === "explore") {
+    const res = await makeTopics(ai, { from: str(b.from, 20), seed: str(b.seed, 500), subject: str(b.subject, 20), mode: b.mode === "wide" ? "wide" : "deep", dream: str(b.dream, 200), method: str(b.method, 10) });
+    return res.ok ? json({ ok: true, topics: res.topics }) : json({ ok: false, reason: res.reason });
   }
 
   if (b.kind === "interview") {
