@@ -11,13 +11,7 @@ const STEP_MS = 420;
  * 메뉴를 열 때 잠깐 보이는 준비 화면 (10-25 사용자: "조금 로딩하는 척도"): 바이브온 분석 화면처럼
  * 보라 고리 + 도구 아이콘 + 단계가 하나씩 ✓ 되고 막대가 찬다. 다 차면 onDone.
  */
-export function Prep({
-  tab,
-  onDone,
-}: {
-  tab: Exclude<Tab, "home">;
-  onDone: () => void;
-}) {
+export function Prep({ tab, onDone }: { tab: Exclude<Tab, "home">; onDone: () => void }) {
   const steps = PREP[tab];
   const tool = TOOLS.find((t) => t.id === tab)!;
   const [k, setK] = useState(0);
@@ -41,11 +35,7 @@ export function Prep({
       <b>{tool.name} 준비 중</b>
       <ol>
         {steps.map((s, i) => (
-          <li
-            key={s}
-            data-done={i < k || undefined}
-            data-on={i === k || undefined}
-          >
+          <li key={s} data-done={i < k || undefined} data-on={i === k || undefined}>
             {s}
           </li>
         ))}
