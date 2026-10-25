@@ -63,8 +63,8 @@ function parseDefer(raw: unknown): PlanDefer[] {
 }
 
 /** round = 2·3회독 돌 (lib/rounds.ts) — 1회독 남은 돌 셈에선 빠진다 */
-export type PlanStone = { packId: string; title: string; subject: PackSubject; k: number; name: string; key: string; round?: 2 | 3 };
-type PackLike = { id: string; title: string; subject: PackSubject; stages: { name: string; key: string }[]; round?: 2 | 3; after?: string[] };
+export type PlanStone = { packId: string; title: string; subject: PackSubject; k: number; name: string; key: string; round?: 2 | 3; cycle?: string };
+type PackLike = { id: string; title: string; subject: PackSubject; stages: { name: string; key: string }[]; round?: 2 | 3; cycle?: string; after?: string[] };
 
 /**
  * 과목마다 아직 안 끝낸 돌 (단원 순서·돌 순서 그대로). 회독 돌은 앞 팩(after)을 다 끝내야 줄을 선다.
@@ -72,18 +72,23 @@ type PackLike = { id: string; title: string; subject: PackSubject; stages: { nam
  */
 export function queues(packs: PackLike[], isDone: (packId: string, k: number) => boolean, defer: PlanDefer[] = []): Partial<Record<PackSubject, PlanStone[]>> {
   const out: Partial<Record<PackSubject, PlanStone[]>> = {};
+  const byId = new Map(packs.map((p) => [p.id, p]));
+  const memo = new Map<string, boolean>();
   const complete = (id: string) => {
-    const p = packs.find((x) => x.id === id);
-    return !!p && p.stages.every((_, k) => isDone(id, k));
+    if (!memo.has(id)) {
+      const p = byId.get(id);
+      memo.set(id, !!p && p.stages.every((_, k) => isDone(id, k)));
+    }
+    return memo.get(id)!;
   };
   const late: Partial<Record<PackSubject, PlanStone[]>> = {};
   for (const p of packs) {
     if (p.after && !p.after.every(complete)) continue;
-    const rule = (name: string) => (p.round ? undefined : defer.find((d) => d.subject === p.subject && name.startsWith(d.stage)));
+    const rule = (name: string) => (p.round || p.cycle ? undefined : defer.find((d) => d.subject === p.subject && name.startsWith(d.stage)));
     const tail: PlanStone[] = [];
     p.stages.forEach((s, k) => {
       if (isDone(p.id, k)) return;
-      const stone: PlanStone = { packId: p.id, title: p.title, subject: p.subject, k, name: s.name, key: s.key, ...(p.round ? { round: p.round } : {}) };
+      const stone: PlanStone = { packId: p.id, title: p.title, subject: p.subject, k, name: s.name, key: s.key, ...(p.round ? { round: p.round } : {}), ...(p.cycle ? { cycle: p.cycle } : {}) };
       const d = rule(s.name);
       if (d?.to === "pack") tail.push(stone);
       else if (d?.to === "end") (late[p.subject] ??= []).push(stone);
@@ -93,14 +98,14 @@ export function queues(packs: PackLike[], isDone: (packId: string, k: number) =>
   }
   for (const s of Object.keys(late) as PackSubject[]) {
     const list = (out[s] ??= []);
-    const at = list.findIndex((x) => x.round);
+    const at = list.findIndex((x) => x.round || x.cycle);
     list.splice(at < 0 ? list.length : at, 0, ...late[s]!);
   }
   return out;
 }
 
-/** 1회독 돌만 (회독 돌 뺌) — 1회독 끝 날짜 계산용 */
-export const firstRound = (q: Partial<Record<PackSubject, PlanStone[]>>) => Object.fromEntries(Object.entries(q).map(([s, l]) => [s, (l ?? []).filter((x) => !x.round)])) as Partial<Record<PackSubject, PlanStone[]>>;
+/** 1회독 돌만 (회독 · 사이클 돌 뺌) — 1회독 끝 날짜 계산용 */
+export const firstRound = (q: Partial<Record<PackSubject, PlanStone[]>>) => Object.fromEntries(Object.entries(q).map(([s, l]) => [s, (l ?? []).filter((x) => !x.round && !x.cycle)])) as Partial<Record<PackSubject, PlanStone[]>>;
 
 /**
  * 오늘 할 돌 n개: 과목마다 (비율 × 남은 돌) 만큼 나눠서, 앞에서부터. 남은 게 없는 과목은 건너뛰고 다른 과목이 채운다.

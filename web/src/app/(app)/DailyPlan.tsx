@@ -32,6 +32,7 @@ import { reportToday, showBadge } from "@/lib/pushClient";
 import type { PackSummary } from "@/lib/server/packs";
 import type { ProjectSummary } from "@/lib/server/projects";
 import { SUBJECTS, studyDate } from "@/lib/setup";
+import { cyclePacks } from "@/lib/cycle";
 import { roundPacks } from "@/lib/rounds";
 import { Essence } from "./study/[id]/Essence";
 import styles from "./plan.module.css";
@@ -129,8 +130,11 @@ function planEnds(q: Queues, per: PlanPrefs["per"], today: string) {
   };
 }
 
-/** 1회독 팩 + 2·3회독 돌 (앞 팩을 끝내야 열림) */
-export const withRounds = (packs: PackSummary[]): PackSummary[] => [...packs, ...roundPacks(packs)];
+/** 1회독 팩 + 2·3회독 돌 (앞 팩을 끝내야 열림) + 범위 끝 뒤 복습 사이클 돌 (그 과목 회독까지 다 끝내야 열림) */
+export const withRounds = (packs: PackSummary[]): PackSummary[] => {
+  const rounds = [...packs, ...roundPacks(packs)];
+  return [...rounds, ...cyclePacks(rounds)];
+};
 const remainingOf = (q: Queues) => Object.values(q).reduce((n, l) => n + (l?.length ?? 0), 0);
 
 function useSheetEvent(open: () => void) {
@@ -278,11 +282,16 @@ export function TodayPlan({
     setDay(next);
   }
 
+  // 과목 칸이 사이클 돌로 넘어간 과목들 (범위 · 회독 다 끝냄)
+  const cycling = (Object.keys(q) as PackSubject[])
+    .filter((s) => q[s]?.[0]?.cycle)
+    .map(subjectName)
+    .join(" · ");
   const forecastLine = f && (
     <span className={styles.fc} data-late={f.late || undefined}>
-      {remaining === 0 ? "1회독 끝! 이제 회독·실전 단계예요" : ends?.last === null ? "쉬는 과목이 있어서 1회독이 안 끝나요" : `1회독 끝 ${shortDate(f.r1End)} 예상`}
+      {cycling ? `범위 끝! 복습 사이클 도는 중 (${cycling})` : remaining === 0 ? "1회독 끝! 이제 회독·실전 단계예요" : ends?.last === null ? "쉬는 과목이 있어서 1회독이 안 끝나요" : `1회독 끝 ${shortDate(f.r1End)} 예상`}
       {f.daysLeft !== null ? ` · 시험 D-${f.daysLeft}` : ""}
-      {f.late ? " · 시험 2주 전보다 늦어요" : ""}
+      {f.late ? ` · 시험 2주 전보다 늦어요 → 맞추려면 하루 ${f.need}돌(약 ${minutesText((f.need ?? 0) * MIN_PER_STONE)})` : f.tight ? " · 조금 빠듯해요" : ""}
     </span>
   );
 
@@ -850,8 +859,10 @@ export function usePackProgress(base: PackSummary[]) {
       clearTimeout(t);
     };
   }, [packs]);
+  // 회독 · 사이클 돌까지 수백 개라 이름으로 바로 찾기
+  const byId = useMemo(() => new Map(packs.map((p) => [p.id, p])), [packs]);
   const isDone = (id: string, k: number) => {
-    const p = packs.find((x) => x.id === id);
+    const p = byId.get(id);
     const g = progress?.[id];
     return !!p && !!g && (g.done || (g.stages ? g.stages.includes(p.stages[k].key) : g.max >= p.stages[k].to));
   };

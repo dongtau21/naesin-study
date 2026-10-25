@@ -41,7 +41,7 @@ const VOICE: Record<BuddyId, string> = {
 };
 
 const STAGES: NoteStage[] = ["checks", "practice1", "practice2", "practice3", "deep"];
-const SCHEMA = {
+export const TEACHER_SCHEMA = {
   type: "OBJECT",
   properties: {
     reply: { type: "STRING" },
@@ -102,7 +102,8 @@ type Action = {
   title?: string; goal?: string; deadline?: string; verbatim?: boolean; target?: string; ask?: string; subject?: string; stage_name?: string; to?: string; upto?: boolean; buddy?: string; sound?: boolean; notify_on?: boolean; notify_level?: string; class_from?: string; class_to?: string; exam_name?: string; exam_date?: string; range?: string; grades?: GradeEntry[]; average?: number; per_day?: number; w_english?: number; w_korean_history?: number; w_social?: number; w_science?: number;
 };
 
-function system(buddy: BuddyId) {
+/** 채팅 시스템 글 (export: scripts/ai-eval 채점용) */
+export function system(buddy: BuddyId) {
   const b = getBuddy(buddy);
   return [
     `너는 고등학생 친구들이 쓰는 내신 공부 앱의 AI 어시스턴트 "${b.name}"야. ${VOICE[b.id]}`,
@@ -152,7 +153,7 @@ export type TeacherResult =
 
 /** The student's whole situation in a few lines per pack: stones (✓ = done), next stone, open wrongs. */
 const loadSituation = (me: Me) => Promise.all([listProgress(me).catch(() => ({}) as Record<string, unknown>), listProjects(me).catch(() => [])]);
-async function situation(loaded: ReturnType<typeof loadSituation>, hidden: string[]) {
+export async function situation(loaded: ReturnType<typeof loadSituation>, hidden: string[]) {
   const [progress, projects] = await loaded;
   const packs = listPacks();
   // 대부분 팩의 돌 순서가 같다: 한 번만 적고, 팩마다는 끝낸 돌 번호만 (글이 짧을수록 AI가 빨리 답한다)
@@ -226,7 +227,7 @@ function planDiff(before: PlanPrefs | null, next: PlanPrefs) {
  * Gemini가 다 안 될 때만 쓰는 공용 무료 AI(Groq 등) 답을 써도 되는지: 답 글이 있고, 행동은 전부 아는 종류,
  * 팩·돌다리 id는 진짜 있는 것 ("current"·"p-eng-1" 같은 지어낸 id 실측 10-25), 말투가 그 친구 말투여야.
  */
-const ACTION_TYPES: string[] = (SCHEMA.properties.actions.items.properties.type as { enum: string[] }).enum;
+const ACTION_TYPES: string[] = (TEACHER_SCHEMA.properties.actions.items.properties.type as { enum: string[] }).enum;
 export function okTurn(d: unknown, buddy: BuddyId, ids: Set<string>) {
   const t = d as { reply?: unknown; actions?: unknown };
   if (typeof t?.reply !== "string" || !t.reply.trim() || !voiceOk(buddy, t.reply)) return false;
@@ -289,11 +290,11 @@ export async function teacherTurn(me: Me, text: string, materialId: string | nul
   // 캐릭터 말투는 Gemini만 지킨다: 빠른 3.5부터 (CHAT_LADDER), 1.5초 안에 말이 없으면 다음 모델도 같이.
   // 공용 무료 AI는 Gemini가 다 안 될 때만, 말투·id 검사를 통과해야 쓴다.
   const sys = system(prefs.buddy);
-  let res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, models: CHAT_LADDER, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, stallMs: 3000, timeoutMs: 25_000, system: sys, prompt, schema: SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
+  let res = await generateJson<{ reply?: string; actions?: Action[] }>({ key: key ?? "", moreKeys, model: MODEL_MAIN, models: CHAT_LADDER, fallback: true, thinking: "low", hedgeMs: parts.length ? 4000 : 1500, hedgeMax: 3, stallMs: 3000, timeoutMs: 25_000, system: sys, prompt, schema: TEACHER_SCHEMA, parts, onText: onReply && fieldStream("reply", onReply) });
   if (!res.ok && !parts.length) {
     const [, projects] = await loaded;
     const ids = new Set([...listPacks().map((p) => p.id), ...projects.map((x) => x.id)]);
-    const pooled = await poolJson<{ reply?: string; actions?: Action[] }>({ kind: "chat", system: sys, prompt, schema: SCHEMA, timeoutMs: 15_000, budgetMs: 20_000 }).catch(() => null);
+    const pooled = await poolJson<{ reply?: string; actions?: Action[] }>({ kind: "chat", system: sys, prompt, schema: TEACHER_SCHEMA, timeoutMs: 15_000, budgetMs: 20_000 }).catch(() => null);
     if (pooled && okTurn(pooled.data, prefs.buddy, ids)) {
       onReply?.(pooled.data.reply ?? "");
       res = { ok: true, data: pooled.data };

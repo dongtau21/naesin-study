@@ -2,13 +2,17 @@
 //   r-spaced-<날짜> = 🔁 기억 지키기: 끝낸 지 1·3·7·14일 된 개념 돌의 문장을 다시 가린다 (없으면 가장 오래된 것)
 //   r-today-<날짜>  = 오늘 꺼 복습: 오늘 끝낸 개념 돌의 핵심 문장 + 오늘 틀린 문제 (+ 원하면 AI 액기스 정리)
 //   r2-<팩>-<n>, r3-<팩>-<n> = 2·3회독 돌 (lib/rounds.ts): 팩 문장을 n등분해서 2회독 = 빈칸 회독 + 못 고친 오답, 3회독 = 백지 복원 + 실전 3단계·심화
+//   rc-<과목>-<n> = 범위 끝 뒤 복습 사이클 돌 (lib/cycle.ts): 오답 총정리 → 빈칸 회독 → 실전 다시 → 섞은 모의고사 → 직전 액기스, 반복
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Pack, PackLine, PackQuestion } from "@/lib/packs";
+import { CYCLE_ID, CYCLE_NAME, cycleKind, cycleRound, seeded } from "@/lib/cycle";
+import type { PackSubject } from "@/lib/packs";
 import { SPACED_DAYS, spacedDue } from "@/lib/plan";
+import { loadPrefs } from "@/lib/prefs";
 import { blankQuestions, openWrongs, packStages, packSteps, stageLines, type QuizKey } from "@/lib/packSteps";
 import { ROUND_ID, roundCount } from "@/lib/rounds";
 import { listProgress } from "./packProgress";
-import { getPack } from "./packs";
+import { getPack, listPacks } from "./packs";
 import { blankPack } from "./projects";
 
 type Me = { supabase: SupabaseClient; userId: string };
@@ -16,7 +20,7 @@ type Progress = { doneAt?: Record<string, string>; results?: { key: QuizKey; i: 
 
 export const REVIEW_ID = /^r-(spaced|today)-(\d{4}-\d{2}-\d{2})$/;
 /** 서버가 만드는 복습 돌 전부 (기억 지키기·오늘 복습·2·3회독) — 진도 저장·기록이 받아 준다 */
-export const isReviewId = (id: string) => REVIEW_ID.test(id) || (ROUND_ID.test(id) && !!getPack(ROUND_ID.exec(id)![2]));
+export const isReviewId = (id: string) => REVIEW_ID.test(id) || CYCLE_ID.test(id) || (ROUND_ID.test(id) && !!getPack(ROUND_ID.exec(id)![2]));
 const chunk = <T,>(list: T[], n: number, i: number) => list.slice(Math.floor((list.length * (i - 1)) / n), Math.floor((list.length * i) / n));
 
 /** 2·3회독 돌 하나: 팩 문장 i/n 조각 + (2회독) 빈칸·못 고친 오답 / (3회독) 백지 복원·실전 3단계·심화 조각 */
@@ -74,8 +78,86 @@ function wrongQuestions(pack: Pack, p: Progress, seed = ""): PackQuestion[] {
   });
 }
 
+/**
+ * 복습 사이클 돌 하나 (그 과목 범위 안 팩 전부에서, n마다 다른 문제가 앞에 오게 섞음 · 객관식은 보기 순서도 바꿈):
+ *  wrongs  오답 총정리: 아직 못 고친 오답 전부 (모자라면 실전 2단계로 채움)
+ *  blank   빈칸 회독: 빈칸 많은 문장 30개 (바퀴마다 다른 30개) + 빈칸 문제
+ *  hard    실전 다시: 실전 3단계 · 심화 20문제
+ *  mock    섞은 모의고사: 단원마다 고르게 25문제
+ *  essence 직전 액기스: 단원마다 핵심 문장 2개 + 핵심 개념 + 빈칸 10 (+ AI 액기스 정리 버튼)
+ */
+async function getCycle(me: Me, id: string): Promise<Pack | null> {
+  const m = CYCLE_ID.exec(id);
+  if (!m) return null;
+  const subject = m[1] as PackSubject;
+  const n = Number(m[2]);
+  const kind = cycleKind(n);
+  const hidden = (await loadPrefs(me.supabase).catch(() => null))?.hidden ?? [];
+  const packs = listPacks(subject)
+    .filter((p) => !hidden.includes(p.id))
+    .map((p) => getPack(p.id)!)
+    .filter(Boolean);
+  if (!packs.length) return null;
+  const seed = `${id}`;
+  const tag = (p: Pack, q: PackQuestion) => ({ ...q, source: [p.title, q.source].filter(Boolean).join(" · ") }) as PackQuestion;
+  const pack = blankPack(id, subject, `복습 사이클 ${cycleRound(n)}바퀴 · ${CYCLE_NAME[kind]}`);
+  const pool = packs.flatMap((p) => p.lines);
+  if (kind === "wrongs") {
+    const progress = (await listProgress(me)) as Record<string, Progress>;
+    const wrong = packs.flatMap((p) => wrongQuestions(p, progress[p.id] ?? {}, seed));
+    const fill = seeded(
+      packs.flatMap((p) => p.practice2.map((q) => tag(p, q))),
+      seed,
+    ).slice(0, Math.max(0, 15 - wrong.length));
+    pack.checks = [...wrong.slice(0, 40), ...fill.map((q, i) => variantOf(q, `${seed}:f${i}`))];
+  } else if (kind === "blank") {
+    const ranked = pool.map((l, i) => ({ l, i })).filter(({ l }) => blanks(l) > 0);
+    const start = ((cycleRound(n) - 1) * 30) % Math.max(1, ranked.length);
+    const pick = [...ranked.slice(start), ...ranked.slice(0, start)].slice(0, 30).sort((a, b) => a.i - b.i);
+    pack.lines = pick.map(({ l }) => l);
+    pack.checks = blankQuestions(pack.lines, pool, 15);
+  } else if (kind === "hard") {
+    pack.checks = seeded(
+      packs.flatMap((p) => [...p.practice3, ...p.deep.questions].map((q) => tag(p, q))),
+      seed,
+    )
+      .slice(0, 20)
+      .map((q, i) => variantOf(q, `${seed}:${i}`));
+  } else if (kind === "mock") {
+    // 단원마다 돌아가며 한 문제씩 (한 단원에 몰리지 않게)
+    const lists = packs.map((p) => seeded([...p.checks, ...p.practice1, ...p.practice2, ...p.practice3, ...p.deep.questions].map((q) => tag(p, q)), `${seed}:${p.id}`));
+    const out: PackQuestion[] = [];
+    for (let i = 0; out.length < 25 && lists.some((l) => l.length > i); i++) for (const l of lists) if (l[i] && out.length < 25) out.push(l[i]);
+    pack.checks = out.map((q, i) => variantOf(q, `${seed}:${i}`));
+  } else {
+    pack.lines = packs.flatMap((p) =>
+      p.lines
+        .map((l, i) => ({ l, i }))
+        .sort((a, b) => blanks(b.l) - blanks(a.l))
+        .slice(0, 2)
+        .sort((a, b) => a.i - b.i)
+        .map(({ l }, j) => (j === 0 ? { ...l, heading: p.title } : l)),
+    );
+    pack.keys = packs.flatMap((p) => p.keys.slice(0, 2)).slice(0, 30);
+    pack.checks = blankQuestions(pack.lines, pool, 10);
+  }
+  pack.cram = {
+    kind: "review",
+    essence: kind === "essence",
+    goal: {
+      wrongs: "범위 끝! 지금까지 못 고친 오답을 한 번에 정리해요. 맞히면 오답 노트에서 빠져요.",
+      blank: "범위 전체 빈칸 회독: 외울 게 많은 문장부터 빠르게. 바퀴마다 다른 문장이 나와요.",
+      hard: "실전 다시: 실전 3단계 · 심화만 골랐어요. 보기 순서가 바뀌어 있어요.",
+      mock: "섞은 모의고사: 단원마다 고르게 25문제. 시험처럼 한 번에 풀어 봐요.",
+      essence: "직전 액기스: 단원마다 꼭 나오는 문장만. 시험 전날 이것만 봐도 돼요.",
+    }[kind],
+  };
+  return pack;
+}
+
 export async function getReview(me: Me, id: string): Promise<Pack | null> {
   if (ROUND_ID.test(id)) return getRound(me, id);
+  if (CYCLE_ID.test(id)) return getCycle(me, id);
   const m = REVIEW_ID.exec(id);
   if (!m) return null;
   const [, kind, day] = m;
