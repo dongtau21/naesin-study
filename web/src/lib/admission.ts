@@ -170,7 +170,7 @@ export type Scores = {
   /** 수시 6장으로 고른 관심 대학 ("대학|학과|전형") */
   six?: string[];
   /** 수시 진단에 쓰는 내 활동 (진로·동아리·세특 등) + 마지막 생기부 리포트 */
-  profile?: { dream: string; acts: string; report?: SgbReport };
+  profile?: { dream: string; acts: string; report?: SgbReport; /** 같은 학교·학년 친구에게 리포트 공개 (SQL 0028) */ share?: boolean };
 };
 
 export const EMPTY_SCORES: Scores = { terms: [{ id: "1-1", name: "1학년 1학기", rows: [] }], mid: [], target: 1, weights: DEFAULT_WEIGHTS, likes: [] };
@@ -202,7 +202,7 @@ export function parseScores(raw: unknown): Scores | undefined {
     : [];
   const p = r.profile as Record<string, unknown> | undefined;
   const six = Array.isArray(r.six) ? [...new Set(r.six.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 110)))].slice(0, 6) : undefined;
-  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, six, profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined } : undefined };
+  return { terms: terms.length ? terms : EMPTY_SCORES.terms, mid, target: num(r.target, 1, 5) ?? 1, weights, likes, six, profile: p ? { dream: str(p.dream, 200), acts: str(p.acts, 2000), report: parseSgb(p.report) ?? undefined, share: p.share === true || undefined } : undefined };
 }
 
 /** 학기 한 줄의 등급: 등급 칸 → 석차 → 점수·평균·표준편차 순서로 */

@@ -37,6 +37,8 @@ async function shrink(file: File): Promise<Blob> {
  */
 export function SusiCheck({ scores, average, onChange }: { scores: Scores; average: number | null; onChange: (s: Scores) => void }) {
   const saved = scores.profile?.report ?? null;
+  const share = !!scores.profile?.share;
+  const setShare = (on: boolean) => onChange({ ...scores, profile: { dream: scores.profile?.dream ?? "", acts: scores.profile?.acts ?? "", report: saved ?? undefined, share: on || undefined } });
   const [dream, setDream] = useState(scores.profile?.dream ?? "");
   const [acts, setActs] = useState(scores.profile?.acts ?? "");
   const [files, setFiles] = useState<Upload[]>([]);
@@ -73,14 +75,14 @@ export function SusiCheck({ scores, average, onChange }: { scores: Scores; avera
 
   async function run() {
     if (!files.length && !acts.trim()) return setError("생기부 파일을 올리거나 활동을 적어요");
-    onChange({ ...scores, profile: { dream: dream.trim(), acts: acts.trim(), report: saved ?? undefined } });
+    onChange({ ...scores, profile: { dream: dream.trim(), acts: acts.trim(), report: saved ?? undefined, share: share || undefined } });
     setBusy(true);
     setStep(0);
     setError(null);
     try {
       const r = (await (await fetch("/api/admission", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "sgb", dream, acts, average, files: files.map(({ mime, data }) => ({ mime, data })) }) })).json()) as { ok: boolean; report?: SgbReport; reason?: string };
       if (r.ok && r.report) {
-        onChange({ ...scores, profile: { dream: dream.trim(), acts: acts.trim(), report: r.report } });
+        onChange({ ...scores, profile: { dream: dream.trim(), acts: acts.trim(), report: r.report, share: share || undefined } });
         setEditing(false);
         setFiles([]);
         window.scrollTo({ top: 0 });
@@ -91,10 +93,17 @@ export function SusiCheck({ scores, average, onChange }: { scores: Scores; avera
     setBusy(false);
   }
 
-  if (!editing && saved) return <Report r={saved} onRedo={() => setEditing(true)} />;
+  if (!editing && saved)
+    return (
+      <>
+        <Friends />
+        <Report r={saved} onRedo={() => setEditing(true)} share={share} onShare={setShare} />
+      </>
+    );
 
   return (
     <>
+      <Friends />
       <section className={ipsi.jhCard} style={{ margin: "4px 16px 0" }}>
         <h2>생기부 AI 진단</h2>
         <p className={ipsi.jhLine}>생기부를 올리면 유형 · 육각형 역량 · 행동특성 · 학생부 AI 점수까지 리포트로 만들어요. 파일은 진단에만 쓰고 저장하지 않아요.</p>
@@ -180,8 +189,64 @@ export function SusiCheck({ scores, average, onChange }: { scores: Scores; avera
   );
 }
 
-/** 리포트: 위는 진학사 AI 진단 머리(일시 · 진로 · 반영 + AI 점수 게이지 + 역량 막대 + 피드백), 아래는 바이브온 생기부ON 순서 그대로 */
-function Report({ r, onRedo }: { r: SgbReport; onRedo: () => void }) {
+type Friend = { id: string; name: string; report: SgbReport };
+
+/** 친구들이 공개한 리포트 줄 (같은 학교 · 학년, 주인이 공개 켠 것만). 누르면 그 친구 리포트를 아래에서 올려 보여 준다. */
+function Friends() {
+  const [list, setList] = useState<Friend[]>([]);
+  const [open, setOpen] = useState<Friend | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/sgb", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((r: { ok?: boolean; friends?: Friend[] }) => live && r.ok && setList(r.friends ?? []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open]);
+  if (!list.length) return null;
+  return (
+    <>
+      <section className={ipsi.friendRow} aria-label="친구 생기부 리포트">
+        <small>친구 리포트</small>
+        <div>
+          {list.map((f) => (
+            <button key={f.id} type="button" onClick={() => setOpen(f)}>
+              <span aria-hidden="true">{f.name.slice(0, 1)}</span>
+              {f.name}
+              <em>{f.report.type.word}</em>
+            </button>
+          ))}
+        </div>
+      </section>
+      {open && (
+        <div className={ipsi.sheet} role="dialog" aria-modal="true" aria-label={`${open.name} 생기부 리포트`} onClick={() => setOpen(null)}>
+          <div className={ipsi.sheetBody} style={{ padding: "0 0 28px" }} onClick={(e) => e.stopPropagation()}>
+            <header className={ipsi.repHead} style={{ padding: "16px 14px 12px" }}>
+              <h2>{open.name}의 생기부 리포트</h2>
+              <button type="button" className={ipsi.iconBtn} aria-label="닫기" onClick={() => setOpen(null)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </header>
+            <Report r={open.report} who={open.name} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** 리포트: 위는 진학사 AI 진단 머리(일시 · 진로 · 반영 + AI 점수 게이지 + 역량 막대 + 피드백), 아래는 바이브온 생기부ON 순서 그대로. who = 친구 리포트(읽기만) */
+function Report({ r, onRedo, who, share, onShare }: { r: SgbReport; onRedo?: () => void; who?: string; share?: boolean; onShare?: (on: boolean) => void }) {
   const arc = Math.max(0.02, r.ai / 1000);
   // 반원 게이지(진학사): 왼쪽 아래 → 위 → 오른쪽 아래, 점수만큼
   const end = (() => {
@@ -191,14 +256,16 @@ function Report({ r, onRedo }: { r: SgbReport; onRedo: () => void }) {
   return (
     <>
       <section className={ipsi.jhCard} style={{ margin: "4px 16px 0" }}>
-        <h2>내 학생부 AI 진단 리포트</h2>
+        <h2>{who ?? "내"} 학생부 AI 진단 리포트</h2>
         <div className={ipsi.meta}>
           <div>
             <small>진단 일시</small>
             {r.at}
-            <button type="button" onClick={onRedo}>
-              다시 진단하기
-            </button>
+            {onRedo && (
+              <button type="button" onClick={onRedo}>
+                다시 진단하기
+              </button>
+            )}
           </div>
           <div>
             <small>희망 진로</small>
@@ -210,6 +277,16 @@ function Report({ r, onRedo }: { r: SgbReport; onRedo: () => void }) {
           </div>
         </div>
       </section>
+
+      {onShare && (
+        <label className={ipsi.shareRow}>
+          <span>
+            <b>친구에게 공개</b>
+            <small>{share ? "같은 학교 · 학년 친구들이 이 리포트를 볼 수 있어요" : "켜면 같은 학교 · 학년 친구들만 볼 수 있어요 (생기부 파일은 안 보여요)"}</small>
+          </span>
+          <input type="checkbox" role="switch" checked={!!share} onChange={(e) => onShare(e.target.checked)} />
+        </label>
+      )}
 
       <section className={ipsi.aiRow}>
         <div className={ipsi.aiScore}>
@@ -271,7 +348,7 @@ function Report({ r, onRedo }: { r: SgbReport; onRedo: () => void }) {
           <span className={ipsi.vbChip}>종합</span>
           <section className={ipsi.vbGray}>
             <h5>
-              <em>내</em> 학교생활기록부 주요 역량
+              <em>{who ?? "내"}</em> 학교생활기록부 주요 역량
             </h5>
             <p>대학 · 전형과 상관없이, 생기부에서 가장 높게 평가될 역량 {r.top.length}가지예요.</p>
             <div className={ipsi.vbCards}>
