@@ -8,6 +8,8 @@ import { apiUser, json } from "@/lib/server/session";
 import { loadGroupKeys, loadMyKey } from "@/lib/server/aiKey";
 import { generateJson, MODEL_MAIN } from "@/lib/server/gemini";
 import { pageText, webSearch } from "@/lib/server/search";
+import { fit5 } from "@/lib/admission";
+import { INSEOUL_SOURCE, inseoulUnivs, searchInseoul, type InseoulRow } from "@/lib/server/inseoul";
 
 export const maxDuration = 300;
 
@@ -30,6 +32,9 @@ export async function POST(request: Request) {
     const average = typeof b.average === "number" ? b.average : null;
     if (!ask) return json({ ok: false, reason: "invalid" });
     const [key, moreKeys] = await Promise.all([loadMyKey(me.supabase, me.userId), loadGroupKeys(me.supabase)]);
+    // 인서울 41개 대학이면 자료집(2026 입결 + 5등급 환산)에서 바로 — 웹 검색 안 함
+    const fastText = inseoulAnswer(ask, average);
+    if (fastText) return json({ ok: true, text: fastText });
     // 무료 웹 검색 → 위쪽 3페이지 글 → AI가 숫자만 출처와 함께 정리 (지어내기 금지)
     const hits = await webSearch(`${ask} 학생부교과 입결 70% 컷`);
     if (!hits.length) return json({ ok: false, reason: "failed" });
@@ -103,4 +108,35 @@ export async function POST(request: Request) {
     return json({ ok: true, href, label, kind: "note", id });
   }
   return json({ ok: false, reason: "invalid" }, 400);
+}
+
+/**
+ * AI 상담의 대학 질문을 인서울 자료집으로 바로 답하기 (AI 안 씀): 질문 속 대학(줄임말 OK)·학과 낱말로 찾아
+ * 모집단위마다 9등급 50% 컷 · 5등급 보수~낙관 · (평균을 알면) 판정 %. 못 찾으면 null → 웹 검색으로.
+ */
+function inseoulAnswer(ask: string, average: number | null): string | null {
+  const words = ask.replace(/[?!.,~]/g, " ").split(/\s+/).filter(Boolean);
+  const univs = [...new Set(words.flatMap((w) => inseoulUnivs(w.replace(/(에|은|는|이|가|를|을|도|랑|하고|면)$/, ""))))];
+  const kind = /종합|학종/.test(ask) ? ("종합" as const) : /교과/.test(ask) ? ("교과" as const) : null;
+  const deptWords = words.filter((w) => !inseoulUnivs(w).length && /(과|학|부|공|대|예)$/.test(w.replace(/(에|은|는|이|가|를|을|도|면)$/, "")) && w.length >= 2);
+  let rows: InseoulRow[] = [];
+  for (const d of deptWords.length ? deptWords : [""]) {
+    const dept = d.replace(/(에|은|는|이|가|를|을|도|면)$/, "").replace(/(학과|학부|과)$/, "");
+    if (univs.length) for (const u of univs) rows.push(...searchInseoul({ univ: u, dept, kind }, 12));
+    else if (dept.length >= 2) rows.push(...searchInseoul({ dept, kind }, 15));
+  }
+  rows = [...new Map(rows.map((r) => [`${r.u}|${r.d}|${r.t}`, r])).values()].slice(0, 15);
+  if (!rows.length) return null;
+  const line = (r: InseoulRow) => {
+    const f = average ? fit5(average, r.s, r.o) : null;
+    return `• ${r.u.replace("대학교", "대")} ${r.d} (${r.k} · ${r.t}) — 9등급 50%컷 ${r.g9.toFixed(2)} · 5등급 ${r.s.toFixed(2)}~${r.o.toFixed(2)}${f ? ` → ${f.fit} ${f.chance}%` : ""}`;
+  };
+  return [
+    `인서울 자료집에서 바로 찾았어${average ? ` (내 5등급 평균 ${average} 기준)` : ""}:`,
+    ...rows.map(line),
+    "",
+    "5등급 숫자는 9등급 입결을 환산한 예측 참고치야(보수~낙관 사이가 오차 범위). 대학마다 반영 과목이 달라서 모집요강도 꼭 봐!",
+    `출처: ${INSEOUL_SOURCE}`,
+    "더 많이 보려면 입시 탭 → 대학 찾기에서 학과만 넣어도 41개 대학 전체가 떠.",
+  ].join("\n").slice(0, 4000);
 }

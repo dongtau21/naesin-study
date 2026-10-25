@@ -1,11 +1,11 @@
 "use client";
 
 import { type CSSProperties } from "react";
-import { FIT_COLOR, FIT_RANGE, FITS, predict, to9, type Fit, type Prediction, type Scores } from "@/lib/admission";
+import { FIT_COLOR, FIT_RANGE, FITS, likeFit, type Fit, type Scores } from "@/lib/admission";
 import ipsi from "./ipsi.module.css";
 
 type Like = Scores["likes"][number];
-type Card = Like & { key: string; pred: Prediction | null };
+type Card = Like & { key: string; pred: { fit: Fit; chance: number } | null };
 
 /** 수시 6장 추천 비율: 안정 2 · 적정 2 · 소신 1 · 도전 1 (위험은 안 씀) */
 const MIX: Partial<Record<Fit, number>> = { 안정: 2, 적정: 2, 소신: 1, 도전: 1 };
@@ -27,8 +27,7 @@ export function autoSix(cards: Card[]): string[] {
  * 진한 보라 → 연보라 5칸 막대에 내 칸 빨간 점선. 위에 6장 균형(안정 2 · 적정 2 · 소신 1 · 도전 1 기준)과 한 줄 조언.
  */
 export function SixCards({ scores, average, onChange, onFind }: { scores: Scores; average: number | null; onChange: (s: Scores) => void; onFind: () => void }) {
-  const my9 = average ? to9(average) : null;
-  const cards: Card[] = scores.likes.map((l) => ({ ...l, key: keyOf(l), pred: my9 && l.cut70 ? predict([{ year: l.year ?? "", cut50: null, cut70: l.cut70 }], my9) : null }));
+  const cards: Card[] = scores.likes.map((l) => ({ ...l, key: keyOf(l), pred: likeFit(l, average) }));
   const chosen = (scores.six ?? []).filter((k) => cards.some((c) => c.key === k));
   const six = chosen.map((k) => cards.find((c) => c.key === k)!).sort((a, b) => (b.pred?.chance ?? -1) - (a.pred?.chance ?? -1));
   const rest = cards.filter((c) => !chosen.includes(c.key)).sort((a, b) => (b.pred?.chance ?? -1) - (a.pred?.chance ?? -1));
@@ -73,8 +72,8 @@ export function SixCards({ scores, average, onChange, onFind }: { scores: Scores
           ))}
         </div>
         <p>{advice || "아래 관심 대학에서 + 를 누르거나 자동으로 골라요."}</p>
-        <button type="button" className={ipsi.violetBtn} style={{ height: 44, fontSize: 15 }} onClick={() => save(autoSix(cards))} disabled={!my9}>
-          {my9 ? "추천 비율로 자동 고르기" : "내 성적을 넣으면 자동으로 골라요"}
+        <button type="button" className={ipsi.violetBtn} style={{ height: 44, fontSize: 15 }} onClick={() => save(autoSix(cards))} disabled={!average}>
+          {average ? "추천 비율로 자동 고르기" : "내 성적을 넣으면 자동으로 골라요"}
         </button>
       </section>
 

@@ -29,6 +29,9 @@
 
 ## 2.5 다음 세션 바로 할 일 (10-25 새벽)
 - **AI 채팅 (10-25 고침)**: 캐릭터 말투 쓰는 AI(teacher·lessonTeacher)는 Gemini만 (CHAT_LADDER 3.5부터, stallMs, JSON 다 오면 바로). Groq 등 pool은 말투 지키지 못함 — 말투 있는 곳에 pool/race 다시 붙이지 말 것. 채점(check/say/recall)은 pool 그대로.
+- **인서울 입결 자료집 (10-25)**: web/content/admission/inseoul-2026.json (유니브클래스 5등급 환산 자료집, 41개 대학 2,383행) — 대학 찾기 즉시 결과 · 관심 대학/수시 6장 5등급 기준 · AI 상담 대학 질문 즉시 답. 자료집 쪽 "무단 복제·재배포 금지" 문구 있음 → 앱 밖으로 내보내지 말 것(친구 그룹 안에서만, PDF 커밋 X)
+- **사회 개념완성 넣는 중 (10-25)**: pack-progress.md 사회 "문제집 2권" 줄에 쪽 지도·방법. Ⅰ-01 끝, 다음 Ⅰ-02(본문 16~23쪽, 해설 11쪽~)
+- **AI 채점 (10-25)**: web/scripts/ai-eval.ts — 앱 공용 키 한도를 많이 써서 3.5·3.8 채점이 한도로 막힘. 한도 찬 뒤(태평양 자정 = 한국 오후 4시쯤) gemini-3.5-flash로 다시 돌려 행동 정확도 볼 것. 3.8은 20문제 전부 시간 초과/한도 → 채팅 맨 앞에서 뺀 게 맞음
 - **입시 = 아래 탭바 새 칸 (10-25)**: TAB_PATHS에 /admission, PageFrame kind=tab, 메뉴 열 때 Prep 준비 화면.
 - **입시 센터 v3 (10-25) 1차 구현됨** (시안 docs/drafts/2026-10-25-ipsi-sian-v3.html, 사용자: "거의 이대로, 더 세련되게"): 홈 · 대학 찾기 · 예측 리포트 · 관심 대학 · 입시 AI 버튼 · 5단계 판정. 코드 web/src/app/(app)/admission (ipsi.module.css, IpsiHome, UnivFinder, UnivReport, Likes, AskAi, tools.ts). 6 생기부 리포트도 됨(10-25, SusiCheck.tsx · lib/sgb.ts · lib/server/sgb.ts, 실측 36초). 5 수시 6장(SixCards.tsx) · 정시 3군(JeongsiCheck.tsx, 진학사 모의지원)도 됨(10-25). 내 성적도 v3(10-25). 생기부 친구 공개 코드 됨 (**SQL 0028 아직 실행 안 함 — 사용자가 Supabase에서 실행해야 열림**), 학교 앱 성적 가져오기 됨(10-25). 학교알리미 학업성취 = 자동 수집 불가로 결론(10-25, CHANGELOG: 캡차 뒤 · 공개용 데이터에 없음 → EDSS 신청만). 대신 할 수 있는 것: 앱 안 친구들 실제 분포 · 학생이 자기 학교 학업성취 화면을 캡처해 올리면 AI가 읽기(성적 가져오기와 같은 방식).
 - **입시 센터: 사용자 고름(10-25) 1A · 2 A+B · 3 A+B · 4A · 5 A+B · 6 A 중심+B · 9 A+B, 7·8·10은 v1 그대로. 디자인은 v2(docs/drafts/2026-10-25-ipsi-sian-v2.html, 토스·바이브온·대입닷컴·이대로 실측 값 섞음) 확인 대기 → 확인되면 구현**

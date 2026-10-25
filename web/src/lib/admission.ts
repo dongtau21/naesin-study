@@ -152,6 +152,27 @@ export function jeongsiFit(avg: number, cut: number): { fit: Fit; chance: number
   return { fit: fitByChance(chance), chance, kan: Math.max(1, Math.min(9, Math.ceil(chance / 11.2))) };
 }
 
+/**
+ * 5등급제 환산 입결(보수 s ~ 낙관 o, 50% 컷)과 내 5등급 평균 → 합격 가능성 (유니브클래스 인서울 자료집, 10-25).
+ * 컷 = 두 값의 가운데, 폭 = 0.15 + 두 값 간격의 반 (간격이 넓을수록 환산 오차가 커서 판정을 덜 단정).
+ * 50% 컷이라 컷과 같으면 50% 언저리.
+ */
+export function fit5(my: number, s: number, o: number): { fit: Fit; chance: number; gap: number } {
+  const mid = (s + o) / 2;
+  const sd = 0.15 + Math.abs(o - s) / 2;
+  const chance = Math.round(Math.max(3, Math.min(97, normCdf((mid - my) / sd) * 100)));
+  return { fit: fitByChance(chance), chance, gap: round2(mid - my) };
+}
+
+/** 관심 대학 하나의 판정: 5등급 환산값이 있으면 그걸로, 없으면 9등급 예상 70% 컷으로 */
+export function likeFit(l: Scores["likes"][number], avg5: number | null): { fit: Fit; chance: number; gap: number } | null {
+  if (!avg5) return null;
+  if (typeof l.s5 === "number" && typeof l.o5 === "number") return fit5(avg5, l.s5, l.o5);
+  if (!l.cut70) return null;
+  const p = predict([{ year: l.year ?? "", cut50: null, cut70: l.cut70 }], to9(avg5));
+  return p ? { fit: p.fit, chance: p.chance, gap: p.gap } : null;
+}
+
 /** 시안 v3 스펙트럼 (위험 빨강 → 안정 초록) */
 export const FIT_COLOR: Record<Fit, string> = { 안정: "#14B89A", 적정: "#2F8CFF", 소신: "#F2B705", 도전: "#FF8A3D", 위험: "#F2546B" };
 
@@ -176,7 +197,7 @@ export type Scores = {
   target: number;
   weights: Weights;
   /** 관심 대학 (대학 찾기에서 ☆) */
-  likes: { univ: string; dept: string; type: string; cut70?: number; year?: string }[];
+  likes: { univ: string; dept: string; type: string; cut70?: number; year?: string; /** 5등급 환산 50% 컷 보수·낙관 (인서울 자료집) */ s5?: number; o5?: number }[];
   /** 수시 6장으로 고른 관심 대학 ("대학|학과|전형") */
   six?: string[];
   /** 수시 진단에 쓰는 내 활동 (진로·동아리·세특 등) + 마지막 생기부 리포트 */
@@ -208,7 +229,7 @@ export function parseScores(raw: unknown): Scores | undefined {
   const w = (r.weights ?? {}) as Record<string, unknown>;
   const weights = { mid: num(w.mid, 0, 100) ?? DEFAULT_WEIGHTS.mid, final: num(w.final, 0, 100) ?? DEFAULT_WEIGHTS.final, perf: num(w.perf, 0, 100) ?? DEFAULT_WEIGHTS.perf };
   const likes = Array.isArray(r.likes)
-    ? r.likes.slice(0, 30).map((l: Record<string, unknown>) => ({ univ: str(l.univ, 30), dept: str(l.dept, 40), type: str(l.type, 30), cut70: num(l.cut70, 1, 9), year: str(l.year, 10) || undefined })).filter((l) => l.univ)
+    ? r.likes.slice(0, 30).map((l: Record<string, unknown>) => ({ univ: str(l.univ, 30), dept: str(l.dept, 40), type: str(l.type, 30), cut70: num(l.cut70, 1, 9), year: str(l.year, 10) || undefined, s5: num(l.s5, 1, 5), o5: num(l.o5, 1, 5) })).filter((l) => l.univ)
     : [];
   const p = r.profile as Record<string, unknown> | undefined;
   const six = Array.isArray(r.six) ? [...new Set(r.six.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 110)))].slice(0, 6) : undefined;

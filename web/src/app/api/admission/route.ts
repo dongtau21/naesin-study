@@ -1,6 +1,7 @@
 import { FITS, fitOf, jeongsiFit, to9, type Fit } from "@/lib/admission";
 import { loadGroupKeys, loadMyKey } from "@/lib/server/aiKey";
 import { generateJson, MODEL_MAIN, type MediaPart } from "@/lib/server/gemini";
+import { INSEOUL_SOURCE, searchInseoul, type InseoulKind } from "@/lib/server/inseoul";
 import { sgbReport } from "@/lib/server/sgb";
 import { pageText, webSearch, type Hit } from "@/lib/server/search";
 import { apiUser, json } from "@/lib/server/session";
@@ -46,12 +47,21 @@ const NO_MAKEUP = "자료에 없는 숫자는 절대 지어내지 마. 못 찾�
  *  univ    = 대학 찾기 (대학어디가·대입닷컴식: 학과별 50%·70% 컷, 여러 해, 합격 가능성)
  *  susi    = 수시 진단 (바이브온 생기부ON·학종경쟁력진단식: 계열 추천·역량 점수·보완점)
  *  sgb     = 생기부 리포트 (바이브온 생기부ON + 진학사 학생부 AI 진단식): 생기부 PDF·사진(또는 적은 활동) → 유형 · 육각형 · 역량 · 행동특성 · AI 점수
+ *  inseoul = 인서울 41개 대학 2026 입결 + 5등급 환산 (자료집, AI 없이 바로)
  *  jeongsi = 정시 예측 (이대로·스카이트랙식: 모의고사 백분위로 대략 위치)
  */
 export async function POST(request: Request) {
   const me = await apiUser();
   if (!me) return json({ ok: false, reason: "signin" }, 401);
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  if (b.kind === "inseoul") {
+    // 대학 찾기에서 먼저: 인서울이면 자료집에서 바로 (AI 기다릴 필요 없음). 교과·종합만 있음
+    const type = str(b.type, 20);
+    const kind: InseoulKind | null = type === "학생부교과" ? "교과" : type === "학생부종합" ? "종합" : null;
+    if (type && !kind) return json({ ok: true, rows: [], source: INSEOUL_SOURCE });
+    const rows = searchInseoul({ univ: str(b.univ, 30), dept: str(b.dept, 40), kind });
+    return json({ ok: true, rows, source: INSEOUL_SOURCE });
+  }
   const [key, moreKeys] = await Promise.all([loadMyKey(me.supabase, me.userId), loadGroupKeys(me.supabase)]);
   // 표 읽기·진단은 Gemini로 (빠른 공용 AI는 긴 자료에서 형식을 자주 틀림)
   const ai = { key: key ?? "", moreKeys, model: MODEL_MAIN, fallback: true, thinking: "low" as const };

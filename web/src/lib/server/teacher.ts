@@ -179,7 +179,7 @@ export async function situation(loaded: ReturnType<typeof loadSituation>, hidden
 /** 입시 센터에 넣은 내 성적·관심 대학 한 줄 (입시 AI 상담: 입시 화면 💬 → 여기로). 없으면 빈 줄. */
 function ipsiLine(scores: ReturnType<typeof parsePrefs>["scores"]) {
   const avg = scores ? scoreReport(scores.terms).all : null;
-  const likes = (scores?.likes ?? []).slice(0, 8).map((l) => `${l.univ} ${l.dept}(${l.type}${l.cut70 ? `, 예상 70%컷 ${l.cut70}` : ""})`);
+  const likes = (scores?.likes ?? []).slice(0, 8).map((l) => `${l.univ} ${l.dept}(${l.type}${typeof l.s5 === "number" ? `, 5등급 컷 ${l.s5}~${l.o5}` : l.cut70 ? `, 예상 70%컷 ${l.cut70}` : ""})`);
   if (!avg && !likes.length) return "";
   return `입시 센터: ${avg ? `내신 평균 ${avg}등급(5등급제, 9등급제 약 ${to9(avg)})` : "내신 아직 안 넣음"}${likes.length ? ` · 관심 대학 ${likes.join(", ")}` : ""}`;
 }

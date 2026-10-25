@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { FIT_COLOR, FITS, predict, to9, type Fit, type Prediction, type Scores } from "@/lib/admission";
+import { FIT_COLOR, FITS, likeFit, to9, type Fit, type Scores } from "@/lib/admission";
 import ipsi from "./ipsi.module.css";
 
-type Liked = Scores["likes"][number] & { i: number; pred: Prediction | null };
+type Liked = Scores["likes"][number] & { i: number; pred: ReturnType<typeof likeFit> };
 
 /** 관심 대학 하나를 평균 a(5등급제)로 다시 계산 (저장된 컷은 9등급 예상 70% 컷) */
-const rate = (l: Scores["likes"][number], a: number | null) => (a && l.cut70 ? predict([{ year: l.year ?? "", cut50: null, cut70: l.cut70 }], to9(a)) : null);
+// 5등급 환산값(인서울 자료집)이 있으면 그걸로, 없으면 9등급 예상 70% 컷으로 (lib/admission likeFit)
+const rate = (l: Scores["likes"][number], a: number | null) => likeFit(l, a);
 const RANK: Record<Fit, number> = { 안정: 4, 적정: 3, 소신: 2, 도전: 1, 위험: 0 };
 
 /**
@@ -77,7 +78,7 @@ export function Likes({ scores, average, onChange, onFind }: { scores: Scores; a
             <div>
               <small>
                 {l.type}
-                {l.cut70 ? ` · 예상 70%컷 ${l.cut70}` : ""}
+                {typeof l.s5 === "number" && typeof l.o5 === "number" ? ` · 5등급 컷 ${l.s5.toFixed(2)}~${l.o5.toFixed(2)}` : l.cut70 ? ` · 예상 70%컷 ${l.cut70}` : ""}
               </small>
               <b>
                 {l.univ} {l.dept}

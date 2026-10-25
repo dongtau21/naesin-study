@@ -3,13 +3,16 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { FIT_COLOR, FITS, predict, to9, type Fit, type Prediction, type Scores } from "@/lib/admission";
 import type { Source, UnivRow } from "@/app/api/admission/route";
+import type { InseoulRow } from "@/lib/server/inseoul";
+import { FitBadge } from "./FitBadge";
+import { InseoulList } from "./InseoulList";
 import { UnivReport } from "./UnivReport";
 import ipsi from "./ipsi.module.css";
 
 const REGIONS = ["부산·경남", "서울", "경기·인천", "대구·경북", "대전·충청", "광주·전라", "강원", "제주"];
 const FIELDS = ["사범", "인문", "사회", "상경", "공학", "자연", "의약", "간호", "예체능"];
 const TYPES = ["학생부교과", "학생부종합", "지역인재", "논술"];
-const QUICK = ["부산대", "부경대", "동아대", "경북대", "부산교대", "서울대", "연세대", "고려대"];
+const QUICK = ["서울대", "연세대", "고려대", "성균관대", "한양대", "중앙대", "경희대", "건국대", "부산대", "부경대", "경북대", "부산교대"];
 const STEPS = ["입학처 입시결과 PDF 찾는 중", "원본 PDF·공개 자료 읽는 중", "학과·연도별 50%·70% 컷 정리 중", "3개년 추세로 내년 컷 예측 중"];
 
 type Result = { rows: UnivRow[]; summary: string; tips: string[]; sources: Source[]; my9: number | null };
@@ -27,15 +30,6 @@ function groupRows(rows: UnivRow[]): Group[] {
   return [...m.values()].map((g) => ({ ...g, rows: g.rows.sort((a, b) => b.year.localeCompare(a.year)) }));
 }
 
-export function FitBadge({ fit, chance }: { fit?: Fit; chance?: number }) {
-  if (!fit) return null;
-  return (
-    <span className={ipsi.fit} style={{ "--c": FIT_COLOR[fit] } as CSSProperties}>
-      {fit}
-      {typeof chance === "number" && <span className={ipsi.num}>{chance}%</span>}
-    </span>
-  );
-}
 
 /**
  * 대학 찾기 (시안 v3 · 대입닷컴 통합검색): 남색 머리 카드 → 1·2·3단계(전형 · 대학 · 학과) → 세부 필터(지역 · 계열로 둘러보기).
@@ -55,6 +49,8 @@ export function UnivFinder({ scores, average, onChange, onCalc }: { scores: Scor
   const [result, setResult] = useState<Result | null>(null);
   const [asked, setAsked] = useState("");
   const [report, setReport] = useState<string | null>(null);
+  // 인서울 41개 대학이면 자료집에서 바로 (AI 기다림 없음) — 그다음 원하면 AI로 입학처 원본까지
+  const [fast, setFast] = useState<{ rows: InseoulRow[]; source: string; asked: string } | null>(null);
 
   const avg = average ?? (manual && Number(manual) >= 1 && Number(manual) <= 5 ? Number(manual) : null);
 
@@ -64,9 +60,26 @@ export function UnivFinder({ scores, average, onChange, onCalc }: { scores: Scor
     return () => clearInterval(t);
   }, [busy]);
 
-  async function search(by: "name" | "browse", name?: string) {
+  async function search(by: "name" | "browse", name?: string, deep = false) {
     const u = name ?? univ;
-    if (by === "name" && !u.trim()) return setError("2단계에 대학 이름을 넣어요 (예: 부산대)");
+    if (by === "name" && !u.trim() && !dept.trim()) return setError("2단계에 대학이나 3단계에 학과를 넣어요 (예: 부산대 · 컴퓨터)");
+    if (by === "name" && !deep) {
+      // 먼저 인서울 자료집 (바로)
+      setError(null);
+      setResult(null);
+      try {
+        const r = (await (await fetch("/api/admission", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "inseoul", univ: u.trim(), dept: dept.trim(), type }) })).json()) as { ok: boolean; rows?: InseoulRow[]; source?: string };
+        if (r.ok && r.rows?.length) {
+          setFast({ rows: r.rows, source: r.source ?? "", asked: `${[u.trim(), dept.trim()].filter(Boolean).join(" ")} · ${type}` });
+          return;
+        }
+      } catch {
+        // 자료집 못 읽으면 AI로
+      }
+      setFast(null);
+      if (!u.trim()) return setError(type === "학생부교과" || type === "학생부종합" ? "인서울 41개 대학에서 그 학과를 못 찾았어요. 2단계에 대학 이름을 넣으면 AI가 입학처 자료를 찾아요." : "학과만으로는 인서울 자료(교과 · 종합)에서만 찾아요. 2단계에 대학 이름을 넣어 주세요.");
+    }
+    if (deep) setFast(null);
     setBusy(true);
     setStep(0);
     setError(null);
@@ -211,6 +224,8 @@ export function UnivFinder({ scores, average, onChange, onCalc }: { scores: Scor
         </p>
       )}
 
+      {fast && !result && !busy && <InseoulList rows={fast.rows} source={fast.source} asked={fast.asked} avg={avg} scores={scores} onChange={onChange} onMore={univ.trim() ? () => search("name", undefined, true) : null} />}
+
       {result && (
         <>
           <section className={ipsi.sumHead}>
@@ -308,11 +323,12 @@ export function UnivFinder({ scores, average, onChange, onCalc }: { scores: Scor
         </>
       )}
 
-      {!result && !busy && (
+      {!result && !busy && !fast && (
         <section className={ipsi.how}>
           <b>이렇게 찾아 줘요</b>
           <ol>
-            <li>대학 입학처가 올린 입시결과 PDF 원본을 해마다 찾아서 직접 읽어요 (+ 대학어디가 공개 자료 · 입시 기사)</li>
+            <li>인서울 41개 대학(교과 · 종합)은 2026 입결 + 5등급 환산 자료집에서 바로 보여 줘요. 학과만 넣어도 41개 대학 전체에서 찾아요</li>
+            <li>그 밖의 대학은 입학처가 올린 입시결과 PDF 원본을 해마다 찾아서 직접 읽어요 (+ 대학어디가 공개 자료 · 입시 기사)</li>
             <li>원본에 있는 숫자만 학과 · 연도별로 뽑아요: 50% · 70% 컷 · 경쟁률 · 충원</li>
             <li>3개년 가중 평균 + 추세로 내년 70% 컷을 예측해요</li>
             <li>내 평균을 넣어 합격 가능성 % → 안정 · 적정 · 소신 · 도전 · 위험</li>
